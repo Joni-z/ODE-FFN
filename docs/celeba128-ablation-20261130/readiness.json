@@ -1,0 +1,223 @@
+{
+  "status": "PASS",
+  "cpu": {
+    "status": "PASS",
+    "reference_commit": "17b61a56af1174120e06cd01e25266625c277ce4",
+    "native": {
+      "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+      "loss": 4.185904502868652,
+      "gradients_sha256": "e6bac89f7b8f0b069a73bf25856a065e179d61b0b7a3af4f7c75a16dc854b194",
+      "gradients": 182
+    },
+    "models": {
+      "swiglu": {
+        "total": 130405632,
+        "backbone": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+        "mlp": "e4feced930d87dd0bf7b8e33cc191f7165ce43bf82a23601b41e14d023924277",
+        "rng": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400"
+      },
+      "isru_d": {
+        "total": 130402560,
+        "backbone": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+        "mlp": "9684d5c39b9d80c9845becba445a58daa507d78e78de7d5e5486f450986631ab",
+        "rng": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400"
+      },
+      "linear_shell": {
+        "total": 130402560,
+        "backbone": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+        "mlp": "9684d5c39b9d80c9845becba445a58daa507d78e78de7d5e5486f450986631ab",
+        "rng": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400"
+      },
+      "swiglu_narrow": {
+        "total": 106939776,
+        "backbone": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+        "mlp": "73779ba05cbf0d7f76ac6d7b84a8ee007b66230649dd14ee1390446a379ce6ac",
+        "rng": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400"
+      }
+    },
+    "source_sha256": {
+      "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+      "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+      "ffn.py": "46367feda35575b40f5258f6e1a656128696b53ff27191414c5afd278ec33bbe",
+      "main_jit.py": "4ae4b7656f84312af37228e728f9b94db304a8d06aeefc546d1b8d6a50eca237",
+      "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+      "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+      "util/ablation_proof.py": "b7837e34fb566baec69c98b0d641d94ad14e3d73b1dde936f408237cc9336472",
+      "util/celeba_ablation.py": "622e6d49b261299aa09c6a56ae9bb45c833e0283017cc7b1e483705680a01b18",
+      "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+      "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+      "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+      "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+      "util/misc.py": "27bb485849ffc6929b8124b2ddfa2a932a2373228db2600225ef65b9598d0f81",
+      "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+      "tests/check_celeba_ablation.py": "ba2e4542af3a2b332e1a551e42a62c95a00f5d8125184c78983a3527332ec483",
+      "scripts/celeba_ablation_stage.py": "6f4cdefd4e9c0806fabc32b1c260c2ef4bed4406a29dc9c09a99c21c50299407",
+      "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+      "slurm/celeba_ablation.slurm": "6df058df08c03f5ba6ad0bbb2d040681fa5cd62c515192487ad0bcafe4fdf9d9"
+    }
+  },
+  "cuda": {
+    "linear_shell": {
+      "status": "PASS",
+      "arm": "linear_shell",
+      "job_id": "25088795",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 130402560,
+      "step_seconds": [
+        83.5010806240607,
+        0.11625665915198624,
+        0.11191456601954997,
+        0.11195333604700863,
+        0.11188775300979614,
+        0.11193585791625082,
+        0.11190430517308414,
+        0.1118935530539602
+      ],
+      "steady_step_seconds": 0.11190430517308414,
+      "peak_training_bytes": 13343049216,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          3.6907482370734215,
+          3.690842005191371,
+          3.6909591238945723
+        ],
+        "median_batch_seconds": 3.690842005191371,
+        "images_per_second": 69.3608666098202
+      },
+      "peak_bytes": 13343049216,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "46367feda35575b40f5258f6e1a656128696b53ff27191414c5afd278ec33bbe",
+        "main_jit.py": "4ae4b7656f84312af37228e728f9b94db304a8d06aeefc546d1b8d6a50eca237",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "b7837e34fb566baec69c98b0d641d94ad14e3d73b1dde936f408237cc9336472",
+        "util/celeba_ablation.py": "622e6d49b261299aa09c6a56ae9bb45c833e0283017cc7b1e483705680a01b18",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "27bb485849ffc6929b8124b2ddfa2a932a2373228db2600225ef65b9598d0f81",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "ba2e4542af3a2b332e1a551e42a62c95a00f5d8125184c78983a3527332ec483",
+        "scripts/celeba_ablation_stage.py": "6f4cdefd4e9c0806fabc32b1c260c2ef4bed4406a29dc9c09a99c21c50299407",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "6df058df08c03f5ba6ad0bbb2d040681fa5cd62c515192487ad0bcafe4fdf9d9"
+      },
+      "wall_seconds": 195
+    },
+    "swiglu_narrow": {
+      "status": "PASS",
+      "arm": "swiglu_narrow",
+      "job_id": "25088796",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 106939776,
+      "step_seconds": [
+        32.544554884079844,
+        0.10335788782685995,
+        0.09724975097924471,
+        0.09708006400614977,
+        0.09702654206193984,
+        0.09714616579003632,
+        0.09705087193287909,
+        0.09707981115207076
+      ],
+      "steady_step_seconds": 0.09707981115207076,
+      "peak_training_bytes": 12155303424,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          3.1176939450670034,
+          3.113618378061801,
+          3.1138024600222707
+        ],
+        "median_batch_seconds": 3.1138024600222707,
+        "images_per_second": 82.21459237917392
+      },
+      "peak_bytes": 12155303424,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "46367feda35575b40f5258f6e1a656128696b53ff27191414c5afd278ec33bbe",
+        "main_jit.py": "4ae4b7656f84312af37228e728f9b94db304a8d06aeefc546d1b8d6a50eca237",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "b7837e34fb566baec69c98b0d641d94ad14e3d73b1dde936f408237cc9336472",
+        "util/celeba_ablation.py": "622e6d49b261299aa09c6a56ae9bb45c833e0283017cc7b1e483705680a01b18",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "27bb485849ffc6929b8124b2ddfa2a932a2373228db2600225ef65b9598d0f81",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "ba2e4542af3a2b332e1a551e42a62c95a00f5d8125184c78983a3527332ec483",
+        "scripts/celeba_ablation_stage.py": "6f4cdefd4e9c0806fabc32b1c260c2ef4bed4406a29dc9c09a99c21c50299407",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "6df058df08c03f5ba6ad0bbb2d040681fa5cd62c515192487ad0bcafe4fdf9d9"
+      },
+      "wall_seconds": 112
+    },
+    "swiglu": {
+      "status": "PASS",
+      "arm": "swiglu",
+      "job_id": "25088794",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 130405632,
+      "step_seconds": [
+        83.0360142190475,
+        0.11337573011405766,
+        0.11127742007374763,
+        0.11112627992406487,
+        0.11114853410981596,
+        0.1109498580917716,
+        0.11105725704692304,
+        0.1109904539771378
+      ],
+      "steady_step_seconds": 0.11105725704692304,
+      "peak_training_bytes": 13957959168,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          3.5925903590396047,
+          3.5927584909368306,
+          3.592667897930369
+        ],
+        "median_batch_seconds": 3.592667897930369,
+        "images_per_second": 71.25623833682877
+      },
+      "peak_bytes": 13957959168,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "46367feda35575b40f5258f6e1a656128696b53ff27191414c5afd278ec33bbe",
+        "main_jit.py": "4ae4b7656f84312af37228e728f9b94db304a8d06aeefc546d1b8d6a50eca237",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "b7837e34fb566baec69c98b0d641d94ad14e3d73b1dde936f408237cc9336472",
+        "util/celeba_ablation.py": "622e6d49b261299aa09c6a56ae9bb45c833e0283017cc7b1e483705680a01b18",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "27bb485849ffc6929b8124b2ddfa2a932a2373228db2600225ef65b9598d0f81",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "ba2e4542af3a2b332e1a551e42a62c95a00f5d8125184c78983a3527332ec483",
+        "scripts/celeba_ablation_stage.py": "6f4cdefd4e9c0806fabc32b1c260c2ef4bed4406a29dc9c09a99c21c50299407",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "6df058df08c03f5ba6ad0bbb2d040681fa5cd62c515192487ad0bcafe4fdf9d9"
+      },
+      "wall_seconds": 195
+    }
+  }
+}

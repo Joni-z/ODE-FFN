@@ -1,0 +1,136 @@
+"""Print the two-arm schedule; submit only when --submit is explicit and M0 passed."""
+import argparse
+import fcntl
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+CODE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CODE))
+from util.ablation_proof import eval_hashes, source_hashes
+from util.celeba_ablation import ARMS, COUNTS, OPS, RUNS
+
+DOC = CODE / 'docs/celeba128-ablation-20261130'
+WRAPPER = CODE / 'slurm/celeba_ablation.slurm'
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def save(path, data):
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + '\n')
+    tmp.replace(path)
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=CODE, text=True).strip()
+
+
+def validate():
+    if git('rev-parse','--show-toplevel') != str(CODE) or git('status','--porcelain'):
+        raise ValueError('Submission requires a clean committed checkout')
+    ready, e0, times = (read(DOC / name) for name in ('readiness.json','E0.json','timing.json'))
+    hashes = source_hashes(CODE)
+    for path in [*hashes, *(str((DOC / name).relative_to(CODE)) for name in ('readiness.json','E0.json','timing.json'))]:
+        git('ls-files','--error-unmatch','--',path)
+    if (ready['status'] != 'PASS' or ready['cpu']['status'] != 'PASS'
+            or ready['cpu']['source_sha256'] != hashes or set(ready['cuda']) != set(COUNTS)):
+        raise ValueError('CPU/CUDA readiness missing or source changed')
+    for arm, count in COUNTS.items():
+        proof = ready['cuda'][arm]
+        if proof['status'] != 'PASS' or proof['source_sha256'] != hashes or proof['params'] != count:
+            raise ValueError(f'CUDA readiness mismatch for {arm}')
+        if not 0 < times['arms'][arm]['projected_gpu_hours'] <= 15:
+            raise ValueError(f'Timing outside budget for {arm}')
+    if e0['status'] != 'PASS':
+        raise ValueError('E0 has not passed')
+    for arm, ref in [('swiglu',24.304),('isru_d',27.789)]:
+        row = e0['arms'][arm]
+        if (row['source_sha256'] != eval_hashes(CODE) or row['num_images'] != 50000 or
+                row['epoch'] != 160 or not abs(row['fid']-ref) <= .3):
+            raise ValueError(f'E0 mismatch for {arm}')
+    return git('rev-parse','HEAD'), times
+
+
+def schedule():
+    for arm, slug in ARMS.items():
+        run = RUNS / f'20261201-{slug}-s0'
+        previous = None
+        for epoch in range(20,161,20):
+            train = f'{arm}-train-{epoch}'
+            yield train, previous, arm, 'train', epoch, run
+            yield f'{arm}-fid-{epoch}', train, arm, 'fid', epoch, run/'fid'/f'epoch-{epoch:04d}'
+            previous = train
+
+
+def submit():
+    commit, timing = validate()
+    ops = OPS / 'training'
+    ops.mkdir(parents=True, exist_ok=True)
+    path = ops/'launch.json'
+    with (ops/'launch.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        record = read(path) if path.exists() else dict(source_commit=commit,jobs=[])
+        if record['source_commit'] != commit or record.get('pending_submission'):
+            raise ValueError('Resolve outstanding submission or source mismatch before continuing')
+        ids = {j['name']:j['job_id'] for j in record['jobs']}
+        for arm, slug in ARMS.items():
+            run = RUNS / f'20261201-{slug}-s0'
+            stamp = run/'source-commit.txt'
+            if run.exists():
+                if not stamp.is_file() or stamp.read_text().strip()!=commit:
+                    raise ValueError(f'Existing run has different provenance: {run}')
+            else:
+                run.mkdir()
+                stamp.write_text(commit+'\n')
+        for name, dependency, arm, phase, epoch, output in schedule():
+            if name in ids:
+                continue
+            seconds = timing['arms'][arm][f'{phase}_stage_seconds']
+            minutes = math.ceil(1.5 * seconds / 60)
+            if minutes < 1:
+                raise ValueError('Invalid time limit')
+            cmd = ['sbatch','--parsable','--kill-on-invalid-dep=yes',f'--time={minutes}',
+                   f'--job-name={name}',f'--export=ALL,ODE_FFN_CODE={CODE},ODE_FFN_COMMIT={commit}']
+            if dependency:
+                cmd.append('--dependency=afterok:'+ids[dependency])
+            cmd.extend([str(WRAPPER),phase,arm,str(epoch)])
+            record['pending_submission'] = dict(name=name, command=cmd)
+            save(path,record)
+            job = subprocess.check_output(cmd,text=True).strip().split(';')[0]
+            if not job.isdigit():
+                raise RuntimeError(f'Invalid sbatch response: {job}')
+            ids[name] = job
+            record['jobs'].append(dict(name=name,job_id=job,arm=arm,phase=phase,target=epoch,output=str(output),
+                                       afterok=ids.get(dependency),time_minutes=minutes,command=cmd))
+            del record['pending_submission']
+            save(path,record)
+        monitor = [sys.executable, str(CODE/'scripts/monitor_slurm.py'), '--launch',str(path)]
+        pid = record.get('monitor_pid')
+        try:
+            alive = pid and str(path) in subprocess.check_output(['ps','-p',str(pid),'-o','args='],text=True)
+        except subprocess.CalledProcessError:
+            alive = False
+        if not alive:
+            with (ops/'monitor.log').open('a') as log:
+                proc = subprocess.Popen(monitor,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+            record['monitor_pid'] = proc.pid
+            save(path,record)
+    print(path)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--submit', action='store_true')
+    mode.add_argument('--dry-run', action='store_true')
+    if parser.parse_args().submit:
+        submit()
+    else:
+        for name, dependency, arm, phase, epoch, output in schedule():
+            print(f'{name}  afterok={dependency or "none"}  output={output}')
+        print('16 training allocations, 16 FID50k allocations; dry run')

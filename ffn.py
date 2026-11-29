@@ -46,6 +46,17 @@ class ISRU_DLayer(nn.Module):
         return out
 
 
+class LinearLayer(nn.Module):
+    """First-order shell with the diagonal response fixed at one."""
+
+    def __init__(self, dim):
+        super().__init__()
+        self.proj = nn.Linear(dim, dim, bias=False)
+
+    def forward(self, y):
+        return y + self.proj(y)
+
+
 class MidpointLayer(nn.Module):
     """Integrate y' = P q(y) over unit time, refreshing the ISRU at each stage."""
     def __init__(self, dim: int):
@@ -95,19 +106,32 @@ class ISRU_D(TwoFlowFFN):
 
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
-    if hidden_dim and name not in ('isru_d', 'midpoint'):
+    if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200:
+        raise ValueError(f'{name} requires internal width 1200')
+    if hidden_dim and name not in ('isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
         raise ValueError('Internal ODE width requires an ODE FFN')
     if name == 'swiglu':
         return
-    if name not in ('isru', 'isru_d', 'midpoint'):
+    if name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
         raise ValueError(f'Unknown FFN: {name}')
     # Candidate initialization must not shift the training RNG stream.
     with torch.random.fork_rng(devices=[]):
         for block in model.blocks:
+            if name == 'swiglu_narrow':
+                # JiT scales its constructor argument by 2/3 internally.
+                native = block.mlp
+                narrow = type(native)(native.w3.out_features, 3 * hidden_dim // 2, native.ffn_dropout.p)
+                for proj in (narrow.w12, narrow.w3):
+                    nn.init.xavier_uniform_(proj.weight)
+                    nn.init.zeros_(proj.bias)
+                block.mlp = narrow
+                continue
             if block.mlp.ffn_dropout.p != 0:
                 raise ValueError('The existing ISRU experiment requires proj_dropout=0')
             dim = block.mlp.w3.out_features
-            if name == 'midpoint':
+            if name == 'linear_shell':
+                block.mlp = TwoFlowFFN(dim, hidden_dim, LinearLayer)
+            elif name == 'midpoint':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, MidpointLayer)
             else:
                 block.mlp = FreeISRU(dim) if name == 'isru' else ISRU_D(dim, orders, hidden_dim)

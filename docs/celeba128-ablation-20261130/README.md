@@ -1,0 +1,75 @@
+# CelebA128 shell and width controls
+
+R1 isolates the ISRU response. It uses the wide K1 shell and initial weights, with each internal map reduced to `y + Py`. R4 isolates width within native SwiGLU. It uses JiT’s gated FFN at inner width 1200. Both models use the existing native and K1 trajectories as references. [Experiment plan](../../refine-logs/EXPERIMENT_PLAN.md)
+
+| Arm | CLI | Total parameters | Run directory under `/scratch/zz5070/ODE_FFN/runs/celeba/` |
+|---|---|---:|---|
+| R1 | `--ffn linear_shell --ode_hidden_dim 1200` | 130,402,560 | `20261201-linear-w1200-s0/` |
+| R4 | `--ffn swiglu_narrow --ode_hidden_dim 1200` | 106,939,776 | `20261201-swiglu-w1200-s0/` |
+
+## Evidence before launch
+
+The CPU replay uses the baseline continuation’s recorded source, `17b61a56af1174120e06cd01e25266625c277ce4`. The initial tensors, fixed-batch loss, and gradients for all 182 trainable parameter tensors match. R1 matches the entire K1 initial state, and R4 reproduces the native Xavier/zero-bias initialization rule at the narrower width. [CPU checks](cpu.json)
+
+Eight optimizer steps per model on an A100 used batch 256. Each throughput measurement sampled a batch of 256 with single-branch Heun50. Training memory is peak allocated memory.
+
+| Arm | Seconds/update | Seconds/sampling batch | Peak training GiB | Estimated GPU-h, 160 epochs and eight FIDs |
+|---|---:|---:|---:|---:|
+| Native | 0.111 | 3.593 | 12.999 | 9.850 |
+| R1 | 0.112 | 3.691 | 12.427 | 9.892 |
+| R4 | 0.097 | 3.114 | 11.321 | 9.461 |
+
+The training estimate allows data loading and compute to overlap, using the slower of the measured compute rate and the four-worker CelebA data probe. The FID estimate includes 196 sampling batches plus per-FID overhead inferred from full detached evaluation allocations on the same GPU type. Each Slurm request adds 50% to its phase estimate and rounds up to a whole minute. [Raw CUDA checks and source hashes](readiness.json) · [Rates, calibration job IDs and time limits](timing.json)
+
+E0 uses the same evaluator as every new milestone. The baseline and K1 replays read their historical epoch-160 EMA 0.9999 weights. Each uses seed 0, batch 256, the historical GPU type, and the official CelebA training reference. The scorer writes its results under `operations/celeba-ablation-20261130/e0/<ffn>/`. Acceptance requires both full-precision FID50k values to fall within 0.3 of the historical values.
+
+Both replays passed. [Full-precision scores, checkpoint hashes and Slurm records](E0.json)
+
+| Epoch-160 EMA | Original FID50k | Replay FID50k | GPU | Job | Allocation time |
+|---|---:|---:|---|---:|---:|
+| Native SwiGLU | 24.304 | 24.303 | NVIDIA H100 80GB HBM3 | 25088754 | 9m 25s |
+| Wide K1 | 27.789 | 27.784 | NVIDIA L40S | 25088755 | 22m 21s |
+
+## Staged launch on Torch
+
+After review and merge, create a clean, detached checkout at the reviewed commit. Run these commands on the Torch login node in the project’s CUDA environment. Verify the printed commit is the one Claude reviewed.
+
+```bash
+base=/scratch/zz5070/ODE_FFN
+ops="$base/operations/celeba-ablation-20261130"
+git -C "$base/ODE-FFN" fetch origin main
+revision=$(git -C "$base/ODE-FFN" rev-parse FETCH_HEAD)
+printf '%s\n' "$revision"
+git -C "$base/ODE-FFN" worktree add --detach "$ops/committed-$revision" "$revision"
+cd "$ops/committed-$revision"
+source scripts/activate_torch.sh
+python -B scripts/submit_celeba_ablation.py --dry-run
+```
+
+Claude’s launch command for the reviewed checkout:
+
+```bash
+python -B scripts/submit_celeba_ablation.py --submit
+```
+
+The two arms are independent. For each arm, training starts from scratch and advances by 20 epochs per allocation. At each milestone, one dependency releases both the next training stage and the current FID job. The evaluator reads `checkpoint-NNNN.pth`. The trainer replaces `checkpoint-last.pth` atomically, so later saves preserve the numbered checkpoint. The recipe uses 635 updates/epoch, AdamW at 0.00005, five warmup epochs, two EMAs and a constant post-warmup learning rate.
+
+Each run’s FID and checkpoint SHA256 are in `fid/epoch-NNNN/fid.json`. The submission ledger and queue monitor are in `$ops/training/launch.json` and `$ops/training/monitor.json`. Repeating the launch command reuses recorded job IDs. If a submission was interrupted before its ID could be recorded, reconcile the pending command with Slurm before resuming.
+
+## Reproduce the M0 checks
+
+Run from the source root with the JiT dependencies installed. `JIT_AUTHOR` points to the author checkout pinned in `UPSTREAM.json`. The historical native replay also needs the baseline commit available in Git.
+
+```bash
+d=docs/celeba128-ablation-20261130
+python -B tests/check_celeba_ablation.py --device cpu --output "$d/cpu.json"
+python -B tests/check_celeba_ablation_schedule.py
+export TORCH_COMPILE_DISABLE=1 OMP_NUM_THREADS=1
+python -B tests/check_wide_ffn.py --device cpu --output "$d/regression-wide.json"
+python -B tests/check_periodic_eval.py --output "$d/regression-periodic.json"
+python -B tests/check_upstream.py --upstream "$JIT_AUTHOR"
+python -B tests/check_midpoint_transfer.py
+python -B tests/check_unconditional_sampler.py
+```
+
+The CPU control and existing regression tests ran on the Mac mini. The Torch M0 source copy was `/scratch/zz5070/ODE_FFN/operations/celeba-ablation-20261130/src`. GPU timing jobs 25088794 (native), 25088795 (R1), and 25088796 (R4) each used one GPU and eight optimizer steps. E0 jobs 25088754 (baseline) and 25088755 (K1) read the historical checkpoints. The collection commands are `python -B scripts/collect_celeba_ablation.py preflight` and `python -B scripts/collect_celeba_ablation.py e0`.
