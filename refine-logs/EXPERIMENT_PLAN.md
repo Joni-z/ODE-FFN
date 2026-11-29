@@ -6,6 +6,8 @@
 - The baseline is not continued past epoch 160. The main comparison is at epoch 160, with epoch 100 as a screen.
 - The goal is a result that can support an independent-study write-up within one week.
 
+**Main line, 30 November**: the professor's question on sharing and equivariance, registered in [docs/report4/sharing-equivariance/protocol.md](../docs/report4/sharing-equivariance/protocol.md) and run on Mac mini. The CelebA runs below (R1, R4) continue on Torch as the image-scale complement.
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
