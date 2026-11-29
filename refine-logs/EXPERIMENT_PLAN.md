@@ -82,9 +82,9 @@ Limitations stated in the write-up:
 
 | Date | Milestone | Owner |
 |---|---|---|
-| 30 Nov–1 Dec | M0: implement the four FFNs, the checks and a staged launcher; CUDA preflight and timing on Torch; E0 rescoring | Codex, reviewed by Claude |
-| 1 Dec | User approves the four launches | User |
-| 1–3 Dec | M1: R1, R2, R4 and R5 run in parallel to epoch 160, with eight FIDs each. Meanwhile, draft the write-up from the existing evidence. | Torch; Claude |
+| 30 Nov | The user approved the R1 and R4 launches. R2 and R5 wait for further discussion with the user. | User |
+| 30 Nov–1 Dec | M0: implement R1 and R4, the checks and a staged launcher; CUDA preflight and timing on Torch; E0 rescoring | Codex, reviewed by Claude |
+| 1–3 Dec | M1: R1 and R4 run in parallel to epoch 160, with eight FIDs each (R2 and R5 join if the user approves them). Meanwhile, draft the write-up from the existing evidence. | Torch; Claude |
 | 3–6 Dec | M2: apply the decision rule, write up, user review | Claude, user |
 
 ## Budget

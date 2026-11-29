@@ -1,0 +1,1 @@
+I’ll check the fixed plan, baseline provenance, and detached launcher in the assigned worktree first. I’ll flag any conflict before editing or submitting the approved preflight jobs.
