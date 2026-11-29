@@ -23,11 +23,10 @@ FID50k on CelebA128, seed 0, EMA 0.9999, Heun50, CFG 0, same reference ([matched
 - The three width-1200 ODE FFNs are completely different inside. Yet they sit within 0.847 FID of each other at epoch 100 and 0.402 at epoch 160, and all trail SwiGLU by 3.4–3.8 at epoch 160.
 - They share one shell: 768→1200, map, SiLU, map, 1200→768. It differs from SwiGLU in three bundled ways: hidden width (1200 vs 2048), no product of two projections, and two factorized square maps.
 - The baseline is still improving at epoch 160. Drops per 20 epochs are 6.442, 3.490 and 1.682, and the training loss keeps falling. Comparisons are therefore at matched epochs, not at convergence.
-- Synthetic gate feedback inside SwiGLU helped Ring8 (0.078 → 0.058) and hurt Product16 (0.022 → 0.026). It is a weak, mixed prior.
 
 ## Questions and runs
 
-All four new runs train from scratch to epoch 160 with the recipe of the existing trajectories:
+Both new runs train from scratch to epoch 160 with the recipe of the existing trajectories:
 
 - JiT-B/16 on the official CelebA train split at 128 px;
 - batch 256, 635 updates per epoch;
@@ -46,12 +45,10 @@ Every multiple of 20 keeps an immutable full checkpoint.
 |---|---|---:|---|---|
 | R1 | K1 shell with the ISRU response removed: each map is (I + P)y | 130,402,560 | Q1: does the ODE response matter inside the width-1200 shell? | R1 − K1 |
 | R4 | Native SwiGLU with hidden width 1200 | 106,939,776 | Q2: how much of the gap does the narrower width explain? | R4 − baseline |
-| R2 | Native SwiGLU plus midpoint gate feedback, g + a⊙q(SiLU(g)⊙v/2), with q(w) = w/√(1+w²) and a = 0 at start | 130,430,208 | Q3: does an ODE step inside SwiGLU's own width and gate help? | baseline − R2 |
-| R5 | Native SwiGLU plus ordinary gate feedback, g + a⊙q(v/2), with a = 0 at start | 130,430,208 | Control for Q3: does any extra gate path give the same effect? | R5 − R2 |
 
 - R1 has K1's exact initialization. Every initial tensor across all 12 blocks equals K1's.
 - R4 has fewer parameters than the baseline. It is a width control, not a parameter-matched model.
-- R2 and R5 equal native SwiGLU bit for bit at initialization. Each adds one vector per block (24,576 parameters in total) and no matrix multiply.
+- Both runs are controls that remove one thing from an existing model. Neither is a new design.
 - **E0 evaluator check**: rescore the existing baseline and K1 epoch-160 EMA checkpoints with the new FID job. Each must land within 0.3 of its record (24.304 and 27.789). A miss stops every comparison until its cause is found.
 - **Native-path check**: `--ffn swiglu` must build the same model and give the same loss and gradients as the baseline run's recorded source commit.
 
@@ -69,7 +66,6 @@ How the answers combine:
 
 - **Q1** negligible: the ODE response contributes nothing inside this shell; the gap is a property of the shell. Q1 a difference with R1 worse than K1: the ISRU response helps, and the shell still costs the rest.
 - **Q2**: the narrow-width cost A = R4 − baseline is reported against the observed gap D = K1 − baseline at each milestone. A ≥ D/2 at epoch 160, with Q2 a difference, means narrowing SwiGLU alone reproduces at least half of the gap.
-- **Q3** supported only if R2 beats the baseline by a difference and R5 does not, with R5 − R2 itself a difference. If R2 and R5 both beat the baseline, report the gain as an extra-gate effect, not an ODE effect.
 
 Limitations stated in the write-up:
 
@@ -82,9 +78,9 @@ Limitations stated in the write-up:
 
 | Date | Milestone | Owner |
 |---|---|---|
-| 30 Nov | The user approved the R1 and R4 launches. R2 and R5 wait for further discussion with the user. | User |
+| 30 Nov | The user approved the R1 and R4 launches and set the design rule below. R2 and R5 do not meet it and are dropped. | User |
 | 30 Nov–1 Dec | M0: implement R1 and R4, the checks and a staged launcher; CUDA preflight and timing on Torch; E0 rescoring | Codex, reviewed by Claude |
-| 1–3 Dec | M1: R1 and R4 run in parallel to epoch 160, with eight FIDs each (R2 and R5 join if the user approves them). Meanwhile, draft the write-up from the existing evidence. | Torch; Claude |
+| 1–3 Dec | M1: R1 and R4 run in parallel to epoch 160, with eight FIDs each. Meanwhile, draft the write-up from the existing evidence. | Torch; Claude |
 | 3–6 Dec | M2: apply the decision rule, write up, user review | Claude, user |
 
 ## Budget
@@ -92,7 +88,7 @@ Limitations stated in the write-up:
 The planning rates come from the native L40S run (113.7 s per epoch) and the single-branch sampler. SwiGLU takes 3.6 s per batch of 256 on an A100, so one FID50k takes about 20 minutes including Inception.
 
 - One 160-epoch run is about 5 GPU-h of training plus about 3 GPU-h of FID.
-- The four runs total about 32 GPU-h, plus under 1 GPU-h for E0 and the preflights.
+- The two runs total about 16 GPU-h, plus under 1 GPU-h for E0 and the preflights.
 - Codex profiles each arm in M0 and replaces these estimates before launch.
 
 No new data. CelebA, the reference statistics, the environment and all historical checkpoints are under `/scratch/zz5070/ODE_FFN/`.
@@ -100,7 +96,19 @@ No new data. CelebA, the reference statistics, the environment and all historica
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
-- The G1/G2 gates: all four runs go to epoch 160 in parallel, because compute is no longer the bottleneck.
+- R2 (SwiGLU with midpoint gate feedback) and its control R5: dropped on 30 November because R2 meets neither ground of the design rule below.
+  - No ODE is stated whose discretization gives R2. The map that feeds the half-step product back into the gate, a⊙q(·), is ad hoc.
+  - Its synthetic evidence is mixed: it helped Ring8 (0.078 → 0.058) and hurt Product16 (0.022 → 0.026).
+- The G1/G2 gates, which existed only for R2.
 - Paired-bootstrap intervals: replaced by the three-milestone consistency rule.
 - R3 (SwiGLU as a midpoint drift): needs its own compute-matched control.
 - Further synthetic search, step reduction at inference and any multi-seed run.
+
+## Design rule for any later candidate
+
+Set by the user on 30 November 2026. A new operator enters a plan only on one of two grounds:
+
+1. It is derived strictly from the ODE, and the derivation is coherent and free of internal contradictions.
+2. The project's own earlier experiments indicate that it works.
+
+A candidate that meets neither is not proposed. Controls that remove one component from an existing model, such as R1 and R4, are not new designs.
