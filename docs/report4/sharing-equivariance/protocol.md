@@ -110,6 +110,21 @@ On the broken laws, the projected field is symmetric and the target is not. Proj
 - **Projection penalty** = projected SW2 − original SW2, reported descriptively.
 - Under H, an over-symmetric shared model loses the least from projection.
 
+### Amendment 1 (30 November 2026, before any training or new evaluation)
+
+Codex found that the historical evaluator builds each target bank by rotating every target sample eight times. For a broken law this symmetrizes the target: every W50 bank would hold exactly 4,096 points per mode instead of the 3:1 masses, which would reward a symmetric model.
+
+The target replicas are therefore built per law:
+- Replay each base target's mode uniform u and Gaussian noise n.
+- For rotation index j = 0, …, 7, use the uniform (u + j/8) mod 1 and the noise rotated by jπ/4.
+- Map these through the law's own inverse CDF over modes, its means and its standard deviation.
+
+Each replica has the law's exact marginal, and the eight shifts stratify the mode uniform. For Ring8 this reproduces the historical orbit coupling, and the Ring8 banks keep their archived bytes. The construction must match those banks before it is used for the broken laws.
+
+Only the generation target banks change. Sources stay orbit-expanded, because the Gaussian source is C8-invariant. Field-bank inputs also stay orbit-expanded, because the decomposition needs complete orbits.
+
+The archived Stage0 20k checkpoint is also scored on the four Ring8 banks. This gives the fifth historical reference.
+
 ## Decision rules, fixed before any new result
 
 Comparator c is one of Stage, Stage0, FreeISRU and SwiGLU. Every comparison is the shared model against each comparator separately.
