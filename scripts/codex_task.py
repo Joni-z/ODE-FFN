@@ -6,7 +6,7 @@ detached `codex exec`, so neither agent blocks and the run survives the calling
 session. Each round keeps its raw events under handoffs/<id>/run/ (ignored by
 Git). Codex's final message is saved as handoffs/<id>/round-<n>-report.md.
 
-  codex_task.py start <id> [--worktree] [--sandbox MODE] [--effort E]
+  codex_task.py start <id> [--worktree] [--thread NAME] [--sandbox MODE] [--effort E]
   codex_task.py wait <id>                 block until the current round ends
   codex_task.py reply <id> <file|->       continue the same Codex thread
   codex_task.py watch <id>                live, readable view of the events
@@ -28,6 +28,8 @@ from pathlib import Path
 
 CODEX = os.environ.get('CODEX_BIN', 'codex')
 SANDBOXES = ['read-only', 'workspace-write', 'danger-full-access']
+CODEX_HOME = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex'))
+IDLE_SECONDS = 300  # a thread written more recently may be in use by someone else
 
 
 def git(*args, cwd=None):
@@ -78,7 +80,10 @@ WHERE_WORKTREE = ("This is your own git worktree on branch `{branch}`, created f
                   "not touch `main`. Leave every change in this worktree. Claude commits it after review.")
 WHERE_READONLY = "This is the main checkout, read-only for you. Report findings; change nothing."
 
-REPLY_HEADER = "Follow-up from Claude (PI), round {n} of task `{id}`. Same rules and report format.\n\n"
+ATTACHED_NOTE = ("A new task, `{id}`, starts here. Earlier messages in this conversation\n"
+                 "do not change its scope, working directory or rules.\n\n")
+
+REPLY_HEADER ="Follow-up from Claude (PI), round {n} of task `{id}`. Same rules and report format.\n\n"
 
 
 def die(message):
@@ -170,11 +175,50 @@ def thread_id_from(events_path, timeout):
     return None
 
 
+def resolve_thread(name):
+    """Return the id of the Codex thread whose current name (or id) is `name`."""
+    latest = {}
+    index = CODEX_HOME / 'session_index.jsonl'
+    if index.exists():
+        for line in index.read_text(errors='replace').splitlines():
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            latest[entry.get('id')] = entry.get('thread_name')
+    if name in latest or rollout_age(name) is not None:
+        return name  # already an id; unnamed threads are not in the index
+    ids = [thread for thread, current in latest.items() if current == name]
+    if len(ids) != 1:
+        die(f'Codex thread name {name!r} matches {len(ids)} threads {ids}; pass the id instead')
+    return ids[0]
+
+
+def rollout_age(thread_id):
+    """Seconds since the thread's record was last written, or None if it is not found."""
+    hits = list(CODEX_HOME.glob(f'sessions/*/*/*/rollout-*-{thread_id}.jsonl'))
+    return time.time() - max(p.stat().st_mtime for p in hits) if hits else None
+
+
+def running_on(thread_id):
+    """Names of started tasks with a running round on this thread."""
+    busy = []
+    for path in HANDOFFS.glob('*/run/state.json'):
+        other = json.loads(path.read_text())
+        if other.get('thread_id') == thread_id and other.get('rounds'):
+            if round_state(path.parent.parent, other)[1] == 'running':
+                busy.append(path.parent.parent.name)
+    return busy
+
+
 def launch(task, state, n, prompt):
     f = files(task, n)
     f['prompt'].write_text(prompt)
     argv = [CODEX, 'exec']
-    if n > 1:
+    # An attached thread is resumed from round 1; resume takes no --cd and
+    # works in the process directory, which the wrapper sets to state['cwd'].
+    resume = n > 1 or state.get('attached')
+    if resume:
         argv += ['resume', state['thread_id']]
     argv += ['--json', '--skip-git-repo-check', '-o', str(f['last']),
              '-c', f'sandbox_mode="{state["sandbox"]}"']
@@ -182,7 +226,7 @@ def launch(task, state, n, prompt):
         argv += ['-m', state['model']]
     if state.get('effort'):
         argv += ['-c', f'model_reasoning_effort="{state["effort"]}"']
-    if n == 1:
+    if not resume:
         argv += ['--cd', state['cwd']]
     argv.append('-')
     # The shell records the exit code, so a finished round is visible to any
@@ -196,7 +240,7 @@ def launch(task, state, n, prompt):
     state['rounds'].append({'n': n, 'pid': proc.pid, 'started': datetime.now().isoformat(timespec='seconds'),
                             'argv': argv})
     save_state(task, state)
-    if n == 1:
+    if not resume:
         state['thread_id'] = thread_id_from(f['events'], 90)
         save_state(task, state)
         if not state['thread_id']:
@@ -214,6 +258,17 @@ def cmd_start(args):
     (task / 'run').mkdir(exist_ok=True)
     if (task / 'run' / 'state.json').exists():
         die(f'{args.id} already started; use reply')
+    thread_id = resolve_thread(args.thread) if args.thread else None
+    if thread_id:
+        busy = running_on(thread_id)
+        if busy:
+            die(f'thread {thread_id} is running task(s) {busy}; one task per thread at a time')
+        age = rollout_age(thread_id)
+        if age is None:
+            die(f'no record of Codex thread {thread_id} under {CODEX_HOME}/sessions')
+        if age < IDLE_SECONDS and not args.force:
+            die(f'thread {thread_id} was written {int(age)}s ago and may be open elsewhere; '
+                'wait, or pass --force')
     if args.worktree:
         # The worktree is cut from the base commit and sees nothing uncommitted.
         rel = f'handoffs/{args.id}/BRIEF.md'
@@ -239,8 +294,10 @@ def cmd_start(args):
     state = {'id': args.id, 'cwd': str(cwd), 'branch': branch, 'base': args.base if branch else None,
              'base_sha': git('rev-parse', args.base, cwd=ROOT) if branch else None,
              'sandbox': sandbox, 'model': args.model, 'effort': args.effort,
-             'thread_id': None, 'rounds': []}
+             'thread_id': thread_id, 'attached': bool(thread_id), 'rounds': []}
     prompt = PREAMBLE.format(id=args.id, cwd=cwd, where=where) + (task / 'BRIEF.md').read_text()
+    if thread_id:
+        prompt = ATTACHED_NOTE.format(id=args.id) + prompt
     launch(task, state, 1, prompt)
 
 
@@ -253,6 +310,9 @@ def cmd_reply(args):
     state['thread_id'] = state.get('thread_id') or thread_id_from(files(task, 1)['events'], 1)
     if not state['thread_id']:
         die('no thread id recorded; cannot resume')
+    busy = [other for other in running_on(state['thread_id']) if other != args.id]
+    if busy:
+        die(f'thread {state["thread_id"]} is running task(s) {busy}; one task per thread at a time')
     finalize(task, state, n)
     if args.sandbox:
         state['sandbox'] = args.sandbox
@@ -398,6 +458,10 @@ def main():
                             'anything wider needs the user\'s approval')
     start.add_argument('--model')
     start.add_argument('--effort', help='model_reasoning_effort, e.g. high or xhigh')
+    start.add_argument('--thread', help='continue this existing Codex thread (name or id) '
+                                        'instead of starting a new one')
+    start.add_argument('--force', action='store_true',
+                       help='attach even if the thread was written in the last five minutes')
     start.set_defaults(func=cmd_start)
     reply = sub.add_parser('reply', help='continue the task thread with a follow-up prompt')
     reply.add_argument('id')
