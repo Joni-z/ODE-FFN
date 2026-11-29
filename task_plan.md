@@ -1,5 +1,13 @@
 # Determine what the ODE structure contributes
 
+## Professor's sharing-equivariance question and CelebA controls, 30 November
+
+- [x] Register the protocol for the professor's three questions, and the one-week CelebA plan (R1, R4 only).
+- [x] M0: implement R1/R4, checks, E0 and staged launcher (Codex); review, merge and launch on Torch.
+- [ ] Sharing study: law-aware targets, 20 Mac mini runs with checkpoints every 1k, field and SW2 evaluations (Codex).
+- [ ] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1.
+- [ ] Apply the protocol's Q1–Q3 rules and write up both for the independent study by 6 December.
+
 ## Autoresearch efficient solvers, 22 November
 
 - [x] Freeze the autoresearch adaptation and reproduce the baseline scoring point on Product16.
