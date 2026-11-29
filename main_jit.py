@@ -32,10 +32,11 @@ def get_args_parser():
     parser.add_argument('--native_checkpoint_dir', type=Path)
     parser.add_argument('--model', default='JiT-B/16', type=str, metavar='MODEL',
                         help='Name of the model to train')
-    parser.add_argument('--ffn', default='swiglu', choices=('swiglu', 'isru', 'isru_d', 'midpoint'))
+    parser.add_argument('--ffn', default='swiglu', choices=('swiglu', 'isru', 'isru_d', 'midpoint',
+                        'linear_shell', 'swiglu_narrow'))
     parser.add_argument('--ode_order', default=8, type=int)
     parser.add_argument('--ode_hidden_dim', default=0, type=int,
-                        help='Internal ISRU-D width; 0 retains the original unexpanded FFN')
+                        help='Internal width (1200 for linear_shell/swiglu_narrow, 0 for native-width SwiGLU)')
     parser.add_argument('--img_size', default=256, type=int, help='Image size')
     parser.add_argument('--attn_dropout', type=float, default=0.0, help='Attention dropout rate')
     parser.add_argument('--proj_dropout', type=float, default=0.0, help='Projection dropout rate')
@@ -126,6 +127,15 @@ def get_args_parser():
                         help='URL used to set up distributed training')
 
     return parser
+
+
+def check_resume_ffn(checkpoint, args):
+    if getattr(checkpoint.get('args'), 'ffn', 'swiglu') != args.ffn:
+        raise ValueError('Resume with the FFN used to create this checkpoint')
+    if args.ffn == 'isru_d' and getattr(checkpoint['args'], 'ode_order', None) != args.ode_order:
+        raise ValueError('Resume with the original ISRU-D Taylor order')
+    if getattr(checkpoint['args'], 'ode_hidden_dim', 0) != args.ode_hidden_dim:
+        raise ValueError('Resume with the original ODE internal width')
 
 
 def main(args):
@@ -230,12 +240,7 @@ def main(args):
                        os.path.join(args.resume, "checkpoint-last.pth")) if args.resume else None
     if checkpoint_path and os.path.exists(checkpoint_path):
         checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=False)
-        if getattr(checkpoint.get('args'), 'ffn', 'swiglu') != args.ffn:
-            raise ValueError('Resume with the FFN used to create this checkpoint')
-        if args.ffn == 'isru_d' and getattr(checkpoint['args'], 'ode_order', None) != args.ode_order:
-            raise ValueError('Resume with the original ISRU-D Taylor order')
-        if getattr(checkpoint['args'], 'ode_hidden_dim', 0) != args.ode_hidden_dim:
-            raise ValueError('Resume with the original ODE internal width')
+        check_resume_ffn(checkpoint, args)
         for key in ('dataset', 'model', 'img_size', 'batch_size', 'seed', 'class_num',
                     'label_drop_prob', 'noise_scale', 'P_mean', 'P_std', 't_eps',
                     'warmup_epochs', 'lr', 'lr_schedule', 'weight_decay',

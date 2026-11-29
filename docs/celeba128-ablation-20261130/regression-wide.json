@@ -1,0 +1,35 @@
+{
+  "algebra": {
+    "dense_polynomial_and_all_derivatives": "PASS",
+    "gradcheck": "PASS",
+    "original_width_state_rng_and_output": "PASS"
+  },
+  "models": {
+    "native": {
+      "parameters": 130405632,
+      "trainable_parameters": 130356480,
+      "backbone_sha256": "0463d2ba6b6f1f806af3c5fc8ed5577dd33c464b57995fe2fe5b23c90be7bb24",
+      "ffn_sha256": "e4feced930d87dd0bf7b8e33cc191f7165ce43bf82a23601b41e14d023924277",
+      "post_constructor_rng_sha256": "80abe763c95cacbc48181bf1a3a268ec15b12eefee40af4927733c8dd87a5273"
+    },
+    "k1": {
+      "parameters": 130402560,
+      "trainable_parameters": 130353408,
+      "backbone_sha256": "0463d2ba6b6f1f806af3c5fc8ed5577dd33c464b57995fe2fe5b23c90be7bb24",
+      "ffn_sha256": "9684d5c39b9d80c9845becba445a58daa507d78e78de7d5e5486f450986631ab",
+      "post_constructor_rng_sha256": "80abe763c95cacbc48181bf1a3a268ec15b12eefee40af4927733c8dd87a5273"
+    },
+    "k8": {
+      "parameters": 130402560,
+      "trainable_parameters": 130353408,
+      "backbone_sha256": "0463d2ba6b6f1f806af3c5fc8ed5577dd33c464b57995fe2fe5b23c90be7bb24",
+      "ffn_sha256": "9684d5c39b9d80c9845becba445a58daa507d78e78de7d5e5486f450986631ab",
+      "post_constructor_rng_sha256": "80abe763c95cacbc48181bf1a3a268ec15b12eefee40af4927733c8dd87a5273"
+    }
+  },
+  "status": "PASS",
+  "image_size": 128,
+  "hidden_dim": 1200,
+  "formal_training": false,
+  "source_commit": "1f1b693c67ebac01f59517cc75a0c2d3ea85809c"
+}
