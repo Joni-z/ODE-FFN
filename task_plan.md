@@ -15,7 +15,6 @@
   - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
 - [x] Draft the independent-study write-up: [Report4 draft](reports/report4/README.md), 1 Dec. Three main pages (sharing question, equal compute, CelebA gap) and the next hypothesis: W3's response-removed twin, an ungated SiLU MLP at width 3071.
 - [ ] User review and finalization of Report4 by 6 December. The twin run needs the user's approval.
-  - Working outline in `reports/report4/outline.md` (30 Nov): pages 1–3 drafted from finished evidence; W1–W3 slots and the next hypothesis wait for epoch 160.
 
 ## Autoresearch efficient solvers, 22 November
 
