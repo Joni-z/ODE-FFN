@@ -26,6 +26,7 @@ CTRL = 'docs/report4/midpoint-refresh/'
 W = 'docs/celeba128-width-20261130/'
 R = 'docs/celeba128-ablation-20261130/'
 H = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
+EARLY_FID = 'docs/celeba128-wide-20261114/FID-curve.csv'
 MID = 'docs/report4/celeba128-midpoint/paired-results.json'
 OLD = 'docs/research-assessments/2026-11-16-ode-mechanism/coordinate-control/comparison.json'
 R3 = 'reports/report3/data/evidence.json'
@@ -622,15 +623,43 @@ def check_pdf(path):
                 font_count=len(fonts),checks=checks), pages
 
 
-def clean_build():
+def claim_source_paths(node):
+    if isinstance(node, dict):
+        if 'source_file' in node:
+            yield node['source_file']
+        for value in node.values():
+            yield from claim_source_paths(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from claim_source_paths(value)
+
+
+def missing_build_inputs(missing):
+    if not missing:
+        return []
+    # Report code, data and artifacts are required. A Markdown note participates
+    # when it is cited by the evidence, just like a source elsewhere in the tree.
+    report = HERE.relative_to(ROOT)
+    required = {p for p in missing if Path(p).is_relative_to(report) and Path(p).suffix != '.md'}
+    required.add(EARLY_FID)  # Two historical scores read directly when writing the verification record.
+    evidence = report/'data/evidence.json'
+    claims = report/'data/claims.json'
+    if evidence.as_posix() not in missing:
+        required.update(item['path'] for item in data(evidence)['sources'].values())
+    if claims.as_posix() not in missing:
+        required.update(claim_source_paths(data(claims)['claims']))
+    return sorted(missing.intersection(required))
+
+
+def clean_build(tracked, missing):
     from PIL import Image
     with tempfile.TemporaryDirectory(prefix='report4-verify-') as tmp:
         temp = Path(tmp)
         tree = temp/'checkout'
         # Copy tracked working files, including a potential in-scope build fix. Exclude all untracked
         # files, auxiliary build products and .git internals.
-        for name in run('git','ls-files','-z').split('\0'):
-            if not name:
+        for name in tracked:
+            if name in missing:
                 continue
             src, dest = ROOT/name, tree/name
             dest.parent.mkdir(parents=True,exist_ok=True)
@@ -735,6 +764,21 @@ def write_json(path, doc):
 
 
 def main():
+    tracked = run('git','ls-files','-z').split('\0')[:-1]
+    # Snapshot deletions before the verifier reads evidence or regenerates claims.json.
+    # lexists keeps symlinks in the copy even if their targets are absent.
+    missing = {name for name in tracked if not os.path.lexists(ROOT/name)}
+    skipped = sorted(missing)
+    required = missing_build_inputs(missing)
+    print('missing_tracked', json.dumps(skipped, ensure_ascii=False))
+    if required:
+        error = 'Missing required report input(s): ' + ', '.join(required)
+        write_json(HERE/'verification.json', dict(date=datetime.now().astimezone().isoformat(timespec='seconds'),
+                   commit_checked=run('git','rev-parse','HEAD').strip(),status='FAIL',
+                   checks={'temporary_build':dict(passed=False,missing_tracked=skipped,error=error)}))
+        print('temporary_build FAIL', error)
+        print('RESULT FAIL')
+        return 1
     claims, gaps = check_claims()
     failures = []
     exceptions = []
@@ -761,15 +805,15 @@ def main():
     claims_ok = not gaps and not any(c['category'] not in ('estimate','readme_only') and not c['matches'] for c in claims)
     checks = dict(main_text=dict(passed=claims_ok,coverage_errors=gaps))
     for name, function in [('table_cells',check_tables),('evidence_manifest',evidence_checks),
-                           ('operator_snapshots',operator_snapshots),('temporary_build',clean_build)]:
+                           ('operator_snapshots',operator_snapshots),('temporary_build',lambda: clean_build(tracked,missing))]:
         try:
             checks[name] = function()
         except (ValueError,KeyError,IndexError,OSError,subprocess.CalledProcessError) as err:
             checks[name]=dict(passed=False,error=str(err))
+    checks['temporary_build']['missing_tracked'] = skipped
     # A dash in the width-study table means no entry in its matched reference. The original
     # training receipts for dense K1 nonetheless have scores at these epochs.
-    earlier = 'docs/celeba128-wide-20261114/FID-curve.csv'
-    omissions = [field(earlier,None,'FID50k',epoch=e,order=1) for e in (60,80)]
+    omissions = [field(EARLY_FID,None,'FID50k',epoch=e,order=1) for e in (60,80)]
     passed=all(c['passed'] for c in checks.values())
     verification=dict(date=datetime.now().astimezone().isoformat(timespec='seconds'),
                       commit_checked=run('git','rev-parse','HEAD').strip(),
