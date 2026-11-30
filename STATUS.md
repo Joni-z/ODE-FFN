@@ -5,14 +5,15 @@
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
 - Codex is implementing it in [handoff 20261130-sharing-equivariance](handoffs/20261130-sharing-equivariance/).
 - Round 1 stopped correctly: the historical target banks would have symmetrized the broken laws. Amendment 1 fixes the target replicas.
-- No training has started yet.
+- All 20 training runs have finished. Evaluation is in progress on Mac mini, with no failures so far.
 
-**CelebA128 R1 and R4 are queued on Torch.**
+**CelebA128 R1 and R4 are complete.** All 32 jobs completed (source `9bb73f5`).
 - R1 is the K1 shell with the ISRU response removed. R4 is SwiGLU at inner width 1200.
-- Each trains from scratch to epoch 160, with FID50k every 20 epochs.
-- Source `9bb73f5` runs from a frozen checkout. Jobs 25095160–25095278 (32 in total), monitored on the login node.
-- E0 reproduced the historical epoch-160 FIDs: native 24.303 and K1 27.784.
-- [Plan](refine-logs/EXPERIMENT_PLAN.md) · [launch guide](docs/celeba128-ablation-20261130/README.md) · [review](handoffs/20261130-celeba-ablation-m0/REVIEW.md)
+- Epoch-160 FID50k: R1 27.038, R4 28.001. For comparison, native SwiGLU is 24.304 and K1 is 27.789.
+- Under the plan's rule (margin 1.0 FID at 120/140/160):
+  - **Q1, R1 − K1, is negligible:** −0.696, −0.600 and −0.751. The ISRU response adds nothing measurable inside the width-1200 shell.
+  - **Q2 is a difference:** narrowing SwiGLU to 1200 costs A = 3.698 at epoch 160, against the full K1 gap D = 3.485 (A/D = 1.061).
+- [Results and limitations](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160) · [plan](refine-logs/EXPERIMENT_PLAN.md) · [review](handoffs/20261130-celeba-ablation-m0/REVIEW.md)
 
 ## Autoresearch on Mac mini, 22 November
 

@@ -1,5 +1,6 @@
-"""Collect completed M0 receipts from Torch into the review worktree."""
+"""Collect the M0 receipts and the 160-epoch results from Torch."""
 import argparse
+import csv
 import json
 import math
 import statistics
@@ -110,8 +111,89 @@ def e0():
         raise ValueError('PI stop: E0 outside tolerance')
 
 
+MARGIN = 1.0  # FID, fixed in refine-logs/EXPERIMENT_PLAN.md before any result
+JUDGED = (120, 140, 160)
+
+
+def verdict(delta):
+    """The plan's rule: judged on the 120, 140 and 160 milestones together."""
+    if all(abs(delta[e]) < MARGIN for e in JUDGED):
+        return 'negligible'
+    if abs(delta[160]) >= MARGIN and all((delta[e] > 0) == (delta[160] > 0) for e in (120, 140)):
+        return 'difference'
+    return 'inconclusive'
+
+
+def results():
+    """Collect the 160-epoch receipts and apply the plan's decision rule."""
+    commit = '9bb73f5158a5070182e33eedd8f42e279aad94d9'
+    ledger = receipt('training/launch.json')
+    if ledger['source_commit'] != commit or len(ledger['jobs']) != 32:
+        raise ValueError('Unexpected launch ledger')
+    ids = [j['job_id'] for j in ledger['jobs']]
+    rows = remote('sacct', '-X', '-nP', '-j', ','.join(ids),
+                  '-o', 'JobID,State,ExitCode,ElapsedRaw,NodeList').split()
+    sacct = {r[0]: dict(state=r[1], exit=r[2], elapsed_seconds=int(r[3]), node=r[4])
+             for r in (x.split('|') for x in rows)}
+    if sorted(sacct) != sorted(ids) or any((s['state'], s['exit']) != ('COMPLETED', '0:0') for s in sacct.values()):
+        raise ValueError('Not every job completed')
+    hashes = eval_hashes(CODE)
+    arms = {}
+    for arm in COUNTS:
+        if arm == 'swiglu':
+            continue
+        jobs = [dict(j, **sacct[j['job_id']]) for j in ledger['jobs'] if j['arm'] == arm]
+        for j in jobs:
+            j.pop('command')
+        fid = {}
+        for j in (j for j in jobs if j['phase'] == 'fid'):
+            row = json.loads(remote('cat', Path(j['output']) / 'fid.json'))
+            if (row['arm'] != arm or row['epoch'] != j['target'] or row['job_id'] != j['job_id']
+                    or row['seed'] != 0 or row['ema'] != .9999 or row['num_images'] != 50000
+                    or row['batch'] != 256 or row['sampler'] != 'single-branch Heun50'
+                    or row['source_sha256'] != hashes):
+                raise ValueError(f'FID receipt mismatch: {arm} {j["target"]}')
+            row.pop('source_sha256')
+            fid[row['epoch']] = row
+        run = Path(jobs[0]['output'])
+        epochs = [json.loads(x) for x in remote('cat', run / 'epochs.jsonl').splitlines()]
+        progress = json.loads(remote('cat', run / 'progress.json'))
+        if ([e['epoch'] for e in epochs] != list(range(1, 161)) or progress['status'] != 'complete'
+                or progress['completed_epochs'] != 160 or sorted(fid) != list(range(20, 161, 20))):
+            raise ValueError(f'Incomplete run: {arm}')
+        arms[arm] = dict(run=str(run), params=COUNTS[arm], fid=fid, jobs=jobs,
+                         final_epoch=epochs[-1], progress=progress)
+    with open(CODE/'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv') as f:
+        ref = {int(r['epoch']): r for r in csv.DictReader(f)}
+    base = {e: float(ref[e]['baseline']) for e in ref}
+    k1 = {e: float(ref[e]['K1']) for e in ref}
+    r1 = {e: arms['linear_shell']['fid'][e]['fid'] for e in ref}
+    r4 = {e: arms['swiglu_narrow']['fid'][e]['fid'] for e in ref}
+    q1 = {e: r1[e] - k1[e] for e in ref}
+    a = {e: r4[e] - base[e] for e in ref}
+    d = {e: k1[e] - base[e] for e in ref}
+    decision = dict(
+        margin=MARGIN, judged_epochs=list(JUDGED), screen_epoch=100,
+        Q1=dict(contrast='R1 - K1', delta=q1, verdict=verdict(q1)),
+        Q2=dict(contrast='A = R4 - baseline', A=a, D_K1_minus_baseline=d,
+                A_over_D={e: a[e] / d[e] for e in ref}, verdict=verdict(a),
+                half_gap_at_160=a[160] >= d[160] / 2))
+    atomic_json(DOC/'results.json', dict(
+        source_commit=commit, plan='refine-logs/EXPERIMENT_PLAN.md',
+        references=dict(file='docs/celeba128-wide-20261114/continuation-160/matched-FID.csv',
+                        baseline=base, K1=k1),
+        arms=arms, decision=decision))
+    with open(DOC/'results.csv', 'w', newline='') as f:
+        out = csv.writer(f)
+        out.writerow(['epoch', 'baseline', 'K1', 'R1', 'R4'])
+        for e in range(20, 161, 20):
+            out.writerow([e, base.get(e, ''), k1.get(e, ''),
+                          arms['linear_shell']['fid'][e]['fid'], arms['swiglu_narrow']['fid'][e]['fid']])
+    print({q: decision[q]['verdict'] for q in ('Q1', 'Q2')}, 'A >= D/2 at 160:', decision['Q2']['half_gap_at_160'])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('preflight','e0'))
+    parser.add_argument('phase',choices=('preflight','e0','results'))
     args = parser.parse_args()
-    (preflight if args.phase=='preflight' else e0)()
+    dict(preflight=preflight, e0=e0, results=results)[args.phase]()

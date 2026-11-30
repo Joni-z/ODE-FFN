@@ -45,6 +45,8 @@ continue to resolve.
 | Continuation of the same K1/K8 checkpoints to 160 epochs | [Live continuation results](celeba128-wide-20261114/continuation-160/results.md) |
 | Native SwiGLU continuation through the same 160 epochs | [Baseline continuation](celeba128-wide-20261114/continuation-160/baseline/README.md) |
 | Baseline/K1/K8 at the same epochs | [Matched FID table and curves](celeba128-wide-20261114/continuation-160/matched-results.md) |
+| Does the K1 gap come from the ISRU response or from the width-1200 shell? R1 (linear shell) and R4 (SwiGLU at width 1200), 160 epochs | [Results, decision and limitations](celeba128-ablation-20261130/README.md#results-at-epoch-160), [full-precision receipts](celeba128-ablation-20261130/results.json) |
+| Does sharing bias the ODE FFN toward C8-equivariant fields? (professor's question, in progress) | [Registered protocol](report4/sharing-equivariance/protocol.md), [handoff](../handoffs/20261130-sharing-equivariance/) |
 | Next architecture: frozen versus evolving ISRU response | [Execution plan](research-assessments/2026-11-14-next-architecture/execution-plan.md), [derivation](research-assessments/2026-11-14-next-architecture/recommendation.md) |
 | Latest professor comments: spectra, Ring8 symmetry, activation control | [Evidence and revised priority](research-assessments/2026-11-15-professor-comments.md) |
 | Completed 100-epoch results | [Training and P figures](celeba128-20261112/results.md) |

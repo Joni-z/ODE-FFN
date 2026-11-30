@@ -5,7 +5,8 @@
 - [x] Register the protocol for the professor's three questions, and the one-week CelebA plan (R1, R4 only).
 - [x] M0: implement R1/R4, checks, E0 and staged launcher (Codex); review, merge and launch on Torch.
 - [ ] Sharing study: law-aware targets, 20 Mac mini runs with checkpoints every 1k, field and SW2 evaluations (Codex).
-- [ ] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1.
+- [x] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1. Q1 is negligible and Q2 a difference, with A/D = 1.061 ([results](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)).
+- [ ] R1: extract P from the eight milestone checkpoints.
 - [ ] Apply the protocol's Q1–Q3 rules and write up both for the independent study by 6 December.
 
 ## Autoresearch efficient solvers, 22 November

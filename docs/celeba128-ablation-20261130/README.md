@@ -7,6 +7,48 @@ R1 isolates the ISRU response. It uses the wide K1 shell and initial weights, wi
 | R1 | `--ffn linear_shell --ode_hidden_dim 1200` | 130,402,560 | `20261201-linear-w1200-s0/` |
 | R4 | `--ffn swiglu_narrow --ode_hidden_dim 1200` | 106,939,776 | `20261201-swiglu-w1200-s0/` |
 
+## Results at epoch 160
+
+Both arms finished all eight training stages and all eight FID50k evaluations. All 32 Slurm jobs completed with exit code 0. The collector checks each receipt before using it:
+- the evaluation source hashes match commit `9bb73f5`;
+- the job IDs match the launch ledger;
+- every run used seed 0, EMA 0.9999, 50,000 images, batch 256 and single-branch Heun50;
+- every run logged epochs 1–160 exactly once.
+
+The native and K1 columns are the earlier [matched 160-epoch runs](../celeba128-wide-20261114/continuation-160/matched-results.md). [Full-precision scores, checkpoint hashes, job records and decision](results.json) · [table for epochs 20–160](results.csv)
+
+| Epoch | Native SwiGLU | K1 | R1 | R4 | R1 − K1 | A = R4 − native | D = K1 − native | A/D |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 (screen only) | 35.918 | 37.925 | 37.119 | 39.840 | −0.805 | 3.922 | 2.007 | 1.954 |
+| 120 | 29.476 | 32.502 | 31.806 | 32.911 | −0.696 | 3.435 | 3.026 | 1.135 |
+| 140 | 25.986 | 29.629 | 29.029 | 29.869 | −0.600 | 3.883 | 3.643 | 1.066 |
+| 160 | 24.304 | 27.789 | 27.038 | 28.001 | −0.751 | 3.698 | 3.485 | 1.061 |
+
+The [plan's decision rule](../../refine-logs/EXPERIMENT_PLAN.md#decision-rule-fixed-before-any-new-result) uses a margin of 1.0 FID and judges each contrast on epochs 120, 140 and 160 together.
+
+- **Q1 is negligible.** |R1 − K1| < 1.0 at all three milestones. Inside the width-1200 shell, replacing the ISRU response with the linear map (I + P)y does not move FID by the margin. R1 is lower than K1 at every milestone, so removing the response does not hurt. In the plan's reading, the ODE response contributes nothing measurable inside this shell, and the gap to native SwiGLU belongs to the shell.
+- **Q2 is a difference, and A ≥ D/2 at epoch 160.** Narrowing native SwiGLU to inner width 1200 raises FID by A = 3.698 at epoch 160. A is positive at 120 and 140 as well. The whole K1 gap is D = 3.485, so A/D = 1.061: narrowing SwiGLU alone reproduces the full gap, not just half of it.
+- **Descriptive only (not pre-registered):** at epoch 160, R1 is 0.964 below R4.
+
+Limitations:
+- One training seed. Epochs are matched; neither run is converged.
+- **Mixed GPU types.**
+  - Slurm placed stages on whichever eligible card was free: A100, H100, H200 or L40S. The GPU used for each FID is in its receipt.
+  - In E0 the same evaluator on another card moved FID by at most 0.005, far below the margin.
+  - Training on different cards is not bitwise reproducible, as with any rerun.
+- **R1's P is saved only at the eight milestone checkpoints** ([review note](../../handoffs/20261130-celeba-ablation-m0/REVIEW.md#notes)). Its P trajectory has not been extracted yet.
+
+GPU time:
+- R1 used 5.085 GPU-h: 3.121 for training and 1.964 for FID.
+- R4 used 4.290 GPU-h: 2.899 and 1.391.
+- Both are below the projection.
+
+Reproduce the collection on Mac mini with SSH access to Torch:
+
+```bash
+python -B scripts/collect_celeba_ablation.py results
+```
+
 ## Evidence before launch
 
 The CPU replay uses the baseline continuation’s recorded source, `17b61a56af1174120e06cd01e25266625c277ce4`. The initial tensors, fixed-batch loss, and gradients for all 182 trainable parameter tensors match. R1 matches the entire K1 initial state, and R4 reproduces the native Xavier/zero-bias initialization rule at the narrower width. [CPU checks](cpu.json)
