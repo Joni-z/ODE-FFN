@@ -111,3 +111,21 @@ Registered before any FID after epoch 100 existed ([plan, Addendum 3](../../refi
 - The five jobs cancelled at the screen were resubmitted on 1 December at about 05:39 Shanghai time from the frozen checkout at `65dab59`, with the commands recorded in the ledger and the account `tandon_advanced`: FID 120 → 25246452, training 140 → 25246453, FID 140 → 25246454, training 160 → 25246456, FID 160 → 25246458.
 - The epoch-120 training stage (25217269) had completed, so FID 120 and training 140 have no dependency.
 - The ledger now lists the new IDs. The cancelled IDs stay in its `superseded` list with their reason, and the ledger before the change is kept as `training/launch.before-addendum3.json`. The collector's `status` and `results` phases read the updated ledger unchanged.
+
+## Results at epoch 160 (Addendum 3)
+
+All 16 ledger jobs completed with exit 0 (6.065 GPU-h in total). [Results](results.json) · [table](results.csv)
+
+| Epoch | Twin T | W3 | Native SwiGLU | T − W3 | T − native |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 35.783 | 36.538 | 35.918 | −0.755 | −0.134 |
+| 120 | 30.301 | 30.430 | 29.476 | −0.129 | +0.825 |
+| 140 | 27.583 | 27.193 | 25.986 | +0.390 | +1.597 |
+| 160 | 25.502 | 25.323 | 24.304 | +0.179 | +1.199 |
+
+Under the plan's rule (margin 1.0 FID on epochs 120, 140 and 160):
+
+- **G = T − native is a difference** (+1.199 at 160, positive at 120 and 140). By the reading registered in Addendum 3, the remaining gap belongs to SwiGLU's gate: an ungated MLP of matched parameters trails SwiGLU.
+- **J = T − W3 is negligible** (below 1.0 at all three epochs). Removing W3's ISRU response changes nothing measurable through epoch 160, as R1 showed at width 1200.
+
+Together with R1, R4 and W1–W3: at matched parameters, the ODE block's deficit on CelebA comes from its narrower width and the missing gate, and its ISRU response contributes nothing measurable at width 1200 or 3071.

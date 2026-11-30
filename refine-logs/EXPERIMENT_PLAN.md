@@ -257,6 +257,8 @@ Registered before any FID after epoch 100 exists. Report4's next-step section pr
   - G inconclusive: reported as such.
 - **Budget and stopping.** About 3.5 GPU-h (two training stages and three FIDs, L40S projection). Stop at epoch 160 or at an execution failure.
 
+**Outcome, 1 December:** G = T − native is a difference (+0.825, +1.597, +1.199), so the gap belongs to the gate. J = T − W3 is negligible (−0.129, +0.390, +0.179). [Result](../docs/celeba128-twin-20261201/README.md#results-at-epoch-160-addendum-3)
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
