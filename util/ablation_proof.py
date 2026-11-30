@@ -8,11 +8,14 @@ from pathlib import Path
 def source_hashes(root, study='ablation'):
     patterns = ('*.py', 'util/*.py', 'tests/check_celeba_ablation.py',
                 'scripts/celeba_ablation_stage.py', 'scripts/activate_torch.sh', 'slurm/celeba_ablation.slurm')
-    if study == 'width':
+    if study in ('width', 'twin'):
         patterns += ('tests/check_celeba_width.py', 'scripts/submit_celeba_ablation.py',
-                     'scripts/collect_celeba_ablation.py', 'scripts/monitor_slurm.py', 'slurm/celeba_width.slurm')
+                     'scripts/collect_celeba_ablation.py', 'scripts/monitor_slurm.py', f'slurm/celeba_{study}.slurm')
+        if study == 'twin':
+            patterns += ('tests/check_celeba_twin.py', 'tests/check_celeba_twin_results.py',
+                         'tests/check_celeba_width_results.py')
         if any(not Path(root, name).is_file() for name in patterns if '*' not in name):
-            raise FileNotFoundError('Incomplete width-study source')
+            raise FileNotFoundError(f'Incomplete {study}-study source')
     return {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
             for pattern in patterns for p in sorted(Path(root).glob(pattern))}
 
@@ -31,7 +34,8 @@ def launch_eval_hashes(root, commit, study):
         raise ValueError(f'Launch commit {commit} is unavailable in the local repository')
     # The launch gate checked this inventory against source_hashes at that commit.
     # eval_hashes excludes tests for both generations of the evaluator.
-    proof = json.loads(blob(f'docs/celeba128-{study}-20261130/cpu.json'))
+    from util.celeba_ablation import STUDIES
+    proof = json.loads(blob(str(STUDIES[study].docs(Path('.')) / 'cpu.json')))
     files = {k: v for k, v in proof['source_sha256'].items() if not k.startswith('tests/')}
     actual = {name: sha256(blob(name)).hexdigest() for name in files}
     if not files or actual != files:

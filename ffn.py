@@ -49,9 +49,9 @@ class ISRU_DLayer(nn.Module):
 class LinearLayer(nn.Module):
     """First-order shell with the diagonal response fixed at one."""
 
-    def __init__(self, dim):
+    def __init__(self, dim, *, operator=None):
         super().__init__()
-        self.proj = nn.Linear(dim, dim, bias=False)
+        self.proj = nn.Linear(dim, dim, bias=False) if operator is None else operator
 
     def forward(self, y):
         return y + self.proj(y)
@@ -105,7 +105,7 @@ class ISRU_D(TwoFlowFFN):
         super().__init__(dim, hidden_dim, lambda width: ISRU_DLayer(width, orders))
 
 
-WIDTHS = {'shared_flow': 1536, 'lowrank_flow': 2048, 'diag_flow': 3071}
+WIDTHS = {'shared_flow': 1536, 'lowrank_flow': 2048, 'diag_flow': 3071, 'diag_linear': 3071}
 
 
 class SharedFlowFFN(TwoFlowFFN):
@@ -168,6 +168,8 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lowrank_layer)
             elif name == 'diag_flow':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: ISRU_DLayer(w, 1, operator=DiagonalOperator(w)))
+            elif name == 'diag_linear':
+                block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: LinearLayer(w, operator=DiagonalOperator(w)))
             elif name == 'linear_shell':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, LinearLayer)
             elif name == 'midpoint':

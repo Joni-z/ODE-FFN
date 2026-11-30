@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine_jit import evaluate
 from main_jit import check_resume_ffn, main as train
 from util.ablation_proof import eval_hashes
-from util.celeba_ablation import ABLATION, HISTORICAL, RUNS, STUDIES, WIDTH, recipe
+from ffn import WIDTHS
+from util.celeba_ablation import ABLATION, HISTORICAL, RUNS, STUDIES, recipe
 from util.midpoint_eval import atomic_json, ema_model, file_hash
 
 
@@ -53,7 +54,7 @@ def train_stage(cfg, run, epoch):
         raise FileExistsError(milestone)
     run.mkdir(parents=True, exist_ok=True)
     if last.exists():
-        if cfg.ffn in WIDTH.arms and not (run / 'operators-0000.pt').is_file():
+        if cfg.ffn in WIDTHS and not (run / 'operators-0000.pt').is_file():
             raise FileNotFoundError(run / 'operators-0000.pt')
         state = torch.load(last, weights_only=False, mmap=True, map_location='cpu')
         completed = state['epoch'] + 1

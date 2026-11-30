@@ -1,0 +1,231 @@
+{
+  "status": "PASS",
+  "cpu": {
+    "status": "PASS",
+    "reference_commit": "9d5c7fe95880a6334301e4fcb338e3a5a1e495f9",
+    "legacy": {
+      "swiglu-k8": {
+        "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "7327182f25fa5855c580ccb0cdde90abbcf770190eac04103dc9ccdc9cb11c77",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.341996908187866,
+          "gradients_sha256": "0d164b15cc573de2d48572085ab5bec4e03362010724e4fa0719405841d1927c",
+          "count": 182
+        }
+      },
+      "isru_d-k1": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "e611c8d4d2d279a9f0efd5788733831b4494eae37bc066ee79dd29d6d0f0fe3b",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.340857744216919,
+          "gradients_sha256": "0dbdd51a5a48d1fce3587131adbcb1a2646b0546bcfa9fb70a093920b178a27c",
+          "count": 182
+        }
+      },
+      "isru_d-k8": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "08a4c56ff83d3ad3bcbb514d975b3f7ce2c135dc3fb601f7c9087c8de9412e3f",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.341442823410034,
+          "gradients_sha256": "6415acd3be2568286f7f1eb5a9a622fc75d2dce0d976e43f47139f910968e71f",
+          "count": 182
+        }
+      },
+      "midpoint-k8": {
+        "state_sha256": "a3cc6527e7988a38001551f8d3260bb5de6b0b0f60cdb3584bea02f48041f749",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "ac9c939e7419835ae5175510cd87d142d1b7b6288a371dae9c198256af7c9470",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.356497049331665,
+          "gradients_sha256": "6685283f9443f8c6bfa4ac544c59dd8958e99f4b558c3db8f4763d0ae55a0ec3",
+          "count": 158
+        }
+      },
+      "linear_shell-k8": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "049cec0f421f4258a6835be0e021ab32de4924a0ffa8dc5a4562310ec6fec0cb",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3378002643585205,
+          "gradients_sha256": "04becdd25508f5613b118778a346bce1d69b194e75f6af31a0e7ef380cdaf5da",
+          "count": 182
+        }
+      },
+      "swiglu_narrow-k8": {
+        "state_sha256": "df103e51fdc8273703ebe3699eb5d37f19b604a693b890dac54d599dfa3a7d8d",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "ec334d786914d439e2e845ed7221b56d3cd120cd4c8c1acafea26dc1d0492383",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3408920764923096,
+          "gradients_sha256": "9e2937b4f69b6cf695193187ffe29be492b4508fa178a5e2901150486095d7d2",
+          "count": 182
+        }
+      },
+      "shared_flow-k1": {
+        "state_sha256": "674a324016fa9246e2c8f489d0795e84df6c99c45c673244029f0900d809379d",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "516b2e1d83a0a404f63f869deb4dce17e1a4cd2f104269fb2c3be2cd6217b78c",
+          "count": 170
+        },
+        "active": {
+          "loss": 3.3450753688812256,
+          "gradients_sha256": "40872ef23306b1261d4d35c8425cca4d7fbafc3889cc21141f7de506787145a6",
+          "count": 170
+        }
+      },
+      "lowrank_flow-k1": {
+        "state_sha256": "ff1d9a3b3a3da8c18697a4944b5c9d48973a9d18c57efa40da337bf7828d1684",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "147b02e938607d822f9c24c9e12bfbfcbf4b8960e983e013ed7ae3879d8aa70a",
+          "count": 206
+        },
+        "active": {
+          "loss": 3.3462562561035156,
+          "gradients_sha256": "aacc95950339c827a3cf986ee5eb51fcba230fd68c35ae7cbfb64e1c394ab215",
+          "count": 206
+        }
+      },
+      "diag_flow-k1": {
+        "state_sha256": "352d095366a86dfe28703d5053897f91e13d105456f45de358b8fc9298f556bb",
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "e8fdc339b7d4573eb8a819d18e97b2d3812555c52a5506133db3f6d40377e9cd",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.343730926513672,
+          "gradients_sha256": "a83d4694347d552811fe41f88c69123cab137779ebfeb3a0caac4119aaa3789c",
+          "count": 182
+        }
+      }
+    },
+    "arms": {
+      "diag_linear": {
+        "params": 130402536,
+        "params_per_block": 4723198,
+        "state_sha256": "352d095366a86dfe28703d5053897f91e13d105456f45de358b8fc9298f556bb",
+        "rng_sha256": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400",
+        "backbone_sha256": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+        "identical_w3_tensors": 183,
+        "snapshot_tensors": 24,
+        "w3_identity_max_abs_f64": 0.0,
+        "folded_mlp_max_abs_f64": 4.218847493575595e-15
+      }
+    },
+    "source_sha256": {
+      "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+      "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+      "ffn.py": "a82f8726d9b79b8313d63da40e65f8af33d20bcd7223775eb952e628b22d79e7",
+      "main_jit.py": "73081d871d2fbfde2964fdf9bfa6f174eebad4f8b3649b26c71ad1e931f06810",
+      "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+      "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+      "util/ablation_proof.py": "9334466cf9752d6e4b8d5c49c5bb6f2c9c8dc1428b9efa92f0a07161d2634fd3",
+      "util/celeba_ablation.py": "b8816c8fe5f5612847e0a78c26f460bfeed13c91a6c82df9cfd989d0ec675ea5",
+      "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+      "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+      "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+      "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+      "util/misc.py": "bdbad04c5fca5eb4b227361e5d6a061ca546d09e98cc4b553029086f932c02f7",
+      "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+      "tests/check_celeba_ablation.py": "6ff3f69a8fa763a5767241e8e8ee4df362c65e8b18c9b85b96f5077440b60e34",
+      "scripts/celeba_ablation_stage.py": "d6aacb29e3349940ea3b46836765078c5995a92f88666edb88c0429f3a18e3c4",
+      "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+      "slurm/celeba_ablation.slurm": "0b02ab356730c40afa46d76e7bdb8cc476f1cef5a4b4ea8fd41d20db4b15ac84",
+      "tests/check_celeba_width.py": "a4b672a2a843423c24684bb65317fc6026757b3dbc0d55bdb79f3a77730b8127",
+      "scripts/submit_celeba_ablation.py": "ee956c0aa31db51b2717085dc3a8a8a188fd03273247d9750807214a25236ed4",
+      "scripts/collect_celeba_ablation.py": "abc586ead5d31110bc4e1d84fcbc89026a277c6eff1eacdd72abb86847666fd5",
+      "scripts/monitor_slurm.py": "a2592ef982658ef6b366a5dd7f559eaa07162ff95ff00c343a1cf98afe618761",
+      "slurm/celeba_twin.slurm": "872e971c2318c217e64fc2d430064aff1d50b9c0503e3b9c1ccfe84cadd46158",
+      "tests/check_celeba_twin.py": "639beda4233f05cc285536dcb65456a5dd1c5d37c7779b4b034d8f4afb3c7db4",
+      "tests/check_celeba_twin_results.py": "b8d20674803579ea3bc0e368ed12a24f8591c047c280129ee38ab51c6cbb71f2",
+      "tests/check_celeba_width_results.py": "96fe1b8775a84240c6c2c41fa5dfa16c896f62954480c739cef5bdb252ee4471"
+    }
+  },
+  "cuda": {
+    "diag_linear": {
+      "status": "PASS",
+      "arm": "diag_linear",
+      "job_id": "25214373",
+      "gpu": "NVIDIA L40S",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 130402536,
+      "step_seconds": [
+        234.6147135309875,
+        0.19085908494889736,
+        0.17280360404402018,
+        0.17303276900202036,
+        0.17263089306652546,
+        0.17275512404739857,
+        0.1727200939785689,
+        0.17268390790559351
+      ],
+      "steady_step_seconds": 0.1727200939785689,
+      "peak_training_bytes": 13975551488,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          5.702491600066423,
+          5.715098646003753,
+          5.723725513089448
+        ],
+        "median_batch_seconds": 5.715098646003753,
+        "images_per_second": 44.79362752189875
+      },
+      "peak_bytes": 13975551488,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "a82f8726d9b79b8313d63da40e65f8af33d20bcd7223775eb952e628b22d79e7",
+        "main_jit.py": "73081d871d2fbfde2964fdf9bfa6f174eebad4f8b3649b26c71ad1e931f06810",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "9334466cf9752d6e4b8d5c49c5bb6f2c9c8dc1428b9efa92f0a07161d2634fd3",
+        "util/celeba_ablation.py": "b8816c8fe5f5612847e0a78c26f460bfeed13c91a6c82df9cfd989d0ec675ea5",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "bdbad04c5fca5eb4b227361e5d6a061ca546d09e98cc4b553029086f932c02f7",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "6ff3f69a8fa763a5767241e8e8ee4df362c65e8b18c9b85b96f5077440b60e34",
+        "scripts/celeba_ablation_stage.py": "d6aacb29e3349940ea3b46836765078c5995a92f88666edb88c0429f3a18e3c4",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "0b02ab356730c40afa46d76e7bdb8cc476f1cef5a4b4ea8fd41d20db4b15ac84",
+        "tests/check_celeba_width.py": "a4b672a2a843423c24684bb65317fc6026757b3dbc0d55bdb79f3a77730b8127",
+        "scripts/submit_celeba_ablation.py": "ee956c0aa31db51b2717085dc3a8a8a188fd03273247d9750807214a25236ed4",
+        "scripts/collect_celeba_ablation.py": "abc586ead5d31110bc4e1d84fcbc89026a277c6eff1eacdd72abb86847666fd5",
+        "scripts/monitor_slurm.py": "a2592ef982658ef6b366a5dd7f559eaa07162ff95ff00c343a1cf98afe618761",
+        "slurm/celeba_twin.slurm": "872e971c2318c217e64fc2d430064aff1d50b9c0503e3b9c1ccfe84cadd46158",
+        "tests/check_celeba_twin.py": "639beda4233f05cc285536dcb65456a5dd1c5d37c7779b4b034d8f4afb3c7db4",
+        "tests/check_celeba_twin_results.py": "b8d20674803579ea3bc0e368ed12a24f8591c047c280129ee38ab51c6cbb71f2",
+        "tests/check_celeba_width_results.py": "96fe1b8775a84240c6c2c41fa5dfa16c896f62954480c739cef5bdb252ee4471"
+      },
+      "wall_seconds": 432
+    }
+  }
+}

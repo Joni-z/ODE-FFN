@@ -223,7 +223,7 @@ def save_width_operators(args, model):
     """Save the independent P tensors from the actual initial training model."""
     import tempfile
     tensors = {n: p.detach().cpu() for n, p in model.named_parameters() if '.mlp.ode' in n}
-    per_block = {'shared_flow': 1, 'lowrank_flow': 4, 'diag_flow': 2}[args.ffn]
+    per_block = {'shared_flow': 1, 'lowrank_flow': 4, 'diag_flow': 2, 'diag_linear': 2}[args.ffn]
     if len(model.net.blocks) != 12 or len(tensors) != 12 * per_block:
         raise ValueError('Unexpected initial operator inventory')
     target = Path(args.output_dir) / 'operators-0000.pt'

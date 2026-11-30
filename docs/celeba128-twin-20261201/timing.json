@@ -1,0 +1,55 @@
+{
+  "arms": {
+    "diag_linear": {
+      "gpu": "NVIDIA L40S",
+      "steady_step_seconds": 0.1727200939785689,
+      "peak_training_bytes": 13975551488,
+      "peak_bytes": 13975551488,
+      "heun50_batch_seconds": 5.715098646003753,
+      "setup_seconds": 413.64566340413876,
+      "fid_overhead_seconds": 901.5638330786023,
+      "train_stage_seconds": 3273.062382327742,
+      "fid_stage_seconds": 2021.723167695338,
+      "train_limit_minutes": 82,
+      "fid_limit_minutes": 51,
+      "projected_gpu_hours": 11.7661901111624
+    }
+  },
+  "updates_per_epoch": 635,
+  "data_epoch_seconds": 142.97083594618016,
+  "io_calibration": "docs/celeba128-20261112/local-io-probe-w4.json",
+  "fid_calibration": [
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 100,
+      "job_id": "24093449",
+      "wall_seconds": 4833,
+      "paired_batch_seconds": 17.974839193979278,
+      "overhead_per_fid_seconds": 654.9657589900307
+    },
+    {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "epoch": 120,
+      "job_id": "24093451",
+      "wall_seconds": 2820,
+      "paired_batch_seconds": 8.049515004851855,
+      "overhead_per_fid_seconds": 621.1475295245182
+    },
+    {
+      "gpu": "NVIDIA L40S",
+      "epoch": 140,
+      "job_id": "24093454",
+      "wall_seconds": 7319,
+      "paired_batch_seconds": 28.14220578491222,
+      "overhead_per_fid_seconds": 901.5638330786023
+    },
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 160,
+      "job_id": "24093456",
+      "wall_seconds": 4948,
+      "paired_batch_seconds": 17.936049260897562,
+      "overhead_per_fid_seconds": 716.2671724320389
+    }
+  ]
+}
