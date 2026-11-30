@@ -6,7 +6,7 @@
 \hypersetup{pdftitle={ODE-FFN: Progress Report 4},pdfauthor={Zhizhe Zhang}}
 \captionsetup{font=small,labelfont=bf,skip=5pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \setlength{\intextsep}{7pt}
 \renewcommand{\arraystretch}{1.14}
 \linespread{1.035}
@@ -162,33 +162,39 @@ same checkpoint scores about 0.05 apart on different GPU types, so either
 could become inconclusive, but neither could become negligible, and the
 readings above do not change.
 
-\section{Hypothesis for the next two weeks}
-W3 is the best ODE block, and its operator couples no hidden units: each map
-$y+p_i\odot q(y)$ only reshapes each unit's activation. Removing its ISRU
-response, as R1 did for K1, gives $(1+p_i)\odot y$, and both diagonal scalings
+W3's operator couples no hidden units, so its ISRU response can be removed
+as R1 removed K1's. Each flow becomes $(1+p_i)\odot y$, and both scalings
 fold into the projections:
 \begin{equation}
 \mathrm{FFN}_{\mathrm{twin}}(x)=W_{\mathrm{out}}\,\mathrm{diag}(1+p_2)\,
 \mathrm{SiLU}\!\big(\mathrm{diag}(1+p_1)\,W_{\mathrm{in}}x\big).
 \label{eq:twin}
 \end{equation}
-This is an ungated SiLU MLP of width 3071 with W3's exact parameter count
-(4,723,198 per block) and initialization; its diagonal scalings change only
-the parameterization seen by the optimizer. One run is
-therefore both W3's response-removed twin, the control R1 was for K1, and
-native SwiGLU with its gate removed at matched parameters.
+This is an ungated SiLU MLP of width 3071 with W3's parameter count and
+initial weights. We ran it as a screen fixed in advance: stop at epoch 100 if
+it lies within 1.0 FID of W3 at epochs 80 and 100. It did, at $+0.026$ and
+$-0.755$, and the remaining stages were cancelled. At width 3071, as at 1200,
+the ISRU response contributes nothing measurable, and the best ODE block on
+CelebA behaves as an ungated MLP of its width. At epoch 100 the twin is also
+level with SwiGLU (35.783 against 35.918). W3 was within the margin of SwiGLU
+at that epoch too ($+0.620$) and fell behind only later, so whether SwiGLU's
+gate explains the remaining gap is still open.
 
-\textbf{Hypothesis.} At matched parameters, the remaining gap between W3 and
-SwiGLU belongs to SwiGLU's multiplicative gate, and the ISRU response does not
-matter at width 3071 either. With the same rule, the prediction is that the
-twin minus W3 is negligible and the twin minus SwiGLU is a positive
-difference. If both hold, the best ODE block on CelebA is equivalent to an
-ungated MLP of its width, and the gate accounts for the last 1.0 FID. If the
-twin is worse than W3 by a difference, the scalar ODE response helps at width
-3071, the first image-scale evidence that the ODE itself contributes. If the
-twin is within the margin of SwiGLU, the gate is not the cause and W3's
-response costs FID. The run takes about 6.5 GPU-hours with the unchanged
-recipe and seed~0. It needs approval and has not been launched. We will also
+\section{Hypothesis for the next two weeks}
+\textbf{Hypothesis.} At matched parameters, the gap that remains between the
+best ODE block and SwiGLU at epoch 160 belongs to SwiGLU's multiplicative
+gate. The twin is the direct test: it has neither a gate nor an ODE response,
+and it has W3's width and parameter count. Its epoch-120 checkpoint is saved,
+so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged
+recipe and seed~0. With the same rule, the prediction is that the twin minus
+SwiGLU is a positive difference at epochs 120--160. If it is negligible
+instead, the gate is not the cause, an ungated MLP matches SwiGLU at matched
+parameters, and W3's remaining deficit is a cost of its ISRU response.
+
+At image scale the ODE response has now been removed at both widths without
+measurable loss. The remaining positive evidence for the ODE structure is the
+shared state flow's Ring8 lead at matched compute (Section~3), and Section~2
+shows that this lead is not explained by an equivariance bias. We will also
 extract the operators that W1--W3 saved at initialization and that all four
 runs saved at the eight milestones, to record how $P$ evolves during training.
 
@@ -229,8 +235,8 @@ models.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/celeba-fid.pdf}
-\caption{CelebA128 FID50k. Left: epochs 100--160 for native SwiGLU and the
-four ODE blocks. Right: epoch 160 against internal width. SwiGLU gains 3.698
+\caption{CelebA128 FID50k. Left: W3 and its twin through the epoch-100 screen. Center: epochs
+100--160 for native SwiGLU and the four ODE blocks. Right: epoch 160 against internal width. SwiGLU gains 3.698
 from width 1200 to 2048; the ODE shell with a separate operator per flow gains
 1.536 at 2048 and 2.465 at 3071. Sharing one operator (W1) breaks the order.}
 \label{fig:celeba}

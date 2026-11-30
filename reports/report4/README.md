@@ -6,12 +6,14 @@
 
 The main text covers four pieces of work since Report 3:
 
-1. **The professor's sharing question.** Does repeating one shared operator bias the FFN toward C8-equivariant fields? Under the registered rules the hypothesis is not supported at this budget: sharing is associated with a slightly lower symmetry error, but that does not explain its Ring8 advantage, and the advantage itself appears only at the last two sampled checkpoints.
+1. **The professor's sharing question.** Does repeating one shared operator bias the FFN toward C8-equivariant fields? Under the registered rules the hypothesis is not supported at this budget: sharing is associated with a slightly lower symmetry error, but that does not explain its Ring8 advantage, and the advantage varies across checkpoints.
 2. **Report 3's proposal, equal training compute.** The shared state flow keeps its Ring8 lead at matched training FLOPs and trails ordinary FFNs on Product16.
 3. **The CelebA gap (R1, R4).** Narrowing SwiGLU to the ODE block's width reproduces the whole gap, and removing the ISRU response changes nothing measurable.
 4. **Width-buying restrictions (W1–W3).** Spending the operator budget on width closes 44–71% of the gap, but no variant matches SwiGLU, and sharing one operator across the two maps (W1) is worse than K1.
 
-The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval.
+**Completed twin screen.** Removing W3's ISRU response gives an ungated SiLU MLP with the same width, parameter count and initial tensors. The twin minus W3 was +0.026 FID at epoch 80 and −0.755 at epoch 100, meeting the registered stopping rule. At epoch 100 the twin scored 35.783, close to native SwiGLU’s 35.918. [Screen receipts](../../docs/celeba128-twin-20261201/screen.json)
+
+The proposed next test uses the saved epoch-120 checkpoint to compare the twin with native SwiGLU at epochs 120, 140 and 160. Two remaining training stages and three FID evaluations project to about 3.5 GPU-hours on L40S. [Checkpoint observation](data/twin-checkpoint.json) · [Timing](../../docs/celeba128-twin-20261201/timing.json)
 
 ## Source and build
 
@@ -23,4 +25,4 @@ The main text ends with the hypothesis proposed for the next two weeks: one cont
 
 ## Verification
 
-`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 160 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 163 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.
+`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 171 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 188 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.

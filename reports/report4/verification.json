@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-01T01:30:04+08:00",
-  "commit_checked": "b7d1733889750e40249070d2e4c8f40c41f6df02",
-  "draft_base_commit": "b5ac4ef5cae2fe0edc7973722d218db5a4aae752",
+  "date": "2026-12-01T05:37:13+08:00",
+  "commit_checked": "e966bb37a31fd59279d7782d66c27fd1ba1e3e2f",
+  "draft_base_commit": "e013c0b996706a67d8dfec8917be51b6e7491eb3",
   "checked_draft_sha256": {
-    "report4.tex": "c5ea208d33d237d43d2e6e214b03e7680b48bcf8545fca2d58e5f4fec081c974",
-    "report4.pdf": "002db3093ff24f30ae9bf0d5c4df1a3e43165867759ad10537cd690d4a6fee4c",
-    "make_artifacts.py": "3d372c061a58b1c2b13237a27379bdbdd8265ba944628288a168bb3dc06bde43",
-    "data/celeba-tables.tex": "779ade5996df84e2829d0e67cd5b211d91adfaacd40027dbcbeb2be97dc8c610",
-    "figures/celeba-fid.pdf": "166334425cb40d92fd9744cc9f991bf1c81151540ae36e1f2d71b130303cfe8f"
+    "report4.tex": "ab466a96faaa3fc92a24d15e6065b448a3eac1bc74811f95e2f1db5a16be249c",
+    "report4.pdf": "1c623c7981ae36474c7499c94f605aeda47d2b65862d9b613c7f2442104e9d7c",
+    "make_artifacts.py": "217b91ca8bdd1e6401054ac2a2dda7c834afc1c5cbb715af5bf2a9c02b7d7152",
+    "data/celeba-tables.tex": "10e9cdb9105cfa53d33e6df1e5b4d55fb9d4bbe3dee0cee4051f6c45596b23f9",
+    "figures/celeba-fid.pdf": "d971d4dffb3a8cbaedc5177468cfcc6c589c2ea5d2992e39232bd73f2da8adc5"
   },
   "status": "PASS",
   "counts": {
-    "checked": 160,
-    "matched": 160,
-    "derived": 89,
-    "readme_only": 3,
+    "checked": 171,
+    "matched": 171,
+    "derived": 92,
+    "readme_only": 0,
     "estimates": 1,
     "mismatched": 0
   },
-  "claims_sha256": "26a26d205894f781ef09e00fc14eeffb19a2cf39289dc7455548d32c5ad0018b",
+  "claims_sha256": "7f8b533b4e487f21f33177e4c32f56b0dd6ccea8ccf2186b517bddc11747e893",
   "checks": {
     "main_text": {
       "passed": true,
@@ -29,7 +29,7 @@
       "cells": {
         "sharing-table.tex": 40,
         "compute-table.tex": 25,
-        "celeba-tables.tex": 98
+        "celeba-tables.tex": 123
       },
       "errors": [],
       "caption_errors": []
@@ -43,10 +43,12 @@
         "docs/report4/equal-compute/results.json": true,
         "docs/report4/sharing-equivariance/figures/asymmetry.png": true,
         "docs/report4/sharing-equivariance/figures/ring8-sw2.png": true,
-        "docs/report4/sharing-equivariance/decision.json": true
+        "docs/report4/sharing-equivariance/decision.json": true,
+        "docs/celeba128-twin-20261201/screen.json": true
       },
       "fields": {
         "source_set": true,
+        "twin_launch_commit": true,
         "all_fids": true,
         "decision": true,
         "launch_commit": true
@@ -312,17 +314,17 @@
       "celeba_figure_144dpi": {
         "worktree": {
           "size": [
-            1037,
+            1124,
             432
           ],
-          "rgb_sha256": "4519ac88c4dc74308e25849e9ef6e83795ee003aabc3a175d33e3da243f624af"
+          "rgb_sha256": "0de0aeb96a4f4a56fdda6efc2633471b3f0bff63ce3f0db5c3a52a9f39bc6107"
         },
         "rebuilt": {
           "size": [
-            1037,
+            1124,
             432
           ],
-          "rgb_sha256": "4519ac88c4dc74308e25849e9ef6e83795ee003aabc3a175d33e3da243f624af"
+          "rgb_sha256": "0de0aeb96a4f4a56fdda6efc2633471b3f0bff63ce3f0db5c3a52a9f39bc6107"
         }
       },
       "worktree_pdf": {
@@ -356,51 +358,32 @@
         }
       },
       "page_text_identical": true,
-      "missing_tracked": [
-        "reports/report4/outline.md"
-      ]
+      "missing_tracked": []
     }
   },
   "numeric_mismatches": [],
   "readme_only_and_estimates": [
     {
-      "id": "M150",
-      "category": "readme_only",
-      "printed": "One",
-      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
-      "source_file": "task_plan.md",
-      "key_path": "line 17",
-      "full_precision_source_value": 1
-    },
-    {
-      "id": "M151",
-      "category": "readme_only",
-      "printed": "both",
-      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
-      "source_file": "reports/report4/README.md",
-      "key_path": "line 14",
-      "full_precision_source_value": 2
-    },
-    {
-      "id": "M153",
-      "category": "readme_only",
-      "printed": "both",
-      "sentence": "If both hold, the best ODE block on CelebA is equivalent to an ungated MLP of its width, and the gate accounts for the last 1.0 FID.",
-      "source_file": "reports/report4/README.md",
-      "key_path": "line 14",
-      "full_precision_source_value": 2
-    },
-    {
-      "id": "M156",
+      "id": "M164",
       "category": "estimate",
-      "printed": "6.5",
-      "sentence": "The run takes about 6.5 GPU-hours with the unchanged recipe and seed~0.",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/arms/diag_flow/jobs/0/elapsed_seconds",
-      "full_precision_source_value": 6.460833333333333
+      "printed": "3.5",
+      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "source_file": "docs/celeba128-twin-20261201/timing.json",
+      "key_path": "/arms/diag_linear/train_stage_seconds",
+      "full_precision_source_value": 3.5031372965948604
     }
   ],
   "dense_K1_available_outside_matched_table": [
+    {
+      "source_file": "docs/celeba128-wide-20261114/FID-curve.csv",
+      "key_path": "/5/FID50k",
+      "value": "350.4965515136719"
+    },
+    {
+      "source_file": "docs/celeba128-wide-20261114/FID-curve.csv",
+      "key_path": "/6/FID50k",
+      "value": "245.96788024902344"
+    },
     {
       "source_file": "docs/celeba128-wide-20261114/FID-curve.csv",
       "key_path": "/7/FID50k",

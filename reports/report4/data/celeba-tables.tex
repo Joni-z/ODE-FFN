@@ -1,16 +1,19 @@
 \begin{table}[H]\centering\small
-\caption{CelebA128 FID50k (lower is better). Internal width: native 2048, K1/R1/R4 1200, W1 1536, W2 2048, W3 3071. Epoch 100 is a screen only. Dashes: not part of the matched comparison.}
+\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, W1 1536, W2 2048, W3 and its twin 3071. The twin screen stopped at epoch 100. Dashes mark scores outside the matched comparison.}
 \label{tab:celeba-fid}
-\begin{tabular}{rrrrrrrr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrr}
 \toprule
-Epoch & Native & K1 & R1 & R4 & W1 & W2 & W3 \\
+Model / epoch & 20 & 40 & 60 & 80 & 100 & 120 & 140 & 160 \\
 \midrule
-60 & -- & -- & 84.843 & 88.153 & 79.756 & 79.247 & 77.893 \\
-80 & -- & -- & 51.322 & 57.532 & 52.163 & 50.689 & 50.535 \\
-100 & 35.918 & 37.925 & 37.119 & 39.840 & 39.733 & 37.107 & 36.538 \\
-120 & 29.476 & 32.502 & 31.806 & 32.911 & 35.000 & 31.759 & 30.430 \\
-140 & 25.986 & 29.629 & 29.029 & 29.869 & 31.771 & 28.481 & 27.193 \\
-160 & 24.304 & 27.789 & 27.038 & 28.001 & 28.800 & 26.253 & 25.323 \\
+Native & -- & -- & -- & -- & 35.918 & 29.476 & 25.986 & 24.304 \\
+K1 & -- & -- & -- & -- & 37.925 & 32.502 & 29.629 & 27.789 \\
+R1 & 358.063 & 229.584 & 84.843 & 51.322 & 37.119 & 31.806 & 29.029 & 27.038 \\
+R4 & 363.505 & 250.086 & 88.153 & 57.532 & 39.840 & 32.911 & 29.869 & 28.001 \\
+W1 & 373.678 & 243.917 & 79.756 & 52.163 & 39.733 & 35.000 & 31.771 & 28.800 \\
+W2 & 373.878 & 312.271 & 79.247 & 50.689 & 37.107 & 31.759 & 28.481 & 26.253 \\
+W3 & 383.029 & 311.577 & 77.893 & 50.535 & 36.538 & 30.430 & 27.193 & 25.323 \\
+Twin & 410.316 & 304.628 & 80.909 & 50.561 & 35.783 &  &  &  \\
 \bottomrule
 \end{tabular}
 \end{table}

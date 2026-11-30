@@ -5016,7 +5016,7 @@
     },
     {
       "printed": "no",
-      "sentence": "W3 is the best ODE block, and its operator couples no hidden units: each map $y+p_i\\odot q(y)$ only reshapes each unit's activation.",
+      "sentence": "W3's operator couples no hidden units, so its ISRU response can be removed as R1 removed K1's.",
       "category": "derived",
       "source_file": "ffn.py",
       "key_path": "line 130",
@@ -5036,7 +5036,7 @@
     },
     {
       "printed": "both",
-      "sentence": "Removing its ISRU response, as R1 did for K1, gives $(1+p_i)\\odot y$, and both diagonal scalings fold into the projections:",
+      "sentence": "Each flow becomes $(1+p_i)\\odot y$, and both scalings fold into the projections:",
       "category": "derived",
       "source_file": "ffn.py",
       "key_path": "line 100",
@@ -5056,259 +5056,431 @@
     },
     {
       "printed": "3071",
-      "sentence": "This is an ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization; its diagonal scalings change only the parameterization seen by the optimizer.",
+      "sentence": "This is an ungated SiLU MLP of width 3071 with W3's parameter count and initial weights.",
       "category": "direct",
       "source_file": "ffn.py",
       "key_path": "line 108",
-      "excerpt": "'diag_flow': 3071",
+      "excerpt": "'diag_linear': 3071",
       "full_precision_source_value": 3071,
       "equals_source_at_printed_precision": true,
-      "additional_settings": [],
+      "additional_settings": [
+        {
+          "source_file": "ffn.py",
+          "key_path": "line 108",
+          "excerpt": "'diag_flow': 3071",
+          "value": 3071,
+          "equals_source_at_printed_precision": true
+        }
+      ],
       "matches": true,
       "id": "M148"
     },
     {
-      "printed": "4,723,198",
-      "sentence": "This is an ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization; its diagonal scalings change only the parameterization seen by the optimizer.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/cpu.json",
-      "key_path": "/arms/diag_flow/params_per_block",
-      "full_precision_source_value": 4723198,
+      "printed": "100",
+      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/rule",
+      "formula": "registered stop rule, capture 3: ^stop if \\|T - W3\\| < ([\\d.]+) at epochs (\\d+) and (\\d+);",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/rule",
+          "value": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120"
+        }
+      ],
+      "full_precision_source_value": 100,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M149"
     },
     {
-      "printed": "One",
-      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
-      "category": "readme_only",
-      "source_file": "task_plan.md",
-      "key_path": "line 17",
-      "formula": "one planned twin run, singular in the task plan",
+      "printed": "1.0",
+      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/rule",
+      "formula": "registered stop rule, capture 1: ^stop if \\|T - W3\\| < ([\\d.]+) at epochs (\\d+) and (\\d+);",
       "inputs": [
         {
-          "source_file": "task_plan.md",
-          "key_path": "line 17",
-          "value": "- [ ] User review and finalization of Report4 by 6 December. The twin run needs the user's approval."
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/rule",
+          "value": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120"
         }
       ],
-      "full_precision_source_value": 1,
+      "full_precision_source_value": 1.0,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M150"
     },
     {
-      "printed": "both",
-      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
-      "category": "readme_only",
-      "source_file": "reports/report4/README.md",
-      "key_path": "line 14",
-      "formula": "two stated purposes: ISRU response and the gate",
+      "printed": "80",
+      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/rule",
+      "formula": "registered stop rule, capture 2: ^stop if \\|T - W3\\| < ([\\d.]+) at epochs (\\d+) and (\\d+);",
       "inputs": [
         {
-          "source_file": "reports/report4/README.md",
-          "key_path": "line 14",
-          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/rule",
+          "value": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120"
         }
       ],
-      "full_precision_source_value": 2,
+      "full_precision_source_value": 80,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M151"
     },
     {
-      "printed": "3071",
-      "sentence": "\\textbf{Hypothesis.} At matched parameters, the remaining gap between W3 and SwiGLU belongs to SwiGLU's multiplicative gate, and the ISRU response does not matter at width 3071 either.",
-      "category": "direct",
-      "source_file": "ffn.py",
-      "key_path": "line 108",
-      "excerpt": "'diag_flow': 3071",
-      "full_precision_source_value": 3071,
+      "printed": "100",
+      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/rule",
+      "formula": "registered stop rule, capture 3: ^stop if \\|T - W3\\| < ([\\d.]+) at epochs (\\d+) and (\\d+);",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/rule",
+          "value": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120"
+        }
+      ],
+      "full_precision_source_value": 100,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M152"
     },
     {
-      "printed": "both",
-      "sentence": "If both hold, the best ODE block on CelebA is equivalent to an ungated MLP of its width, and the gate accounts for the last 1.0 FID.",
-      "category": "readme_only",
-      "source_file": "reports/report4/README.md",
-      "key_path": "line 14",
-      "formula": "two stated purposes: ISRU response and the gate",
-      "inputs": [
+      "printed": "+0.026",
+      "sentence": "It did, at $+0.026$ and $-0.755$, and the remaining stages were cancelled.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/J80",
+      "full_precision_source_value": 0.02640704690622897,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
         {
-          "source_file": "reports/report4/README.md",
-          "key_path": "line 14",
-          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/fid/80/receipt/fid",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/celeba128-twin-20261201/screen.json",
+              "key_path": "/fid/80/receipt/fid",
+              "value": 50.56096953624677
+            },
+            {
+              "source_file": "docs/celeba128-width-20261130/results.json",
+              "key_path": "/arms/diag_flow/fid/80/fid",
+              "value": 50.534562489340544
+            }
+          ],
+          "value": 0.02640704690622897,
+          "equals_source_at_printed_precision": true
         }
       ],
-      "full_precision_source_value": 2,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
       "matches": true,
       "id": "M153"
     },
     {
-      "printed": "1.0",
-      "sentence": "If both hold, the best ODE block on CelebA is equivalent to an ungated MLP of its width, and the gate accounts for the last 1.0 FID.",
-      "category": "derived",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/arms/diag_flow/fid/160/fid",
-      "formula": "a - b",
-      "inputs": [
+      "printed": "-0.755",
+      "sentence": "It did, at $+0.026$ and $-0.755$, and the remaining stages were cancelled.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/J100",
+      "full_precision_source_value": -0.7547741956316258,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
         {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/fid/160/fid",
-          "value": 25.32346686761295
-        },
-        {
-          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
-          "key_path": "/3/baseline",
-          "value": "24.30356788635254"
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/fid/100/receipt/fid",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/celeba128-twin-20261201/screen.json",
+              "key_path": "/fid/100/receipt/fid",
+              "value": 35.783375683547035
+            },
+            {
+              "source_file": "docs/celeba128-width-20261130/results.json",
+              "key_path": "/arms/diag_flow/fid/100/fid",
+              "value": 36.53814987917866
+            }
+          ],
+          "value": -0.7547741956316258,
+          "equals_source_at_printed_precision": true
         }
       ],
-      "full_precision_source_value": 1.0198989812604111,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
       "matches": true,
       "id": "M154"
     },
     {
       "printed": "3071",
-      "sentence": "If the twin is worse than W3 by a difference, the scalar ODE response helps at width 3071, the first image-scale evidence that the ODE itself contributes.",
+      "sentence": "At width 3071, as at 1200, the ISRU response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated MLP of its width.",
       "category": "direct",
       "source_file": "ffn.py",
       "key_path": "line 108",
-      "excerpt": "'diag_flow': 3071",
+      "excerpt": "'diag_linear': 3071",
       "full_precision_source_value": 3071,
       "equals_source_at_printed_precision": true,
-      "additional_settings": [],
+      "additional_settings": [
+        {
+          "source_file": "ffn.py",
+          "key_path": "line 108",
+          "excerpt": "'diag_flow': 3071",
+          "value": 3071,
+          "equals_source_at_printed_precision": true
+        }
+      ],
       "matches": true,
       "id": "M155"
     },
     {
-      "printed": "6.5",
-      "sentence": "The run takes about 6.5 GPU-hours with the unchanged recipe and seed~0.",
-      "category": "estimate",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/arms/diag_flow/jobs/0/elapsed_seconds",
-      "formula": "sum W3 allocation elapsed_seconds / 3600; proxy for proposed twin",
-      "inputs": [
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/0/elapsed_seconds",
-          "value": 2764
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/1/elapsed_seconds",
-          "value": 711
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/2/elapsed_seconds",
-          "value": 2650
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/3/elapsed_seconds",
-          "value": 1423
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/4/elapsed_seconds",
-          "value": 2662
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/5/elapsed_seconds",
-          "value": 1214
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/6/elapsed_seconds",
-          "value": 1215
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/7/elapsed_seconds",
-          "value": 1241
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/8/elapsed_seconds",
-          "value": 1752
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/9/elapsed_seconds",
-          "value": 1230
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/10/elapsed_seconds",
-          "value": 1062
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/11/elapsed_seconds",
-          "value": 1226
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/12/elapsed_seconds",
-          "value": 1087
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/13/elapsed_seconds",
-          "value": 723
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/14/elapsed_seconds",
-          "value": 1042
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/jobs/15/elapsed_seconds",
-          "value": 1257
-        }
-      ],
-      "full_precision_source_value": 6.460833333333333,
+      "printed": "1200",
+      "sentence": "At width 3071, as at 1200, the ISRU response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated MLP of its width.",
+      "category": "direct",
+      "source_file": "docs/celeba128-wide-20261114/configuration.json",
+      "key_path": "/common/ode_hidden_dim",
+      "full_precision_source_value": 1200,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M156"
     },
     {
-      "printed": "0",
-      "sentence": "The run takes about 6.5 GPU-hours with the unchanged recipe and seed~0.",
+      "printed": "100",
+      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
       "category": "direct",
-      "source_file": "docs/report4/sharing-equivariance/results.json",
-      "key_path": "/grid/seed",
-      "full_precision_source_value": 0,
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/fid/100/receipt/epoch",
+      "full_precision_source_value": 100,
       "equals_source_at_printed_precision": true,
-      "additional_settings": [
-        {
-          "source_file": "docs/report4/equal-compute/results.json",
-          "key_path": "/seed",
-          "value": 0,
-          "equals_source_at_printed_precision": true
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/fid/160/seed",
-          "value": 0,
-          "equals_source_at_printed_precision": true
-        }
-      ],
+      "additional_settings": [],
       "matches": true,
       "id": "M157"
+    },
+    {
+      "printed": "35.783",
+      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/fid/100/receipt/fid",
+      "full_precision_source_value": 35.783375683547035,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M158"
+    },
+    {
+      "printed": "35.918",
+      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
+      "category": "direct",
+      "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+      "key_path": "/0/baseline",
+      "full_precision_source_value": "35.91785430908203",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M159"
+    },
+    {
+      "printed": "+0.620",
+      "sentence": "W3 was within the margin of SwiGLU at that epoch too ($+0.620$) and fell behind only later, so whether SwiGLU's gate explains the remaining gap is still open.",
+      "category": "derived",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/arms/diag_flow/fid/100/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/fid/100/fid",
+          "value": 36.53814987917866
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/0/baseline",
+          "value": "35.91785430908203"
+        }
+      ],
+      "full_precision_source_value": 0.62029557009663,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M160"
+    },
+    {
+      "printed": "160",
+      "sentence": "\\textbf{Hypothesis.} At matched parameters, the gap that remains between the best ODE block and SwiGLU at epoch 160 belongs to SwiGLU's multiplicative gate.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M161"
+    },
+    {
+      "printed": "120",
+      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "category": "derived",
+      "source_file": "reports/report4/data/twin-checkpoint.json",
+      "key_path": "/path",
+      "formula": "epoch in filename of saved Torch checkpoint",
+      "inputs": [
+        {
+          "source_file": "reports/report4/data/twin-checkpoint.json",
+          "key_path": "/path",
+          "value": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0120.pth"
+        }
+      ],
+      "torch_observation": {
+        "observed_utc": "2026-11-30T21:31:33+00:00",
+        "host": "torch",
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0120.pth",
+        "size_bytes": 2608049794,
+        "mtime_ns": 1796074072340698795,
+        "job": {
+          "id": "25217269",
+          "name": "diag_linear-train-120",
+          "state": "COMPLETED",
+          "exit_code": "0:0"
+        },
+        "fid_receipts_present": {
+          "120": false,
+          "140": false,
+          "160": false
+        }
+      },
+      "full_precision_source_value": 120,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M162"
+    },
+    {
+      "printed": "160",
+      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M163"
+    },
+    {
+      "printed": "3.5",
+      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "category": "estimate",
+      "source_file": "docs/celeba128-twin-20261201/timing.json",
+      "key_path": "/arms/diag_linear/train_stage_seconds",
+      "formula": "(2 × train_stage_seconds + 3 × fid_stage_seconds) / 3600",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/timing.json",
+          "key_path": "/arms/diag_linear/train_stage_seconds",
+          "value": 3273.062382327742
+        },
+        {
+          "source_file": "docs/celeba128-twin-20261201/timing.json",
+          "key_path": "/arms/diag_linear/fid_stage_seconds",
+          "value": 2021.723167695338
+        }
+      ],
+      "projection_gpu": {
+        "source_file": "docs/celeba128-twin-20261201/timing.json",
+        "key_path": "/arms/diag_linear/gpu",
+        "value": "NVIDIA L40S"
+      },
+      "remaining_jobs": [
+        "diag_linear-fid-120",
+        "diag_linear-fid-140",
+        "diag_linear-fid-160",
+        "diag_linear-train-140",
+        "diag_linear-train-160"
+      ],
+      "full_precision_source_value": 3.5031372965948604,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M164"
+    },
+    {
+      "printed": "0",
+      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/screen.json",
+      "key_path": "/fid/100/receipt/seed",
+      "full_precision_source_value": 0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M165"
+    },
+    {
+      "printed": "120",
+      "sentence": "With the same rule, the prediction is that the twin minus SwiGLU is a positive difference at epochs 120--160.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/0",
+      "full_precision_source_value": 120,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M166"
+    },
+    {
+      "printed": "160",
+      "sentence": "With the same rule, the prediction is that the twin minus SwiGLU is a positive difference at epochs 120--160.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M167"
+    },
+    {
+      "printed": "both",
+      "sentence": "At image scale the ODE response has now been removed at both widths without measurable loss.",
+      "category": "derived",
+      "source_file": "docs/celeba128-wide-20261114/configuration.json",
+      "key_path": "/common/ode_hidden_dim",
+      "formula": "distinct widths of the two response-removal controls",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-wide-20261114/configuration.json",
+          "key_path": "/common/ode_hidden_dim",
+          "value": 1200
+        },
+        {
+          "source_file": "ffn.py",
+          "key_path": "line 108",
+          "excerpt": "'diag_linear': 3071",
+          "value": 3071,
+          "also_check": [
+            {
+              "source_file": "ffn.py",
+              "key_path": "line 108",
+              "excerpt": "'diag_flow': 3071",
+              "value": 3071
+            }
+          ]
+        }
+      ],
+      "full_precision_source_value": 2,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M168"
     },
     {
       "printed": "four",
@@ -5343,7 +5515,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M158"
+      "id": "M169"
     },
     {
       "printed": "eight",
@@ -5546,7 +5718,7 @@
         }
       ],
       "matches": true,
-      "id": "M159"
+      "id": "M170"
     },
     {
       "printed": "one",
@@ -5568,7 +5740,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M160"
+      "id": "M171"
     }
   ],
   "coverage_errors": []
