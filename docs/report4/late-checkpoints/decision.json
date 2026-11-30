@@ -1,0 +1,39 @@
+{
+  "protocol": "docs/report4/late-checkpoints/protocol.md",
+  "scores": {
+    "state_midpoint4": {
+      "16000": 0.2366813892101211,
+      "17000": 0.10096286616090204,
+      "18000": 0.09026472412664609,
+      "19000": 0.14986908812254238,
+      "20000": 0.07090918671454718
+    },
+    "free_isru": {
+      "70000": 0.14190380020510904,
+      "75000": 0.12524749335058136,
+      "80000": 0.092846478159578,
+      "83609": 0.09138499274711388
+    },
+    "swiglu64": {
+      "60000": 0.0699111351343714,
+      "65000": 0.11173181534629442,
+      "69061": 0.08505510961096674
+    }
+  },
+  "decision": {
+    "free_isru": {
+      "verdict": "mixed",
+      "control_median": 0.10904698575507968,
+      "midpoint_median": 0.10096286616090204,
+      "midpoint_checkpoints_below_control_median": 3,
+      "midpoint_checkpoints": 5
+    },
+    "swiglu64": {
+      "verdict": "reverses",
+      "control_median": 0.08505510961096674,
+      "midpoint_median": 0.10096286616090204,
+      "midpoint_checkpoints_below_control_median": 1,
+      "midpoint_checkpoints": 5
+    }
+  }
+}
