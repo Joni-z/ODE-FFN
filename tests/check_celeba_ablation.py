@@ -123,12 +123,13 @@ def cpu():
                 models=models, source_sha256=source_hashes(ROOT))
 
 
-def cuda(arm, data):
+def cuda(arm, data, study_name='ablation'):
     from functools import partial
     from torchvision import transforms
     from util import misc
     from util.ablation_proof import source_hashes
-    from util.celeba_ablation import recipe, COUNTS
+    from util.celeba_ablation import recipe, STUDIES
+    counts = STUDIES[study_name].counts
     from util.crop import center_crop_arr
     from util.datasets import celeba_train
     from util.midpoint_eval import UnconditionalHeunEMA, speed
@@ -141,7 +142,7 @@ def cuda(arm, data):
     labels = torch.zeros(256, device='cuda', dtype=torch.long)
     model = UnconditionalHeunEMA(cfg).cuda()
     # This subclass changes only the sampling method, and inherits the training forward.
-    assert sum(p.numel() for p in model.parameters()) == COUNTS[arm]
+    assert sum(p.numel() for p in model.parameters()) == counts[arm]
     model.ema_params1 = copy.deepcopy(list(model.parameters()))
     model.ema_params2 = copy.deepcopy(list(model.parameters()))
     optimizer = torch.optim.AdamW(misc.add_weight_decay(model, 0), lr=5e-5, betas=(.9,.95))
@@ -165,9 +166,9 @@ def cuda(arm, data):
     model.eval()
     measured = speed(model, 256, 0, torch.device('cuda'))
     return dict(status='PASS', arm=arm, job_id=os.environ['SLURM_JOB_ID'], gpu=torch.cuda.get_device_name(),
-                torch=torch.__version__, optimizer_steps=len(steps), batch=256, params=COUNTS[arm],
+                torch=torch.__version__, optimizer_steps=len(steps), batch=256, params=counts[arm],
                 step_seconds=steps, steady_step_seconds=statistics.median(steps[3:]), peak_training_bytes=peak,
-                sampler=measured, peak_bytes=torch.cuda.max_memory_allocated(), source_sha256=source_hashes(ROOT))
+                sampler=measured, peak_bytes=torch.cuda.max_memory_allocated(), source_sha256=source_hashes(ROOT, study_name))
 
 
 if __name__ == '__main__':

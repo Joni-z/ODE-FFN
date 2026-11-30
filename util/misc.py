@@ -219,7 +219,34 @@ def write_progress(args, **record):
     temporary.replace(path)
 
 
+def save_width_operators(args, model):
+    """Save the independent P tensors from the actual initial training model."""
+    import tempfile
+    tensors = {n: p.detach().cpu() for n, p in model.named_parameters() if '.mlp.ode' in n}
+    per_block = {'shared_flow': 1, 'lowrank_flow': 4, 'diag_flow': 2}[args.ffn]
+    if len(model.net.blocks) != 12 or len(tensors) != 12 * per_block:
+        raise ValueError('Unexpected initial operator inventory')
+    target = Path(args.output_dir) / 'operators-0000.pt'
+    record = dict(ffn=args.ffn, width=args.ode_hidden_dim, completed_epochs=0, operators=tensors)
+    if target.exists():
+        old = torch.load(target, weights_only=True, map_location='cpu')
+        if (old.keys() != record.keys() or any(old[k] != record[k] for k in ('ffn', 'width', 'completed_epochs'))
+                or old['operators'].keys() != tensors.keys()
+                or any(not torch.equal(old['operators'][k], v) for k, v in tensors.items())):
+            raise ValueError(f'Different initial operators already exist at {target}')
+        return
+    with tempfile.NamedTemporaryFile(dir=target.parent) as tmp:
+        torch.save(record, tmp)
+        tmp.flush()
+        os.link(tmp.name, target)
+
+
 def save_operators(args, model, completed_epochs):
+    from ffn import WIDTHS
+    if getattr(args, 'ffn', None) in WIDTHS:
+        if completed_epochs == 0 and is_main_process():
+            save_width_operators(args, model)
+        return
     if not is_main_process() or getattr(args, 'ffn', 'swiglu') not in ('isru_d', 'midpoint'):
         return
     folder = Path(args.output_dir) / 'operators'

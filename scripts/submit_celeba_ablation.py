@@ -1,4 +1,4 @@
-"""Print the two-arm schedule; submit only when --submit is explicit and M0 passed."""
+"""Print the selected study's schedule; submit only when --submit is explicit and M0 passed."""
 import argparse
 import fcntl
 import json
@@ -10,10 +10,7 @@ from pathlib import Path
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
 from util.ablation_proof import eval_hashes, source_hashes
-from util.celeba_ablation import ARMS, COUNTS, OPS, RUNS
-
-DOC = CODE / 'docs/celeba128-ablation-20261130'
-WRAPPER = CODE / 'slurm/celeba_ablation.slurm'
+from util.celeba_ablation import ABLATION, COUNTS, RUNS, STUDIES
 
 
 def read(path):
@@ -30,17 +27,18 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=CODE, text=True).strip()
 
 
-def validate():
+def validate(study=ABLATION):
+    doc = study.docs(CODE)
     if git('rev-parse','--show-toplevel') != str(CODE) or git('status','--porcelain'):
         raise ValueError('Submission requires a clean committed checkout')
-    ready, e0, times = (read(DOC / name) for name in ('readiness.json','E0.json','timing.json'))
-    hashes = source_hashes(CODE)
-    for path in [*hashes, *(str((DOC / name).relative_to(CODE)) for name in ('readiness.json','E0.json','timing.json'))]:
+    ready, e0, times = (read(doc / name) for name in ('readiness.json','E0.json','timing.json'))
+    hashes = source_hashes(CODE, study.name)
+    for path in [*hashes, *(str((doc / name).relative_to(CODE)) for name in ('readiness.json','E0.json','timing.json'))]:
         git('ls-files','--error-unmatch','--',path)
     if (ready['status'] != 'PASS' or ready['cpu']['status'] != 'PASS'
-            or ready['cpu']['source_sha256'] != hashes or set(ready['cuda']) != set(COUNTS)):
+            or ready['cpu']['source_sha256'] != hashes or set(ready['cuda']) != set(study.counts)):
         raise ValueError('CPU/CUDA readiness missing or source changed')
-    for arm, count in COUNTS.items():
+    for arm, count in study.counts.items():
         proof = ready['cuda'][arm]
         if proof['status'] != 'PASS' or proof['source_sha256'] != hashes or proof['params'] != count:
             raise ValueError(f'CUDA readiness mismatch for {arm}')
@@ -50,14 +48,14 @@ def validate():
         raise ValueError('E0 has not passed')
     for arm, ref in [('swiglu',24.304),('isru_d',27.789)]:
         row = e0['arms'][arm]
-        if (row['source_sha256'] != eval_hashes(CODE) or row['num_images'] != 50000 or
+        if (row['source_sha256'] != eval_hashes(CODE, study.name) or row['num_images'] != 50000 or
                 row['epoch'] != 160 or not abs(row['fid']-ref) <= .3):
             raise ValueError(f'E0 mismatch for {arm}')
     return git('rev-parse','HEAD'), times
 
 
-def schedule():
-    for arm, slug in ARMS.items():
+def schedule(study=ABLATION):
+    for arm, slug in study.arms.items():
         run = RUNS / f'20261201-{slug}-s0'
         previous = None
         for epoch in range(20,161,20):
@@ -67,9 +65,9 @@ def schedule():
             previous = train
 
 
-def submit():
-    commit, timing = validate()
-    ops = OPS / 'training'
+def submit(study):
+    commit, timing = validate(study)
+    ops = study.ops / 'training'
     ops.mkdir(parents=True, exist_ok=True)
     path = ops/'launch.json'
     with (ops/'launch.lock').open('a') as lock:
@@ -78,7 +76,7 @@ def submit():
         if record['source_commit'] != commit or record.get('pending_submission'):
             raise ValueError('Resolve outstanding submission or source mismatch before continuing')
         ids = {j['name']:j['job_id'] for j in record['jobs']}
-        for arm, slug in ARMS.items():
+        for arm, slug in study.arms.items():
             run = RUNS / f'20261201-{slug}-s0'
             stamp = run/'source-commit.txt'
             if run.exists():
@@ -87,7 +85,7 @@ def submit():
             else:
                 run.mkdir()
                 stamp.write_text(commit+'\n')
-        for name, dependency, arm, phase, epoch, output in schedule():
+        for name, dependency, arm, phase, epoch, output in schedule(study):
             if name in ids:
                 continue
             seconds = timing['arms'][arm][f'{phase}_stage_seconds']
@@ -98,7 +96,7 @@ def submit():
                    f'--job-name={name}',f'--export=ALL,ODE_FFN_CODE={CODE},ODE_FFN_COMMIT={commit}']
             if dependency:
                 cmd.append('--dependency=afterok:'+ids[dependency])
-            cmd.extend([str(WRAPPER),phase,arm,str(epoch)])
+            cmd.extend([str(study.wrapper(CODE)),phase,arm,str(epoch)])
             record['pending_submission'] = dict(name=name, command=cmd)
             save(path,record)
             job = subprocess.check_output(cmd,text=True).strip().split(';')[0]
@@ -128,9 +126,13 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--submit', action='store_true')
     mode.add_argument('--dry-run', action='store_true')
-    if parser.parse_args().submit:
-        submit()
+    parser.add_argument('--study', choices=STUDIES, default='ablation')
+    args = parser.parse_args()
+    study = STUDIES[args.study]
+    if args.submit:
+        submit(study)
     else:
-        for name, dependency, arm, phase, epoch, output in schedule():
+        for name, dependency, arm, phase, epoch, output in schedule(study):
             print(f'{name}  afterok={dependency or "none"}  output={output}')
-        print('16 training allocations, 16 FID50k allocations; dry run')
+        n = 8 * len(study.arms)
+        print(f'{n} training allocations, {n} FID50k allocations; dry run')

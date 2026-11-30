@@ -15,11 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine_jit import evaluate
 from main_jit import check_resume_ffn, main as train
 from util.ablation_proof import eval_hashes
-from util.celeba_ablation import ARMS, HISTORICAL, OPS, RUNS, recipe
+from util.celeba_ablation import ABLATION, HISTORICAL, RUNS, STUDIES, WIDTH, recipe
 from util.midpoint_eval import atomic_json, ema_model, file_hash
 
 
-def score(cfg, checkpoint, epoch, folder):
+def score(cfg, checkpoint, epoch, folder, study=ABLATION):
     folder.mkdir(parents=True, exist_ok=True)
     receipt = folder / 'fid.json'
     digest = file_hash(checkpoint)
@@ -38,7 +38,7 @@ def score(cfg, checkpoint, epoch, folder):
         fid = evaluate(model, cfg, epoch, batch_size=cfg.gen_bsz, log_writer=writer, preloaded_ema=True)
     if not math.isfinite(fid):
         raise ValueError('Nonfinite FID')
-    row = dict(source_sha256=eval_hashes(Path(__file__).resolve().parents[1]), fid=fid, epoch=epoch, arm=cfg.ffn, checkpoint=str(checkpoint), checkpoint_sha256=digest,
+    row = dict(source_sha256=eval_hashes(Path(__file__).resolve().parents[1], study.name), fid=fid, epoch=epoch, arm=cfg.ffn, checkpoint=str(checkpoint), checkpoint_sha256=digest,
                seed=cfg.seed, num_images=cfg.num_images, ema=cfg.ema_decay1, batch=cfg.gen_bsz,
                sampler='single-branch Heun50', data_reference='official CelebA train split, deterministic 128px center crop',
                job_id=os.environ['SLURM_JOB_ID'], gpu=torch.cuda.get_device_name(), seconds=time.monotonic()-started)
@@ -53,6 +53,8 @@ def train_stage(cfg, run, epoch):
         raise FileExistsError(milestone)
     run.mkdir(parents=True, exist_ok=True)
     if last.exists():
+        if cfg.ffn in WIDTH.arms and not (run / 'operators-0000.pt').is_file():
+            raise FileNotFoundError(run / 'operators-0000.pt')
         state = torch.load(last, weights_only=False, mmap=True, map_location='cpu')
         completed = state['epoch'] + 1
         if not epoch - 20 <= completed <= epoch:
@@ -80,22 +82,27 @@ def train_stage(cfg, run, epoch):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('phase', choices=('train','fid','e0'))
-    parser.add_argument('arm', choices=(*ARMS, *HISTORICAL))
+    parser.add_argument('--study', choices=STUDIES, default='ablation')
+    parser.add_argument('arm')
     parser.add_argument('epoch', type=int, choices=range(20, 161, 20))
     parser.add_argument('--data', required=True)
     args = parser.parse_args()
+    study = STUDIES[args.study]
+    allowed = HISTORICAL if args.phase == 'e0' else study.arms
+    if args.arm not in allowed:
+        parser.error(f'{args.phase} for {study.name} requires an arm in {list(allowed)}')
     cfg = recipe(args.arm)
     cfg.data_path = args.data
     if args.phase == 'e0':
         if args.epoch != 160 or args.arm not in HISTORICAL:
             parser.error('E0 requires a historical epoch-160 checkpoint')
-        score(cfg, RUNS / HISTORICAL[args.arm] / 'checkpoint-0160.pth', 160, OPS / 'e0' / args.arm)
+        score(cfg, RUNS / HISTORICAL[args.arm] / 'checkpoint-0160.pth', 160, study.ops / 'e0' / args.arm, study)
     else:
-        run = RUNS / ('20261201-' + ARMS[args.arm] + '-s0')
+        run = RUNS / ('20261201-' + study.arms[args.arm] + '-s0')
         if args.phase == 'train':
             train_stage(cfg, run, args.epoch)
         else:
-            score(cfg, run / f'checkpoint-{args.epoch:04d}.pth', args.epoch, run / 'fid' / f'epoch-{args.epoch:04d}')
+            score(cfg, run / f'checkpoint-{args.epoch:04d}.pth', args.epoch, run / 'fid' / f'epoch-{args.epoch:04d}', study)
 
 
 if __name__ == '__main__':
