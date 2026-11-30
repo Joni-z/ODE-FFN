@@ -1,24 +1,38 @@
 """Collect the M0 receipts and the 160-epoch results from Torch."""
 import argparse
+from collections import Counter
 import csv
+import io
 import json
 import math
+import re
+import shlex
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
-from util.ablation_proof import eval_hashes, source_hashes
-from util.celeba_ablation import ABLATION, COUNTS, OPS, STUDIES
+from util.ablation_proof import eval_hashes, launch_eval_hashes, source_hashes
+from util.celeba_ablation import ABLATION, OPS, STUDIES, WIDTH
+from scripts.submit_celeba_ablation import schedule
 from util.midpoint_eval import atomic_json
 
-DOC = CODE / 'docs/celeba128-ablation-20261130'
+REF = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
+MILESTONES = tuple(range(20, 161, 20))
+# JiT-B/16 on 128px: net.pos_embed is its sole frozen parameter (model_jit.JiT).
+FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
+COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
+           'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991'}
+WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
+FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
 
-def remote(*args):
-    return subprocess.check_output(['ssh','-o','BatchMode=yes','torch',*map(str,args)],text=True)
+def remote(*args, input=None):
+    command = shlex.join(str(arg) for arg in args)
+    return subprocess.check_output(['ssh', '-o', 'BatchMode=yes', 'torch', command], input=input, text=True)
 
 
 def receipt(name, ops=OPS):
@@ -120,87 +134,268 @@ def verdict(delta):
     """The plan's rule: judged on the 120, 140 and 160 milestones together."""
     if all(abs(delta[e]) < MARGIN for e in JUDGED):
         return 'negligible'
-    if abs(delta[160]) >= MARGIN and all((delta[e] > 0) == (delta[160] > 0) for e in (120, 140)):
+    if abs(delta[160]) >= MARGIN and all(delta[e] * delta[160] > 0 for e in (120, 140)):
         return 'difference'
     return 'inconclusive'
 
 
-def results():
-    """Collect the 160-epoch receipts and apply the plan's decision rule."""
-    commit = '9bb73f5158a5070182e33eedd8f42e279aad94d9'
-    ledger = receipt('training/launch.json')
-    if ledger['source_commit'] != commit or len(ledger['jobs']) != 32:
-        raise ValueError('Unexpected launch ledger')
-    ids = [j['job_id'] for j in ledger['jobs']]
-    rows = remote('sacct', '-X', '-nP', '-j', ','.join(ids),
-                  '-o', 'JobID,State,ExitCode,ElapsedRaw,NodeList').split()
-    sacct = {r[0]: dict(state=r[1], exit=r[2], elapsed_seconds=int(r[3]), node=r[4])
-             for r in (x.split('|') for x in rows)}
-    if sorted(sacct) != sorted(ids) or any((s['state'], s['exit']) != ('COMPLETED', '0:0') for s in sacct.values()):
-        raise ValueError('Not every job completed')
-    hashes = eval_hashes(CODE)
-    arms = {}
-    for arm in COUNTS:
-        if arm == 'swiglu':
+# Both snippets run on the login node with Python's standard library and open files read-only.
+LEDGER_QUERY = """\
+import json, subprocess, sys
+from pathlib import Path
+ledger = json.loads(Path(sys.argv[1]).read_text())
+ids = ','.join(job['job_id'] for job in ledger['jobs'])
+rows = subprocess.check_output(['sacct', '-X', '-nP', '-j', ids, '-o',
+                               'JobID,State,ExitCode,ElapsedRaw,NodeList,Account'], text=True)
+print(json.dumps([ledger, rows]))
+"""
+
+RUN_QUERY = """\
+import hashlib, json, re, sys
+from pathlib import Path
+request = json.loads(sys.argv[1])
+arms = {}
+for arm, spec in request.items():
+    run = Path(spec['run'])
+    progress_file = run / 'progress.json'
+    progress = json.loads(progress_file.read_text()) if progress_file.is_file() else {}
+    epoch_file = run / 'epochs.jsonl'
+    epochs = []
+    if epoch_file.is_file():
+        with epoch_file.open() as stream:
+            epochs = [json.loads(line) for line in stream if line.endswith('\\n') or spec['full']]
+    fids = {}
+    for target, folder in spec['fid'].items():
+        file = Path(folder) / 'fid.json'
+        if file.is_file():
+            fids[target] = json.loads(file.read_text())
+    row = dict(progress=progress, epochs=epochs, fid=fids)
+    if 'train_log' in spec:
+        log = Path(spec['train_log'])
+        with log.open() as stream:
+            for line in stream:
+                match = re.search(r'Number of trainable parameters: (\\d+)\\.(\\d{6})M', line)
+                if match:
+                    row['trainable_params'] = int(''.join(match.groups()))
+                    break
+            else:
+                raise ValueError(f'Missing parameter count in {log}')
+        operators = run / 'operators-0000.pt'
+        digest = hashlib.sha256()
+        with operators.open('rb') as stream:
+            for block in iter(lambda: stream.read(8 << 20), b''):
+                digest.update(block)
+        row['operators_0000'] = dict(path=str(operators), size_bytes=operators.stat().st_size,
+                                     sha256=digest.hexdigest())
+    arms[arm] = row
+print(json.dumps(arms))
+"""
+
+
+def ledger_jobs(study):
+    ledger, accounting = json.loads(remote('python3', '-B', '-', study.ops/'training/launch.json', input=LEDGER_QUERY))
+    jobs = ledger['jobs']
+    expected = {name: (arm, phase, epoch, str(path)) for name, _, arm, phase, epoch, path in schedule(study)}
+    if (ledger['source_commit'] != COMMITS[study.name] or len(jobs) != len(expected)
+            or {j['name'] for j in jobs} != expected.keys()
+            or len({j['job_id'] for j in jobs}) != len(jobs)):
+        raise ValueError(f'Unexpected {study.name} launch ledger (expected {len(expected)} jobs at {COMMITS[study.name]})')
+    states = {}
+    for line in accounting.splitlines():
+        job_id, state, exit_code, seconds, node, account = line.split('|')
+        if job_id in states:
+            raise ValueError(f'Duplicate accounting row for job {job_id}')
+        states[job_id] = dict(state=state.split()[0].rstrip('+'), exit=exit_code,
+                              elapsed_seconds=int(seconds), node=node, account=account)
+    for job in jobs:
+        if (not job['job_id'].isdigit() or expected[job['name']] !=
+                (job['arm'], job['phase'], job['target'], job['output'])):
+            raise ValueError(f'Ledger job mismatch: {job["name"]}')
+        job.pop('command', None)
+        job.update(states.pop(job['job_id'], {'state': 'UNKNOWN'}))
+    if states:
+        raise ValueError(f'Unexpected accounting IDs: {list(states)}')
+    return ledger
+
+
+def run_files(study, jobs, full):
+    request = {}
+    for arm in study.arms:
+        train = next(j for j in jobs if (j['arm'], j['phase'], j['target']) == (arm, 'train', 20))
+        request[arm] = dict(run=train['output'], full=full, fid={
+            j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
+        if full and study.name == 'width':
+            request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
+    return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
+
+
+def checked_fids(arm, jobs, raw, hashes):
+    run = Path(next(j['output'] for j in jobs if j['phase'] == 'train'))
+    fid = {}
+    for job in jobs:
+        epoch = job['target']
+        if job['phase'] != 'fid' or str(epoch) not in raw:
             continue
-        jobs = [dict(j, **sacct[j['job_id']]) for j in ledger['jobs'] if j['arm'] == arm]
-        for j in jobs:
-            j.pop('command')
-        fid = {}
-        for j in (j for j in jobs if j['phase'] == 'fid'):
-            row = json.loads(remote('cat', Path(j['output']) / 'fid.json'))
-            if (row['arm'] != arm or row['epoch'] != j['target'] or row['job_id'] != j['job_id']
-                    or row['seed'] != 0 or row['ema'] != .9999 or row['num_images'] != 50000
-                    or row['batch'] != 256 or row['sampler'] != 'single-branch Heun50'
-                    or row['source_sha256'] != hashes):
-                raise ValueError(f'FID receipt mismatch: {arm} {j["target"]}')
-            row.pop('source_sha256')
-            fid[row['epoch']] = row
-        run = Path(jobs[0]['output'])
-        epochs = [json.loads(x) for x in remote('cat', run / 'epochs.jsonl').splitlines()]
-        progress = json.loads(remote('cat', run / 'progress.json'))
-        if ([e['epoch'] for e in epochs] != list(range(1, 161)) or progress['status'] != 'complete'
-                or progress['completed_epochs'] != 160 or sorted(fid) != list(range(20, 161, 20))):
-            raise ValueError(f'Incomplete run: {arm}')
-        arms[arm] = dict(run=str(run), params=COUNTS[arm], fid=fid, jobs=jobs,
-                         final_epoch=epochs[-1], progress=progress)
-    with open(CODE/'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv') as f:
-        ref = {int(r['epoch']): r for r in csv.DictReader(f)}
-    base = {e: float(ref[e]['baseline']) for e in ref}
-    k1 = {e: float(ref[e]['K1']) for e in ref}
-    r1 = {e: arms['linear_shell']['fid'][e]['fid'] for e in ref}
-    r4 = {e: arms['swiglu_narrow']['fid'][e]['fid'] for e in ref}
-    q1 = {e: r1[e] - k1[e] for e in ref}
-    a = {e: r4[e] - base[e] for e in ref}
-    d = {e: k1[e] - base[e] for e in ref}
-    decision = dict(
-        margin=MARGIN, judged_epochs=list(JUDGED), screen_epoch=100,
-        Q1=dict(contrast='R1 - K1', delta=q1, verdict=verdict(q1)),
-        Q2=dict(contrast='A = R4 - baseline', A=a, D_K1_minus_baseline=d,
-                A_over_D={e: a[e] / d[e] for e in ref}, verdict=verdict(a),
-                half_gap_at_160=a[160] >= d[160] / 2))
-    atomic_json(DOC/'results.json', dict(
-        source_commit=commit, plan='refine-logs/EXPERIMENT_PLAN.md',
-        references=dict(file='docs/celeba128-wide-20261114/continuation-160/matched-FID.csv',
-                        baseline=base, K1=k1),
-        arms=arms, decision=decision))
-    with open(DOC/'results.csv', 'w', newline='') as f:
-        out = csv.writer(f)
-        out.writerow(['epoch', 'baseline', 'K1', 'R1', 'R4'])
-        for e in range(20, 161, 20):
-            out.writerow([e, base.get(e, ''), k1.get(e, ''),
-                          arms['linear_shell']['fid'][e]['fid'], arms['swiglu_narrow']['fid'][e]['fid']])
-    print({q: decision[q]['verdict'] for q in ('Q1', 'Q2')}, 'A >= D/2 at 160:', decision['Q2']['half_gap_at_160'])
+        row = raw[str(epoch)]
+        expected = dict(arm=arm, epoch=epoch, job_id=job['job_id'], seed=0, ema=.9999,
+                        num_images=50000, batch=256, sampler='single-branch Heun50',
+                        source_sha256=hashes, checkpoint=str(run/f'checkpoint-{epoch:04d}.pth'))
+        for key, value in expected.items():
+            if row.get(key) != value:
+                raise ValueError(f'FID receipt mismatch: {arm} epoch {epoch}, {key}')
+        if (not re.fullmatch('[0-9a-f]{64}', row.get('checkpoint_sha256', ''))
+                or not math.isfinite(row['fid']) or not row['gpu']):
+            raise ValueError(f'Invalid FID or checkpoint receipt: {arm} epoch {epoch}')
+        fid[epoch] = row
+    return fid
+
+
+def references():
+    with (CODE/REF).open() as f:
+        rows = list(csv.DictReader(f))
+    if [int(r['epoch']) for r in rows] != [100, *JUDGED]:
+        raise ValueError('Incomplete historical FID reference')
+    return {key: {int(r['epoch']): float(r[key]) for r in rows} for key in ('baseline', 'K1')}
+
+
+def status(study):
+    ledger = ledger_jobs(study)
+    hashes = launch_eval_hashes(CODE, ledger['source_commit'], study.name)
+    runs = run_files(study, ledger['jobs'], full=False)
+    ref = references()
+    failed = []
+    for arm, label in WIDTH_LABELS.items():
+        jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
+        counts = Counter(j['state'] for j in jobs)
+        row = runs[arm]
+        epoch = max([row['progress'].get('completed_epochs', 0), *(e['epoch'] for e in row['epochs'])])
+        print(f"{label} {arm}: {epoch}/160 epochs | " + ', '.join(f'{k}={v}' for k, v in sorted(counts.items())))
+        failed.extend(j for j in jobs if j['state'] in FAILURES)
+        fids = checked_fids(arm, jobs, row['fid'], hashes)
+        if not fids:
+            print('  No FID receipts yet.')
+        for e, receipt in sorted(fids.items()):
+            value = receipt['fid']
+            line = f"  epoch {e}: FID {value:.3f} ({receipt['gpu']})"
+            if e in ref['K1']:
+                line += f" | X - K1 {value-ref['K1'][e]:+.3f}, X - native {value-ref['baseline'][e]:+.3f}"
+            print(line)
+    for job in failed:
+        print(f"{job['state']}: {job['name']} (job {job['job_id']})")
+    return 3 if failed else 0
+
+
+def results(study=ABLATION):
+    ledger = ledger_jobs(study)
+    commit = ledger['source_commit']
+    hashes = launch_eval_hashes(CODE, commit, study.name)
+    pending = Counter(j['state'] for j in ledger['jobs'] if (j['state'], j.get('exit')) != ('COMPLETED', '0:0'))
+    if pending:
+        raise ValueError('Not every job completed with exit 0:0: ' + ', '.join(f'{k}={v}' for k,v in sorted(pending.items())))
+    runs = run_files(study, ledger['jobs'], full=True)
+    arms = {}
+    for arm in study.arms:
+        jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
+        row = runs[arm]
+        fid = checked_fids(arm, jobs, row['fid'], hashes)
+        epochs, progress = row['epochs'], row['progress']
+        if (sorted(fid) != list(MILESTONES) or [e['epoch'] for e in epochs] != list(range(1, 161))
+                or any(e['ffn'] != arm for e in epochs)
+                or progress.get('status') != 'complete' or progress.get('completed_epochs') != 160):
+            raise ValueError(f'Incomplete run or FID milestones: {arm}')
+        run = next(j['output'] for j in jobs if j['phase'] == 'train')
+        params = study.counts[arm]
+        if study.name == 'ablation':
+            for j in jobs:
+                j.pop('account')
+            for r in fid.values():
+                r.pop('source_sha256')
+        elif row['trainable_params'] + FROZEN_POSITION_PARAMS != params or row['operators_0000']['size_bytes'] <= 0:
+            raise ValueError(f'Parameter count or initial operator file mismatch: {arm}')
+        arms[arm] = dict(run=run, params=params, fid=fid, jobs=jobs, final_epoch=epochs[-1], progress=progress)
+        if study.name == 'width':
+            arms[arm].update(trainable_params=row['trainable_params'], frozen_position_params=FROZEN_POSITION_PARAMS,
+                             operators_0000=row['operators_0000'])
+
+    ref = references()
+    base, k1 = ref['baseline'], ref['K1']
+    report = dict(source_commit=commit, plan='refine-logs/EXPERIMENT_PLAN.md',
+                  references=dict(file=REF, **ref), arms=arms)
+    decision = dict(margin=MARGIN, judged_epochs=list(JUDGED), screen_epoch=100)
+    report['decision'] = decision
+    table = {e: dict(epoch=e, baseline=base.get(e, ''), K1=k1.get(e, '')) for e in MILESTONES}
+    if study.name == 'ablation':
+        for e, r in table.items():
+            r.update(R1=arms['linear_shell']['fid'][e]['fid'], R4=arms['swiglu_narrow']['fid'][e]['fid'])
+        q1 = {e: table[e]['R1'] - k1[e] for e in base}
+        a = {e: table[e]['R4'] - base[e] for e in base}
+        d = {e: k1[e] - base[e] for e in base}
+        decision.update(Q1=dict(contrast='R1 - K1', delta=q1, verdict=verdict(q1)),
+                        Q2=dict(contrast='A = R4 - baseline', A=a, D_K1_minus_baseline=d,
+                                A_over_D={e: a[e] / d[e] for e in base}, verdict=verdict(a),
+                                half_gap_at_160=a[160] >= d[160] / 2))
+    else:
+        accounts = {j['account'] for j in ledger['jobs']}
+        if accounts != {'torch_pr_637_tandon_advanced'}:
+            raise ValueError(f'Unexpected width-study accounts: {accounts}')
+        report['account'] = accounts.pop()
+        old = ABLATION.docs(CODE)/'results.csv'
+        report['references']['R1_R4_file'] = str(old.relative_to(CODE))
+        with old.open() as f:
+            controls = list(csv.DictReader(f))
+        if [int(r['epoch']) for r in controls] != list(MILESTONES):
+            raise ValueError('Incomplete R1/R4 reference')
+        for r in controls:
+            e = int(r['epoch'])
+            table[e].update(R1=float(r['R1']), R4=float(r['R4']))
+        for arm, label in WIDTH_LABELS.items():
+            for e in table:
+                table[e][label] = arms[arm]['fid'][e]['fid']
+            contrasts = {}
+            for key, name, control in [('I', 'K1', k1), ('G', 'native', base)]:
+                delta = {e: table[e][label] - c for e, c in control.items()}
+                sign = 'negative' if delta[160] < 0 else 'positive' if delta[160] > 0 else 'zero'
+                contrasts[key] = dict(contrast=f'{label} - {name}', delta=delta,
+                                      verdict=verdict(delta), sign_at_160=sign)
+            decision[label] = contrasts
+
+    doc = study.docs(CODE)
+    buf = io.StringIO(newline='')
+    writer = csv.DictWriter(buf, fieldnames=list(table[20]))
+    writer.writeheader()
+    writer.writerows(table.values())
+    outputs = {'results.json': (json.dumps(report, indent=2, allow_nan=False) + '\n').encode(),
+               'results.csv': buf.getvalue().encode()}
+    changed = {name: data for name, data in outputs.items()
+               if not (doc/name).is_file() or (doc/name).read_bytes() != data}
+    if study.name == 'ablation' and any((doc/name).exists() for name in changed):
+        raise ValueError('R1/R4 reproduction differs from published bytes: ' + ', '.join(changed))
+    if changed:
+        with tempfile.TemporaryDirectory(dir=doc) as stage:
+            for name, data in changed.items():
+                (Path(stage)/name).write_bytes(data)
+            for name in changed:
+                (Path(stage)/name).replace(doc/name)
+    if study.name == 'ablation':
+        print({q: decision[q]['verdict'] for q in ('Q1', 'Q2')}, 'A >= D/2 at 160:', decision['Q2']['half_gap_at_160'])
+    else:
+        print(f"{study.name}: verified {len(ledger['jobs'])} jobs, {len(arms)*8} FIDs; {doc}/results.{{csv,json}}")
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('preflight','e0','results'))
+    parser.add_argument('phase',choices=('preflight','e0','results','status'))
     parser.add_argument('--study', choices=STUDIES, default='ablation')
     args = parser.parse_args()
+    study = STUDIES[args.study]
+    if args.phase == 'status':
+        if study != WIDTH:
+            parser.error('status requires --study width')
+        sys.exit(status(study))
     if args.phase == 'results':
-        if args.study != 'ablation':
-            parser.error('results is bound to the completed R1/R4 study')
-        results()
+        try:
+            results(study)
+        except ValueError as exc:
+            sys.exit(str(exc))
     else:
-        {'preflight': preflight, 'e0': e0}[args.phase](STUDIES[args.study])
+        {'preflight': preflight, 'e0': e0}[args.phase](study)

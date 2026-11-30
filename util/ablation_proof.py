@@ -1,4 +1,6 @@
 """Hash repository source used for the CelebA M0 checks."""
+import json
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 
@@ -17,3 +19,21 @@ def source_hashes(root, study='ablation'):
 
 def eval_hashes(root, study='ablation'):
     return {name: digest for name, digest in source_hashes(root, study).items() if not name.startswith('tests/')}
+
+
+def launch_eval_hashes(root, commit, study):
+    """Use the launch's recorded source file set and hash the actual Git blobs."""
+    def blob(name):
+        return subprocess.check_output(['git', 'show', f'{commit}:{name}'], cwd=root)
+
+    if subprocess.run(['git', 'cat-file', '-e', f'{commit}^{{commit}}'], cwd=root,
+                      stderr=subprocess.DEVNULL).returncode:
+        raise ValueError(f'Launch commit {commit} is unavailable in the local repository')
+    # The launch gate checked this inventory against source_hashes at that commit.
+    # eval_hashes excludes tests for both generations of the evaluator.
+    proof = json.loads(blob(f'docs/celeba128-{study}-20261130/cpu.json'))
+    files = {k: v for k, v in proof['source_sha256'].items() if not k.startswith('tests/')}
+    actual = {name: sha256(blob(name)).hexdigest() for name in files}
+    if not files or actual != files:
+        raise ValueError(f'Evaluator sources at {commit} differ from its CPU proof')
+    return actual
