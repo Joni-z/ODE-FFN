@@ -10,6 +10,8 @@
 
 **Addendum 1, 30 November**: R1 and R4 are complete ([results](../docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)). The user then asked for three follow-up candidates, implemented by Codex and launched on Torch. They are registered [below](#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) and were complete on 1 December ([results](../docs/celeba128-width-20261130/README.md#results-at-epoch-160)).
 
+**Addendum 2, 1 December (proposed, awaiting approval)**: W3's response-removed twin, the next control named in the Report4 draft. [Below](#addendum-2-1-december-w3s-response-removed-twin-proposed-not-approved).
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
@@ -186,6 +188,51 @@ How the answers combine:
 - W1 is matched in parameters but uses 1.5 times K1's FFN arithmetic, because P is applied twice.
 - Whether the ISRU response matters at the new widths is not tested. If a candidate closes the gap, its response-removed twin (as R1 was for K1) is the next control.
 - Operators are recorded at initialization and at the eight milestone checkpoints, not every epoch.
+
+## Addendum 2, 1 December: W3's response-removed twin (proposed, not approved)
+
+**Status: proposed in the Report4 draft, awaiting the user's approval.** Codex may implement and check the arm on CPU. No Torch job (preflight, E0 or training) is submitted before approval.
+
+### Evidence this addendum starts from
+
+- W3 (diagonal P, width 3071) is the best ODE block: 25.323 at epoch 160. Against K1 it is a negative difference (−2.073, −2.436, −2.465 at 120/140/160), and against native SwiGLU still a positive difference (+0.954, +1.207, +1.020). [W1–W3 results](../docs/celeba128-width-20261130/README.md#results-at-epoch-160)
+- At width 1200, removing the ISRU response (R1) changed nothing measurable.
+
+### Hypothesis
+
+At matched parameters, the remaining gap between W3 and SwiGLU belongs to SwiGLU's multiplicative gate, and the ISRU response does not matter at width 3071 either.
+
+### Operator
+
+T keeps W3 exactly and replaces each flow y + p_i ⊙ q(y) by y + p_i ⊙ y, as R1 did for K1:
+
+- `FFN_T(x) = W_out (1 + p_2) ⊙ SiLU((1 + p_1) ⊙ (W_in x))`, width 3071, no biases.
+- Parameters and initialization equal W3's: 4,723,198 per block, 130,402,536 in total, the same initial tensors and the same training RNG stream.
+- Its function class is an ungated SiLU MLP of width 3071. The diagonal scalings fold into the projections and change only the parameterization.
+
+Grounds under the design rule: T is the restriction q(y) = y of a registered operator, the same step that defined R1, and R1 is the project's own evidence for it.
+
+### Run, controls and decision rule
+
+- One run from scratch to epoch 160 with the recipe, seed, evaluation and staging of W1–W3. FID50k every 20 epochs. E0 is repeated with the new source.
+- Controls are existing trajectories: W3 and native SwiGLU. Nothing is retrained.
+- Two contrasts with the plan's rule (margin 1.0 FID; epochs 120, 140 and 160):
+
+| Contrast | Reference values at 120 / 140 / 160 |
+|---|---|
+| J = T − W3 | 30.430 / 27.193 / 25.323 |
+| G = T − native | 29.476 / 25.986 / 24.304 |
+
+Readings, fixed before the run:
+
+- J negligible and G a positive difference: the best ODE block on CelebA is equivalent to an ungated MLP of its width, and the gate accounts for the remaining gap.
+- J a positive difference (T worse than W3): the scalar ODE response helps at width 3071, the first image-scale evidence that the ODE itself contributes.
+- G negligible: the gate is not the cause, and W3's response costs FID.
+- Any other combination is reported as inconclusive.
+
+### Budget and stopping
+
+W3 used 6.461 GPU-h for the same schedule. The run is not launched if its preflight projects more than 15 GPU-h. It stops at epoch 160 or at an execution failure, with no extension or rerun under changed settings.
 
 ## Cut from revision 2
 
