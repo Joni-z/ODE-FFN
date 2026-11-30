@@ -8,10 +8,11 @@
 - [x] Apply the protocol's Q1–Q3 rules. Against Stage: Q1 mixed (11/16), Q2 diminishes, Q3 mixed (mass) and equivariance-specific (placement); H is not supported at this budget ([results](docs/report4/sharing-equivariance/README.md)).
 - [x] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1. Q1 is negligible and Q2 a difference, with A/D = 1.061 ([results](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)).
 - [ ] R1: extract P from the eight milestone checkpoints.
-- [ ] W1–W3 (plan Addendum 1): M0 by Codex, review, launch on Torch, then apply the two contrasts per run.
-  - M0 code and checks are done and reviewed (CPU reruns identical to Codex's record). The only open gate is the dense K1 E0, queued on Torch as jobs 25130927 and 25146896. Claude watches the queue; Codex's waiting round 3 was interrupted to free the conversation for the sharing study.
-  - When a K1 replay completes: finish `E0.json`, cancel the other job if still pending, write REVIEW.md, commit on `codex/20261130-celeba-width-m0`, merge, push, then submit from a clean checkout on Torch.
-  - Still needed before the results come in: a `results` phase for the width study in the collector (new Codex round).
+- [x] W1–W3 (plan Addendum 1): M0 by Codex, review and launch on Torch. Launched 30 Nov from `b038c8a` as jobs 25184464 to 25184673 under `torch_pr_637_tandon_advanced` ([record](docs/celeba128-width-20261130/README.md#launch-record)).
+- [ ] W1–W3: monitor to epoch 160, then apply the two contrasts per run (against K1 and against native SwiGLU).
+  - Ledger and monitor on Torch: `/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130/training/{launch,monitor}.json`.
+  - A stage that times out cancels its dependents; the ledger then needs a manual resubmission.
+- [ ] W1–W3: a `results` phase for the width study in the collector (Codex). It must bind receipts to the launch commit's source, not to the working tree.
 - [ ] Write up the sharing study, R1/R4 and W1–W3 for the independent study by 6 December.
 
 ## Autoresearch efficient solvers, 22 November

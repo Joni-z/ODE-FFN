@@ -44,6 +44,16 @@ The wrapper names the `torch_pr_637_tandon_priority` account. On 30 November the
 
 Each arm starts at seed 0 with batch 256, AdamW at 0.00005, five warmup epochs and the original constant schedule. The first stage saves `operators-0000.pt` before the first update. It contains 12 shared matrices for W1, 48 factors for W2 or 24 vectors for W3. Each 20-epoch stage restores the full training state and writes an immutable `checkpoint-NNNN.pth`. Its successor and its FID job can then start independently. Each FID uses EMA 0.9999, fixed-seed single-branch Heun50 and 50,000 images. Find the score and checkpoint hash under each run's `fid/epoch-NNNN/fid.json`. Job IDs and progress are in `$ops/training/launch.json` and `$ops/training/monitor.json`.
 
+### Launch record
+
+Claude submitted the three runs on 30 November 2026 at 11:25 UTC, after review ([REVIEW.md](../../handoffs/20261130-celeba-width-m0/REVIEW.md)).
+
+- Source commit `b038c8a49cd5dd7fccc78cce223a9bf183181991`, checked out at `$ops/committed-b038c8a49cd5dd7fccc78cce223a9bf183181991`. The launcher's gate passed there before submission.
+- Account `torch_pr_637_tandon_advanced`, set through `SBATCH_ACCOUNT`.
+- 48 jobs, IDs 25184464 to 25184673: 24 training stages and 24 FID50k evaluations. The requested time limits total 46.1 GPU-h, which is the projection plus 50%.
+- W1's first stage started two minutes after submission on `h200_tandon`.
+- The submitter's output is in `$ops/submit-20261130.log`.
+
 Collect M0 receipts from the Mac mini with SSH access to Torch.
 
 ```bash

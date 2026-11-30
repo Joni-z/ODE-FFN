@@ -19,17 +19,19 @@
   - **Q2 is a difference:** narrowing SwiGLU to 1200 costs A = 3.698 at epoch 160, against the full K1 gap D = 3.485 (A/D = 1.061).
 - [Results and limitations](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160) · [plan](refine-logs/EXPERIMENT_PLAN.md) · [review](handoffs/20261130-celeba-ablation-m0/REVIEW.md)
 
-**CelebA128 W1–W3 are registered and in implementation.** The user asked for three follow-up candidates on 30 November.
+**CelebA128 W1–W3 are training on Torch.** The user asked for three follow-up candidates on 30 November, and Claude launched them the same day after review.
 - Hypothesis: under a fixed FFN parameter budget, FID follows the hidden width, and the dense operator's degrees of freedom contribute little.
 - Each run keeps K1's ODE, flow and shell, restricts P, and spends the saved parameters on width:
   - W1 shares one dense P between the two flows (width 1536).
   - W2 uses rank-192 operators (width 2048).
   - W3 uses diagonal operators (width 3071).
 - Contrasts at 120/140/160 with the 1.0 margin: each run against K1 and against native SwiGLU.
-- Nothing is trained yet. Codex's implementation passed every CPU check and the three CUDA preflights, and native SwiGLU's E0 reproduced 24.304. Claude reran the CPU checks and reviewed the diff.
-- **Open gate:** the dense K1 E0 rescoring is still queued on Torch (jobs 25130927 and 25146896; the cluster was saturated on 30 November). The launcher refuses to submit until it passes within 0.3 of 27.789.
-- Time limits are sized for 10.1 to 10.3 GPU-h per arm, below the 15 GPU-h cap. R1 was sized for 9.9 and used 5.1.
-- [Plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [handoff](handoffs/20261130-celeba-width-m0/BRIEF.md)
+- **Launch:** 48 jobs (25184464 to 25184673) from source `b038c8a`, account `torch_pr_637_tandon_advanced`. Each run goes from scratch to epoch 160 with FID50k every 20 epochs. No FID exists yet.
+- **Before launch:** every CPU check and CUDA preflight passed, and Claude's reruns reproduced Codex's records. E0 with the new source: native SwiGLU 24.304 (reference 24.304) and dense K1 27.833 (reference 27.789).
+- Card types differ by about 0.05 FID on the K1 checkpoint (27.784 on an L40S, 27.833 on an H200). The decision margin is 1.0.
+- The user moved the study to the `tandon_advanced` account on 30 November. A job that had waited 6.5 hours under `tandon_priority` started in 104 seconds under the new account.
+- Still needed: a `results` phase for this study in the collector.
+- [Arms, checks and launch record](docs/celeba128-width-20261130/README.md) · [plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [review](handoffs/20261130-celeba-width-m0/REVIEW.md)
 
 ## Autoresearch on Mac mini, 22 November
 
