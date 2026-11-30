@@ -12,3 +12,23 @@ SwiGLU & 0.085 & 69,061 & 0.047 & 44,089 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[H]\centering\small
+\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives the verdict on the midpoint model's lead against each control.}
+\label{tab:late}
+\begin{tabular}{rrrrrr}
+\toprule
+\multicolumn{2}{c}{Four-step midpoint} & \multicolumn{2}{c}{Free ISRU} & \multicolumn{2}{c}{SwiGLU64} \\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Update & Pooled SW2 & Update & Pooled SW2 & Update & Pooled SW2 \\
+\midrule
+16,000 & 0.237 & 70,000 & 0.142 & 60,000 & 0.070 \\
+17,000 & 0.101 & 75,000 & 0.125 & 65,000 & 0.112 \\
+18,000 & 0.090 & 80,000 & 0.093 & 69,061 & 0.085 \\
+19,000 & 0.150 & 83,609 & 0.091 &  &  \\
+20,000 & 0.071 &  &  &  &  \\
+\midrule
+\multicolumn{2}{c}{Verdict} & \multicolumn{2}{c}{Mixed} & \multicolumn{2}{c}{Reverses} \\
+\bottomrule
+\end{tabular}
+\end{table}

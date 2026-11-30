@@ -27,7 +27,9 @@ W = 'docs/celeba128-width-20261130/'
 R = 'docs/celeba128-ablation-20261130/'
 TWIN = 'docs/celeba128-twin-20261201/'
 SCREEN = TWIN+'screen.json'
-TIMING = TWIN+'timing.json'
+TWIN_RESULT = TWIN+'results.json'
+LATE = 'docs/report4/late-checkpoints/'
+LATE_MODELS = ('state_midpoint4', 'free_isru', 'swiglu64')
 CHECKPOINT = 'reports/report4/data/twin-checkpoint.json'
 H = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
 EARLY_FID = 'docs/celeba128-wide-20261114/FID-curve.csv'
@@ -40,15 +42,16 @@ RING = 'gmm_ring8_2d'
 PROD = 'rotated_product_bimodal_16d'
 ARMS = dict(R1='linear_shell', R4='swiglu_narrow', W1='shared_flow', W2='lowrank_flow', W3='diag_flow')
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
-WORDS = dict(no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8)
+WORDS = dict(no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, single=1)
 SKIPS = {
-    'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in, 1.035, 1.14, 1.5em, other TeX spacing, and title block.',
+    'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in/0.75in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.',
     'identifiers': 'Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.',
     'definitions': 'ISRU 1.2; law constants 0.25, 0.5, 0.3; equation constants, subscripts, exponents, zero-sum offsets, and algebraic ones in the ISRU, linear twin and target laws.',
     'cross-references': 'Section/Report numbers, labels and references; powers of ten are parsed with their mantissas.',
+    'non-numeric idioms': 'The hypothesis uses no more than as a comparison, not a count. Single-branch is a sampler name.',
     'editorial enumeration': 'Section headings, three enumerated findings, ordinals, and the two-week planning horizon.',
 }
-TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\\times10\^\{-?\d+\}|k)?(?:\\%)?|\b(?:no|zero|both|one|two|three|four|five|six|seven|eight)\b)', re.I)
+TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\\times10\^\{-?\d+\}|k)?(?:\\%)?|\b(?:no|zero|both|one|two|three|four|five|six|seven|eight|single)\b(?!-branch))', re.I)
 
 
 def inventory():
@@ -63,6 +66,7 @@ def inventory():
         scan = re.sub(r'\$1\+0\.(?:25|5)\\cos\\varphi_k\$|\$\\varphi_k\+0\.3\\sin\\varphi_k\$|\$\(1\+p_i\)\\odot y\$', ' ', scan)
         scan = scan.replace('zero-sum offsets', 'mean-preserving offsets')
         scan = scan.replace('There are three findings', 'There are findings').replace('--', ' ').replace(r'\ge', ' ')
+        scan = scan.replace('computes no more than', 'computes at most')
         tokens = [m.group() for m in TOKEN.finditer(scan)]
         if tokens:
             yield sentence, tokens
@@ -120,7 +124,7 @@ def csv_metric(model, step, key, law='Ring8'):
 
 def fid(model, epoch):
     if model == 'T':
-        return source(SCREEN,'fid',str(epoch),'receipt','fid')
+        return source(TWIN_RESULT,'arms','diag_linear','fid',str(epoch),'fid')
     if model in ('baseline', 'K1', 'K8'):
         return field(H, None, model, epoch=epoch)
     return source((W if model.startswith('W') else R)+'results.json', 'arms',ARMS[model],'fid',str(epoch),'fid')
@@ -250,18 +254,69 @@ def twin_evidence():
     saved_epoch = calc('epoch in filename of saved Torch checkpoint',lambda p:int(Path(p).stem.split('-')[1]),
                        source(CHECKPOINT,'path'))
     saved_epoch['torch_observation'] = saved
-    cancelled = {name for name,(_,state) in ledger.items() if state=='CANCELLED'}
-    if (cancelled != {f'diag_linear-{phase}-{epoch}' for phase, epochs in
-                      [('train',(140,160)),('fid',(120,140,160))] for epoch in epochs}
-            or saved['fid_receipts_present'] != {str(e):False for e in (120,140,160)}):
-        raise ValueError('Outstanding twin training stages or FIDs disagree with the budget')
-    timing = ('arms','diag_linear')
-    hours = calc('(2 × train_stage_seconds + 3 × fid_stage_seconds) / 3600',
-                 lambda train,fid:(2*train+3*fid)/3600,
-                 source(TIMING,*timing,'train_stage_seconds'),source(TIMING,*timing,'fid_stage_seconds'))
-    hours.update(category='estimate', projection_gpu=source(TIMING,*timing,'gpu'),
-                 remaining_jobs=sorted(cancelled))
-    return first, last, margin, saved_epoch, hours
+    final = data(TWIN_RESULT)
+    arm = final['arms']['diag_linear']
+    if (final['source_commit'] != screen['source_commit'] or sorted(map(int,arm['fid'])) != list(MILESTONES)
+            or arm['progress']['status'] != 'complete' or arm['progress']['completed_epochs'] != 160
+            or arm['fid']['120']['checkpoint'] != saved['path']):
+        raise ValueError('Twin final receipts do not match the screen and saved checkpoint')
+    for e, receipt in screen['fid'].items():
+        original = receipt['receipt']
+        if any(arm['fid'][e].get(k) != v for k,v in original.items()):
+            raise ValueError('Twin final results disagree with the original screen at epoch '+e)
+    if abs(subtract(fid('W3',100),fid('baseline',100))['value']) >= margin['value']:
+        raise ValueError('W3 was outside the native screen margin')
+    judged = final['decision']['judged_epochs']
+    for key, control, expected in [('J','W3','negligible'),('G','baseline','difference')]:
+        rec = final['decision']['T'][key]
+        ds = [subtract(fid('T',e),fid(control,e))['value'] for e in judged]
+        if any(d != rec['delta'][str(e)] for d,e in zip(ds,judged,strict=True)):
+            raise ValueError('Twin contrast disagrees with raw FIDs: '+key)
+        m = final['decision']['margin']
+        verdict = ('negligible' if all(abs(d)<m for d in ds) else
+                   'difference' if abs(ds[-1])>=m and all(d*ds[-1]>0 for d in ds) else 'inconclusive')
+        if judged != [120,140,160] or m != margin['value'] or verdict != rec['verdict'] or verdict != expected:
+            raise ValueError('Twin verdict disagrees with the registered comparison: '+key)
+    return first, last, margin, saved_epoch
+
+
+@cache
+def late_evidence():
+    path = LATE+'results.csv'
+    raw = data(LATE+'results.json')
+    decision = data(LATE+'decision.json')
+    registered = raw['registered_steps']
+    if set(registered) != set(LATE_MODELS):
+        raise ValueError('Unexpected models in late checkpoint records')
+    by_model = {}
+    for model in LATE_MODELS:
+        values = []
+        for step in registered[model]:
+            ref = field(path,None,'pooled_sw2',model=model,step=step)
+            raw_ref = field(LATE+'results.json','rows','pooled_sw2',model=model,step=step)
+            if float(ref['value']) != raw_ref['value'] or raw_ref['value'] != decision['scores'][model][str(step)]:
+                raise ValueError(f'Inconsistent late SW2 for {model} at {step}')
+            values.append(ref)
+        by_model[model] = values
+    if sum(map(len,by_model.values())) != len(data(path)) or len(data(path)) != 12 or len(raw['rows']) != 12:
+        raise ValueError('Incomplete late checkpoint inventory')
+    medians = {model:calc('median of the late checkpoint pooled SW2 values',
+                          lambda *v:statistics.median(map(float,v)),*refs)
+               for model,refs in by_model.items()}
+    mid = by_model[SHARED]
+    counts, verdicts = {}, {}
+    for control in LATE_MODELS[1:]:
+        counts[control] = calc('count midpoint checkpoints below the control median',
+                               lambda m,*v:sum(float(x)<m for x in v),medians[control],*mid)
+        n = counts[control]['value']
+        m, c = medians[SHARED]['value'], medians[control]['value']
+        verdict = 'holds' if m<c and n>=4 else 'reverses' if m>c and n<=1 else 'mixed'
+        expected = dict(control_median=c,midpoint_median=m,midpoint_checkpoints=len(mid),
+                        midpoint_checkpoints_below_control_median=n,verdict=verdict)
+        if expected != decision['decision'][control]:
+            raise ValueError('Late checkpoint decision disagrees with raw scores: '+control)
+        verdicts[control] = verdict
+    return by_model, medians, counts, verdicts
 
 
 def catalog():
@@ -346,7 +401,7 @@ def catalog():
     gpu_files=[source(folder+'E0.json','arms','isru_d','checkpoint_sha256') for folder in (W,R)]
     gpu_diff = calc('abs(H200 FID - L40S FID), same K1 checkpoint',lambda a,b,x,y:abs(a-b) if x==y else float('nan'),
                     *(source(folder+'E0.json','arms','isru_d','fid') for folder in (W,R)),*gpu_files)
-    first_screen, last_screen, screen_margin, saved_epoch, hours = twin_evidence()
+    first_screen, last_screen, screen_margin, saved_epoch = twin_evidence()
     receipts=[source(W+'results.json','decision',m,k,'delta','160') for m in ('W1','W2','W3') for k in ('I','G')]
     near = calc('count endpoint contrasts within measured card spread of absolute margin',
                 lambda m,d,*v:sum(abs(abs(x)-m)<=d for x in v), margin,gpu_diff,*receipts)
@@ -357,15 +412,15 @@ def catalog():
     shared_p=calc('unique dense operators per block = initial snapshot tensor count / block count',
                   lambda n,k:n//k,source(W+'cpu.json','arms','shared_flow','snapshot_tensors'),
                   source('docs/celeba128-20261112/configuration.json','model','depth'))
-    parity=calc('count width arms with negligible G verdict',lambda *v:v.count('negligible'),
-                *[source(W+'results.json','decision',m,'G','verdict') for m in ('W1','W2','W3')])
     r4=literal('ffn.py',r"if name in \('linear_shell', 'swiglu_narrow'\) and hidden_dim != (\d+)")
     code='studies/muon_pd_20261102/reference/synthetic/models.py'
     source_steps=[csv_metric(SHARED,e,'step') for e in range(5000,20001,1000)]
     banks=source(EC,'banks')
     comparators, winning_steps = ring8_leads()
     sharing_banks, samples = sharing_bank_layout()
-    yield 'Spending the operator', [recovered('W2'),recovered('W3'),parity]
+    twin_width = joint(literal('ffn.py',r"'diag_linear': (\d+)"),widths['W3'])
+    yield 'Narrowing SwiGLU', [recovered('W2'),recovered('W3')]
+    yield "Removing the ODE's nonlinear", [w0,twin_width]
     yield 'Synthetic tests', [literal(code,r'dim,kind,width=64,depth=(\d+)'),literal(code,r'dim,kind,width=(\d+),depth=3'),grid('batch_size')]
     reference = joint(ec(SHARED,RING,'steps'),ec(SHARED,PROD,'steps'))
     controls_at_budget = [ec(m,ds,'steps') for ds,m in ((RING,free),(RING,sw),(PROD,free),(PROD,'swiglu192'))]
@@ -403,6 +458,15 @@ def catalog():
     yield 'On Product16', [calc('count ordinary controls below midpoint',lambda a,b,m:int(a<m)+int(b<m),
         scored(free,PROD),scored('swiglu192',PROD),scored(SHARED,PROD)),scored(free,PROD),scored('swiglu192',PROD),scored(SHARED,PROD)]
     yield 'On Ring8 the ordinary', [joint(ec(free,RING,'field_mse'),ec(sw,RING,'field_mse')),ec(SHARED,RING,'field_mse')]
+    late_refs, medians, below, verdicts = late_evidence()
+    mid = late_refs[SHARED]
+    one_endpoint = count_items(scored(SHARED))
+    yield 'The endpoint, however', [one_endpoint]
+    yield 'Scored on the same banks', [literal(LATE+'protocol.md',r'"Late" is the last (\d+)%'),
+                                       extrema(mid,min),extrema(mid,max),*(medians[m] for m in LATE_MODELS)]
+    if (verdicts[free],verdicts[sw]) != ('mixed','reverses'):
+        raise ValueError('Prose verdicts disagree with the late-checkpoint evidence')
+    yield 'Under a rule fixed', [below[free],count_items(*mid),below[sw],count_items(*mid)]
     yield 'Three further', [count_items(*controls)]
     yield 'Eight tied', [source('studies/muon_pd_20261102/tied_residual_20261121/grid.json','cells',0,'substeps'),*tied,scored(SHARED),scored(SHARED,PROD)]
     yield 'Two-step midpoint', [calc('step count in registered model identifier',lambda s:int(s.removeprefix('state_midpoint')),source(RED,*red_i,'family')),red]
@@ -435,22 +499,31 @@ def catalog():
     yield 'At width 1200', [joint(w0,r4),count_items(fid('K1',160),fid('R4',160)),gap('R4','K1'),joint(native,widths['W2']),gap('R4','baseline'),gap('K1','W2')]
     yield 'Two verdicts', [near,gap('W1','K1'),gap('W3','baseline')]
     yield 'The same checkpoint', [gpu_diff]
-    twin_width = joint(literal('ffn.py',r"'diag_linear': (\d+)"),widths['W3'])
-    yield "W3's operator couples", [calc('off-diagonal coupling in an elementwise product',
+    yield "W3\'s operator couples", [calc('off-diagonal coupling in an elementwise product',
             lambda t:0 if 'self.p * y' in t else None,excerpt('ffn.py','return self.p * y'))]
     yield 'Each flow becomes', [nflow]
     yield 'This is an ungated', [twin_width]
-    yield 'We ran it as a screen', [last_screen, screen_margin, first_screen, last_screen]
-    yield 'It did, at', [joint(source(SCREEN,f'J{e}'),gap('T','W3',e)) for e in (80,100)]
-    yield 'At width 3071', [twin_width,w0]
-    yield 'At epoch 100 the twin', [source(SCREEN,'fid','100','receipt','epoch'),
-                                    fid('T',100),fid('baseline',100)]
-    yield 'W3 was within', [gap('W3','baseline',100)]
-    yield r'\textbf{Hypothesis', [end]
-    yield 'Its epoch-120 checkpoint', [saved_epoch,end,hours,source(SCREEN,'fid','100','receipt','seed')]
-    yield 'With the same rule', [judged[0],end]
-    yield 'At image scale', [calc('distinct widths of the two response-removal controls',
-                                  lambda a,b:len({a,b}),w0,twin_width)]
+    yield 'A screen fixed', [last_screen,screen_margin,first_screen,last_screen,
+                             *(joint(source(SCREEN,f'J{e}'),gap('T','W3',e)) for e in (80,100))]
+    yield 'Because W3 had', [last_screen,source(TWIN_RESULT,'arms','diag_linear','progress','completed_epochs'),saved_epoch]
+    twin_judged = [source(TWIN_RESULT,'decision','judged_epochs',i) for i in range(3)]
+    def twin_delta(control,key,e):
+        return joint(gap('T',control,e),source(TWIN_RESULT,'decision','T',key,'delta',str(e)))
+    yield 'Against W3 the twin', [*(twin_delta('W3','J',e) for e in (120,140,160)),
+                                  *twin_judged,twin_width,w0]
+    yield 'Against SwiGLU it', [twin_delta('baseline','G',e) for e in (120,140,160)]
+    removal_gaps = [gap('R1','K1',e) for e in (120,140,160)]
+    bound = calc('smallest one-decimal upper bound strictly above every absolute R1 minus K1 FID',
+                 lambda *x:(int(max(map(abs,x))*10)+1)/10,*removal_gaps)
+    yield 'At epoch 160, K1', [end,gap('R4','K1'),twin_delta('W3','J',160),w0,bound]
+    one_lead = calc('count datasets where the native midpoint endpoint beats both matched-compute controls',
+                    lambda *v:sum(v[i]<min(v[i+1:i+3]) for i in (0,3)),
+                    scored(SHARED),scored(free),scored(sw),
+                    scored(SHARED,PROD),scored(free,PROD),scored('swiglu192',PROD))
+    yield 'On Ring8 the shared', [one_lead]
+    yield 'The hypothesis would', [margin,judged[0],end]
+    yield 'The remaining candidate', [literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)'),
+        count_items(source(TWIN_RESULT,'arms','diag_linear','run'))]
     yield 'We will also extract', [count_items(*(source(arm_result(a)[0],'arms',ARMS[a],'run') for a in SNAPSHOT_ARMS)),
                                   joint(*(milestone_count(a) for a in SNAPSHOT_ARMS))]
     yield r'\textbf{Limitations', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
@@ -547,6 +620,27 @@ def audit_compute_table():
     return rows
 
 
+def audit_late_table():
+    _, _, _, verdicts = late_evidence()
+    raw = data(LATE+'results.json')
+    steps = [sorted(raw['registered_steps'][m]) for m in LATE_MODELS]
+    def span(label):
+        return r'\multicolumn{2}{c}{'+label+'}'
+    rows = [[span(x) for x in ('Four-step midpoint','Free ISRU','SwiGLU64')],
+            ['Update','Pooled SW2'] * 3]
+    for i in range(max(map(len,steps))):
+        cells = []
+        for model, sequence in zip(LATE_MODELS,steps,strict=True):
+            if i < len(sequence):
+                step = sequence[i]
+                cells.extend([f'{step:,}', field(LATE+'results.json','rows','pooled_sw2',model=model,step=step)['value']])
+            else:
+                cells.extend(['',''])
+        rows.append(cells)
+    rows.append([span('Verdict'),*(span(verdicts[m].capitalize()) for m in LATE_MODELS[1:])])
+    return rows
+
+
 def celeba_tables():
     cols = ['baseline','K1',*ARMS]
     fids = [['Model / epoch',*map(str,MILESTONES)]]
@@ -562,7 +656,13 @@ def celeba_tables():
             if (float(recorded) if recorded else None) != expected:
                 checks.append(f'{W}results.csv epoch {epoch}, {model}: {recorded!r} vs {expected}')
             rows[model].append('--' if historical else expected)
-        twin_row.append(fid('T',epoch)['value'] if str(epoch) in data(SCREEN)['fid'] else '')
+        twin = fid('T',epoch)['value']
+        record = data(TWIN+'results.csv')[selected(TWIN+'results.csv',None,epoch=epoch)[0]]
+        for label,expected in [('T',twin),('W3',float(fid('W3',epoch)['value'])),
+                               ('baseline',float(fid('baseline',epoch)['value']) if epoch in available else None)]:
+            if (float(record[label]) if record[label] else None) != expected:
+                checks.append(f'Twin results.csv epoch {epoch}, {label}: inconsistent with FID receipt')
+        twin_row.append(twin)
     fids.extend([*rows.values(),twin_row])
 
     arms = ('W1','W2','W3')
@@ -595,7 +695,7 @@ def table_rows(text):
 
 
 def check_captions():
-    """Capture every printed quantity in the four captions (excluding model and law names)."""
+    """Capture every printed quantity in the table captions (excluding model and law names)."""
     decision = data(W+'results.json')['decision']
     steps = list(range(5000,20001,1000))
     threshold = literal('studies/muon_pd_20261102/sharing_trajectory_20261130/decide.py',r'if lower >= (\d+)')['value']
@@ -605,9 +705,9 @@ def check_captions():
     registered = [literal('ffn.py',rf"'{ARMS[m]}': (\d+)")['value'] for m in ('W1','W2','W3')]
     expected = {
         'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000]],
-        'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']]],
+        'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']], []],
         'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
-                               *registered,max(map(int,data(SCREEN)['fid']))],
+                               *registered,max(map(int,data(SCREEN)['fid'])),twin_evidence()[3]['value']],
                               [decision['margin'],*decision['judged_epochs']]]}
     issues = []
     for name, refs in expected.items():
@@ -623,7 +723,7 @@ def check_captions():
 
 def check_tables():
     fids, contrasts, problems = celeba_tables()
-    layout = {'sharing-table.tex':[audit_sharing_table()], 'compute-table.tex':[audit_compute_table()],
+    layout = {'sharing-table.tex':[audit_sharing_table()], 'compute-table.tex':[audit_compute_table(),audit_late_table()],
               'celeba-tables.tex':[fids, contrasts]}
     counts = {}
     for filename, expected in layout.items():
@@ -755,15 +855,16 @@ def clean_build(tracked, missing):
 
 def evidence_checks():
     document = data('reports/report4/data/evidence.json')
-    expected = {W+'results.csv',W+'results.json',R+'results.json',SCREEN,EC,SH+'decision.json',
+    expected = {W+'results.csv',W+'results.json',R+'results.json',TWIN_RESULT,TWIN+'results.csv',EC,SH+'decision.json',
+                LATE+'results.csv',LATE+'results.json',LATE+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
     scores = {r['epoch']:{k:float(v) for k,v in r.items() if k!='epoch' and v}
               for r in data(W+'results.csv')}
-    for e in data(SCREEN)['fid']:
+    for e in data(TWIN_RESULT)['arms']['diag_linear']['fid']:
         scores[e]['T'] = fid('T',int(e))['value']
     fields = dict(source_set=set(hashes)==expected,
-                  twin_launch_commit=document['twin_source_commit']==data(SCREEN)['source_commit'],
+                  twin_launch_commit=document['twin_source_commit']==data(TWIN_RESULT)['source_commit']==data(SCREEN)['source_commit'],
                   all_fids=scores==document['celeba_fid'],
                   decision=document['celeba_decision']==data(W+'results.json')['decision'],
                   launch_commit=document['celeba_source_commit']==data(W+'results.json')['source_commit'])

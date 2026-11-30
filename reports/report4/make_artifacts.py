@@ -11,6 +11,7 @@ import csv
 import hashlib
 import json
 import shutil
+from itertools import zip_longest
 from pathlib import Path
 
 import matplotlib
@@ -26,7 +27,11 @@ FIGS = HERE / "figures"
 SOURCES = {
     "celeba_csv": "docs/celeba128-width-20261130/results.csv",
     "celeba_width": "docs/celeba128-width-20261130/results.json",
-    "twin_screen": "docs/celeba128-twin-20261201/screen.json",
+    "twin_results": "docs/celeba128-twin-20261201/results.json",
+    "twin_csv": "docs/celeba128-twin-20261201/results.csv",
+    "late_scores": "docs/report4/late-checkpoints/results.csv",
+    "late_results": "docs/report4/late-checkpoints/results.json",
+    "late_decision": "docs/report4/late-checkpoints/decision.json",
     "celeba_ablation": "docs/celeba128-ablation-20261130/results.json",
     "sharing_decision": "docs/report4/sharing-equivariance/decision.json",
     "equal_compute": "docs/report4/equal-compute/results.json",
@@ -66,9 +71,9 @@ def load_csv() -> dict[int, dict[str, float]]:
     with open(ROOT / SOURCES["celeba_csv"], newline="") as f:
         for r in csv.DictReader(f):
             rows[int(r["epoch"])] = {k: float(v) for k, v in r.items() if k != "epoch" and v}
-    screen = json.loads((ROOT / SOURCES["twin_screen"]).read_text())
-    for epoch, record in screen["fid"].items():
-        rows[int(epoch)]["T"] = record["receipt"]["fid"]
+    with open(ROOT / SOURCES["twin_csv"], newline="") as f:
+        for row in csv.DictReader(f):
+            rows[int(row["epoch"])]["T"] = float(row["T"])
     return rows
 
 
@@ -77,7 +82,7 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
     lines = [
         r"\begin{table}[H]\centering\small",
         r"\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, "
-        r"W1 1536, W2 2048, W3 and its twin 3071. The twin screen stopped at epoch 100. "
+        r"W1 1536, W2 2048, W3 and its twin 3071. The screen stopped the twin at epoch 100. The registered continuation resumed from its epoch-120 checkpoint. "
         r"Dashes mark scores outside the matched comparison.}",
         r"\label{tab:celeba-fid}",
         r"\setlength{\tabcolsep}{4.5pt}",
@@ -88,8 +93,7 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
     ]
     for arm in ("baseline", "K1", "R1", "R4", "W1", "W2", "W3", "T"):
         name = {"baseline": "Native", "T": "Twin"}.get(arm, arm)
-        absent = "" if arm == "T" else "--"
-        cells = [fmt(fid[e][arm]) if arm in fid[e] else absent for e in epochs]
+        cells = [fmt(fid[e][arm]) if arm in fid[e] else "--" for e in epochs]
         lines.append(" & ".join([name, *cells]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
 
@@ -174,17 +178,47 @@ def compute_table(ec: dict) -> str:
     return "\n".join(lines)
 
 
+def late_table() -> str:
+    models = ("state_midpoint4", "free_isru", "swiglu64")
+    scores = {name: [] for name in models}
+    with open(ROOT / SOURCES["late_scores"], newline="") as f:
+        for row in csv.DictReader(f):
+            scores[row["model"]].append((int(row["step"]), float(row["pooled_sw2"])))
+    decision = json.loads((ROOT / SOURCES["late_decision"]).read_text())["decision"]
+    lines = [
+        r"\begin{table}[H]\centering\small",
+        r"\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives "
+        r"the verdict on the midpoint model's lead against each control.}",
+        r"\label{tab:late}",
+        r"\begin{tabular}{rrrrrr}",
+        r"\toprule",
+        r"\multicolumn{2}{c}{Four-step midpoint} & \multicolumn{2}{c}{Free ISRU} & \multicolumn{2}{c}{SwiGLU64} \\",
+        r"\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
+        " & ".join(["Update", "Pooled SW2"] * 3) + r" \\",
+        r"\midrule",
+    ]
+    for triplet in zip_longest(*(sorted(scores[m]) for m in models)):
+        cells = []
+        for pair in triplet:
+            cells.extend([f"{pair[0]:,}", fmt(pair[1])] if pair else ["", ""])
+        lines.append(" & ".join(cells) + r" \\")
+    labels = ["Verdict", *(decision[m]["verdict"].capitalize() for m in models[1:])]
+    lines += [r"\midrule", " & ".join(r"\multicolumn{2}{c}{" + v + "}" for v in labels) + r" \\",
+              r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
 def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED, "font.family": "DejaVu Sans"})
     fig, (screen, a, b) = plt.subplots(1, 3, figsize=(7.8, 3.0),
                                       gridspec_kw={"width_ratios": [0.88, 1.05, 1.22]}, layout="constrained")
-    screened = sorted(e for e in fid if "T" in fid[e])
+    twin_epochs = sorted(fid)
     for key, label, color, marker in [("W3", "W3", SERIES["W3"], "o"), ("T", "Twin", "#743d8c", "x")]:
-        screen.plot(screened, [fid[e][key] for e in screened], label=label, color=color,
+        screen.plot(twin_epochs, [fid[e][key] for e in twin_epochs], label=label, color=color,
                     marker=marker, lw=1.6, ms=5, ls="--" if key == "T" else "-")
-    screen.set(xlabel="Epoch", ylabel="FID50k", xticks=screened, ylim=(0, 450))
-    screen.set_title("Screen stopped at epoch 100", fontsize=9, loc="left")
+    screen.set(xlabel="Epoch", ylabel="FID50k", xticks=[20, 60, 100, 160], ylim=(0, 450))
+    screen.set_title("W3 and its ungated twin", fontsize=9, loc="left")
     screen.legend(frameon=False, fontsize=7.5, loc="upper right")
     screen.spines[["top", "right"]].set_visible(False)
     screen.grid(axis="y", color=GRID, lw=0.8)
@@ -192,13 +226,15 @@ def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     a.plot(epochs, [fid[e]["baseline"] for e in epochs], color=INK, lw=2, ls="--", label=LABELS["baseline"])
     for k, c in SERIES.items():
         a.plot(epochs, [fid[e][k] for e in epochs], color=c, lw=2, marker="o", ms=4, label=LABELS[k])
+    a.plot(epochs, [fid[e]["T"] for e in epochs], color="#743d8c", ls="--", lw=1.5,
+           marker="x", ms=5, label="Twin")
     a.set_xlabel("Epoch")
     a.set_ylabel("FID50k")
     a.set_xticks(epochs)
     a.set_ylim(22, 42)
     a.grid(axis="y", color=GRID, lw=0.8)
     a.spines[["top", "right"]].set_visible(False)
-    a.legend(frameon=False, fontsize=7, loc="upper right", labels=["Native", *SERIES])
+    a.legend(frameon=False, fontsize=7, loc="upper right", labels=["Native", *SERIES, "Twin"])
     a.set_title("FID, epochs 100–160", fontsize=9, color=INK, loc="left")
 
     pts = [("R4", 1200, "SwiGLU"), ("baseline", 2048, "SwiGLU"),
@@ -241,7 +277,7 @@ def main() -> None:
 
     (DATA / "celeba-tables.tex").write_text(celeba_tables(fid, width["decision"]))
     (DATA / "sharing-table.tex").write_text(sharing_table(dec))
-    (DATA / "compute-table.tex").write_text(compute_table(ec))
+    (DATA / "compute-table.tex").write_text(compute_table(ec) + "\n" + late_table())
     celeba_figure(fid)
     shutil.copyfile(ROOT / SOURCES["fig_asymmetry"], FIGS / "asymmetry.png")
     shutil.copyfile(ROOT / SOURCES["fig_ring8_sw2"], FIGS / "ring8-sw2.png")
@@ -251,7 +287,7 @@ def main() -> None:
         "celeba_fid": {str(e): fid[e] for e in sorted(fid)},
         "celeba_decision": width["decision"],
         "celeba_source_commit": width["source_commit"],
-        "twin_source_commit": json.loads((ROOT / SOURCES["twin_screen"]).read_text())["source_commit"],
+        "twin_source_commit": json.loads((ROOT / SOURCES["twin_results"]).read_text())["source_commit"],
     }
     (DATA / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
 
