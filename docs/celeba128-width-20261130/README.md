@@ -135,3 +135,14 @@ The K1 replay took three attempts, because the cluster was saturated on 30 Novem
 - Slurm refused to change the account of a pending job, so the third attempt is a new submission of the second attempt's script with `--account` changed. The two scripts are identical.
 - The second and third attempts write to `attempts/<job>/e0/isru_d/fid.json` under the width operations directory. The receipt of job 25182116 was copied unchanged to `e0/isru_d/fid.json` (SHA256 `65bc6424…663cd` for both files), where `collect_celeba_ablation.py --study width e0` reads it.
 - **Card-to-card variation.** The same K1 checkpoint scored 27.784 on an L40S in the R1/R4 replay and 27.833 on this H200, a spread of 0.049. Native SwiGLU differs by 1.0e−04 between two H100 runs. W1–W3 FID jobs run on mixed card types, so a difference of about 0.05 FID between cards is expected. The decision margin is 1.0.
+
+## Status and results
+
+From a checkout with the launch commit in its Git history and SSH access to Torch, run
+
+```bash
+python -B scripts/collect_celeba_ablation.py --study width status
+python -B scripts/collect_celeba_ablation.py --study width results
+```
+
+`status` prints each arm's completed epochs, Slurm states and available FIDs without writing files. Exit code 3 identifies a failed allocation. After all 48 allocations complete successfully, `results` checks the receipts against the launch commit, records the initial operator files and writes `results.csv` and `results.json` in this directory. The CSV includes the four historical controls. The JSON records each arm's differences from K1 and native SwiGLU at matched epochs.
