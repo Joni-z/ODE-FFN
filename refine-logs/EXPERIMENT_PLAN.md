@@ -10,7 +10,7 @@
 
 **Addendum 1, 30 November**: R1 and R4 are complete ([results](../docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)). The user then asked for three follow-up candidates, implemented by Codex and launched on Torch. They are registered [below](#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) and were complete on 1 December ([results](../docs/celeba128-width-20261130/README.md#results-at-epoch-160)).
 
-**Addendum 2, 1 December (proposed, awaiting approval)**: W3's response-removed twin, the next control named in the Report4 draft. [Below](#addendum-2-1-december-w3s-response-removed-twin-proposed-not-approved).
+**Addendum 2, 1 December**: W3's response-removed twin, the next control named in the Report4 draft, run as an epoch-100 screen. [Below](#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen).
 
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
@@ -189,9 +189,9 @@ How the answers combine:
 - Whether the ISRU response matters at the new widths is not tested. If a candidate closes the gap, its response-removed twin (as R1 was for K1) is the next control.
 - Operators are recorded at initialization and at the eight milestone checkpoints, not every epoch.
 
-## Addendum 2, 1 December: W3's response-removed twin (proposed, not approved)
+## Addendum 2, 1 December: W3's response-removed twin (epoch-100 screen)
 
-**Status: proposed in the Report4 draft, awaiting the user's approval.** Codex may implement and check the arm on CPU. No Torch job (preflight, E0 or training) is submitted before approval.
+**Status: approved to run.** On 1 December the user removed the approval step for training and asked for short trend screens that are stopped when they show no clear gain ([AGENTS.md](../AGENTS.md)). The twin therefore runs as an epoch-100 screen.
 
 ### Evidence this addendum starts from
 
@@ -214,7 +214,12 @@ Grounds under the design rule: T is the restriction q(y) = y of a registered ope
 
 ### Run, controls and decision rule
 
-- One run from scratch to epoch 160 with the recipe, seed, evaluation and staging of W1–W3. FID50k every 20 epochs. E0 is repeated with the new source.
+- One run from scratch with the recipe, seed, evaluation and staging of W1–W3, FID50k every 20 epochs. E0 is repeated with the new source.
+- **Screen at epoch 100.** Let J₈₀ and J₁₀₀ be T − W3 at epochs 80 and 100 (W3: 50.535 and 36.538).
+  - If |J| < 1.0 at both, stop: cancel the remaining stages and report the screen as negligible. The ISRU response then makes no visible difference at width 3071.
+  - If |J₁₀₀| ≥ 1.0 with the same sign at 80, continue to epoch 160 and apply the rule below.
+  - Otherwise continue to epoch 120 and screen again with the same test on 100 and 120.
+  - Limitation, accepted for speed: gaps between arms grew after epoch 100 in W1–W3 (W2 − K1 was −0.818 at 100 and −1.536 at 160), so a screen can miss a late difference.
 - Controls are existing trajectories: W3 and native SwiGLU. Nothing is retrained.
 - Two contrasts with the plan's rule (margin 1.0 FID; epochs 120, 140 and 160):
 
@@ -232,7 +237,7 @@ Readings, fixed before the run:
 
 ### Budget and stopping
 
-W3 used 6.461 GPU-h for the same schedule. The run is not launched if its preflight projects more than 15 GPU-h. It stops at epoch 160 or at an execution failure, with no extension or rerun under changed settings.
+W3 used 6.461 GPU-h for all 160 epochs, so the screen costs about 4 GPU-h. The run is not launched if its preflight projects more than 15 GPU-h for 160 epochs. It stops at the screen, at epoch 160 or at an execution failure, with no extension or rerun under changed settings.
 
 ## Cut from revision 2
 

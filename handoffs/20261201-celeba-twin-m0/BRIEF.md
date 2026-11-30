@@ -1,6 +1,6 @@
 # CelebA128 twin M0, CPU only: W3 with its ISRU response removed
 
-1 Dec 2026 · Implementer: Codex · Reviewer: Claude · Plan: [refine-logs/EXPERIMENT_PLAN.md, Addendum 2](../../refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-proposed-not-approved)
+1 Dec 2026 · Implementer: Codex · Reviewer: Claude · Plan: [refine-logs/EXPERIMENT_PLAN.md, Addendum 2](../../refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen)
 
 ## Goal
 
