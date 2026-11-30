@@ -14,6 +14,8 @@
 
 **Addendum 3, 1 December**: the twin continues from its epoch-120 checkpoint to 160 to test SwiGLU's gate. [Below](#addendum-3-1-december-continue-the-twin-to-epoch-160-to-test-swiglus-gate).
 
+**Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
@@ -258,6 +260,20 @@ Registered before any FID after epoch 100 exists. Report4's next-step section pr
 - **Budget and stopping.** About 3.5 GPU-h (two training stages and three FIDs, L40S projection). Stop at epoch 160 or at an execution failure.
 
 **Outcome, 1 December:** G = T − native is a difference (+0.825, +1.597, +1.199), so the gap belongs to the gate. J = T − W3 is negligible (−0.129, +0.390, +0.179). [Result](../docs/celeba128-twin-20261201/README.md#results-at-epoch-160-addendum-3)
+
+## Addendum 4, 1 December: W2's response-removed twin (epoch-100 screen)
+
+Registered before the run. Report4's revised hypothesis names it as the remaining candidate.
+
+- **Why.** The ISRU response was removed without measurable loss at width 1200 with a dense operator (R1) and at width 3071 with a diagonal one (the W3 twin). W2 is the only completed block whose operator couples hidden units at SwiGLU's width (rank 192, width 2048).
+- **Hypothesis under test.** At width 2048, as at 1200 and 3071, W2's ISRU response contributes nothing measurable.
+- **Operator.** T2 keeps W2 exactly and replaces each flow y + U_i V_iᵀ q(y) by y + U_i V_iᵀ y. Then F_i(y) = (I + U_i V_iᵀ) y folds into the projections, so T2 computes an ungated SiLU MLP of width 2048. Parameters and initialization equal W2's: 4,718,592 per block, 130,347,264 in total, the same initial tensors and training RNG stream. Grounds: the same restriction q(y) = y that defined R1 and the W3 twin.
+- **Run.** From scratch, recipe, seed 0, staging and evaluation as W1–W3; E0 with the new source; account `tandon_advanced`.
+- **Screen at epoch 100**, with W2 at 80 and 100 = 50.689 and 37.107:
+  - |T2 − W2| < 1.0 at both: stop and cancel the remaining stages.
+  - |T2 − W2| ≥ 1.0 at 100 with the same sign at 80: continue to 160 and judge T2 − W2 and T2 − native with the plan's rule.
+  - Otherwise screen again at 120 with the same test on 100 and 120.
+- **Budget.** About 4 GPU-h to epoch 100. Stop at the screen, at 160 or at an execution failure.
 
 ## Cut from revision 2
 
