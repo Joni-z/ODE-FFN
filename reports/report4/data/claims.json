@@ -503,8 +503,8 @@
       "id": "M020"
     },
     {
-      "printed": "three",
-      "sentence": "He suggested three tests: follow the equivariance error through training, project every model onto C8, and break the target's symmetry.",
+      "printed": "Three",
+      "sentence": "Three tests were suggested: follow the equivariance error through training, project every model onto C8, and break the target's symmetry.",
       "category": "derived",
       "source_file": "docs/report4/sharing-equivariance/decision.json",
       "key_path": "/decision/Stage/q1",
@@ -5056,7 +5056,7 @@
     },
     {
       "printed": "3071",
-      "sentence": "This is an ordinary ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization.",
+      "sentence": "This is an ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization; its diagonal scalings change only the parameterization seen by the optimizer.",
       "category": "direct",
       "source_file": "ffn.py",
       "key_path": "line 108",
@@ -5069,7 +5069,7 @@
     },
     {
       "printed": "4,723,198",
-      "sentence": "This is an ordinary ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization.",
+      "sentence": "This is an ungated SiLU MLP of width 3071 with W3's exact parameter count (4,723,198 per block) and initialization; its diagonal scalings change only the parameterization seen by the optimizer.",
       "category": "direct",
       "source_file": "docs/celeba128-width-20261130/cpu.json",
       "key_path": "/arms/diag_flow/params_per_block",
@@ -5081,7 +5081,7 @@
     },
     {
       "printed": "One",
-      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
       "category": "readme_only",
       "source_file": "task_plan.md",
       "key_path": "line 17",
@@ -5101,7 +5101,7 @@
     },
     {
       "printed": "both",
-      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
       "category": "readme_only",
       "source_file": "reports/report4/README.md",
       "key_path": "line 14",
@@ -5110,7 +5110,7 @@
         {
           "source_file": "reports/report4/README.md",
           "key_path": "line 14",
-          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It is exactly an ungated SiLU MLP of width 3071 at W3's parameter count, so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
+          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
         }
       ],
       "full_precision_source_value": 2,
@@ -5143,7 +5143,7 @@
         {
           "source_file": "reports/report4/README.md",
           "key_path": "line 14",
-          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It is exactly an ungated SiLU MLP of width 3071 at W3's parameter count, so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
+          "value": "The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval."
         }
       ],
       "full_precision_source_value": 2,

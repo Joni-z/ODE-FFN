@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-01T00:56:19+08:00",
-  "commit_checked": "507368502522070b1d5e32140b03d62b562d57eb",
+  "date": "2026-12-01T01:30:04+08:00",
+  "commit_checked": "b7d1733889750e40249070d2e4c8f40c41f6df02",
   "draft_base_commit": "b5ac4ef5cae2fe0edc7973722d218db5a4aae752",
   "checked_draft_sha256": {
-    "report4.tex": "9230524b4a43cfb0c79d8f920f23a3dbadc9968e5239d7b5b8c72546f626d9a6",
-    "report4.pdf": "16bad3a23acddbb031b4376b5666ea0e3e00c45181d383bba76c0e15e0484309",
+    "report4.tex": "c5ea208d33d237d43d2e6e214b03e7680b48bcf8545fca2d58e5f4fec081c974",
+    "report4.pdf": "002db3093ff24f30ae9bf0d5c4df1a3e43165867759ad10537cd690d4a6fee4c",
     "make_artifacts.py": "3d372c061a58b1c2b13237a27379bdbdd8265ba944628288a168bb3dc06bde43",
     "data/celeba-tables.tex": "779ade5996df84e2829d0e67cd5b211d91adfaacd40027dbcbeb2be97dc8c610",
     "figures/celeba-fid.pdf": "166334425cb40d92fd9744cc9f991bf1c81151540ae36e1f2d71b130303cfe8f"
@@ -18,7 +18,7 @@
     "estimates": 1,
     "mismatched": 0
   },
-  "claims_sha256": "b72ff0ca8b70c9451f2f53f0075da6d048163ac37395a1757924bb0bc1b73d9c",
+  "claims_sha256": "26a26d205894f781ef09e00fc14eeffb19a2cf39289dc7455548d32c5ad0018b",
   "checks": {
     "main_text": {
       "passed": true,
@@ -356,7 +356,9 @@
         }
       },
       "page_text_identical": true,
-      "missing_tracked": []
+      "missing_tracked": [
+        "reports/report4/outline.md"
+      ]
     }
   },
   "numeric_mismatches": [],
@@ -365,7 +367,7 @@
       "id": "M150",
       "category": "readme_only",
       "printed": "One",
-      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
       "source_file": "task_plan.md",
       "key_path": "line 17",
       "full_precision_source_value": 1
@@ -374,7 +376,7 @@
       "id": "M151",
       "category": "readme_only",
       "printed": "both",
-      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "sentence": "One run is therefore both W3's response-removed twin, the control R1 was for K1, and native SwiGLU with its gate removed at matched parameters.",
       "source_file": "reports/report4/README.md",
       "key_path": "line 14",
       "full_precision_source_value": 2

@@ -11,7 +11,7 @@ The main text covers four pieces of work since Report 3:
 3. **The CelebA gap (R1, R4).** Narrowing SwiGLU to the ODE block's width reproduces the whole gap, and removing the ISRU response changes nothing measurable.
 4. **Width-buying restrictions (W1–W3).** Spending the operator budget on width closes 44–71% of the gap, but no variant matches SwiGLU, and sharing one operator across the two maps (W1) is worse than K1.
 
-The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It is exactly an ungated SiLU MLP of width 3071 at W3's parameter count, so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval.
+The main text ends with the hypothesis proposed for the next two weeks: one control run, W3 with its ISRU response removed. It computes an ungated SiLU MLP of width 3071 at W3's parameter count (its two diagonal scalings fold into the projections), so it tests both the ODE response at width 3071 and SwiGLU's gate. It is a proposal, not a launched run, and needs the user's approval.
 
 ## Source and build
 

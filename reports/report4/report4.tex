@@ -58,7 +58,7 @@ decision rules before training started.
 In Report~3, sharing one matrix across the four midpoint stages lowered Ring8
 SW2 from 0.111 to 0.091. The professor proposed an explanation: repeating one
 operator biases the learned field toward the eight-fold rotation symmetry (C8)
-of the Ring8 target. He suggested three tests: follow the equivariance error
+of the Ring8 target. Three tests were suggested: follow the equivariance error
 through training, project every model onto C8, and break the target's
 symmetry. We trained five models~--- the shared state flow, independent
 stages, independent stages with zero-sum offsets, Free ISRU and SwiGLU~--- on
@@ -172,10 +172,11 @@ fold into the projections:
 \mathrm{SiLU}\!\big(\mathrm{diag}(1+p_1)\,W_{\mathrm{in}}x\big).
 \label{eq:twin}
 \end{equation}
-This is an ordinary ungated SiLU MLP of width 3071 with W3's exact parameter
-count (4,723,198 per block) and initialization. One run is therefore both the
-response-removed twin that the plan names for W3 and native SwiGLU with its
-gate removed at matched parameters.
+This is an ungated SiLU MLP of width 3071 with W3's exact parameter count
+(4,723,198 per block) and initialization; its diagonal scalings change only
+the parameterization seen by the optimizer. One run is
+therefore both W3's response-removed twin, the control R1 was for K1, and
+native SwiGLU with its gate removed at matched parameters.
 
 \textbf{Hypothesis.} At matched parameters, the remaining gap between W3 and
 SwiGLU belongs to SwiGLU's multiplicative gate, and the ISRU response does not
