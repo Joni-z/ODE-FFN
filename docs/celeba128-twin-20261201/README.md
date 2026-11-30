@@ -1,0 +1,82 @@
+# CelebA128 · W3 with the ISRU response removed
+
+The twin (`--ffn diag_linear --ode_hidden_dim 3071`) tests whether W3 benefits from its ISRU response at image scale. It retains both of W3’s learned diagonal vectors, the input and output projections, and the SiLU between flows. Each flow computes `y + p * y`. At any parameter values the two factors `1 + p` can be folded into the adjacent projections, giving an ordinary ungated SiLU MLP of width 3071. During training the vectors remain separate parameters.
+
+## CPU proof
+
+From the repository root, with the project Python environment active:
+
+```sh
+python -B tests/check_celeba_twin.py --device cpu --output docs/celeba128-twin-20261201/cpu.json
+python -B tests/check_celeba_twin_results.py
+python -B scripts/submit_celeba_ablation.py --study twin --dry-run
+```
+
+All 183 initial tensors matched W3. With the identity response, W3 and T produced identical float64 outputs. Folding the scalings into an ungated MLP changed the output by at most 4.219e-15. The [CPU receipt](cpu.json) also records the parameter counts (4,723,198 per block and 130,402,536 total) and the nine historical model/configuration replays. Local collector fixtures reproduced both earlier studies’ published CSV and JSON files byte for byte.
+
+## Schedule and outputs
+
+The dry run previews eight 20-epoch stages from scratch at seed 0. Each stage depends on the preceding training stage and has its own dependent FID50k evaluation (EMA 0.9999, single-branch Heun50, batch 256). Before the PI launches from a reviewed commit, match the source to the CPU and CUDA receipts, check the 15 GPU-hour cap for 160 epochs, and verify E0 for native SwiGLU and K1.
+
+The planned run directory is `/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/`. It holds `operators-0000.pt` before the first update, `checkpoint-NNNN.pth` at each milestone, and `fid/epoch-NNNN/fid.json` for each score. The ledger and monitor belong under `/scratch/zz5070/ODE_FFN/operations/celeba-twin-20261201/training/`.
+
+After launch, the PI registers the launch commit in the collector. The commands below then read the ledger and receipts:
+
+```sh
+python -B scripts/collect_celeba_ablation.py --study twin status
+python -B scripts/collect_celeba_ablation.py --study twin results
+```
+
+Collection writes `results.csv` and `results.json` here. J compares T with [W3](../celeba128-width-20261130/results.csv) at each available milestone. G compares T with [native SwiGLU](../celeba128-wide-20261114/continuation-160/matched-FID.csv) at epochs 100, 120, 140 and 160. The first screen compares J at epochs 80 and 100. Stop if both absolute gaps are below 1.0 FID. Continue to 160 if the epoch-100 gap is at least 1.0 in magnitude and has the same sign at 80. Otherwise, screen again at 120 using epochs 100 and 120. If training reaches 160, both final verdicts use the registered 1.0-FID margin at epochs 120, 140 and 160. The launcher schedules all eight milestones; the PI monitors the screen and cancels the remaining stages on an early stop.
+
+## Torch preflight and historical replay
+
+Verify the source copy against the CPU receipt, time eight updates of the twin, then check the two historical epoch-160 checkpoints against their recorded FIDs. Each GPU check has its own allocation.
+
+The Torch source copy matched all 26 files in the local CPU receipt (receipt SHA256 `99e9bdb7c43f78fd9eb4f48f81e103f1210de81feaa88b8b7302194b4f87a75d`). These are the commands submitted on the login node. The wrapper allows any of its registered GPU types.
+
+```bash
+set -eu
+ops=/scratch/zz5070/ODE_FFN/operations/celeba-twin-20261201
+cd "$ops/src"
+export ODE_FFN_CODE="$PWD"
+export SBATCH_ACCOUNT=torch_pr_637_tandon_advanced
+sbatch --parsable --time=30 --job-name=m0t-diag-linear slurm/celeba_twin.slurm preflight diag_linear
+sbatch --parsable --time=45 --job-name=m0t-e0-native slurm/celeba_twin.slurm e0 swiglu 160
+sbatch --parsable --time=50 --job-name=m0t-e0-k1 slurm/celeba_twin.slurm e0 isru_d 160
+```
+
+| Job | Measurement | Slurm ID |
+|---|---|---:|
+| Preflight | Twin, batch 256, eight optimizer updates, Heun50 | 25214373 |
+| E0 | Native SwiGLU, epoch 160, FID50k | 25214374 |
+| E0 | Dense K1, epoch 160, FID50k | 25214378 |
+
+From the Mac mini worktree, collect the receipts after each phase finishes:
+
+```bash
+python -B scripts/collect_celeba_ablation.py --study twin preflight
+python -B scripts/collect_celeba_ablation.py --study twin e0
+```
+
+After review, run the following from the clean checked-out launch commit **on Torch**, with the JiT environment active. The second command is for the PI. The epoch-100 screen requires the PI to check both FID receipts while downstream stages are queued or running.
+
+```bash
+python -B scripts/submit_celeba_ablation.py --study twin --dry-run
+SBATCH_ACCOUNT=torch_pr_637_tandon_advanced python -B scripts/submit_celeba_ablation.py --study twin --submit
+```
+
+### Measured cost on L40S
+
+The preflight completed in 432 seconds. Eight optimizer updates at batch 256 gave a median steady update time of 0.173 s and a peak of 13.016 GiB. Single-branch Heun50 took 5.715 s per batch of 256. The collector projects **11.766 GPU-h** for 160 epochs with eight FIDs, below the 15 GPU-h cap. Using five of those eight stage pairs gives **7.354 GPU-h** for the epoch-100 screen. Both projections include stage setup and FID overhead. [Readiness](readiness.json) · [Timing inputs](timing.json)
+
+### E0 at epoch 160
+
+Both replays used one L40S and finished with Slurm exit code `0:0`. The checkpoint SHA256, seed 0, EMA 0.9999, Heun50 sampler, batch 256, 50,000 images and CelebA reference match the historical evaluations. Both absolute differences fall within the 0.300 FID tolerance. [Full-precision receipts](E0.json)
+
+| Historical checkpoint | Recorded FID | Replay FID | Replay − recorded | Wall time |
+|---|---:|---:|---:|---:|
+| Native SwiGLU | 24.304 | 24.356 | +0.052 | 22 min 58 s |
+| Dense K1 | 27.789 | 27.784 | −0.005 | 23 min 14 s |
+
+Slurm accounting confirmed the advanced account for all three jobs. They waited 72, 71 and 70 seconds for the preflight, native and K1 allocations respectively. Raw receipts are under `$ops/preflight/diag_linear.json` and `$ops/e0/{swiglu,isru_d}/fid.json`. The training launcher was dry-run only in M0.

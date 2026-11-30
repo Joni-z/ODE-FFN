@@ -50,18 +50,18 @@ def replay_one(arm, order):
     return row
 
 
-def replay():
+def replay(base=BASE, cases=CASES, probe=__file__):
     with tempfile.TemporaryDirectory() as tmp:
-        names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', BASE], text=True).splitlines()
+        names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', base], text=True).splitlines()
         for name in names:
             if name.endswith('.py') and ('/' not in name or name.startswith('util/')):
                 file = Path(tmp) / name
                 file.parent.mkdir(exist_ok=True, parents=True)
-                file.write_bytes(subprocess.check_output(['git', 'show', f'{BASE}:{name}']))
-        out = subprocess.check_output([sys.executable, '-B', __file__, '--legacy-probe'],
+                file.write_bytes(subprocess.check_output(['git', 'show', f'{base}:{name}']))
+        out = subprocess.check_output([sys.executable, '-B', probe, '--legacy-probe'],
                                       env=dict(os.environ, M0_NATIVE_SOURCE=tmp), text=True)
     recorded = json.loads(out.splitlines()[-1])
-    for arm, order in CASES:
+    for arm, order in cases:
         key = f'{arm}-k{order}'
         actual = replay_one(arm, order)
         assert actual == recorded[key], (key, actual, recorded[key])

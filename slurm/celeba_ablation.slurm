@@ -14,11 +14,10 @@ source scripts/activate_torch.sh
 unset RANK WORLD_SIZE LOCAL_RANK SLURM_PROCID
 ops=/scratch/zz5070/ODE_FFN/operations/celeba-ablation-20261130
 study=ablation
-if [[ $1 == width ]]; then
-    shift
-    study=width
-    ops=/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130
-fi
+case "$1" in
+    width) study=width; ops=/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130; shift ;;
+    twin)  study=twin;  ops=/scratch/zz5070/ODE_FFN/operations/celeba-twin-20261201; shift ;;
+esac
 export TORCHINDUCTOR_CACHE_DIR="$ops/cache/inductor" TRITON_CACHE_DIR="$ops/cache/triton"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 local_data=$(mktemp -d "/tmp/ode-ablation-${SLURM_JOB_ID}.XXXXXX")

@@ -25,7 +25,7 @@ MILESTONES = tuple(range(20, 161, 20))
 # JiT-B/16 on 128px: net.pos_embed is its sole frozen parameter (model_jit.JiT).
 FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
 COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
-           'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991'}
+           'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991', 'twin': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -193,6 +193,8 @@ print(json.dumps(arms))
 
 
 def ledger_jobs(study):
+    if COMMITS[study.name] is None:
+        raise ValueError(f'{study.name} launch commit is not registered; status and results are unavailable')
     ledger, accounting = json.loads(remote('python3', '-B', '-', study.ops/'training/launch.json', input=LEDGER_QUERY))
     jobs = ledger['jobs']
     expected = {name: (arm, phase, epoch, str(path)) for name, _, arm, phase, epoch, path in schedule(study)}
@@ -224,7 +226,7 @@ def run_files(study, jobs, full):
         train = next(j for j in jobs if (j['arm'], j['phase'], j['target']) == (arm, 'train', 20))
         request[arm] = dict(run=train['output'], full=full, fid={
             j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
-        if full and study.name == 'width':
+        if full and study.name != 'ablation':
             request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
     return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
 
@@ -258,13 +260,31 @@ def references():
     return {key: {int(r['epoch']): float(r[key]) for r in rows} for key in ('baseline', 'K1')}
 
 
+def control_rows(study):
+    with (study.docs(CODE)/'results.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    if [int(r['epoch']) for r in rows] != list(MILESTONES):
+        raise ValueError(f'Incomplete {study.name} reference')
+    return rows
+
+
+def w3_reference():
+    return {int(r['epoch']): float(r['W3']) for r in control_rows(WIDTH)}
+
+
+def labels(study):
+    return {'diag_linear': 'T'} if study.name == 'twin' else WIDTH_LABELS
+
+
 def status(study):
     ledger = ledger_jobs(study)
     hashes = launch_eval_hashes(CODE, ledger['source_commit'], study.name)
     runs = run_files(study, ledger['jobs'], full=False)
     ref = references()
+    control = 'W3' if study.name == 'twin' else 'K1'
+    comparator = w3_reference() if study.name == 'twin' else ref['K1']
     failed = []
-    for arm, label in WIDTH_LABELS.items():
+    for arm, label in labels(study).items():
         jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
         counts = Counter(j['state'] for j in jobs)
         row = runs[arm]
@@ -277,8 +297,10 @@ def status(study):
         for e, receipt in sorted(fids.items()):
             value = receipt['fid']
             line = f"  epoch {e}: FID {value:.3f} ({receipt['gpu']})"
-            if e in ref['K1']:
-                line += f" | X - K1 {value-ref['K1'][e]:+.3f}, X - native {value-ref['baseline'][e]:+.3f}"
+            if e in comparator:
+                line += f" | X - {control} {value-comparator[e]:+.3f}"
+            if e in ref['baseline']:
+                line += f", X - native {value-ref['baseline'][e]:+.3f}"
             print(line)
     for job in failed:
         print(f"{job['state']}: {job['name']} (job {job['job_id']})")
@@ -313,7 +335,7 @@ def results(study=ABLATION):
         elif row['trainable_params'] + FROZEN_POSITION_PARAMS != params or row['operators_0000']['size_bytes'] <= 0:
             raise ValueError(f'Parameter count or initial operator file mismatch: {arm}')
         arms[arm] = dict(run=run, params=params, fid=fid, jobs=jobs, final_epoch=epochs[-1], progress=progress)
-        if study.name == 'width':
+        if study.name != 'ablation':
             arms[arm].update(trainable_params=row['trainable_params'], frozen_position_params=FROZEN_POSITION_PARAMS,
                              operators_0000=row['operators_0000'])
 
@@ -337,22 +359,24 @@ def results(study=ABLATION):
     else:
         accounts = {j['account'] for j in ledger['jobs']}
         if accounts != {'torch_pr_637_tandon_advanced'}:
-            raise ValueError(f'Unexpected width-study accounts: {accounts}')
+            raise ValueError(f'Unexpected {study.name}-study accounts: {accounts}')
         report['account'] = accounts.pop()
-        old = ABLATION.docs(CODE)/'results.csv'
-        report['references']['R1_R4_file'] = str(old.relative_to(CODE))
-        with old.open() as f:
-            controls = list(csv.DictReader(f))
-        if [int(r['epoch']) for r in controls] != list(MILESTONES):
-            raise ValueError('Incomplete R1/R4 reference')
-        for r in controls:
-            e = int(r['epoch'])
-            table[e].update(R1=float(r['R1']), R4=float(r['R4']))
-        for arm, label in WIDTH_LABELS.items():
+        if study.name == 'twin':
+            w3 = w3_reference()
+            report['references'] = dict(file=REF, baseline=base, W3_file=str((WIDTH.docs(CODE)/'results.csv').relative_to(CODE)), W3=w3)
+            table = {e: dict(epoch=e, baseline=base.get(e, ''), W3=w3[e]) for e in MILESTONES}
+            primary = ('J', 'W3', w3)
+        else:
+            old = ABLATION.docs(CODE)/'results.csv'
+            report['references']['R1_R4_file'] = str(old.relative_to(CODE))
+            for r in control_rows(ABLATION):
+                table[int(r['epoch'])].update(R1=float(r['R1']), R4=float(r['R4']))
+            primary = ('I', 'K1', k1)
+        for arm, label in labels(study).items():
             for e in table:
                 table[e][label] = arms[arm]['fid'][e]['fid']
             contrasts = {}
-            for key, name, control in [('I', 'K1', k1), ('G', 'native', base)]:
+            for key, name, control in (primary, ('G', 'native', base)):
                 delta = {e: table[e][label] - c for e, c in control.items()}
                 sign = 'negative' if delta[160] < 0 else 'positive' if delta[160] > 0 else 'zero'
                 contrasts[key] = dict(contrast=f'{label} - {name}', delta=delta,
@@ -389,9 +413,12 @@ if __name__ == '__main__':
     args = parser.parse_args()
     study = STUDIES[args.study]
     if args.phase == 'status':
-        if study != WIDTH:
-            parser.error('status requires --study width')
-        sys.exit(status(study))
+        if study == ABLATION:
+            parser.error('status requires --study width or twin')
+        try:
+            sys.exit(status(study))
+        except ValueError as exc:
+            sys.exit(str(exc))
     if args.phase == 'results':
         try:
             results(study)

@@ -21,16 +21,17 @@ from util.ablation_proof import launch_eval_hashes
 from util.celeba_ablation import ABLATION, WIDTH, Study
 
 
-class WidthResults(unittest.TestCase):
+class ResultsFixture(unittest.TestCase):
+    registered = WIDTH
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.docs = self.root/'docs'
         self.docs.mkdir()
-        self.study = replace(WIDTH, ops=self.root/'celeba-width-20261130')
-        self.commit = collector.COMMITS['width']
-        self.proof = json.loads((WIDTH.docs(ROOT)/'E0.json').read_text())['arms']['swiglu']['source_sha256']
+        self.study = replace(self.registered, ops=self.root/self.registered.ops.name)
+        self.commit, self.proof = self.launch_identity()
         self.ref = collector.references()
         self.calls = []
         self.rows = {}
@@ -75,19 +76,12 @@ print(rows, end='')
                 (folder/'epochs.jsonl').write_text(''.join(json.dumps(dict(epoch=i, ffn=arm))+'\n' for i in range(1,161)))
                 (folder/'progress.json').write_text(json.dumps(dict(status='complete', completed_epochs=160)))
                 (folder/'operators-0000.pt').write_bytes(arm.encode())
-                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384}[arm]
+                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384, 'diag_linear': 130353384}[arm]
                 log = self.study.ops/f'{name}-{n}.out'
                 log.parent.mkdir(exist_ok=True)
                 log.write_text(f'Number of trainable parameters: {count/1e6:.6f}M\n')
             if phase == 'fid':
-                value = 100.12345678912345
-                if epoch in self.ref['K1']:
-                    if arm == 'shared_flow':
-                        value = self.ref['baseline'][epoch] + 0.125
-                    elif arm == 'lowrank_flow':
-                        value = self.ref['K1'][epoch] + 0.25
-                    else:
-                        value = self.ref['K1'][epoch] + (2 if epoch == 120 else -2)
+                value = self.fixture_fid(arm, epoch)
                 p = self.paths[arm,epoch] = folder/'fid.json'
                 p.write_text(json.dumps(dict(arm=arm, epoch=epoch, job_id=job, fid=value, gpu='fixture H200',
                     seed=0, ema=.9999, num_images=50000, batch=256, sampler='single-branch Heun50',
@@ -98,9 +92,26 @@ print(rows, end='')
         (folder/'launch.json').write_text(json.dumps(dict(source_commit=self.commit, jobs=ledger)))
         self.accounting()
 
+    def launch_identity(self):
+        return (collector.COMMITS['width'],
+                json.loads((WIDTH.docs(ROOT)/'E0.json').read_text())['arms']['swiglu']['source_sha256'])
+
+    def fixture_fid(self, arm, epoch):
+        value = 100.12345678912345
+        if epoch in self.ref['K1']:
+            if arm == 'shared_flow':
+                value = self.ref['baseline'][epoch] + 0.125
+            elif arm == 'lowrank_flow':
+                value = self.ref['K1'][epoch] + 0.25
+            else:
+                value = self.ref['K1'][epoch] + (2 if epoch == 120 else -2)
+        return value
+
     def accounting(self):
         (self.root/'accounting').write_text(''.join('|'.join(r)+'\n' for r in self.rows.values()))
 
+
+class WidthResults(ResultsFixture):
     def test_verdicts_and_tables(self):
         self.assertEqual(collector.verdict({120: 0, 140: -1, 160: -1}), 'inconclusive')
         self.assertEqual(collector.verdict({120: -0.1, 140: -0.2, 160: -1}), 'difference')

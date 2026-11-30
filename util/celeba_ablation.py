@@ -33,7 +33,9 @@ class Study:
 
 ABLATION = Study('ablation', OPS, ARMS, COUNTS)
 WIDTH = Study('width', WIDTH_OPS, WIDTH_ARMS, WIDTH_COUNTS)
-STUDIES = {s.name: s for s in (ABLATION, WIDTH)}
+TWIN = Study('twin', ROOT / 'operations/celeba-twin-20261201',
+             {'diag_linear': 'diag-linear-w3071'}, {'diag_linear': 130402536})
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN)}
 
 
 def recipe(arm):
