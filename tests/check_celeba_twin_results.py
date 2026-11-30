@@ -90,8 +90,8 @@ class TwinResults(ResultsFixture):
 
 class ArchiveReplay(unittest.TestCase):
     def test_unregistered(self):
-        self.assertIsNone(collector.COMMITS['twin'])
-        with patch.object(collector,'remote') as remote:
+        # The launch commit is registered after launch; check the refusal without it.
+        with patch.dict(collector.COMMITS, twin=None), patch.object(collector,'remote') as remote:
             for phase in (collector.status,collector.results):
                 with self.assertRaisesRegex(ValueError,'launch commit is not registered'):
                     phase(TWIN)

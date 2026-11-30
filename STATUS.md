@@ -2,7 +2,9 @@
 
 ## 30 November – 1 December: professor's sharing question and the CelebA width/shell controls
 
-**Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It awaits the user's review; the twin run is not launched.
+**Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It is not final; the user asked on 1 December to keep pushing.
+
+**W3's response-removed twin is training on Torch (1 December).** The twin keeps W3 and replaces each flow y + p ⊙ q(y) by y + p ⊙ y, which makes it an ungated SiLU MLP of width 3071. It runs as an epoch-100 screen against W3 (stop if |T − W3| < 1.0 at epochs 80 and 100). 16 jobs (25217246 to 25217278) from source `65dab59`, account `tandon_advanced`. E0 with this source: native 24.356, K1 27.784. [Record](docs/celeba128-twin-20261201/README.md) · [plan, Addendum 2](refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen)
 
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
 - **Result (30 November): the registered rules do not support the equivariance-bias hypothesis against the independent-stage model.**

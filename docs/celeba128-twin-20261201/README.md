@@ -80,3 +80,12 @@ Both replays used one L40S and finished with Slurm exit code `0:0`. The checkpoi
 | Dense K1 | 27.789 | 27.784 | −0.005 | 23 min 14 s |
 
 Slurm accounting confirmed the advanced account for all three jobs. They waited 72, 71 and 70 seconds for the preflight, native and K1 allocations respectively. Raw receipts are under `$ops/preflight/diag_linear.json` and `$ops/e0/{swiglu,isru_d}/fid.json`. The training launcher was dry-run only in M0.
+
+### Launch record
+
+Claude submitted the run on 1 December 2026 at about 02:20 Shanghai time, under the user's 1 December authorization ([AGENTS.md](../../AGENTS.md)).
+
+- Source commit `65dab59c608215b0dc6026606cd57a9b8f63a812`, checked out at `$ops/committed-65dab59c608215b0dc6026606cd57a9b8f63a812`. The launcher's gate passed there.
+- Account `torch_pr_637_tandon_advanced`. 16 jobs, IDs 25217246 to 25217278: eight training stages and eight FID50k evaluations. Submitter output: `$ops/submit-20261201.log`.
+- **The run is an epoch-100 screen** ([plan, Addendum 2](../../refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen)). The chain is submitted to 160 so that it can continue without resubmission. If |T − W3| < 1.0 at both epoch 80 and epoch 100, Claude cancels the remaining stages.
+- Progress: `python -B scripts/collect_celeba_ablation.py --study twin status`.
