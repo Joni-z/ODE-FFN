@@ -5,10 +5,13 @@
 - [x] Register the protocol for the professor's three questions, and the one-week CelebA plan (R1, R4 only).
 - [x] M0: implement R1/R4, checks, E0 and staged launcher (Codex); review, merge and launch on Torch.
 - [ ] Sharing study: law-aware targets, 20 Mac mini runs with checkpoints every 1k, field and SW2 evaluations (Codex).
-  - All 20 runs trained. The evaluation queue runs detached on Mac mini. Codex's round 3 was only polling it and was interrupted on 30 Nov to free the conversation for W1–W3. Send round 4 (collect, figures, report) once the queue finishes.
+  - All 20 runs trained and all 400 evaluations finished on 30 Nov (418 queue jobs, every exit code 0). Round 4 (collect, acceptance checks, figures, `execution.md`) was sent to Codex the same evening. Next: review its diff, rerun checks, commit.
 - [x] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1. Q1 is negligible and Q2 a difference, with A/D = 1.061 ([results](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)).
 - [ ] R1: extract P from the eight milestone checkpoints.
 - [ ] W1–W3 (plan Addendum 1): M0 by Codex, review, launch on Torch, then apply the two contrasts per run.
+  - M0 code and checks are done and reviewed (CPU reruns identical to Codex's record). The only open gate is the dense K1 E0, queued on Torch as jobs 25130927 and 25146896. Claude watches the queue; Codex's waiting round 3 was interrupted to free the conversation for the sharing study.
+  - When a K1 replay completes: finish `E0.json`, cancel the other job if still pending, write REVIEW.md, commit on `codex/20261130-celeba-width-m0`, merge, push, then submit from a clean checkout on Torch.
+  - Still needed before the results come in: a `results` phase for the width study in the collector (new Codex round).
 - [ ] Apply the protocol's Q1–Q3 rules and write up both for the independent study by 6 December.
 
 ## Autoresearch efficient solvers, 22 November

@@ -5,7 +5,7 @@
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
 - Codex is implementing it in [handoff 20261130-sharing-equivariance](handoffs/20261130-sharing-equivariance/).
 - Round 1 stopped correctly: the historical target banks would have symmetrized the broken laws. Amendment 1 fixes the target replicas.
-- All 20 training runs have finished. Evaluation is in progress on Mac mini, with no failures so far.
+- All 20 training runs and all 400 checkpoint evaluations finished on 30 November with no failed job. Codex's round 4 is collecting the table, running the acceptance checks and drawing the figures. The decision rules have not been applied yet.
 
 **CelebA128 R1 and R4 are complete.** All 32 jobs completed (source `9bb73f5`).
 - R1 is the K1 shell with the ISRU response removed. R4 is SwiGLU at inner width 1200.
@@ -22,7 +22,9 @@
   - W2 uses rank-192 operators (width 2048).
   - W3 uses diagonal operators (width 3071).
 - Contrasts at 120/140/160 with the 1.0 margin: each run against K1 and against native SwiGLU.
-- Nothing is trained yet. Codex implements the arms and checks; Claude launches after review.
+- Nothing is trained yet. Codex's implementation passed every CPU check and the three CUDA preflights, and native SwiGLU's E0 reproduced 24.304. Claude reran the CPU checks and reviewed the diff.
+- **Open gate:** the dense K1 E0 rescoring is still queued on Torch (jobs 25130927 and 25146896; the cluster was saturated on 30 November). The launcher refuses to submit until it passes within 0.3 of 27.789.
+- Time limits are sized for 10.1 to 10.3 GPU-h per arm, below the 15 GPU-h cap. R1 was sized for 9.9 and used 5.1.
 - [Plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [handoff](handoffs/20261130-celeba-width-m0/BRIEF.md)
 
 ## Autoresearch on Mac mini, 22 November
