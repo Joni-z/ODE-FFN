@@ -29,12 +29,12 @@ class FreeISRU(nn.Module):
 class ISRU_DLayer(nn.Module):
     """Taylor action of exp(P diag(d(h0))); d stays fixed within the series."""
 
-    def __init__(self, dim: int, orders: int = 8) -> None:
+    def __init__(self, dim: int, orders: int = 8, *, operator=None) -> None:
         super().__init__()
         if orders < 1:
             raise ValueError('Taylor order must be positive')
         self.orders = orders
-        self.proj = nn.Linear(dim, dim, bias=False)
+        self.proj = nn.Linear(dim, dim, bias=False) if operator is None else operator
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         diagonal = torch.rsqrt(1 + 1.2 * x.square())
@@ -81,14 +81,15 @@ class MidpointLayer(nn.Module):
 
 
 class TwoFlowFFN(nn.Module):
-    def __init__(self, dim, hidden_dim, make_layer):
+    def __init__(self, dim, hidden_dim, make_layer, *, shared=False):
         super().__init__()
         if hidden_dim < 0:
             raise ValueError('Internal width must be nonnegative')
         width = hidden_dim or dim
         self.input_proj = nn.Linear(dim, width, bias=False) if width != dim else nn.Identity()
         self.ode1 = make_layer(width)
-        self.ode2 = make_layer(width)
+        if not shared:
+            self.ode2 = make_layer(width)
         self.output_proj = nn.Linear(width, dim, bias=False) if width != dim else nn.Identity()
         if width != dim:
             nn.init.xavier_uniform_(self.input_proj.weight)
@@ -104,15 +105,47 @@ class ISRU_D(TwoFlowFFN):
         super().__init__(dim, hidden_dim, lambda width: ISRU_DLayer(width, orders))
 
 
+WIDTHS = {'shared_flow': 1536, 'lowrank_flow': 2048, 'diag_flow': 3071}
+
+
+class SharedFlowFFN(TwoFlowFFN):
+    """Register one K1 operator so checkpoints and both EMAs store it once."""
+
+    def __init__(self, dim, width):
+        super().__init__(dim, width, lambda w: ISRU_DLayer(w, 1), shared=True)
+
+    @property
+    def ode2(self):
+        return self.ode1
+
+
+class DiagonalOperator(nn.Module):
+    def __init__(self, width):
+        super().__init__()
+        self.p = nn.Parameter(torch.empty(width))
+        bound = 1 / math.sqrt(width)
+        nn.init.uniform_(self.p, -bound, bound)
+
+    def forward(self, y):
+        return self.p * y
+
+
+def lowrank_layer(width):
+    factors = nn.Sequential(nn.Linear(width, 192, bias=False), nn.Linear(192, width, bias=False))
+    return ISRU_DLayer(width, 1, operator=factors)
+
+
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
     if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200:
         raise ValueError(f'{name} requires internal width 1200')
-    if hidden_dim and name not in ('isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
+    if name in WIDTHS and hidden_dim != WIDTHS[name]:
+        raise ValueError(f'{name} requires internal width {WIDTHS[name]}')
+    if hidden_dim and name not in WIDTHS and name not in ('isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
         raise ValueError('Internal ODE width requires an ODE FFN')
     if name == 'swiglu':
         return
-    if name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
+    if name not in WIDTHS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
         raise ValueError(f'Unknown FFN: {name}')
     # Candidate initialization must not shift the training RNG stream.
     with torch.random.fork_rng(devices=[]):
@@ -129,7 +162,13 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
             if block.mlp.ffn_dropout.p != 0:
                 raise ValueError('The existing ISRU experiment requires proj_dropout=0')
             dim = block.mlp.w3.out_features
-            if name == 'linear_shell':
+            if name == 'shared_flow':
+                block.mlp = SharedFlowFFN(dim, hidden_dim)
+            elif name == 'lowrank_flow':
+                block.mlp = TwoFlowFFN(dim, hidden_dim, lowrank_layer)
+            elif name == 'diag_flow':
+                block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: ISRU_DLayer(w, 1, operator=DiagonalOperator(w)))
+            elif name == 'linear_shell':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, LinearLayer)
             elif name == 'midpoint':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, MidpointLayer)

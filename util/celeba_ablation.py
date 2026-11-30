@@ -1,6 +1,8 @@
 """Shared model identities and the fixed CelebA128 recipe."""
+from dataclasses import dataclass
 from pathlib import Path
 
+from ffn import WIDTHS
 from main_jit import get_args_parser
 
 ROOT = Path('/scratch/zz5070/ODE_FFN')
@@ -10,9 +12,32 @@ ARMS = {'linear_shell': 'linear-w1200', 'swiglu_narrow': 'swiglu-w1200'}
 HISTORICAL = {'swiglu': '20261114-b16-swiglu-s0-to160', 'isru_d': '20261114-b16-isrud-w1200-k1-s0'}
 COUNTS = {'linear_shell': 130402560, 'swiglu_narrow': 106939776, 'swiglu': 130405632}
 
+WIDTH_OPS = ROOT / 'operations/celeba-width-20261130'
+WIDTH_ARMS = {'shared_flow': 'shared-w1536', 'lowrank_flow': 'lowrank-w2048-r192', 'diag_flow': 'diag-w3071'}
+WIDTH_COUNTS = {'shared_flow': 130347264, 'lowrank_flow': 130347264, 'diag_flow': 130402536}
+
+
+@dataclass(frozen=True)
+class Study:
+    name: str
+    ops: Path
+    arms: dict
+    counts: dict
+
+    def docs(self, code):
+        return code / 'docs' / self.ops.name.replace('celeba-', 'celeba128-', 1)
+
+    def wrapper(self, code):
+        return code / 'slurm' / f'celeba_{self.name}.slurm'
+
+
+ABLATION = Study('ablation', OPS, ARMS, COUNTS)
+WIDTH = Study('width', WIDTH_OPS, WIDTH_ARMS, WIDTH_COUNTS)
+STUDIES = {s.name: s for s in (ABLATION, WIDTH)}
+
 
 def recipe(arm):
-    width = 1200 if arm in ('linear_shell', 'swiglu_narrow', 'isru_d') else 0
+    width = 1200 if arm in ('linear_shell', 'swiglu_narrow', 'isru_d') else WIDTHS.get(arm, 0)
     return get_args_parser().parse_args([
         '--dataset', 'celeba', '--model', 'JiT-B/16', '--img_size', '128', '--class_num', '1',
         '--ffn', arm, '--ode_hidden_dim', str(width), '--seed', '0',
@@ -21,5 +46,5 @@ def recipe(arm):
         '--blr', '0.00005', '--lr_schedule', 'constant', '--weight_decay', '0',
         '--ema_decay1', '0.9999', '--ema_decay2', '0.9996', '--save_last_freq', '1',
         '--eval_freq', '20', '--num_images', '50000', '--gen_bsz', '256', '--sampling_method', 'heun',
-        '--ode_order', '1' if arm == 'isru_d' else '8',
+        '--ode_order', '1' if arm == 'isru_d' or arm in WIDTHS else '8',
     ])

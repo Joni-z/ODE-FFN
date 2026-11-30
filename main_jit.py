@@ -22,6 +22,7 @@ from engine_jit import train_one_epoch, evaluate
 from util.datasets import celeba_train
 
 from denoiser import Denoiser
+from ffn import WIDTHS
 
 
 def get_args_parser():
@@ -33,10 +34,10 @@ def get_args_parser():
     parser.add_argument('--model', default='JiT-B/16', type=str, metavar='MODEL',
                         help='Name of the model to train')
     parser.add_argument('--ffn', default='swiglu', choices=('swiglu', 'isru', 'isru_d', 'midpoint',
-                        'linear_shell', 'swiglu_narrow'))
+                        'linear_shell', 'swiglu_narrow', *WIDTHS))
     parser.add_argument('--ode_order', default=8, type=int)
     parser.add_argument('--ode_hidden_dim', default=0, type=int,
-                        help='Internal width (1200 for linear_shell/swiglu_narrow, 0 for native-width SwiGLU)')
+                        help='Internal width. Restricted K1 arms require the registered width for their operator.')
     parser.add_argument('--img_size', default=256, type=int, help='Image size')
     parser.add_argument('--attn_dropout', type=float, default=0.0, help='Attention dropout rate')
     parser.add_argument('--proj_dropout', type=float, default=0.0, help='Projection dropout rate')

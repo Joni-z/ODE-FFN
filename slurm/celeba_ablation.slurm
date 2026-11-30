@@ -13,6 +13,12 @@ cd "${ODE_FFN_CODE:?missing source path}"
 source scripts/activate_torch.sh
 unset RANK WORLD_SIZE LOCAL_RANK SLURM_PROCID
 ops=/scratch/zz5070/ODE_FFN/operations/celeba-ablation-20261130
+study=ablation
+if [[ $1 == width ]]; then
+    shift
+    study=width
+    ops=/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130
+fi
 export TORCHINDUCTOR_CACHE_DIR="$ops/cache/inductor" TRITON_CACHE_DIR="$ops/cache/triton"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 local_data=$(mktemp -d "/tmp/ode-ablation-${SLURM_JOB_ID}.XXXXXX")
@@ -23,11 +29,11 @@ mkdir -p "$local_data/celeba"
 cp "$dataset"/{list_attr_celeba.txt,identity_CelebA.txt,list_bbox_celeba.txt,list_landmarks_align_celeba.txt,list_eval_partition.txt} "$local_data/celeba/"
 python -m zipfile -e "$dataset/img_align_celeba.zip" "$local_data/celeba"
 if [[ $1 == preflight ]]; then
-    python -u tests/check_celeba_ablation.py --device cuda --arm "$2" --data "$local_data" --output "$ops/preflight/$2.json"
+    python -u "tests/check_celeba_${study}.py" --device cuda --arm "$2" --data "$local_data" --output "$ops/preflight/$2.json"
 else
     if [[ $1 != e0 ]]; then
         [[ "$(git rev-parse HEAD)" == "${ODE_FFN_COMMIT:?missing launch commit}" ]]
         [[ -z "$(git status --porcelain)" ]]
     fi
-    python -u scripts/celeba_ablation_stage.py "$@" --data "$local_data"
+    python -u scripts/celeba_ablation_stage.py --study "$study" "$@" --data "$local_data"
 fi

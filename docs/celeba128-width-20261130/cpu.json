@@ -1,0 +1,135 @@
+{
+  "status": "PASS",
+  "reference_commit": "c21d127ae6be6c2a2791c7159f7335dea2c149e9",
+  "legacy": {
+    "swiglu-k8": {
+      "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "7327182f25fa5855c580ccb0cdde90abbcf770190eac04103dc9ccdc9cb11c77",
+        "count": 182
+      },
+      "active": {
+        "loss": 3.341996908187866,
+        "gradients_sha256": "0d164b15cc573de2d48572085ab5bec4e03362010724e4fa0719405841d1927c",
+        "count": 182
+      }
+    },
+    "isru_d-k1": {
+      "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "e611c8d4d2d279a9f0efd5788733831b4494eae37bc066ee79dd29d6d0f0fe3b",
+        "count": 182
+      },
+      "active": {
+        "loss": 3.340857744216919,
+        "gradients_sha256": "0dbdd51a5a48d1fce3587131adbcb1a2646b0546bcfa9fb70a093920b178a27c",
+        "count": 182
+      }
+    },
+    "isru_d-k8": {
+      "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "08a4c56ff83d3ad3bcbb514d975b3f7ce2c135dc3fb601f7c9087c8de9412e3f",
+        "count": 182
+      },
+      "active": {
+        "loss": 3.341442823410034,
+        "gradients_sha256": "6415acd3be2568286f7f1eb5a9a622fc75d2dce0d976e43f47139f910968e71f",
+        "count": 182
+      }
+    },
+    "midpoint-k8": {
+      "state_sha256": "a3cc6527e7988a38001551f8d3260bb5de6b0b0f60cdb3584bea02f48041f749",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "ac9c939e7419835ae5175510cd87d142d1b7b6288a371dae9c198256af7c9470",
+        "count": 158
+      },
+      "active": {
+        "loss": 3.356497049331665,
+        "gradients_sha256": "6685283f9443f8c6bfa4ac544c59dd8958e99f4b558c3db8f4763d0ae55a0ec3",
+        "count": 158
+      }
+    },
+    "linear_shell-k8": {
+      "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "049cec0f421f4258a6835be0e021ab32de4924a0ffa8dc5a4562310ec6fec0cb",
+        "count": 182
+      },
+      "active": {
+        "loss": 3.3378002643585205,
+        "gradients_sha256": "04becdd25508f5613b118778a346bce1d69b194e75f6af31a0e7ef380cdaf5da",
+        "count": 182
+      }
+    },
+    "swiglu_narrow-k8": {
+      "state_sha256": "df103e51fdc8273703ebe3699eb5d37f19b604a693b890dac54d599dfa3a7d8d",
+      "initial": {
+        "loss": 2.5194308757781982,
+        "gradients_sha256": "ec334d786914d439e2e845ed7221b56d3cd120cd4c8c1acafea26dc1d0492383",
+        "count": 182
+      },
+      "active": {
+        "loss": 3.3408920764923096,
+        "gradients_sha256": "9e2937b4f69b6cf695193187ffe29be492b4508fa178a5e2901150486095d7d2",
+        "count": 182
+      }
+    }
+  },
+  "arms": {
+    "shared_flow": {
+      "params": 130347264,
+      "params_per_block": 4718592,
+      "max_abs_f64": 0.0,
+      "backbone_sha256": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+      "rng_sha256": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400",
+      "snapshot_tensors": 12
+    },
+    "lowrank_flow": {
+      "params": 130347264,
+      "params_per_block": 4718592,
+      "max_abs_f64": 3.552713678800501e-15,
+      "backbone_sha256": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+      "rng_sha256": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400",
+      "snapshot_tensors": 48
+    },
+    "diag_flow": {
+      "params": 130402536,
+      "params_per_block": 4723198,
+      "max_abs_f64": 0.0,
+      "backbone_sha256": "12c42bcfb635de91b725d065471224daf97a7c7dcfee9ec1a1f1ee50d4fdabe7",
+      "rng_sha256": "97076ec7eb5afc396e3fb488a0dbf847e457d545321a2edf37dde475102f2400",
+      "snapshot_tensors": 24
+    }
+  },
+  "source_sha256": {
+    "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+    "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+    "ffn.py": "16f6b1808d55477b16e45851d8f5a735a6295f9ae4b71d49c5e34ec9b68f74fc",
+    "main_jit.py": "73081d871d2fbfde2964fdf9bfa6f174eebad4f8b3649b26c71ad1e931f06810",
+    "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+    "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+    "util/ablation_proof.py": "2f289155e81ada0aef2a3aa7e39cc4fb4e1826f4cdd06ae988fd52305c10d8b3",
+    "util/celeba_ablation.py": "02ab85c5c06bbf237d070b3475977de53ade9e7d869d2136e56bcd7cdb161850",
+    "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+    "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+    "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+    "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+    "util/misc.py": "d11065a612c5af4f7f03dad0a3b3603bdeb467f75c039b512182471eca955208",
+    "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+    "tests/check_celeba_ablation.py": "6ff3f69a8fa763a5767241e8e8ee4df362c65e8b18c9b85b96f5077440b60e34",
+    "scripts/celeba_ablation_stage.py": "9b1046cb603a87d3c55cb43485f4683373ccda76617da64c7147a82049b7d5eb",
+    "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+    "slurm/celeba_ablation.slurm": "61a7de1895d42b05efcf029167044c364d090c694ebc9b64e8667cfe2f38eaaf",
+    "tests/check_celeba_width.py": "ecd74ebecf4cd7d9293c8b2ce878f4b18b0abd562e7d2b3076c7740c0bb2af0a",
+    "scripts/submit_celeba_ablation.py": "ee956c0aa31db51b2717085dc3a8a8a188fd03273247d9750807214a25236ed4",
+    "scripts/collect_celeba_ablation.py": "3a70c4cd8d3d9c33c10b6fb0b1b9f8dd6be659c750205841d172a535273e0cf2",
+    "scripts/monitor_slurm.py": "a2592ef982658ef6b366a5dd7f559eaa07162ff95ff00c343a1cf98afe618761",
+    "slurm/celeba_width.slurm": "8ed8a89c77bfe5e07ad77ae3110aaf776ebc48b2b5c4bcae4cde5d34fe41562a"
+  }
+}

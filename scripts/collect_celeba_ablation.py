@@ -11,7 +11,7 @@ from pathlib import Path
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
 from util.ablation_proof import eval_hashes, source_hashes
-from util.celeba_ablation import COUNTS, OPS
+from util.celeba_ablation import ABLATION, COUNTS, OPS, STUDIES
 from util.midpoint_eval import atomic_json
 
 DOC = CODE / 'docs/celeba128-ablation-20261130'
@@ -21,8 +21,8 @@ def remote(*args):
     return subprocess.check_output(['ssh','-o','BatchMode=yes','torch',*map(str,args)],text=True)
 
 
-def receipt(name):
-    return json.loads(remote('cat', OPS/name))
+def receipt(name, ops=OPS):
+    return json.loads(remote('cat', ops/name))
 
 
 def elapsed(job):
@@ -52,20 +52,21 @@ def calibration():
     return rows
 
 
-def preflight():
-    cpu = json.loads((DOC/'cpu.json').read_text())
-    hashes = source_hashes(CODE)
+def preflight(study=ABLATION):
+    doc = study.docs(CODE)
+    cpu = json.loads((doc/'cpu.json').read_text())
+    hashes = source_hashes(CODE, study.name)
     if cpu['status']!='PASS' or hashes!=cpu['source_sha256']:
         raise ValueError('CPU proof mismatch')
     cuda = {}
-    for arm, params in COUNTS.items():
-        row = receipt(f'preflight/{arm}.json')
+    for arm, params in study.counts.items():
+        row = receipt(f'preflight/{arm}.json', study.ops)
         if (row['arm']!=arm or row['status']!='PASS' or row['source_sha256']!=hashes or
                 row['params']!=params or row['batch']!=256 or not 0<row['optimizer_steps']<=50):
             raise ValueError(f'Preflight mismatch: {arm}')
         row['wall_seconds'] = elapsed(row['job_id'])
         cuda[arm] = row
-    atomic_json(DOC/'readiness.json',dict(status='PASS',cpu=cpu,cuda=cuda))
+    atomic_json(doc/'readiness.json',dict(status='PASS',cpu=cpu,cuda=cuda))
     overhead = calibration()
     io = json.loads((CODE/'docs/celeba128-20261112/local-io-probe-w4.json').read_text())
     io_epoch = 635*256/io['images_per_second']
@@ -87,25 +88,25 @@ def preflight():
                          fid_overhead_seconds=overhead_s,train_stage_seconds=train_s,fid_stage_seconds=fid_s,
                          train_limit_minutes=math.ceil(train_s*1.5/60),fid_limit_minutes=math.ceil(fid_s*1.5/60),
                          projected_gpu_hours=hours)
-    atomic_json(DOC/'timing.json',dict(arms=arms,updates_per_epoch=635,data_epoch_seconds=io_epoch,
+    atomic_json(doc/'timing.json',dict(arms=arms,updates_per_epoch=635,data_epoch_seconds=io_epoch,
         io_calibration='docs/celeba128-20261112/local-io-probe-w4.json',fid_calibration=overhead))
     print({a:round(t['projected_gpu_hours'],3) for a,t in arms.items()})
     if any(row['projected_gpu_hours']>15 for row in arms.values()):
         raise ValueError('PI stop: projected cost exceeds 15 GPU-h')
 
 
-def e0():
+def e0(study=ABLATION):
     expected = {'swiglu':24.30356788635254,'isru_d':27.788681030273438}
     rows = {}
     for arm, ref in expected.items():
-        row = receipt(f'e0/{arm}/fid.json')
+        row = receipt(f'e0/{arm}/fid.json', study.ops)
         if (row['epoch']!=160 or row['arm']!=arm or row['seed']!=0 or row['ema']!=.9999
-                or row['num_images']!=50000 or row['source_sha256']!=eval_hashes(CODE)):
+                or row['num_images']!=50000 or row['source_sha256']!=eval_hashes(CODE, study.name)):
             raise ValueError(f'E0 protocol mismatch: {arm}')
         row.update(wall_seconds=elapsed(row['job_id']),reference=ref,delta=row['fid']-ref)
         rows[arm] = row
     passed = all(abs(r['delta'])<=.3 for r in rows.values())
-    atomic_json(DOC/'E0.json',dict(status='PASS' if passed else 'FAIL',arms=rows))
+    atomic_json(study.docs(CODE)/'E0.json',dict(status='PASS' if passed else 'FAIL',arms=rows))
     print({a:r['fid'] for a,r in rows.items()})
     if not passed:
         raise ValueError('PI stop: E0 outside tolerance')
@@ -195,5 +196,11 @@ def results():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase',choices=('preflight','e0','results'))
+    parser.add_argument('--study', choices=STUDIES, default='ablation')
     args = parser.parse_args()
-    dict(preflight=preflight, e0=e0, results=results)[args.phase]()
+    if args.phase == 'results':
+        if args.study != 'ablation':
+            parser.error('results is bound to the completed R1/R4 study')
+        results()
+    else:
+        {'preflight': preflight, 'e0': e0}[args.phase](STUDIES[args.study])
