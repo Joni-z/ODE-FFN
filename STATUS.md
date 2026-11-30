@@ -9,7 +9,7 @@
   - Q1 is mixed: Shared has the lower equivariance error at 11 of 16 checkpoints (5k–20k); the rule needs 13.
   - Q2 diminishes: at 20k the Stage-minus-Shared SW2 gap goes from +0.024 to −0.003 after C8 projection.
   - Q3 is mixed for mass breaking (the gap reverses at W25 and returns at W50) and equivariance-specific for placement breaking (G30).
-  - The Ring8 endpoint advantage itself appears only at 18k and 20k; from 10k to 16k it is zero or negative.
+  - The Ring8 endpoint advantage is not stable: Shared leads all four comparators in every bank only at 6k, 18k and 20k. Against independent stages it is zero or negative from 10k to 16k.
 - All 20 runs and 400 evaluations completed with no failed job. The five Ring8 20k checkpoints reproduce the archived ones bit for bit.
 - [Results and reading](docs/report4/sharing-equivariance/README.md) · [execution record](docs/report4/sharing-equivariance/execution.md) · [review](handoffs/20261130-sharing-equivariance/REVIEW.md)
 

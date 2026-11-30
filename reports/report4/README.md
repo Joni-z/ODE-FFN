@@ -21,4 +21,6 @@ The main text ends with the hypothesis proposed for the next two weeks: one cont
 
 `bash build.sh` regenerates the tables and the CelebA figure from committed results, copies the two sharing-study figures unchanged, and compiles with latexmk, Tectonic or pdflatex. It uses the system Python with Matplotlib. It loads no model and runs no training, sampling or metric.
 
-Every number in the main text was checked against the evidence files listed above. Tables are generated from the JSON and CSV results, not typed by hand.
+## Verification
+
+`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 160 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 163 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.

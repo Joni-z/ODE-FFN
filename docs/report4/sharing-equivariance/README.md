@@ -2,7 +2,7 @@
 
 30 November 2026 · [Protocol](protocol.md) (registered before training) · Engineering by Codex ([execution record](execution.md)) · Decision and reading by Claude
 
-**Result.** Against the independent-stage model, the registered rules do not support the hypothesis that sharing biases the FFN toward C8-equivariant fields. Sharing gives the lowest equivariance error at the 20k endpoint, and C8 projection removes its endpoint advantage. It is not the lowest throughout training, and the advantage itself appears only in the last two sampled checkpoints.
+**Result.** Against the independent-stage model, the registered rules do not support the hypothesis that sharing biases the FFN toward C8-equivariant fields. Sharing gives the lowest equivariance error at the 20k endpoint, and C8 projection removes its endpoint advantage. It is not the lowest throughout training, and the advantage itself is not stable: Shared leads all four comparators in every bank only at 6k, 18k and 20k.
 
 All 20 runs (five models × four laws, seed 0) reached 20,000 updates. All 400 checkpoints have field metrics, and the 200 checkpoints at every 2,000 updates have original and projected SW2. No job failed and nothing is missing.
 
@@ -66,7 +66,8 @@ At 20k the pooled SW2 on Ring8 is:
 
 - Against Stage, D_o is positive at 3 of the 6 checkpoints from 10k to 20k, with mean +0.008. Against SwiGLU it is positive at 2 of 6, with mean −0.002.
 - Each model's original SW2 moves between about 0.07 and 0.24 over these checkpoints, and the five models move together (all between 0.211 and 0.239 at 16k). This swing is several times the gap between models.
-- The advantage that H was meant to explain is therefore a property of the last two sampled checkpoints of one seed.
+- Over the whole run, Shared leads all four comparators in every bank only at 6k, 18k and 20k (`original_banks_above_shared` in [results.csv](results.csv)). Within 10k–20k it does so only at the last two checkpoints.
+- The advantage that H was meant to explain is therefore not a stable property of training, and it comes from one seed.
 
 ![Original and projected SW2 against step on Ring8](figures/ring8-sw2.png)
 
