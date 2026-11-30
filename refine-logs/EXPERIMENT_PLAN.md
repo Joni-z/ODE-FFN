@@ -12,6 +12,8 @@
 
 **Addendum 2, 1 December**: W3's response-removed twin, the next control named in the Report4 draft, run as an epoch-100 screen. [Below](#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen).
 
+**Addendum 3, 1 December**: the twin continues from its epoch-120 checkpoint to 160 to test SwiGLU's gate. [Below](#addendum-3-1-december-continue-the-twin-to-epoch-160-to-test-swiglus-gate).
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
@@ -240,6 +242,20 @@ Readings, fixed before the run:
 W3 used 6.461 GPU-h for all 160 epochs, so the screen costs about 4 GPU-h. The run is not launched if its preflight projects more than 15 GPU-h for 160 epochs. It stops at the screen, at epoch 160 or at an execution failure, with no extension or rerun under changed settings.
 
 **Outcome, 1 December:** stopped at the screen. T − W3 was +0.026 at epoch 80 and −0.755 at epoch 100. [Result](../docs/celeba128-twin-20261201/README.md#screen-result-1-december-stopped)
+
+## Addendum 3, 1 December: continue the twin to epoch 160 to test SwiGLU's gate
+
+Registered before any FID after epoch 100 exists. Report4's next-step section proposes this run.
+
+- **Question.** The screen answered whether W3's ISRU response matters (it does not, by epoch 100). It could not answer whether SwiGLU's gate explains the gap that W3 shows at epoch 160 (+1.020), because W3 was still within the margin at epoch 100 (+0.620).
+- **Hypothesis.** At matched parameters, the remaining gap belongs to SwiGLU's multiplicative gate.
+- **Run.** Continue the twin from its saved epoch-120 checkpoint (the stage completed after the screen) with the unchanged recipe and seed 0: FID at 120, training to 140 and 160 with FIDs. The five jobs cancelled at the screen are resubmitted with the commands recorded in the ledger, from the frozen launch checkout at `65dab59`. The ledger keeps the cancelled job IDs as superseded.
+- **Contrast**, with the plan's rule (margin 1.0 FID; epochs 120, 140 and 160): G = T − native (29.476 / 25.986 / 24.304). J = T − W3 (30.430 / 27.193 / 25.323) is reported with the same rule.
+- **Readings, fixed now:**
+  - G a positive difference: the gap belongs to the gate, and an ungated MLP of matched parameters trails SwiGLU.
+  - G negligible: the gate is not the cause, and an ungated MLP matches SwiGLU at matched parameters. If J is also a negative difference, W3's remaining deficit is a cost of its ISRU response.
+  - G inconclusive: reported as such.
+- **Budget and stopping.** About 3.5 GPU-h (two training stages and three FIDs, L40S projection). Stop at epoch 160 or at an execution failure.
 
 ## Cut from revision 2
 
