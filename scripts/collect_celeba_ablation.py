@@ -26,7 +26,8 @@ MILESTONES = tuple(range(20, 161, 20))
 FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
 COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991',
-           'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812', 'twin2': None}
+           'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
+           'twin2': '2911e0dc58211390f4df273448929f8b86922de7'}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 

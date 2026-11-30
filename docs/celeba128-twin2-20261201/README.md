@@ -67,3 +67,12 @@ The first preflight (25259773) finished the eight-step probe but failed to write
 Both E0 runs used the historical checkpoint bytes, seed 0, EMA 0.9999 and single-branch Heun50 for 50,000 images. Both passed the 0.300 FID tolerance. [Full E0 receipts](E0.json)
 
 At batch 256, the measured T2 update took 0.121 s and training peaked at 14.201 GiB. Heun50 took 4.055 s per batch. Including data loading, stage startup and FID overhead, the A100 projection is **6.315 GPU-h through epoch 100** with five FIDs, or **10.104 GPU-h through epoch 160** with eight. The dry run printed eight training allocations and eight FID allocations. Formal training awaits PI review. [CUDA proof](readiness.json) · [Timing inputs](timing.json)
+
+## Launch record
+
+Claude submitted the run on 1 December 2026 at about 07:50 Shanghai time, under the user's 1 December authorization.
+
+- Source commit `2911e0dc58211390f4df273448929f8b86922de7`, frozen checkout `$ops/committed-2911e0dc58211390f4df273448929f8b86922de7`; account `torch_pr_637_tandon_advanced`.
+- 16 jobs, IDs 25264024 to 25264055. The chain runs to epoch 160 so that it can continue without resubmission.
+- **Epoch-100 screen** ([plan, Addendum 4](../../refine-logs/EXPERIMENT_PLAN.md#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen)): if |T2 − W2| < 1.0 at both epoch 80 and epoch 100, Claude cancels the remaining stages.
+- Progress: `python -B scripts/collect_celeba_ablation.py --study twin2 status`.
