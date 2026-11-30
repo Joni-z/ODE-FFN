@@ -12,7 +12,8 @@
 - [ ] W1–W3: monitor to epoch 160, then apply the two contrasts per run (against K1 and against native SwiGLU).
   - Ledger and monitor on Torch: `/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130/training/{launch,monitor}.json`.
   - A stage that times out cancels its dependents; the ledger then needs a manual resubmission.
-- [ ] W1–W3: a `results` phase for the width study in the collector (Codex). It must bind receipts to the launch commit's source, not to the working tree.
+- [x] W1–W3: `status` and `results` phases in the collector, bound to the launch commit (Codex, reviewed 30 Nov). Check progress with `python -B scripts/collect_celeba_ablation.py --study width status`.
+  - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
 - [ ] Write up the sharing study, R1/R4 and W1–W3 for the independent study by 6 December.
 
 ## Autoresearch efficient solvers, 22 November

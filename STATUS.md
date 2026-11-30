@@ -30,7 +30,7 @@
 - **Before launch:** every CPU check and CUDA preflight passed, and Claude's reruns reproduced Codex's records. E0 with the new source: native SwiGLU 24.304 (reference 24.304) and dense K1 27.833 (reference 27.789).
 - Card types differ by about 0.05 FID on the K1 checkpoint (27.784 on an L40S, 27.833 on an H200). The decision margin is 1.0.
 - The user moved the study to the `tandon_advanced` account on 30 November. A job that had waited 6.5 hours under `tandon_priority` started in 104 seconds under the new account.
-- Still needed: a `results` phase for this study in the collector.
+- Progress: `python -B scripts/collect_celeba_ablation.py --study width status`. The `results` phase refuses to write until all 48 jobs have completed.
 - [Arms, checks and launch record](docs/celeba128-width-20261130/README.md) · [plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [review](handoffs/20261130-celeba-width-m0/REVIEW.md)
 
 ## Autoresearch on Mac mini, 22 November
