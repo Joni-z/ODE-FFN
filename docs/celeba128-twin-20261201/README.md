@@ -103,3 +103,11 @@ The registered rule stops the run when T − W3 is below 1.0 FID in absolute val
 - **Reading.** Removing W3's ISRU response makes no visible difference by epoch 100. At width 3071, as at width 1200 (R1), the response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated SiLU MLP of its width.
 - **What the screen cannot say.** At epoch 100 the twin is level with SwiGLU (−0.134). W3 was also within the margin of SwiGLU at 100 (+0.620) and fell behind only later (+1.020 at 160). Whether SwiGLU's gate accounts for that later gap is not answered.
 - **Jobs.** Epochs 20 to 100 completed with FIDs. The epoch-120 training stage was 28 minutes in when the screen fired and was left to finish, so its checkpoint exists without an FID. The other five jobs (FID 120; training and FID 140 and 160) were cancelled while pending. Epochs 20 to 60 are reported for completeness; FIDs above 50 are not compared.
+
+## Continuation to epoch 160 (Addendum 3, 1 December)
+
+Registered before any FID after epoch 100 existed ([plan, Addendum 3](../../refine-logs/EXPERIMENT_PLAN.md#addendum-3-1-december-continue-the-twin-to-epoch-160-to-test-swiglus-gate)). It tests whether SwiGLU's gate explains the gap W3 shows at epoch 160, with G = T − native judged on epochs 120, 140 and 160.
+
+- The five jobs cancelled at the screen were resubmitted on 1 December at about 05:39 Shanghai time from the frozen checkout at `65dab59`, with the commands recorded in the ledger and the account `tandon_advanced`: FID 120 → 25246452, training 140 → 25246453, FID 140 → 25246454, training 160 → 25246456, FID 160 → 25246458.
+- The epoch-120 training stage (25217269) had completed, so FID 120 and training 140 have no dependency.
+- The ledger now lists the new IDs. The cancelled IDs stay in its `superseded` list with their reason, and the ledger before the change is kept as `training/launch.before-addendum3.json`. The collector's `status` and `results` phases read the updated ledger unchanged.
