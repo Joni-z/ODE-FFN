@@ -35,7 +35,7 @@ image-scale gap to its source.
 There are three findings. First, sharing is associated with a slightly lower
 rotation-symmetry error on Ring8, but the registered tests do not support an
 equivariance bias as the explanation of its advantage, and the advantage
-itself appears only at the last two sampled checkpoints. Second, at matched
+itself is not stable across checkpoints. Second, at matched
 training compute the shared state flow keeps its Ring8 lead but trails
 ordinary FFNs on Product16. Third, on CelebA128 the gap between the
 parameter-matched ODE block and native SwiGLU is set by the hidden width:
@@ -44,9 +44,11 @@ removing the ODE's nonlinear response changes nothing measurable. Spending the
 operator's parameters on width closes 44--71\% of the gap, but no variant
 matches SwiGLU.
 
-Synthetic tests use the setup of Report~3: three-block velocity MLPs of
-width~64 on Ring8 and Product16, 20,000 updates at batch~512, and sliced
-Wasserstein distance (SW2) pooled over eight banks of 4,096 generated samples.
+Synthetic tests use the setup of Report~3: three-block velocity MLPs
+(width~64 for the ODE variants) on Ring8 and Product16 at batch~512. The
+midpoint reference trains for 20,000 updates; compute-matched controls train
+longer. Sliced Wasserstein distance (SW2) is pooled over eight banks of 4,096
+generated samples in Section~3 and over four banks of 32,768 in Section~2.
 Image tests use the author-derived JiT-B/16 on CelebA128 with batch~256 and
 FID50k (single-branch Heun50) every 20 epochs. All runs use seed~0. The
 sharing study and the CelebA runs committed their hypotheses, controls and
@@ -75,9 +77,10 @@ the SW2 advantage of sharing, $+0.024$, becomes $-0.003$ after projection, in
 every bank, and all five models end within 0.005 of each other. Projection,
 however, lowers SW2 3.0- to 4.9-fold for every model, so symmetry-breaking
 error dominates all of them, not only the non-shared ones. The 20k advantage
-is also not stable: from 10k to 16k it lies between $-0.012$ and $+0.001$,
-while each model's SW2 moves between about 0.07 and 0.24 across late
-checkpoints (Figure~\ref{fig:ring8sw2}).
+is also not stable. Against independent stages it lies between $-0.012$ and
+$+0.001$ from 10k to 16k, and the shared model leads all four comparators in
+every bank only at 6k, 18k and 20k. Each model's SW2 moves between about 0.07
+and 0.24 across late checkpoints (Figure~\ref{fig:ring8sw2}).
 
 If sharing helped only through equivariance, its advantage should shrink as
 the target loses its symmetry. With broken masses it does not: the advantage
@@ -88,7 +91,7 @@ $55.385\times10^{-3}$), but the same does not hold against Free ISRU. Under
 the registered rules the hypothesis is not supported at this budget against
 any of the three ODE comparators (Table~\ref{tab:sharing}). Sharing is
 associated with a lower symmetry error, but this does not explain its Ring8
-result, and that result rests on the last two sampled checkpoints of one seed.
+result, and that result is not stable across the checkpoints of one seed.
 
 \section{Equal training compute on the synthetic tasks}
 Report~3 proposed letting ordinary FFNs train until they have spent the
@@ -128,7 +131,7 @@ judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a
 \emph{difference} needs $|\Delta|\ge1.0$ at epoch 160 with the same sign at
 120 and 140; \emph{negligible} needs $|\Delta|<1.0$ at all three.
 
-Two controls each remove one component (Table~\ref{tab:celeba-fid}). R1 keeps
+Two controls each change one thing (Table~\ref{tab:celeba-fid}). R1 keeps
 K1's shell and initial weights but replaces each flow by the linear map
 $(I+P_i)y$. The difference from K1 is $-0.696$, $-0.600$ and $-0.751$, which
 is negligible: the ISRU response contributes nothing measurable at this width.
@@ -137,8 +140,8 @@ slightly more than K1's whole gap. The gap belongs to the narrow shell, not to
 the ODE.
 
 If width is what matters, the ODE block should improve when its operator
-budget is spent on width. Three restrictions of $P_i$ keep K1's parameter count
-and set the width by a fixed rule. W1 shares one dense $P$ between the two
+budget is spent on width. Three restrictions of $P_i$ stay within K1's
+parameter count and set the width by a fixed rule. W1 shares one dense $P$ between the two
 flows ($w=1536$). W2 factors each $P_i$ at rank~192 ($w=2048$, as in SwiGLU).
 W3 makes each $P_i$ diagonal ($w=3071$), so every hidden unit integrates its
 own scalar ODE. W2 and W3 beat K1 by a difference ($-1.536$ and $-2.465$ at
@@ -185,8 +188,8 @@ twin is worse than W3 by a difference, the scalar ODE response helps at width
 twin is within the margin of SwiGLU, the gate is not the cause and W3's
 response costs FID. The run takes about 6.5 GPU-hours with the unchanged
 recipe and seed~0. It needs approval and has not been launched. We will also
-extract the operators that R1 and W1--W3 saved at initialization and at each
-milestone, to record how $P$ evolves during training.
+extract the operators that W1--W3 saved at initialization and that all four
+runs saved at the eight milestones, to record how $P$ evolves during training.
 
 \textbf{Limitations.} Every result uses one training seed; bank-level
 agreement measures sampling noise, not seed variation. CelebA comparisons are

@@ -1,0 +1,809 @@
+"""Independently audit Report 4 against committed receipts and a clean temporary build."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from decimal import Decimal
+from functools import cache
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SH = 'docs/report4/sharing-equivariance/'
+EC = 'docs/report4/equal-compute/results.json'
+TR = 'docs/report4/tied-residual/trained-results.json'
+RED = 'docs/report4/reduced-state/results.json'
+CTRL = 'docs/report4/midpoint-refresh/'
+W = 'docs/celeba128-width-20261130/'
+R = 'docs/celeba128-ablation-20261130/'
+H = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
+MID = 'docs/report4/celeba128-midpoint/paired-results.json'
+OLD = 'docs/research-assessments/2026-11-16-ode-mechanism/coordinate-control/comparison.json'
+R3 = 'reports/report3/data/evidence.json'
+SHARED = 'state_midpoint4'
+STAGE = 'stage_operator_midpoint4'
+RING = 'gmm_ring8_2d'
+PROD = 'rotated_product_bimodal_16d'
+ARMS = dict(R1='linear_shell', R4='swiglu_narrow', W1='shared_flow', W2='lowrank_flow', W3='diag_flow')
+NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
+WORDS = dict(no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8)
+SKIPS = {
+    'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in, 1.035, 1.14, 1.5em, other TeX spacing, and title block.',
+    'identifiers': 'Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.',
+    'definitions': 'ISRU 1.2; law constants 0.25, 0.5, 0.3; equation constants, subscripts, exponents, zero-sum offsets, and algebraic ones in the ISRU, linear twin and target laws.',
+    'cross-references': 'Section/Report numbers, labels and references; powers of ten are parsed with their mantissas.',
+    'editorial enumeration': 'Section headings, three enumerated findings, ordinals, and the two-week planning horizon.',
+}
+TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\\times10\^\{-?\d+\}|k)?(?:\\%)?|\b(?:no|zero|both|one|two|three|four|five|six|seven|eight)\b)', re.I)
+
+
+def inventory():
+    body = (HERE/'report4.tex').read_text().split(r'\clearpage', 1)[0].split(r'\end{center}', 1)[1]
+    body = re.sub(r'\\vspace\{[^}]*\}|\\section\{[^}]*\}', '\n\n', body)
+    body = re.sub(r'\\begin\{equation\}.*?\\end\{equation\}', '\n\n', body, flags=re.S)
+    sentences = re.split(r'(?<=[.?!])\s+|\n\s*\n', body)
+    for line in sentences:
+        sentence = ' '.join(line.split())
+        scan = re.sub(r'(?:Report|Section)~\d+|\\ref\{[^}]*\}', ' ', sentence)
+        scan = re.sub(r'(?:Ring8|Product16|C8|W25|W50|G30|JiT-B/16|CelebA128|SW2|FID50k|Heun50|[KRW][1-8])\b', ' ', scan)
+        scan = re.sub(r'\$1\+0\.(?:25|5)\\cos\\varphi_k\$|\$\\varphi_k\+0\.3\\sin\\varphi_k\$|\$\(1\+p_i\)\\odot y\$', ' ', scan)
+        scan = scan.replace('zero-sum offsets', 'mean-preserving offsets')
+        scan = scan.replace('There are three findings', 'There are findings').replace('--', ' ').replace(r'\ge', ' ')
+        tokens = [m.group() for m in TOKEN.finditer(scan)]
+        if tokens:
+            yield sentence, tokens
+
+
+@cache
+def data(path):
+    p = ROOT/path
+    if p.suffix == '.csv':
+        with p.open(newline='') as f:
+            return list(csv.DictReader(f))
+    return json.loads(p.read_text())
+
+
+def source(path, *keys):
+    val = data(path)
+    for k in keys:
+        val = val[k]
+    key = '/' + '/'.join(str(k) for k in keys)
+    return dict(source_file=path, key_path=key, value=val)
+
+
+def selected(path, array, **where):
+    rows = data(path)[array] if array else data(path)
+    i, = [i for i,r in enumerate(rows) if all(str(r[k]) == str(v) for k,v in where.items())]
+    return ((array, i) if array else (i,))
+
+
+def field(path, array, key, **where):
+    return source(path, *selected(path, array, **where), key)
+
+
+def calc(formula, func, *inputs):
+    return dict(source_file=inputs[0]['source_file'], key_path=inputs[0]['key_path'],
+                formula=formula, inputs=list(inputs), value=func(*(x['value'] for x in inputs)))
+
+
+def subtract(a, b):
+    return calc('a - b', lambda x,y: float(x)-float(y), a,b)
+
+
+def literal(path, pattern, group=1):
+    text = (ROOT/path).read_text()
+    m = re.search(pattern, text, re.M)
+    if not m:
+        raise ValueError(f'Missing source pattern {path}: {pattern}')
+    value = m[group]
+    return dict(source_file=path, key_path='line '+str(text.count('\n',0,m.start())+1),
+                excerpt=m[0], value=float(value) if '.' in value else int(value))
+
+
+def csv_metric(model, step, key, law='Ring8'):
+    return field(SH+'results.csv', None, key, law=law, model=model, step=step)
+
+
+def fid(model, epoch):
+    if model in ('baseline', 'K1', 'K8'):
+        return field(H, None, model, epoch=epoch)
+    return source((W if model.startswith('W') else R)+'results.json', 'arms',ARMS[model],'fid',str(epoch),'fid')
+
+
+def ec(model, dataset, key='pooled_sw2'):
+    return field(EC, 'rows', key, dataset=dataset, family=model)
+
+
+def printed_value(text):
+    token = text.lower().replace(',', '').removesuffix(r'\%')
+    if token in WORDS:
+        return Decimal(WORDS[token])
+    token = re.sub(r'\\times10\^\{(-?\d+)\}', r'e\1', token)
+    return Decimal(token[:-1])*1000 if token.endswith('k') else Decimal(token)
+
+
+def excerpt(path, needle):
+    lines = (ROOT/path).read_text().splitlines()
+    i = next(i for i,line in enumerate(lines) if needle in line)
+    return dict(source_file=path, key_path=f'line {i+1}', value=lines[i].strip())
+
+
+def length(ref):
+    return calc('number of entries', len, ref)
+
+
+def count_items(*refs):
+    return calc('count listed items', lambda *x: len(x), *refs)
+
+
+def joint(ref, *others):
+    """A single printed number about multiple settings must hold for every setting."""
+    return dict(ref, also_check=list(others))
+
+
+def ring8_leads():
+    path = SH+'results.csv'
+    comparators = list(data(SH+'decision.json')['comparators'].values())
+    steps = sorted({int(row['step']) for row in data(path)
+                    if row['law']=='Ring8' and row['original_pooled_sw2']})
+    grid = data(SH+'results.json')['grid']
+    if steps != list(range(grid['generation_every'], grid['steps']+1, grid['generation_every'])):
+        raise ValueError(f'Incomplete Ring8 sampling grid: {steps}')
+    votes, winners = [], []
+    for step in steps:
+        counts = []
+        for model in comparators:
+            reported = csv_metric(model,step,'original_banks_above_shared')
+            bank_values = [float(csv_metric(model,step,f'original_bank{i}_sw2')['value'])
+                           > float(csv_metric(SHARED,step,f'original_bank{i}_sw2')['value']) for i in range(4)]
+            if sum(bank_values) != int(reported['value']):
+                raise ValueError(f'Ring8 bank count disagrees with individual SW2 cells: {model}, {step}')
+            counts.append(reported)
+        vote = calc('number of comparators with original_banks_above_shared = 4',
+                    lambda *v:sum(int(x)==4 for x in v), *counts)
+        votes.append(dict(step=step,**vote))
+        if vote['value']==len(comparators):
+            winners.append(calc('sampled step at which every comparator has original_banks_above_shared = 4',
+                                lambda s,*counts:int(s) if all(int(n)==4 for n in counts) else None,
+                                csv_metric(SHARED,step,'step'),*counts))
+    number = count_items(*(csv_metric(m,steps[0],'model') for m in comparators))
+    number['all_sampled_steps'] = votes
+    # Include every qualifying step, so an extra or missing one also fails coverage.
+    return number, winners
+
+
+def sharing_bank_layout():
+    path = SH+'results.json'
+    # Bind the counts to actual generated samples and check each scored distribution.
+    groups = [(i,field,obs['banks']) for i,row in enumerate(data(path)['checkpoint_evaluations'])
+              for field,obs in row['sampling'].items()]
+    i, field, banks = groups[0]
+    prefix = ('checkpoint_evaluations', i, 'sampling', field, 'banks')
+    number = count_items(*(source(path,*prefix,b,'bank') for b in range(len(banks))))
+    size = calc('sum nearest-mode counts for generated samples in a bank',sum,
+                source(path,*prefix,0,'nearest_counts'))
+    for idx,kind,raw in groups:
+        if (sorted(b['bank'] for b in raw) != list(range(number['value']))
+                or any(sum(b['nearest_counts'])!=size['value'] for b in raw)):
+            raise ValueError(f'Inconsistent sharing bank layout: checkpoint_evaluations/{idx}/sampling/{kind}')
+    number['sampling_groups_verified'] = size['sampling_groups_verified'] = len(groups)
+    return number, size
+
+
+SNAPSHOT_ARMS = ('R1','W1','W2','W3')
+MILESTONES = tuple(range(20,161,20))
+
+
+def arm_result(label):
+    path = (R if label=='R1' else W)+'results.json'
+    return path, data(path)['arms'][ARMS[label]]
+
+
+def milestone_count(label):
+    path, result = arm_result(label)
+    return count_items(*(source(path,'arms',ARMS[label],'fid',key,'epoch') for key in result['fid']))
+
+
+def catalog():
+    sh = SH+'results.json'
+    dec = SH+'decision.json'
+    models = data(sh)['grid']['models']
+    grid = lambda k: source(sh,'grid',k)
+    judged = [source(W+'results.json','decision','judged_epochs',i) for i in range(3)]
+    end = judged[-1]
+    margin = source(W+'results.json','decision','margin')
+    def gap(w, control, e=160):
+        return subtract(fid(w,e),fid(control,e))
+    def recovered(w):
+        return calc('100 * (K1 - X) / (K1 - native)', lambda a,b: 100*float(a)/float(b),
+                    gap('K1',w), gap('K1','baseline'))
+    def adv(law='Ring8', mode='original', step=20000):
+        k = mode+'_pooled_sw2'
+        return subtract(csv_metric(STAGE,step,k,law),csv_metric(SHARED,step,k,law))
+    def scored(model,law=RING):
+        return ec(model,law)
+    ring_field = lambda m: [csv_metric(m,step,'model_asymmetry') for step in range(5000,20001,1000)]
+    shared_field, stage_field = ring_field(SHARED), ring_field(STAGE)
+    stage = calc('count checkpoints where comparator minus Shared asymmetry > 0',lambda *vs:sum(v>0 for v in vs),
+                 *[subtract(b,a) for a,b in zip(shared_field,stage_field)])
+    def mean_field(refs):
+        return calc('arithmetic mean across 16 checkpoint asymmetries', lambda *v:sum(map(float,v))/len(v), *refs)
+    series = [source(dec,'decision','Stage','q2','trajectory',i,'step') for i in range(6)]
+    late_gaps = [adv(step=e['value']) for e in series[:4]]
+    orig = [csv_metric(m,20000,'original_pooled_sw2') for m in models]
+    proj = [csv_metric(m,20000,'projected_pooled_sw2') for m in models]
+    ratios = [calc('original / projected',lambda a,b: float(a)/float(b), a,b) for a,b in zip(orig,proj)]
+    def extrema(refs,kind):
+        return calc(kind.__name__, lambda *v:kind(map(float,v)), *refs)
+    late = [csv_metric(m,e['value'],'original_pooled_sw2') for m in models for e in series]
+    limits = literal('studies/muon_pd_20261102/sharing_trajectory_20261130/decide.py', r'if lower >= (\d+)')
+    counts = length(grid('models'))
+    steps = grid('steps')
+    cfg = 'docs/celeba128-wide-20261114/configuration.json'
+    w0 = source(cfg,'common','ode_hidden_dim')
+    widths = {m:literal('ffn.py', rf"'{ARMS[m]}': (\d+)") for m in ('W1','W2','W3')}
+    dim = source('docs/celeba128-20261112/configuration.json','model','hidden_size')
+    native = calc('int(dim * mlp_ratio * numerator / denominator)',lambda d,r,n,b:int(d*r*n/b),
+                  dim,literal('model_jit.py',r'^        mlp_ratio=(\d+\.\d+),'),
+                  literal('model_jit.py',r'hidden_dim \* (\d+) / \d+'),
+                  literal('model_jit.py',r'hidden_dim \* \d+ / (\d+)'))
+    def width_gain():
+        return calc('(2*d*w1+2*w1**2)/(2*d*w0+2*w0**2)',lambda d,a,b:(d*a+a*a)/(d*b+b*b), dim,widths['W1'],w0)
+    layers = excerpt('ffn.py','return self.output_proj(self.ode2(F.silu(self.ode1(x))))')
+    nflow = calc('count flow applications in TwoFlowFFN.forward',lambda t:len(re.findall(r'self\.ode\d+\(',t)),layers)
+    single = calc('count operators evaluated before midpoint loop',lambda t:t.count('self.operator()'),
+                  excerpt('studies/muon_pd_20261102/coefficient_20261116/state_trial.py','p=self.operator();dt='))
+    substeps = literal('studies/muon_pd_20261102/coefficient_20261116/state_trial.py',r'^    substeps=(\d+)')
+    scalar = source(cfg,'arms',0,'ode_order')
+    def from_family(path, key, family, dataset, array=None):
+        return field(path,array,key,family=family,dataset=dataset)
+    tied = [from_family(TR,'pooled_sw2','tied_euler8',ds,'models') for ds in (RING,PROD)]
+    red_i = selected(RED,'rows',dataset=PROD,family='state_midpoint2')
+    red = source(RED,*red_i,'scores','confirmation','matched','pooled_sw2')
+    bounded = [from_family(CTRL+'archived-confirmation.json','pooled_sw2','bounded_odd_state_midpoint4',ds) for ds in (RING,PROD)]
+    ordinary = [field(CTRL+'same-readout-swiglu.json',None,'confirmation_sw2',dataset=ds) for ds in (RING,PROD)]
+    sw = 'swiglu64'
+    seed = joint(grid('seed'),source(EC,'seed'),source(W+'results.json','arms','diag_flow','fid','160','seed'))
+    free = 'free_isru'
+    def wins(m):
+        return calc('count eight paired banks with Shared SW2 < comparator SW2',
+                    lambda a,b:sum(x<y for x,y in zip(a,b,strict=True)),ec(SHARED,RING,'bank_sw2'),ec(m,RING,'bank_sw2'))
+    ntests = calc('number of distinct Q indices',lambda *v:len({s.split('_')[0] for s in v}),
+                  *[dict(source_file=dec,key_path='/decision/Stage/'+k,value=k) for k in data(dec)['decision']['Stage'] if k.startswith('q')])
+    laws = grid('laws')
+    broken = calc('count laws other than Ring8',lambda v:len(set(v)-{'Ring8'}),laws)
+    def different(attr):
+        refs=[source(sh,'inputs','laws',law,'distribution','distribution',attr) for law in laws['value']]
+        return calc('count laws differing from Ring8 in '+attr, lambda ring,*v:sum(x!=ring for x in v), *refs)
+    old_scores = [from_family(OLD,'pooled_sw2',m,RING,'rows') for m in (STAGE,SHARED)]
+    for ref,i in zip(old_scores,(1,0)):
+        ref['report3_table'] = source(R3,'sharing_rows',i,1)
+    design_count = count_items(*(source(W+'results.json','arms',a,'params') for a in list(ARMS.values())[2:]))
+    r_count = count_items(*(source(R+'results.json','arms',a,'params') for a in list(ARMS.values())[:2]))
+    midpoint = source(MID,*selected(MID,None,epoch=160),'results','midpoint4','fid')
+    degree = source(MID,*selected(MID,None,epoch=160),'results','midpoint4','internal_steps')
+    other = count_items(midpoint,fid('K8',160))
+    gpu_files=[source(folder+'E0.json','arms','isru_d','checkpoint_sha256') for folder in (W,R)]
+    gpu_diff = calc('abs(H200 FID - L40S FID), same K1 checkpoint',lambda a,b,x,y:abs(a-b) if x==y else float('nan'),
+                    *(source(folder+'E0.json','arms','isru_d','fid') for folder in (W,R)),*gpu_files)
+    jobs=data(W+'results.json')['arms']['diag_flow']['jobs']
+    hours=calc('sum W3 allocation elapsed_seconds / 3600; proxy for proposed twin',
+               lambda *v:sum(v)/3600,*[source(W+'results.json','arms','diag_flow','jobs',i,'elapsed_seconds') for i in range(len(jobs))])
+    hours['category']='estimate'
+    receipts=[source(W+'results.json','decision',m,k,'delta','160') for m in ('W1','W2','W3') for k in ('I','G')]
+    near = calc('count endpoint contrasts within measured card spread of absolute margin',
+                lambda m,d,*v:sum(abs(abs(x)-m)<=d for x in v), margin,gpu_diff,*receipts)
+    future=excerpt('task_plan.md','The twin run needs')
+    twin=calc('one planned twin run, singular in the task plan',lambda t:int('The twin run' in t),future)
+    twin['category']='readme_only'
+    roles=excerpt('reports/report4/README.md','so it tests both')
+    checks=calc('two stated purposes: ISRU response and the gate',lambda t:int('ISRU response' in t)+int("gate" in t),roles)
+    checks['category']='readme_only'
+    controls=[tied[0],red,bounded[0]]
+    stator=source(sh,'inputs','laws','Ring8','distribution','distribution','weights')
+    weak = [source(dec,'decision',k,'combined_mass') for k in NAMES]
+    abstain=calc('count comparators recorded as not supported',lambda *v:sum('not supported' in x for x in v),*weak)
+    shared_p=calc('unique dense operators per block = initial snapshot tensor count / block count',
+                  lambda n,k:n//k,source(W+'cpu.json','arms','shared_flow','snapshot_tensors'),
+                  source('docs/celeba128-20261112/configuration.json','model','depth'))
+    parity=calc('count width arms with negligible G verdict',lambda *v:v.count('negligible'),
+                *[source(W+'results.json','decision',m,'G','verdict') for m in ('W1','W2','W3')])
+    r4=literal('ffn.py',r"if name in \('linear_shell', 'swiglu_narrow'\) and hidden_dim != (\d+)")
+    code='studies/muon_pd_20261102/reference/synthetic/models.py'
+    source_steps=[csv_metric(SHARED,e,'step') for e in range(5000,20001,1000)]
+    banks=source(EC,'banks')
+    comparators, winning_steps = ring8_leads()
+    sharing_banks, samples = sharing_bank_layout()
+    yield 'Spending the operator', [recovered('W2'),recovered('W3'),parity]
+    yield 'Synthetic tests', [literal(code,r'dim,kind,width=64,depth=(\d+)'),literal(code,r'dim,kind,width=(\d+),depth=3'),grid('batch_size')]
+    reference = joint(ec(SHARED,RING,'steps'),ec(SHARED,PROD,'steps'))
+    controls_at_budget = [ec(m,ds,'steps') for ds,m in ((RING,free),(RING,sw),(PROD,free),(PROD,'swiglu192'))]
+    if any(r['value'] <= reference['value'] for r in controls_at_budget):
+        raise ValueError('An equal-compute ordinary control did not train longer than the midpoint reference')
+    reference['longer_control_endpoints'] = controls_at_budget
+    yield 'The midpoint reference', [reference]
+    yield 'Sliced Wasserstein', [joint(banks,source(RED,'banks'),source(TR,'banks')),
+                                joint(source(EC,'samples_per_bank'),source(RED,'samples_per_bank'),source(TR,'samples_per_bank')),
+                                sharing_banks,samples]
+    yield 'Image tests', [source(W+'results.json','arms','diag_flow','fid','160','batch'),source(cfg,'common','eval_freq')]
+    yield 'All runs', [seed]
+    yield 'In Report', [single,substeps,*old_scores]
+    yield 'The professor proposed', [single,length(stator)]
+    yield 'He suggested', [ntests]
+    yield 'We trained', [counts,broken]
+    yield 'Two break', [different('weights'),different('means')]
+    yield 'Every model kept', [grid('field_every')]
+    yield 'Against independent stages,', [ntests]
+    yield 'Model asymmetry', [stage,calc('count scheduled steps from 5k through 20k',lambda *v:len(v),*source_steps),
+                              source_steps[0],source_steps[-1],limits]
+    yield 'Its mean', [mean_field(shared_field),mean_field(stage_field)]
+    yield 'At 20k', [steps,adv(),adv(mode='projected'),counts,subtract(extrema(proj,max),extrema(proj,min))]
+    yield 'Projection, however', [extrema(ratios,min),extrema(ratios,max)]
+    yield 'The 20k advantage', [steps]
+    yield 'Against independent stages it', [extrema(late_gaps,min),extrema(late_gaps,max),series[0],series[3],comparators,*winning_steps]
+    yield "Each model's SW2", [extrema(late,min),extrema(late,max)]
+    yield 'With broken masses', [adv('W25'),adv('W50')]
+    yield 'With moved modes', [calc('100 * G30 gap / Ring8 gap',lambda a,b:100*a/b,adv('G30'),adv()),
+                               csv_metric(SHARED,20000,'breaking_error','G30'),csv_metric(STAGE,20000,'breaking_error','G30')]
+    yield 'Under the registered', [abstain]
+    yield 'Sharing is associated', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
+    yield 'Report~3 proposed', [ec(SHARED,RING,'steps')]
+    yield 'At that budget', [scored(SHARED),scored(sw),scored(free),joint(wins(sw),wins(free)),banks]
+    yield 'On Product16', [calc('count ordinary controls below midpoint',lambda a,b,m:int(a<m)+int(b<m),
+        scored(free,PROD),scored('swiglu192',PROD),scored(SHARED,PROD)),scored(free,PROD),scored('swiglu192',PROD),scored(SHARED,PROD)]
+    yield 'On Ring8 the ordinary', [joint(ec(free,RING,'field_mse'),ec(sw,RING,'field_mse')),ec(SHARED,RING,'field_mse')]
+    yield 'Three further', [count_items(*controls)]
+    yield 'Eight tied', [source('studies/muon_pd_20261102/tied_residual_20261121/grid.json','cells',0,'substeps'),*tied,scored(SHARED),scored(SHARED,PROD)]
+    yield 'Two-step midpoint', [calc('step count in registered model identifier',lambda s:int(s.removeprefix('state_midpoint')),source(RED,*red_i,'family')),red]
+    yield 'A bounded', [*bounded,*ordinary]
+    yield 'In JiT', [dim,nflow]
+    yield 'Each flow', [scalar]
+    yield 'With two dense', [nflow,native,w0]
+    yield 'This block', [fid('K1',160),end,fid('baseline',160),gap('K1','baseline')]
+    three=[fid('K1',160),midpoint,fid('K8',160)]
+    yield 'K1 and two', [other,degree,subtract(extrema(three,max),extrema(three,min))]
+    yield 'Every contrast', [*judged,margin,margin,end,*judged[:2],margin,count_items(*judged)]
+    narrow=excerpt('ffn.py','narrow = type(native)(')
+    yield 'Two controls', [r_count,joint(calc('R1 removes its one ISRU response type',lambda t:int('self.proj(y)' in t),excerpt('ffn.py','return y + self.proj(y)')),
+        calc('R4 changes internal width while preserving native SwiGLUFFN, dropout and backbone initialization',
+             lambda ctor,w,base,a,b:int(w!=base and 'type(native)' in ctor and 'native.ffn_dropout.p' in ctor and a==b),
+             narrow,r4,native,source(R+'cpu.json','models','swiglu','backbone'),source(R+'cpu.json','models','swiglu_narrow','backbone')))]
+    yield 'The difference from K1', [gap('R1','K1',e) for e in (120,140,160)]
+    yield 'R4 is', [r4]
+    yield 'It loses', [gap('R4','baseline'),end]
+    yield 'Three restrictions', [joint(design_count, calc('count width arms at or below the K1 parameter budget', lambda k,*vs:sum(v<=k for v in vs),
+        source(R+'cpu.json','models','isru_d','total'),*design_count['inputs']))]
+    yield 'W1 shares', [shared_p,nflow,widths['W1']]
+    yield 'W2 factors', [literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)'),joint(widths['W2'],native)]
+    yield 'W3 makes', [widths['W3']]
+    yield 'W2 and W3 beat', [gap('W2','K1'),gap('W3','K1'),end,gap('W2','baseline'),gap('W3','baseline')]
+    yield 'W3 closes', [recovered('W3'),recovered('W2')]
+    yield 'W1 is worse', [*[gap('W1','K1',e) for e in (120,140,160)],width_gain()]
+    yield 'This sharing', [nflow,single]
+    yield 'The registered prediction', [native]
+    yield 'At width 1200', [joint(w0,r4),count_items(fid('K1',160),fid('R4',160)),gap('R4','K1'),joint(native,widths['W2']),gap('R4','baseline'),gap('K1','W2')]
+    yield 'Two verdicts', [near,gap('W1','K1'),gap('W3','baseline')]
+    yield 'The same checkpoint', [gpu_diff]
+    yield 'W3 is the best', [calc('off-diagonal coupling in an elementwise product',lambda t:0 if 'self.p * y' in t else None,excerpt('ffn.py','return self.p * y'))]
+    yield 'Removing its ISRU', [nflow]
+    yield 'This is an ordinary', [widths['W3'],source(W+'cpu.json','arms','diag_flow','params_per_block')]
+    yield 'One run', [twin,checks]
+    yield r'\textbf{Hypothesis', [widths['W3']]
+    yield 'If both hold', [checks,gap('W3','baseline')]
+    yield 'If the twin is worse', [widths['W3']]
+    yield 'The run takes', [hours,seed]
+    yield 'We will also extract', [count_items(*(source(arm_result(a)[0],'arms',ARMS[a],'run') for a in SNAPSHOT_ARMS)),
+                                  joint(*(milestone_count(a) for a in SNAPSHOT_ARMS))]
+    yield r'\textbf{Limitations', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
+
+
+def equal_at_precision(token, value):
+    target = printed_value(token)
+    actual = Decimal(str(value))
+    return actual.is_finite() and actual.quantize(Decimal(1).scaleb(target.as_tuple().exponent)) == target
+
+
+def check_claims():
+    try:
+        bindings = dict(catalog())
+    except (ValueError, IndexError, KeyError) as error:
+        return [], [f'Could not bind the raw evidence: {error}']
+    claims, errors = [], []
+    for sentence, tokens in inventory():
+        prefixes = [p for p in bindings if sentence.startswith(p)]
+        if len(prefixes) != 1:
+            errors.append(f'Unmapped sentence: {sentence}')
+            continue
+        refs = bindings.pop(prefixes[0])
+        if len(refs) != len(tokens):
+            errors.append(f'Unmapped number(s) in {sentence}: {tokens}')
+            continue
+        for token, ref in zip(tokens, refs):
+            primary = dict(ref)
+            alternatives = primary.pop('also_check', [])
+            comparisons = [primary, *alternatives]
+            results = [equal_at_precision(token, x['value']) for x in comparisons]
+            category = primary.pop('category', 'derived' if 'formula' in ref else 'direct')
+            record = dict(printed=token, sentence=sentence, category=category, **primary)
+            record['full_precision_source_value'] = record.pop('value')
+            record['equals_source_at_printed_precision'] = results[0]
+            record['additional_settings'] = [
+                dict(x, equals_source_at_printed_precision=passed)
+                for x, passed in zip(alternatives, results[1:])]
+            record['matches'] = all(results)
+            claims.append(record)
+    errors.extend('Missing sentence binding: '+p for p in bindings)
+    return claims, errors
+
+
+def audit_sharing_table():
+    rows = [['Comparator','Q1 (of 16)','$D_o$','$D_p$','W25','W50','G30','Combined']]
+    for alias, model in data(SH+'decision.json')['comparators'].items():
+        def val(law, m, key, step=20000):
+            return float(csv_metric(m,step,key,law)['value'])
+        def diff(law, key):
+            return val(law,model,key) - val(law,SHARED,key)
+        def sw(law, field='original'):
+            return diff(law,field+'_pooled_sw2')
+        def all_positive(law, field='original'):
+            return all(diff(law,f'{field}_bank{i}_sw2')>0 for i in range(4))
+        trajectory = [val('Ring8',model,'model_asymmetry',s)-val('Ring8',SHARED,'model_asymmetry',s)
+                      for s in range(5000,20001,1000)]
+        count = sum(x>0 for x in trajectory)
+        average = statistics.mean(trajectory)
+        q1 = 'mixed'
+        if count>=13 and average>0:
+            q1='supported'
+        elif sum(x<0 for x in trajectory)>=13 and average<0:
+            q1='reversed'
+        ring, projected = sw('Ring8'), sw('Ring8','projected')
+        def combined(laws):
+            if q1 != 'supported':
+                return 'not supported'
+            if not (all_positive('Ring8') and projected <= 0.25*ring):
+                return 'generation not explained'
+            gaps = [sw(law) for law in laws]
+            end = gaps[-1]
+            if (end <= 0.25*ring or end < 0) and all(a>b for a,b in zip(gaps,gaps[1:])) and diff(laws[-1],'breaking_error')<0:
+                return 'equivariance-specific'
+            if end>=0.75*ring and all_positive(laws[-1]):
+                return 'one route'
+            return 'not covered'
+        mass = combined(['Ring8','W25','W50'])
+        placement = combined(['Ring8','G30'])
+        joint_verdict = mass if mass==placement else f'W: {mass}; G: {placement}'
+        rows.append([NAMES[alias],f'{q1} ({count})',ring,projected,sw('W25'),sw('W50'),sw('G30'),joint_verdict])
+    return rows
+
+
+def audit_compute_table():
+    rows = [['Model','Ring8 SW2','Ring8 updates','Product16 SW2','Product16 updates']]
+    for label, ring, prod in [('Four-step midpoint',SHARED,SHARED),
+                              ('Midpoint, two steps at sampling','midpoint4_train_midpoint2_sample','midpoint4_train_midpoint2_sample'),
+                              ('Free ISRU','free_isru','free_isru'), ('SwiGLU','swiglu64','swiglu192')]:
+        row = [label]
+        for ds, model in [(RING,ring),(PROD,prod)]:
+            row.extend([ec(model,ds)['value'],f"{ec(model,ds,'steps')['value']:,}"])
+        rows.append(row)
+    return rows
+
+
+def celeba_tables():
+    cols = ['baseline','K1',*ARMS]
+    fids = [['Epoch','Native',*cols[1:]]]
+    checks = []
+    available = {int(r['epoch']) for r in data(H)}
+    for epoch in range(20,161,20):
+        row = [str(epoch)]
+        for model in cols:
+            recorded = field(W+'results.csv',None,model,epoch=epoch)['value']
+            historical = model in ('baseline','K1') and epoch not in available
+            expected = None if historical else float(fid(model,epoch)['value'])
+            if (float(recorded) if recorded else None) != expected:
+                checks.append(f'{W}results.csv epoch {epoch}, {model}: {recorded!r} vs {expected}')
+            row.append('--' if historical else expected)
+        if epoch>=60:
+            fids.append(row)
+
+    arms = ('W1','W2','W3')
+    controls = ('K1','baseline')
+    pairs = [(a,c) for c in controls for a in arms]
+    contrasts = [['Epoch',*[a+'$-$'+('native' if c=='baseline' else c) for a,c in pairs]]]
+    def delta(a,c,e):
+        return float(fid(a,e)['value']) - float(fid(c,e)['value'])
+    for e in (100,120,140,160):
+        contrasts.append([str(e),*[delta(a,c,e) for a,c in pairs]])
+    conclusions = []
+    for a,c in pairs:
+        vals = [delta(a,c,e) for e in (120,140,160)]
+        if all(abs(x)<1 for x in vals):
+            verdict = 'negligible'
+        elif abs(vals[-1])>=1 and all(x*vals[-1]>0 for x in vals):
+            verdict = 'difference'
+        else:
+            verdict = 'inconclusive'
+        direction = ('gap' if c=='baseline' else 'worse') if vals[-1]>0 else 'better'
+        conclusions.append(f'{verdict}, {direction}')
+    contrasts.append(['Verdict',*conclusions])
+    return fids, contrasts, checks
+
+
+def table_rows(text):
+    groups = re.findall(r'\\begin\{tabular\}\{[^}]+\}(.*?)\\end\{tabular\}',text,re.S)
+    return [[[s.strip() for s in line.strip()[:-2].split('&')]
+             for line in group.splitlines() if line.strip().endswith(r'\\')] for group in groups]
+
+
+def check_captions():
+    """Capture every printed quantity in the four captions (excluding model and law names)."""
+    decision = data(W+'results.json')['decision']
+    steps = list(range(5000,20001,1000))
+    threshold = literal('studies/muon_pd_20261102/sharing_trajectory_20261130/decide.py',r'if lower >= (\d+)')['value']
+    native_ratio = literal('model_jit.py',r'^        mlp_ratio=(\d+\.\d+),')['value']
+    dim = data('docs/celeba128-20261112/configuration.json')['model']['hidden_size']
+    native = int(dim*native_ratio*2/3)
+    registered = [literal('ffn.py',rf"'{ARMS[m]}': (\d+)")['value'] for m in ('W1','W2','W3')]
+    expected = {
+        'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000]],
+        'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']]],
+        'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
+                               *registered,decision['screen_epoch']],
+                              [decision['margin'],*decision['judged_epochs']]]}
+    issues = []
+    for name, refs in expected.items():
+        lines = [line for line in (HERE/'data'/name).read_text().splitlines() if line.startswith(r'\caption{')]
+        actual = []
+        for line in lines:
+            line = re.sub(r'Report~\d+|CelebA128|FID50k|SW2|C8|[QKRW][0-9]+|G30', ' ', line)
+            actual.append([printed_value(t) for t in re.findall(r'(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?k?',line.replace('Heun',' '))])
+        if actual != refs:
+            issues.append(f'{name} caption values: {actual} vs {refs}')
+    return issues
+
+
+def check_tables():
+    fids, contrasts, problems = celeba_tables()
+    layout = {'sharing-table.tex':[audit_sharing_table()], 'compute-table.tex':[audit_compute_table()],
+              'celeba-tables.tex':[fids, contrasts]}
+    counts = {}
+    for filename, expected in layout.items():
+        actual = table_rows((HERE/'data'/filename).read_text())
+        counts[filename] = sum(len(row) for table in actual for row in table)
+        if [[len(r) for r in t] for t in actual] != [[len(r) for r in t] for t in expected]:
+            problems.append(f'{filename}: table / row / column count differs')
+            continue
+        for table_index,(a,b) in enumerate(zip(actual,expected),1):
+            for row_index,(row,refs) in enumerate(zip(a,b),1):
+                for column,(cell,ref) in enumerate(zip(row,refs),1):
+                    if isinstance(ref,str):
+                        match = cell == ref
+                    else:
+                        token = cell.replace('$','')
+                        # Guard printed precision as well as its value (e.g. 0 cannot replace 0.024).
+                        expected_places = 3 if not 0<abs(ref)<0.0005 else 1
+                        mantissa = token.split(r'\times')[0].lstrip('+-')
+                        match = bool(re.fullmatch(r'\d+\.\d{'+str(expected_places)+'}',mantissa)) and equal_at_precision(token,ref)
+                    if not match:
+                        problems.append(f'{filename} table {table_index} row {row_index} col {column}: {cell!r} vs {ref}')
+    caption_errors = check_captions()
+    return dict(passed=not problems and not caption_errors, cells=counts, errors=problems, caption_errors=caption_errors)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, capture_output=True, text=True, cwd=ROOT, **kwargs).stdout
+
+
+def check_pdf(path):
+    pages = run('pdftotext','-layout',str(path),'-').rstrip('\f\n').split('\f')
+    info = run('pdfinfo',str(path))
+    fonts = run('pdffonts',str(path)).splitlines()[2:]
+    author = re.search(r'^Author:\s*(.*)$',info,re.M)
+    checks = dict(six_pages=len(pages)==6 and bool(re.search(r'^Pages:\s*6\s*$',info,re.M)),
+                  hypothesis_on_page_3=len(pages)>=3 and 'Hypothesis for the next two weeks' in pages[2],
+                  sharing_starts_page_4=len(pages)>=4 and bool(re.match(r'^\s*(?:\d+\s+)?The sharing question\b',pages[3])),
+                  no_main_table_caption=not re.search(r'\bTable\s+\d+\s*:', '\n'.join(pages[:3])),
+                  references_resolved=not re.search(r'\?\?|\[\?\]|undefined reference','\n'.join(pages),re.I),
+                  author=bool(author and author[1].strip()=='Zhizhe Zhang'),
+                  embedded_fonts=bool(fonts) and all(f.split()[-5]=='yes' for f in fonts))
+    return dict(passed=all(checks.values()),pages=len(pages),pdf_author=author[1].strip() if author else None,
+                font_count=len(fonts),checks=checks), pages
+
+
+def clean_build():
+    from PIL import Image
+    with tempfile.TemporaryDirectory(prefix='report4-verify-') as tmp:
+        temp = Path(tmp)
+        tree = temp/'checkout'
+        # Copy tracked working files, including a potential in-scope build fix. Exclude all untracked
+        # files, auxiliary build products and .git internals.
+        for name in run('git','ls-files','-z').split('\0'):
+            if not name:
+                continue
+            src, dest = ROOT/name, tree/name
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            if src.is_symlink():
+                dest.symlink_to(os.readlink(src))
+            else:
+                shutil.copy2(src,dest)
+        fresh = tree/'reports/report4'
+        tables = sorted((HERE/'data').glob('*.tex'))
+        products = [*(fresh/'data'/p.name for p in tables), fresh/'data/evidence.json',fresh/'report4.pdf',
+                    *[fresh/'figures'/p.name for p in (HERE/'figures').iterdir()]]
+        for product in products:
+            product.unlink(missing_ok=True)
+        env = dict(os.environ, REPORT_PYTHON=sys.executable,MPLCONFIGDIR=str(temp/'matplotlib'))
+        build = subprocess.run(['bash',str(fresh/'build.sh')],cwd=ROOT,env=env,text=True,capture_output=True)
+        if build.returncode:
+            return dict(passed=False, exit_code=build.returncode,output=(build.stdout+build.stderr)[-4000:])
+        log = (fresh/'report4.log').read_text(errors='replace')
+        warnings = [line for line in (log+'\n'+build.stderr).splitlines()
+                    if re.search(r'(Over|Under)full\\?[ \t]+\\?[hv]box|undefined (references?|citations?)|(?:reference|citation).* undefined',line,re.I)]
+        same = {p.name:p.read_bytes()==(fresh/'data'/p.name).read_bytes() for p in tables}
+        evidence_same = (HERE/'data/evidence.json').read_bytes()==(fresh/'data/evidence.json').read_bytes()
+        figures = {}
+        for path in sorted((ROOT/SH/'figures').glob('*.png')):
+            if path.name in ('asymmetry.png','ring8-sw2.png'):
+                figures[path.name]=dict(source=sha(path),worktree=sha(HERE/'figures'/path.name),
+                                        rebuilt=sha(fresh/'figures'/path.name))
+        image_hashes = {}
+        for name,folder in [('worktree',HERE),('rebuilt',fresh)]:
+            run('pdftoppm','-r','144','-singlefile','-png',str(folder/'figures/celeba-fid.pdf'),str(temp/name))
+            with Image.open(temp/(name+'.png')) as image:
+                image_hashes[name] = dict(size=list(image.size),rgb_sha256=hashlib.sha256(image.convert('RGB').tobytes()).hexdigest())
+        original,pages = check_pdf(HERE/'report4.pdf')
+        rebuilt,pages2 = check_pdf(fresh/'report4.pdf')
+        same_pages = pages==pages2
+        passed = (all(same.values()) and evidence_same and not warnings and original['passed'] and rebuilt['passed']
+                  and same_pages and len(figures)==2 and all(len(set(v.values()))==1 for v in figures.values())
+                  and image_hashes['worktree']==image_hashes['rebuilt'])
+        return dict(passed=passed,exit_code=0,byte_identical_tables=same,evidence_identical=evidence_same,
+                    warnings=warnings,png_bindings=figures,celeba_figure_144dpi=image_hashes,worktree_pdf=original,
+                    rebuilt_pdf=rebuilt,page_text_identical=same_pages)
+
+
+def evidence_checks():
+    document = data('reports/report4/data/evidence.json')
+    expected = {W+'results.csv',W+'results.json',R+'results.json',EC,SH+'decision.json',
+                SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
+    hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
+    scores = {r['epoch']:{k:float(v) for k,v in r.items() if k!='epoch' and v}
+              for r in data(W+'results.csv')}
+    fields = dict(source_set=set(hashes)==expected,
+                  all_fids=scores==document['celeba_fid'],
+                  decision=document['celeba_decision']==data(W+'results.json')['decision'],
+                  launch_commit=document['celeba_source_commit']==data(W+'results.json')['source_commit'])
+    return dict(passed=all(hashes.values()) and all(fields.values()),source_sha256=hashes,fields=fields)
+
+
+def operator_snapshots():
+    prose = ' '.join((HERE/'report4.tex').read_text().split())
+    scope = re.search(r'operators that ([^.,]+?) saved at initialization',prose)
+    if scope is None:
+        raise ValueError('Missing operator initialization claim')
+    expanded = re.sub(r'W(\d)--W(\d)',lambda m:' '.join('W'+str(i) for i in range(int(m[1]),int(m[2])+1)),scope[1])
+    claimed = re.findall(r'\b[RW]\d+\b',expanded)
+    errors, initial, milestones = [], {}, {}
+    for label in SNAPSHOT_ARMS:
+        path, arm = arm_result(label)
+        run_dir = Path(arm['run'])
+        name = ARMS[label]
+        snapshot = arm.get('operators_0000')
+        if snapshot is not None:
+            if (snapshot['path'] != str(run_dir/'operators-0000.pt') or snapshot['size_bytes']<=0
+                    or not re.fullmatch('[0-9a-f]{64}',snapshot['sha256'])):
+                errors.append(f'{label}: invalid operators-0000.pt receipt')
+            initial[label] = dict(source_file=path,key_path=f'/arms/{name}/operators_0000',**snapshot)
+        epochs = sorted(map(int,arm['fid']))
+        if epochs != list(MILESTONES):
+            errors.append(f'{label}: expected epochs {MILESTONES}, found {epochs}')
+        milestones[label] = {}
+        for e in epochs:
+            receipt = arm['fid'][str(e)]
+            if (receipt['epoch']!=e or receipt['arm']!=name or receipt['checkpoint']!=str(run_dir/f'checkpoint-{e:04d}.pth')
+                    or not re.fullmatch('[0-9a-f]{64}',receipt['checkpoint_sha256'])):
+                errors.append(f'{label}: invalid checkpoint receipt at epoch {e}')
+            milestones[label][str(e)] = dict(source_file=path,key_path=f'/arms/{name}/fid/{e}',
+                                              path=receipt['checkpoint'],sha256=receipt['checkpoint_sha256'])
+    if sorted(claimed)!=sorted(initial) or sorted(initial)!=['W1','W2','W3']:
+        errors.append(f'Initialization scope: prose {claimed}, receipts {list(initial)}')
+    # R1 predates the width study. Its historical writer skipped this arm at epoch zero.
+    commit = data(R+'results.json')['source_commit']
+    writer = run('git','show',commit+':util/misc.py').split('def save_operators(',1)[1].split('\ndef ',1)[0]
+    gate = re.search(r"not in \(([^)]+)\):\s*return",writer)
+    stage = run('git','show',commit+':scripts/celeba_ablation_stage.py')
+    if gate is None or "'linear_shell'" in gate[1] or 'operators-0000' in stage:
+        errors.append('Historical R1 writer no longer corroborates milestone-only coverage')
+    return dict(passed=not errors,errors=errors,claimed_initial_arms=claimed,initial=initial,milestones=milestones,
+                r1_historical_writer=commit+':util/misc.py:save_operators')
+
+
+def write_json(path, doc):
+    path.write_text(json.dumps(doc,indent=2,allow_nan=False,ensure_ascii=False)+'\n')
+
+
+def main():
+    claims, gaps = check_claims()
+    failures = []
+    exceptions = []
+    for i, c in enumerate(claims,1):
+        c['id'] = f'M{i:03d}'
+        if c['category'] in ('estimate','readme_only'):
+            exceptions.append({k:c[k] for k in ('id','category','printed','sentence','source_file','key_path','full_precision_source_value')})
+        if c['matches']:
+            continue
+        failed_sources = []
+        if not c['equals_source_at_printed_precision']:
+            failed_sources.append(dict(source_file=c['source_file'],key_path=c['key_path'],value=c['full_precision_source_value']))
+        failed_sources.extend({k:a[k] for k in ('source_file','key_path','value')} for a in c['additional_settings']
+                              if not a['equals_source_at_printed_precision'])
+        failures.append(dict(id=c['id'],printed=c['printed'],sentence=c['sentence'],sources=failed_sources))
+    index = HERE/'data/claims.json'
+    write_json(index,dict(main_text='report4.tex, end of title through first \\clearpage',skipped=SKIPS,
+                          source_paths='Relative to the repository root. CSV row indices exclude the header and are zero-based.',
+                          precision='Decimal nearest, ties to even, at the displayed decimal place. k denotes 1000.',
+                          claims=claims,coverage_errors=gaps))
+    counts = dict(checked=len(claims),matched=sum(c['matches'] for c in claims),
+                  derived=sum('formula' in c for c in claims),readme_only=sum(c['category']=='readme_only' for c in claims),
+                  estimates=sum(c['category']=='estimate' for c in claims),mismatched=len(failures))
+    claims_ok = not gaps and not any(c['category'] not in ('estimate','readme_only') and not c['matches'] for c in claims)
+    checks = dict(main_text=dict(passed=claims_ok,coverage_errors=gaps))
+    for name, function in [('table_cells',check_tables),('evidence_manifest',evidence_checks),
+                           ('operator_snapshots',operator_snapshots),('temporary_build',clean_build)]:
+        try:
+            checks[name] = function()
+        except (ValueError,KeyError,IndexError,OSError,subprocess.CalledProcessError) as err:
+            checks[name]=dict(passed=False,error=str(err))
+    # A dash in the width-study table means no entry in its matched reference. The original
+    # training receipts for dense K1 nonetheless have scores at these epochs.
+    earlier = 'docs/celeba128-wide-20261114/FID-curve.csv'
+    omissions = [field(earlier,None,'FID50k',epoch=e,order=1) for e in (60,80)]
+    passed=all(c['passed'] for c in checks.values())
+    verification=dict(date=datetime.now().astimezone().isoformat(timespec='seconds'),
+                      commit_checked=run('git','rev-parse','HEAD').strip(),
+                      draft_base_commit=run('git','log','-1','--format=%H','--','reports/report4/report4.tex').strip(),
+                      checked_draft_sha256={name:sha(HERE/name) for name in
+                                            ('report4.tex','report4.pdf','make_artifacts.py','data/celeba-tables.tex','figures/celeba-fid.pdf')},
+                      status='PASS' if passed else 'FAIL',counts=counts,claims_sha256=sha(index),checks=checks,
+                      numeric_mismatches=failures,readme_only_and_estimates=exceptions,
+                      dense_K1_available_outside_matched_table=omissions)
+    write_json(HERE/'verification.json',verification)
+    print('MAIN', 'PASS' if claims_ok else 'FAIL', ' '.join(f'{k}={v}' for k,v in counts.items()))
+    for g in gaps:
+        print('COVERAGE',g)
+    for c in failures:
+        print('MISMATCH',c['id'],c['printed'],'|','; '.join(f"{x['value']} @ {x['source_file']}{':' if x['key_path'].startswith('line') else '#'}{x['key_path']}" for x in c['sources']))
+    for c in exceptions:
+        print(c['category'].upper(),c['id'],c['printed'],f"({c['full_precision_source_value']})",c['source_file'])
+    for name in ('table_cells','evidence_manifest','operator_snapshots','temporary_build'):
+        item=checks[name]
+        print(name, 'PASS' if item['passed'] else 'FAIL', item.get('error',''))
+        if name=='table_cells' and 'cells' in item:
+            print(' ',item['cells'],item['errors'], 'caption errors',item['caption_errors'])
+        if name=='temporary_build' and 'byte_identical_tables' in item:
+            print('  tables',sum(item['byte_identical_tables'].values()),'/ 3 byte-identical; warnings',item['warnings'])
+            print('  PDF pages',item['worktree_pdf']['pages'],'embedded fonts',item['worktree_pdf']['font_count'],
+                  'identical figure pixels',item['celeba_figure_144dpi']['worktree']==item['celeba_figure_144dpi']['rebuilt'])
+        if name=='operator_snapshots' and 'initial' in item:
+            print('  initialization', ', '.join(item['initial']), '| milestone checkpoints',
+                  ', '.join(f'{arm}={len(rows)}' for arm,rows in item['milestones'].items()))
+            for error in item['errors']:
+                print(' ',error)
+    print('RESULT',verification['status'])
+    return 0 if passed else 1
+
+
+if __name__=='__main__':
+    sys.exit(main())

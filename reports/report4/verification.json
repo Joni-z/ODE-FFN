@@ -1,0 +1,412 @@
+{
+  "date": "2026-12-01T00:50:24+08:00",
+  "commit_checked": "e6054eb6b570a60d9c46b318a5f552a4a63377bf",
+  "draft_base_commit": "2d2708b2a868951a62070fe50d5417820324b85c",
+  "checked_draft_sha256": {
+    "report4.tex": "9230524b4a43cfb0c79d8f920f23a3dbadc9968e5239d7b5b8c72546f626d9a6",
+    "report4.pdf": "16bad3a23acddbb031b4376b5666ea0e3e00c45181d383bba76c0e15e0484309",
+    "make_artifacts.py": "3d372c061a58b1c2b13237a27379bdbdd8265ba944628288a168bb3dc06bde43",
+    "data/celeba-tables.tex": "779ade5996df84e2829d0e67cd5b211d91adfaacd40027dbcbeb2be97dc8c610",
+    "figures/celeba-fid.pdf": "166334425cb40d92fd9744cc9f991bf1c81151540ae36e1f2d71b130303cfe8f"
+  },
+  "status": "PASS",
+  "counts": {
+    "checked": 160,
+    "matched": 160,
+    "derived": 89,
+    "readme_only": 3,
+    "estimates": 1,
+    "mismatched": 0
+  },
+  "claims_sha256": "b72ff0ca8b70c9451f2f53f0075da6d048163ac37395a1757924bb0bc1b73d9c",
+  "checks": {
+    "main_text": {
+      "passed": true,
+      "coverage_errors": []
+    },
+    "table_cells": {
+      "passed": true,
+      "cells": {
+        "sharing-table.tex": 40,
+        "compute-table.tex": 25,
+        "celeba-tables.tex": 98
+      },
+      "errors": [],
+      "caption_errors": []
+    },
+    "evidence_manifest": {
+      "passed": true,
+      "source_sha256": {
+        "docs/celeba128-ablation-20261130/results.json": true,
+        "docs/celeba128-width-20261130/results.csv": true,
+        "docs/celeba128-width-20261130/results.json": true,
+        "docs/report4/equal-compute/results.json": true,
+        "docs/report4/sharing-equivariance/figures/asymmetry.png": true,
+        "docs/report4/sharing-equivariance/figures/ring8-sw2.png": true,
+        "docs/report4/sharing-equivariance/decision.json": true
+      },
+      "fields": {
+        "source_set": true,
+        "all_fids": true,
+        "decision": true,
+        "launch_commit": true
+      }
+    },
+    "operator_snapshots": {
+      "passed": true,
+      "errors": [],
+      "claimed_initial_arms": [
+        "W1",
+        "W2",
+        "W3"
+      ],
+      "initial": {
+        "W1": {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/shared_flow/operators_0000",
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/operators-0000.pt",
+          "size_bytes": 113250495,
+          "sha256": "dfb8196b407af2d5e47126178a7ecf3b8110da030fa1d5799d85a9dd7d1ebaab"
+        },
+        "W2": {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/lowrank_flow/operators_0000",
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/operators-0000.pt",
+          "size_bytes": 75512659,
+          "sha256": "3d52a8296725515f64801c5d4478f163111d1c56d00509f56fd34b4c53091aad"
+        },
+        "W3": {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/operators_0000",
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/operators-0000.pt",
+          "size_bytes": 301403,
+          "sha256": "2cc507d633c090779122e134aa6b69c81e2dab269f0c8b3440d50d3727899699"
+        }
+      },
+      "milestones": {
+        "R1": {
+          "20": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/20",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0020.pth",
+            "sha256": "7495366d9d3d432123b08a15808667c7cbb8f4d80eb0ec4d3ec33a4ee31e5b59"
+          },
+          "40": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/40",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0040.pth",
+            "sha256": "7d7b5cd82bfb00c9e817adbab3e5b2b43b2dad7968344d84ba54263eb7e0ce97"
+          },
+          "60": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/60",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0060.pth",
+            "sha256": "99ad649a8660074b993a010ffd2133ea494abfd7bfd6a5486f2cbc85a53ef6bf"
+          },
+          "80": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/80",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0080.pth",
+            "sha256": "0d44df87764801b6e326e973e098d4d3d184db754e54fe862c2ce8268ad3765f"
+          },
+          "100": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/100",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0100.pth",
+            "sha256": "e3c40a8756c1f3d8dde786c571d772834d8c5ada35fa464bee0a6037fa759a08"
+          },
+          "120": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/120",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0120.pth",
+            "sha256": "1d4b2b2f8f1fa5cf867b16020b70489be6df3d49d60749c2e5225a65c21204b4"
+          },
+          "140": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/140",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0140.pth",
+            "sha256": "860431c30c803cbe56a83ee53dfd8fe7e6c8a70c171825f2621d5e97ae802ef6"
+          },
+          "160": {
+            "source_file": "docs/celeba128-ablation-20261130/results.json",
+            "key_path": "/arms/linear_shell/fid/160",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-linear-w1200-s0/checkpoint-0160.pth",
+            "sha256": "53563b13909c95ee917c178cd988c8fe268a7170be337df4941021ba5c275ba8"
+          }
+        },
+        "W1": {
+          "20": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/20",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0020.pth",
+            "sha256": "2b7aa32e17f508220bd0d692ab0e6684f57ecf6ba2a8b7349d86aa198e34ecac"
+          },
+          "40": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/40",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0040.pth",
+            "sha256": "b4316db38d917e97e6efb20e1339899358cdcd94ccf0ddc8174a7bedb06c8545"
+          },
+          "60": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/60",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0060.pth",
+            "sha256": "71ba1dd3249c2cd8bdaf5ee53d2fda99a0337411f2b9130b554fced5101ceb48"
+          },
+          "80": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/80",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0080.pth",
+            "sha256": "f6277a5dcacbc408eca36d3f4678ff11b221f95cf433a152ebfba9f142a07107"
+          },
+          "100": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/100",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0100.pth",
+            "sha256": "1d2608e82802c67a95f35245d9322dc5a1adc68a2d82a39c3040fe86d7e07e3a"
+          },
+          "120": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/120",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0120.pth",
+            "sha256": "d239887efa5579de87b116d497b7fc7edeab4d5fa44c34afaf14af28afa12134"
+          },
+          "140": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/140",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0140.pth",
+            "sha256": "ec06e2dbcfc823d63f3a43e4c3fb83f104c29c4cb346bb7c2ee08fc71fad51e4"
+          },
+          "160": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/shared_flow/fid/160",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-shared-w1536-s0/checkpoint-0160.pth",
+            "sha256": "1a54a3168d1d484b490571fc3592268a0b6b5dfe1230d06fe5333906aae8cf2c"
+          }
+        },
+        "W2": {
+          "20": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/20",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0020.pth",
+            "sha256": "50fe05d3df1347964d98f26d85e1d2ac07f4c9ff6b220753d01975da2a021160"
+          },
+          "40": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/40",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0040.pth",
+            "sha256": "4901f687b595f0e4a12b0611eac2e2c9f949c6ed1fbd85d38f0e2fdaed57ffcd"
+          },
+          "60": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/60",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0060.pth",
+            "sha256": "1d3cb6e0099a02b085662f74abc078db5beaba61a75dad07ab31c435aedb53cc"
+          },
+          "80": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/80",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0080.pth",
+            "sha256": "20ba4cc30aa964cfb17087593f64fcaea08cbf38e7a1bf1ee9ffa6ba1ac3d389"
+          },
+          "100": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/100",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0100.pth",
+            "sha256": "0ac5b8735b05ddf81e88ba3367ce0bf7a5bc6c41f52e614e4e3c29929f7f3316"
+          },
+          "120": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/120",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0120.pth",
+            "sha256": "706cba275660cc09e8ed5f338c9606462eb188e5be3c8eed6e2ba852632092d3"
+          },
+          "140": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/140",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0140.pth",
+            "sha256": "82858889af4d8b615d87e1a197765e0b06a41a2b20ae5f1d7baf02062a147520"
+          },
+          "160": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/lowrank_flow/fid/160",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-lowrank-w2048-r192-s0/checkpoint-0160.pth",
+            "sha256": "d5f461cb0c7f7298b3e18cea54368c386e0aff542e893a200936ec729d272964"
+          }
+        },
+        "W3": {
+          "20": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/20",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0020.pth",
+            "sha256": "e7f433f4b7244e5e9e1027f03c1d255b5782afebc0c1c0c623729608a20cc7eb"
+          },
+          "40": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/40",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0040.pth",
+            "sha256": "aa7a003b47fbcfa5ea5481b2d23ffd3b9a086b34619f27c893880c46c7fdf09a"
+          },
+          "60": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/60",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0060.pth",
+            "sha256": "d5960039022a970f0f41bc5a101aa46665a2999362810ee43246d5d38ee4cb8a"
+          },
+          "80": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/80",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0080.pth",
+            "sha256": "20e62ce0e87428ac7da709cd5920311026eaf52cd1e1c6556b4728704f3670c4"
+          },
+          "100": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/100",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0100.pth",
+            "sha256": "720c9c21d8e548f5314da3b4ce4f83120e6d906ae23e8af076d8cf8f046b2794"
+          },
+          "120": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/120",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0120.pth",
+            "sha256": "4c886561927918f67e475fbbabf123eae823c8aeb383e3fb241a93a629644a74"
+          },
+          "140": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/140",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0140.pth",
+            "sha256": "9fae6d6cf3be80882e2b2c653042521ee6fd1f4d83817f6bfc7b84b56815698a"
+          },
+          "160": {
+            "source_file": "docs/celeba128-width-20261130/results.json",
+            "key_path": "/arms/diag_flow/fid/160",
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+            "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63"
+          }
+        }
+      },
+      "r1_historical_writer": "9bb73f5158a5070182e33eedd8f42e279aad94d9:util/misc.py:save_operators"
+    },
+    "temporary_build": {
+      "passed": true,
+      "exit_code": 0,
+      "byte_identical_tables": {
+        "celeba-tables.tex": true,
+        "compute-table.tex": true,
+        "sharing-table.tex": true
+      },
+      "evidence_identical": true,
+      "warnings": [],
+      "png_bindings": {
+        "asymmetry.png": {
+          "source": "5a226cb8b6e344195cffd5309247214fe0eeb92df0f734b593f6d2b4fb8a05b7",
+          "worktree": "5a226cb8b6e344195cffd5309247214fe0eeb92df0f734b593f6d2b4fb8a05b7",
+          "rebuilt": "5a226cb8b6e344195cffd5309247214fe0eeb92df0f734b593f6d2b4fb8a05b7"
+        },
+        "ring8-sw2.png": {
+          "source": "6941a56c32333cdfa383ec0992b1df8324e1e71b4f3f25edf313a88c0132c45a",
+          "worktree": "6941a56c32333cdfa383ec0992b1df8324e1e71b4f3f25edf313a88c0132c45a",
+          "rebuilt": "6941a56c32333cdfa383ec0992b1df8324e1e71b4f3f25edf313a88c0132c45a"
+        }
+      },
+      "celeba_figure_144dpi": {
+        "worktree": {
+          "size": [
+            1037,
+            432
+          ],
+          "rgb_sha256": "4519ac88c4dc74308e25849e9ef6e83795ee003aabc3a175d33e3da243f624af"
+        },
+        "rebuilt": {
+          "size": [
+            1037,
+            432
+          ],
+          "rgb_sha256": "4519ac88c4dc74308e25849e9ef6e83795ee003aabc3a175d33e3da243f624af"
+        }
+      },
+      "worktree_pdf": {
+        "passed": true,
+        "pages": 6,
+        "pdf_author": "Zhizhe Zhang",
+        "font_count": 17,
+        "checks": {
+          "six_pages": true,
+          "hypothesis_on_page_3": true,
+          "sharing_starts_page_4": true,
+          "no_main_table_caption": true,
+          "references_resolved": true,
+          "author": true,
+          "embedded_fonts": true
+        }
+      },
+      "rebuilt_pdf": {
+        "passed": true,
+        "pages": 6,
+        "pdf_author": "Zhizhe Zhang",
+        "font_count": 17,
+        "checks": {
+          "six_pages": true,
+          "hypothesis_on_page_3": true,
+          "sharing_starts_page_4": true,
+          "no_main_table_caption": true,
+          "references_resolved": true,
+          "author": true,
+          "embedded_fonts": true
+        }
+      },
+      "page_text_identical": true
+    }
+  },
+  "numeric_mismatches": [],
+  "readme_only_and_estimates": [
+    {
+      "id": "M150",
+      "category": "readme_only",
+      "printed": "One",
+      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "source_file": "task_plan.md",
+      "key_path": "line 17",
+      "full_precision_source_value": 1
+    },
+    {
+      "id": "M151",
+      "category": "readme_only",
+      "printed": "both",
+      "sentence": "One run is therefore both the response-removed twin that the plan names for W3 and native SwiGLU with its gate removed at matched parameters.",
+      "source_file": "reports/report4/README.md",
+      "key_path": "line 14",
+      "full_precision_source_value": 2
+    },
+    {
+      "id": "M153",
+      "category": "readme_only",
+      "printed": "both",
+      "sentence": "If both hold, the best ODE block on CelebA is equivalent to an ungated MLP of its width, and the gate accounts for the last 1.0 FID.",
+      "source_file": "reports/report4/README.md",
+      "key_path": "line 14",
+      "full_precision_source_value": 2
+    },
+    {
+      "id": "M156",
+      "category": "estimate",
+      "printed": "6.5",
+      "sentence": "The run takes about 6.5 GPU-hours with the unchanged recipe and seed~0.",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/arms/diag_flow/jobs/0/elapsed_seconds",
+      "full_precision_source_value": 6.460833333333333
+    }
+  ],
+  "dense_K1_available_outside_matched_table": [
+    {
+      "source_file": "docs/celeba128-wide-20261114/FID-curve.csv",
+      "key_path": "/7/FID50k",
+      "value": "80.73377990722656"
+    },
+    {
+      "source_file": "docs/celeba128-wide-20261114/FID-curve.csv",
+      "key_path": "/8/FID50k",
+      "value": "50.10519790649414"
+    }
+  ]
+}
