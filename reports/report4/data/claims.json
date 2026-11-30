@@ -1,10 +1,11 @@
 {
   "main_text": "report4.tex, end of title through first \\clearpage",
   "skipped": {
-    "preamble, layout and document metadata": "Entire preamble, report number/date, 11pt, 0.85in, 1.035, 1.14, 1.5em, other TeX spacing, and title block.",
+    "preamble, layout and document metadata": "Entire preamble, report number/date, 11pt, 0.85in/0.75in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.",
     "identifiers": "Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.",
     "definitions": "ISRU 1.2; law constants 0.25, 0.5, 0.3; equation constants, subscripts, exponents, zero-sum offsets, and algebraic ones in the ISRU, linear twin and target laws.",
     "cross-references": "Section/Report numbers, labels and references; powers of ten are parsed with their mantissas.",
+    "non-numeric idioms": "The hypothesis uses no more than as a comparison, not a count. Single-branch is a sampler name.",
     "editorial enumeration": "Section headings, three enumerated findings, ordinals, and the two-week planning horizon."
   },
   "source_paths": "Relative to the repository root. CSV row indices exclude the header and are zero-based.",
@@ -12,7 +13,7 @@
   "claims": [
     {
       "printed": "44",
-      "sentence": "Spending the operator's parameters on width closes 44--71\\% of the gap, but no variant matches SwiGLU.",
+      "sentence": "Narrowing SwiGLU to the ODE block's width reproduces the whole gap, spending the operator's parameters on width closes 44--71\\% of it, and an ungated MLP at matched parameters leaves the rest.",
       "category": "derived",
       "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
       "key_path": "/3/K1",
@@ -63,7 +64,7 @@
     },
     {
       "printed": "71\\%",
-      "sentence": "Spending the operator's parameters on width closes 44--71\\% of the gap, but no variant matches SwiGLU.",
+      "sentence": "Narrowing SwiGLU to the ODE block's width reproduces the whole gap, spending the operator's parameters on width closes 44--71\\% of it, and an ungated MLP at matched parameters leaves the rest.",
       "category": "derived",
       "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
       "key_path": "/3/K1",
@@ -113,34 +114,37 @@
       "id": "M002"
     },
     {
-      "printed": "no",
-      "sentence": "Spending the operator's parameters on width closes 44--71\\% of the gap, but no variant matches SwiGLU.",
-      "category": "derived",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/W1/G/verdict",
-      "formula": "count width arms with negligible G verdict",
-      "inputs": [
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/decision/W1/G/verdict",
-          "value": "difference"
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/decision/W2/G/verdict",
-          "value": "difference"
-        },
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/decision/W3/G/verdict",
-          "value": "difference"
-        }
-      ],
-      "full_precision_source_value": 0,
+      "printed": "1200",
+      "sentence": "Removing the ODE's nonlinear response changes nothing measurable at width 1200 or 3071.",
+      "category": "direct",
+      "source_file": "docs/celeba128-wide-20261114/configuration.json",
+      "key_path": "/common/ode_hidden_dim",
+      "full_precision_source_value": 1200,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M003"
+    },
+    {
+      "printed": "3071",
+      "sentence": "Removing the ODE's nonlinear response changes nothing measurable at width 1200 or 3071.",
+      "category": "direct",
+      "source_file": "ffn.py",
+      "key_path": "line 108",
+      "excerpt": "'diag_linear': 3071",
+      "full_precision_source_value": 3071,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "ffn.py",
+          "key_path": "line 108",
+          "excerpt": "'diag_flow': 3071",
+          "value": 3071,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M004"
     },
     {
       "printed": "three",
@@ -153,7 +157,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M004"
+      "id": "M005"
     },
     {
       "printed": "64",
@@ -166,7 +170,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M005"
+      "id": "M006"
     },
     {
       "printed": "512",
@@ -178,7 +182,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M006"
+      "id": "M007"
     },
     {
       "printed": "20,000",
@@ -219,7 +223,7 @@
         }
       ],
       "matches": true,
-      "id": "M007"
+      "id": "M008"
     },
     {
       "printed": "eight",
@@ -244,7 +248,7 @@
         }
       ],
       "matches": true,
-      "id": "M008"
+      "id": "M009"
     },
     {
       "printed": "4,096",
@@ -269,7 +273,7 @@
         }
       ],
       "matches": true,
-      "id": "M009"
+      "id": "M010"
     },
     {
       "printed": "four",
@@ -305,7 +309,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M010"
+      "id": "M011"
     },
     {
       "printed": "32,768",
@@ -335,7 +339,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M011"
+      "id": "M012"
     },
     {
       "printed": "256",
@@ -347,7 +351,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M012"
+      "id": "M013"
     },
     {
       "printed": "20",
@@ -359,7 +363,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M013"
+      "id": "M014"
     },
     {
       "printed": "0",
@@ -384,7 +388,7 @@
         }
       ],
       "matches": true,
-      "id": "M014"
+      "id": "M015"
     },
     {
       "printed": "one",
@@ -404,7 +408,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M015"
+      "id": "M016"
     },
     {
       "printed": "four",
@@ -417,7 +421,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M016"
+      "id": "M017"
     },
     {
       "printed": "0.111",
@@ -434,7 +438,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M017"
+      "id": "M018"
     },
     {
       "printed": "0.091",
@@ -451,7 +455,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M018"
+      "id": "M019"
     },
     {
       "printed": "one",
@@ -471,7 +475,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M019"
+      "id": "M020"
     },
     {
       "printed": "eight",
@@ -500,7 +504,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M020"
+      "id": "M021"
     },
     {
       "printed": "Three",
@@ -535,7 +539,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M021"
+      "id": "M022"
     },
     {
       "printed": "five",
@@ -561,7 +565,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M022"
+      "id": "M023"
     },
     {
       "printed": "three",
@@ -586,7 +590,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M023"
+      "id": "M024"
     },
     {
       "printed": "Two",
@@ -657,7 +661,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M024"
+      "id": "M025"
     },
     {
       "printed": "one",
@@ -824,7 +828,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M025"
+      "id": "M026"
     },
     {
       "printed": "1,000",
@@ -836,7 +840,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M026"
+      "id": "M027"
     },
     {
       "printed": "three",
@@ -871,7 +875,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M027"
+      "id": "M028"
     },
     {
       "printed": "11",
@@ -1174,7 +1178,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M028"
+      "id": "M029"
     },
     {
       "printed": "16",
@@ -1269,7 +1273,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M029"
+      "id": "M030"
     },
     {
       "printed": "5k",
@@ -1281,7 +1285,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M030"
+      "id": "M031"
     },
     {
       "printed": "20k",
@@ -1293,7 +1297,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M031"
+      "id": "M032"
     },
     {
       "printed": "13",
@@ -1306,7 +1310,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M032"
+      "id": "M033"
     },
     {
       "printed": "8.148\\times10^{-3}",
@@ -1401,7 +1405,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M033"
+      "id": "M034"
     },
     {
       "printed": "8.665\\times10^{-3}",
@@ -1496,7 +1500,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M034"
+      "id": "M035"
     },
     {
       "printed": "20k",
@@ -1508,7 +1512,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M035"
+      "id": "M036"
     },
     {
       "printed": "+0.024",
@@ -1533,7 +1537,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M036"
+      "id": "M037"
     },
     {
       "printed": "-0.003",
@@ -1558,7 +1562,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M037"
+      "id": "M038"
     },
     {
       "printed": "five",
@@ -1584,7 +1588,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M038"
+      "id": "M039"
     },
     {
       "printed": "0.005",
@@ -1665,7 +1669,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M039"
+      "id": "M040"
     },
     {
       "printed": "3.0",
@@ -1770,7 +1774,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M040"
+      "id": "M041"
     },
     {
       "printed": "4.9",
@@ -1875,7 +1879,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M041"
+      "id": "M042"
     },
     {
       "printed": "20k",
@@ -1887,7 +1891,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M042"
+      "id": "M043"
     },
     {
       "printed": "-0.012",
@@ -1974,7 +1978,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M043"
+      "id": "M044"
     },
     {
       "printed": "+0.001",
@@ -2061,7 +2065,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M044"
+      "id": "M045"
     },
     {
       "printed": "10k",
@@ -2073,7 +2077,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M045"
+      "id": "M046"
     },
     {
       "printed": "16k",
@@ -2085,7 +2089,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M046"
+      "id": "M047"
     },
     {
       "printed": "four",
@@ -2412,7 +2416,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M047"
+      "id": "M048"
     },
     {
       "printed": "6k",
@@ -2452,7 +2456,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M048"
+      "id": "M049"
     },
     {
       "printed": "18k",
@@ -2492,7 +2496,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M049"
+      "id": "M050"
     },
     {
       "printed": "20k",
@@ -2532,7 +2536,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M050"
+      "id": "M051"
     },
     {
       "printed": "0.07",
@@ -2697,7 +2701,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M051"
+      "id": "M052"
     },
     {
       "printed": "0.24",
@@ -2862,7 +2866,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M052"
+      "id": "M053"
     },
     {
       "printed": "-0.007",
@@ -2887,7 +2891,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M053"
+      "id": "M054"
     },
     {
       "printed": "+0.013",
@@ -2912,7 +2916,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M054"
+      "id": "M055"
     },
     {
       "printed": "15\\%",
@@ -2963,7 +2967,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M055"
+      "id": "M056"
     },
     {
       "printed": "66.873\\times10^{-3}",
@@ -2975,7 +2979,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M056"
+      "id": "M057"
     },
     {
       "printed": "55.385\\times10^{-3}",
@@ -2987,7 +2991,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M057"
+      "id": "M058"
     },
     {
       "printed": "three",
@@ -3022,7 +3026,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M058"
+      "id": "M059"
     },
     {
       "printed": "one",
@@ -3044,7 +3048,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M059"
+      "id": "M060"
     },
     {
       "printed": "20k",
@@ -3056,7 +3060,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M060"
+      "id": "M061"
     },
     {
       "printed": "0.071",
@@ -3068,7 +3072,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M061"
+      "id": "M062"
     },
     {
       "printed": "0.085",
@@ -3080,7 +3084,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M062"
+      "id": "M063"
     },
     {
       "printed": "0.091",
@@ -3092,7 +3096,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M063"
+      "id": "M064"
     },
     {
       "printed": "five",
@@ -3173,7 +3177,7 @@
         }
       ],
       "matches": true,
-      "id": "M064"
+      "id": "M065"
     },
     {
       "printed": "eight",
@@ -3185,7 +3189,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M065"
+      "id": "M066"
     },
     {
       "printed": "both",
@@ -3215,7 +3219,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M066"
+      "id": "M067"
     },
     {
       "printed": "0.043",
@@ -3227,7 +3231,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M067"
+      "id": "M068"
     },
     {
       "printed": "0.047",
@@ -3239,7 +3243,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M068"
+      "id": "M069"
     },
     {
       "printed": "0.052",
@@ -3251,7 +3255,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M069"
+      "id": "M070"
     },
     {
       "printed": "0.006",
@@ -3270,7 +3274,7 @@
         }
       ],
       "matches": true,
-      "id": "M070"
+      "id": "M071"
     },
     {
       "printed": "0.011",
@@ -3282,7 +3286,436 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M071"
+      "id": "M072"
+    },
+    {
+      "printed": "one",
+      "sentence": "The endpoint, however, is one draw from a noisy trajectory.",
+      "category": "derived",
+      "source_file": "docs/report4/equal-compute/results.json",
+      "key_path": "/rows/2/pooled_sw2",
+      "formula": "count listed items",
+      "inputs": [
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/2/pooled_sw2",
+          "value": 0.07090918671454718
+        }
+      ],
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M073"
+    },
+    {
+      "printed": "20\\%",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "direct",
+      "source_file": "docs/report4/late-checkpoints/protocol.md",
+      "key_path": "line 15",
+      "excerpt": "\"Late\" is the last 20%",
+      "full_precision_source_value": 20,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M074"
+    },
+    {
+      "printed": "0.071",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/0/pooled_sw2",
+      "formula": "min",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 0.07090918671454718,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M075"
+    },
+    {
+      "printed": "0.237",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/0/pooled_sw2",
+      "formula": "max",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 0.2366813892101211,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M076"
+    },
+    {
+      "printed": "0.101",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/0/pooled_sw2",
+      "formula": "median of the late checkpoint pooled SW2 values",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 0.10096286616090204,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M077"
+    },
+    {
+      "printed": "0.109",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/5/pooled_sw2",
+      "formula": "median of the late checkpoint pooled SW2 values",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/5/pooled_sw2",
+          "value": "0.14190380020510904"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/6/pooled_sw2",
+          "value": "0.12524749335058136"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/7/pooled_sw2",
+          "value": "0.092846478159578"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/8/pooled_sw2",
+          "value": "0.09138499274711388"
+        }
+      ],
+      "full_precision_source_value": 0.10904698575507968,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M078"
+    },
+    {
+      "printed": "0.085",
+      "sentence": "Scored on the same banks at every late checkpoint (the last 20\\% of each run), the midpoint model's SW2 ranges from 0.071 to 0.237 with median 0.101, against medians of 0.109 for Free ISRU and 0.085 for SwiGLU.",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/9/pooled_sw2",
+      "formula": "median of the late checkpoint pooled SW2 values",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/9/pooled_sw2",
+          "value": "0.0699111351343714"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/10/pooled_sw2",
+          "value": "0.11173181534629442"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/11/pooled_sw2",
+          "value": "0.08505510961096674"
+        }
+      ],
+      "full_precision_source_value": 0.08505510961096674,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M079"
+    },
+    {
+      "printed": "3",
+      "sentence": "Under a rule fixed before scoring, the lead is mixed against Free ISRU (3 of 5 midpoint checkpoints below its median) and reverses against SwiGLU (1 of 5).",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/5/pooled_sw2",
+      "formula": "count midpoint checkpoints below the control median",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/5/pooled_sw2",
+          "formula": "median of the late checkpoint pooled SW2 values",
+          "inputs": [
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/5/pooled_sw2",
+              "value": "0.14190380020510904"
+            },
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/6/pooled_sw2",
+              "value": "0.12524749335058136"
+            },
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/7/pooled_sw2",
+              "value": "0.092846478159578"
+            },
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/8/pooled_sw2",
+              "value": "0.09138499274711388"
+            }
+          ],
+          "value": 0.10904698575507968
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 3,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M080"
+    },
+    {
+      "printed": "5",
+      "sentence": "Under a rule fixed before scoring, the lead is mixed against Free ISRU (3 of 5 midpoint checkpoints below its median) and reverses against SwiGLU (1 of 5).",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/0/pooled_sw2",
+      "formula": "count listed items",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 5,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M081"
+    },
+    {
+      "printed": "1",
+      "sentence": "Under a rule fixed before scoring, the lead is mixed against Free ISRU (3 of 5 midpoint checkpoints below its median) and reverses against SwiGLU (1 of 5).",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/9/pooled_sw2",
+      "formula": "count midpoint checkpoints below the control median",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/9/pooled_sw2",
+          "formula": "median of the late checkpoint pooled SW2 values",
+          "inputs": [
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/9/pooled_sw2",
+              "value": "0.0699111351343714"
+            },
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/10/pooled_sw2",
+              "value": "0.11173181534629442"
+            },
+            {
+              "source_file": "docs/report4/late-checkpoints/results.csv",
+              "key_path": "/11/pooled_sw2",
+              "value": "0.08505510961096674"
+            }
+          ],
+          "value": 0.08505510961096674
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M082"
+    },
+    {
+      "printed": "5",
+      "sentence": "Under a rule fixed before scoring, the lead is mixed against Free ISRU (3 of 5 midpoint checkpoints below its median) and reverses against SwiGLU (1 of 5).",
+      "category": "derived",
+      "source_file": "docs/report4/late-checkpoints/results.csv",
+      "key_path": "/0/pooled_sw2",
+      "formula": "count listed items",
+      "inputs": [
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/0/pooled_sw2",
+          "value": "0.2366813892101211"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/1/pooled_sw2",
+          "value": "0.10096286616090204"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/2/pooled_sw2",
+          "value": "0.09026472412664609"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/3/pooled_sw2",
+          "value": "0.14986908812254238"
+        },
+        {
+          "source_file": "docs/report4/late-checkpoints/results.csv",
+          "key_path": "/4/pooled_sw2",
+          "value": "0.07090918671454718"
+        }
+      ],
+      "full_precision_source_value": 5,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M083"
     },
     {
       "printed": "Three",
@@ -3312,7 +3745,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M072"
+      "id": "M084"
     },
     {
       "printed": "Eight",
@@ -3324,7 +3757,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M073"
+      "id": "M085"
     },
     {
       "printed": "0.077",
@@ -3336,7 +3769,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M074"
+      "id": "M086"
     },
     {
       "printed": "0.055",
@@ -3348,7 +3781,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M075"
+      "id": "M087"
     },
     {
       "printed": "0.071",
@@ -3360,7 +3793,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M076"
+      "id": "M088"
     },
     {
       "printed": "0.052",
@@ -3372,7 +3805,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M077"
+      "id": "M089"
     },
     {
       "printed": "Two",
@@ -3392,7 +3825,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M078"
+      "id": "M090"
     },
     {
       "printed": "0.042",
@@ -3404,7 +3837,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M079"
+      "id": "M091"
     },
     {
       "printed": "0.065",
@@ -3416,7 +3849,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M080"
+      "id": "M092"
     },
     {
       "printed": "0.027",
@@ -3428,7 +3861,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M081"
+      "id": "M093"
     },
     {
       "printed": "0.054",
@@ -3440,7 +3873,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M082"
+      "id": "M094"
     },
     {
       "printed": "0.021",
@@ -3452,7 +3885,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M083"
+      "id": "M095"
     },
     {
       "printed": "768",
@@ -3464,7 +3897,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M084"
+      "id": "M096"
     },
     {
       "printed": "two",
@@ -3484,7 +3917,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M085"
+      "id": "M097"
     },
     {
       "printed": "one",
@@ -3496,7 +3929,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M086"
+      "id": "M098"
     },
     {
       "printed": "two",
@@ -3516,7 +3949,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M087"
+      "id": "M099"
     },
     {
       "printed": "2048",
@@ -3554,7 +3987,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M088"
+      "id": "M100"
     },
     {
       "printed": "1200",
@@ -3566,7 +3999,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M089"
+      "id": "M101"
     },
     {
       "printed": "27.789",
@@ -3578,7 +4011,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M090"
+      "id": "M102"
     },
     {
       "printed": "160",
@@ -3590,7 +4023,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M091"
+      "id": "M103"
     },
     {
       "printed": "24.304",
@@ -3602,7 +4035,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M092"
+      "id": "M104"
     },
     {
       "printed": "3.485",
@@ -3627,7 +4060,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M093"
+      "id": "M105"
     },
     {
       "printed": "two",
@@ -3652,7 +4085,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M094"
+      "id": "M106"
     },
     {
       "printed": "four",
@@ -3664,7 +4097,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M095"
+      "id": "M107"
     },
     {
       "printed": "0.402",
@@ -3725,7 +4158,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M096"
+      "id": "M108"
     },
     {
       "printed": "120",
@@ -3737,7 +4170,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M097"
+      "id": "M109"
     },
     {
       "printed": "140",
@@ -3749,7 +4182,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M098"
+      "id": "M110"
     },
     {
       "printed": "160",
@@ -3761,7 +4194,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M099"
+      "id": "M111"
     },
     {
       "printed": "1.0",
@@ -3773,7 +4206,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M100"
+      "id": "M112"
     },
     {
       "printed": "1.0",
@@ -3785,7 +4218,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M101"
+      "id": "M113"
     },
     {
       "printed": "160",
@@ -3797,7 +4230,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M102"
+      "id": "M114"
     },
     {
       "printed": "120",
@@ -3809,7 +4242,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M103"
+      "id": "M115"
     },
     {
       "printed": "140",
@@ -3821,7 +4254,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M104"
+      "id": "M116"
     },
     {
       "printed": "1.0",
@@ -3833,7 +4266,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M105"
+      "id": "M117"
     },
     {
       "printed": "three",
@@ -3863,7 +4296,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M106"
+      "id": "M118"
     },
     {
       "printed": "Two",
@@ -3888,7 +4321,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M107"
+      "id": "M119"
     },
     {
       "printed": "one",
@@ -3970,7 +4403,7 @@
         }
       ],
       "matches": true,
-      "id": "M108"
+      "id": "M120"
     },
     {
       "printed": "-0.696",
@@ -3995,7 +4428,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M109"
+      "id": "M121"
     },
     {
       "printed": "-0.600",
@@ -4020,7 +4453,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M110"
+      "id": "M122"
     },
     {
       "printed": "-0.751",
@@ -4045,7 +4478,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M111"
+      "id": "M123"
     },
     {
       "printed": "1200",
@@ -4058,7 +4491,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M112"
+      "id": "M124"
     },
     {
       "printed": "3.698",
@@ -4083,7 +4516,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M113"
+      "id": "M125"
     },
     {
       "printed": "160",
@@ -4095,7 +4528,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M114"
+      "id": "M126"
     },
     {
       "printed": "Three",
@@ -4155,7 +4588,7 @@
         }
       ],
       "matches": true,
-      "id": "M115"
+      "id": "M127"
     },
     {
       "printed": "one",
@@ -4180,7 +4613,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M116"
+      "id": "M128"
     },
     {
       "printed": "two",
@@ -4200,7 +4633,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M117"
+      "id": "M129"
     },
     {
       "printed": "1536",
@@ -4213,7 +4646,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M118"
+      "id": "M130"
     },
     {
       "printed": "192",
@@ -4226,7 +4659,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M119"
+      "id": "M131"
     },
     {
       "printed": "2048",
@@ -4272,7 +4705,7 @@
         }
       ],
       "matches": true,
-      "id": "M120"
+      "id": "M132"
     },
     {
       "printed": "3071",
@@ -4285,7 +4718,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M121"
+      "id": "M133"
     },
     {
       "printed": "-1.536",
@@ -4310,7 +4743,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M122"
+      "id": "M134"
     },
     {
       "printed": "-2.465",
@@ -4335,7 +4768,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M123"
+      "id": "M135"
     },
     {
       "printed": "160",
@@ -4347,7 +4780,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M124"
+      "id": "M136"
     },
     {
       "printed": "+1.949",
@@ -4372,7 +4805,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M125"
+      "id": "M137"
     },
     {
       "printed": "+1.020",
@@ -4397,7 +4830,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M126"
+      "id": "M138"
     },
     {
       "printed": "71\\%",
@@ -4448,7 +4881,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M127"
+      "id": "M139"
     },
     {
       "printed": "44\\%",
@@ -4499,7 +4932,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M128"
+      "id": "M140"
     },
     {
       "printed": "+2.498",
@@ -4524,7 +4957,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M129"
+      "id": "M141"
     },
     {
       "printed": "+2.142",
@@ -4549,7 +4982,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M130"
+      "id": "M142"
     },
     {
       "printed": "+1.012",
@@ -4574,7 +5007,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M131"
+      "id": "M143"
     },
     {
       "printed": "1.5",
@@ -4605,7 +5038,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M132"
+      "id": "M144"
     },
     {
       "printed": "two",
@@ -4625,7 +5058,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M133"
+      "id": "M145"
     },
     {
       "printed": "one",
@@ -4645,7 +5078,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M134"
+      "id": "M146"
     },
     {
       "printed": "2048",
@@ -4683,7 +5116,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M135"
+      "id": "M147"
     },
     {
       "printed": "1200",
@@ -4703,7 +5136,7 @@
         }
       ],
       "matches": true,
-      "id": "M136"
+      "id": "M148"
     },
     {
       "printed": "two",
@@ -4728,7 +5161,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M137"
+      "id": "M149"
     },
     {
       "printed": "0.213",
@@ -4753,7 +5186,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M138"
+      "id": "M150"
     },
     {
       "printed": "2048",
@@ -4799,7 +5232,7 @@
         }
       ],
       "matches": true,
-      "id": "M139"
+      "id": "M151"
     },
     {
       "printed": "3.698",
@@ -4824,7 +5257,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M140"
+      "id": "M152"
     },
     {
       "printed": "1.536",
@@ -4849,7 +5282,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M141"
+      "id": "M153"
     },
     {
       "printed": "Two",
@@ -4927,7 +5360,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M142"
+      "id": "M154"
     },
     {
       "printed": "+1.012",
@@ -4952,7 +5385,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M143"
+      "id": "M155"
     },
     {
       "printed": "+1.020",
@@ -4977,7 +5410,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M144"
+      "id": "M156"
     },
     {
       "printed": "0.05",
@@ -5012,7 +5445,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M145"
+      "id": "M157"
     },
     {
       "printed": "no",
@@ -5032,7 +5465,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M146"
+      "id": "M158"
     },
     {
       "printed": "both",
@@ -5052,7 +5485,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M147"
+      "id": "M159"
     },
     {
       "printed": "3071",
@@ -5073,11 +5506,11 @@
         }
       ],
       "matches": true,
-      "id": "M148"
+      "id": "M160"
     },
     {
       "printed": "100",
-      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "derived",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/rule",
@@ -5093,11 +5526,11 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M149"
+      "id": "M161"
     },
     {
       "printed": "1.0",
-      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "derived",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/rule",
@@ -5113,11 +5546,11 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M150"
+      "id": "M162"
     },
     {
       "printed": "80",
-      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "derived",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/rule",
@@ -5133,11 +5566,11 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M151"
+      "id": "M163"
     },
     {
       "printed": "100",
-      "sentence": "We ran it as a screen fixed in advance: stop at epoch 100 if it lies within 1.0 FID of W3 at epochs 80 and 100.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "derived",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/rule",
@@ -5153,11 +5586,11 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M152"
+      "id": "M164"
     },
     {
       "printed": "+0.026",
-      "sentence": "It did, at $+0.026$ and $-0.755$, and the remaining stages were cancelled.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "direct",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/J80",
@@ -5165,13 +5598,13 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [
         {
-          "source_file": "docs/celeba128-twin-20261201/screen.json",
-          "key_path": "/fid/80/receipt/fid",
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/80/fid",
           "formula": "a - b",
           "inputs": [
             {
-              "source_file": "docs/celeba128-twin-20261201/screen.json",
-              "key_path": "/fid/80/receipt/fid",
+              "source_file": "docs/celeba128-twin-20261201/results.json",
+              "key_path": "/arms/diag_linear/fid/80/fid",
               "value": 50.56096953624677
             },
             {
@@ -5185,11 +5618,11 @@
         }
       ],
       "matches": true,
-      "id": "M153"
+      "id": "M165"
     },
     {
       "printed": "-0.755",
-      "sentence": "It did, at $+0.026$ and $-0.755$, and the remaining stages were cancelled.",
+      "sentence": "A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of W3 at epochs 80 and 100 ($+0.026$, $-0.755$).",
       "category": "direct",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
       "key_path": "/J100",
@@ -5197,13 +5630,13 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [
         {
-          "source_file": "docs/celeba128-twin-20261201/screen.json",
-          "key_path": "/fid/100/receipt/fid",
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/100/fid",
           "formula": "a - b",
           "inputs": [
             {
-              "source_file": "docs/celeba128-twin-20261201/screen.json",
-              "key_path": "/fid/100/receipt/fid",
+              "source_file": "docs/celeba128-twin-20261201/results.json",
+              "key_path": "/arms/diag_linear/fid/100/fid",
               "value": 35.783375683547035
             },
             {
@@ -5217,117 +5650,43 @@
         }
       ],
       "matches": true,
-      "id": "M154"
-    },
-    {
-      "printed": "3071",
-      "sentence": "At width 3071, as at 1200, the ISRU response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated MLP of its width.",
-      "category": "direct",
-      "source_file": "ffn.py",
-      "key_path": "line 108",
-      "excerpt": "'diag_linear': 3071",
-      "full_precision_source_value": 3071,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [
-        {
-          "source_file": "ffn.py",
-          "key_path": "line 108",
-          "excerpt": "'diag_flow': 3071",
-          "value": 3071,
-          "equals_source_at_printed_precision": true
-        }
-      ],
-      "matches": true,
-      "id": "M155"
-    },
-    {
-      "printed": "1200",
-      "sentence": "At width 3071, as at 1200, the ISRU response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated MLP of its width.",
-      "category": "direct",
-      "source_file": "docs/celeba128-wide-20261114/configuration.json",
-      "key_path": "/common/ode_hidden_dim",
-      "full_precision_source_value": 1200,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M156"
+      "id": "M166"
     },
     {
       "printed": "100",
-      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
-      "category": "direct",
+      "sentence": "Because W3 had also been within the margin of SwiGLU at epoch 100, we then registered and ran its continuation to epoch 160 from the saved epoch-120 checkpoint.",
+      "category": "derived",
       "source_file": "docs/celeba128-twin-20261201/screen.json",
-      "key_path": "/fid/100/receipt/epoch",
+      "key_path": "/rule",
+      "formula": "registered stop rule, capture 3: ^stop if \\|T - W3\\| < ([\\d.]+) at epochs (\\d+) and (\\d+);",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/screen.json",
+          "key_path": "/rule",
+          "value": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120"
+        }
+      ],
       "full_precision_source_value": 100,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M157"
-    },
-    {
-      "printed": "35.783",
-      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
-      "category": "direct",
-      "source_file": "docs/celeba128-twin-20261201/screen.json",
-      "key_path": "/fid/100/receipt/fid",
-      "full_precision_source_value": 35.783375683547035,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M158"
-    },
-    {
-      "printed": "35.918",
-      "sentence": "At epoch 100 the twin is also level with SwiGLU (35.783 against 35.918).",
-      "category": "direct",
-      "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
-      "key_path": "/0/baseline",
-      "full_precision_source_value": "35.91785430908203",
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M159"
-    },
-    {
-      "printed": "+0.620",
-      "sentence": "W3 was within the margin of SwiGLU at that epoch too ($+0.620$) and fell behind only later, so whether SwiGLU's gate explains the remaining gap is still open.",
-      "category": "derived",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/arms/diag_flow/fid/100/fid",
-      "formula": "a - b",
-      "inputs": [
-        {
-          "source_file": "docs/celeba128-width-20261130/results.json",
-          "key_path": "/arms/diag_flow/fid/100/fid",
-          "value": 36.53814987917866
-        },
-        {
-          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
-          "key_path": "/0/baseline",
-          "value": "35.91785430908203"
-        }
-      ],
-      "full_precision_source_value": 0.62029557009663,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M160"
+      "id": "M167"
     },
     {
       "printed": "160",
-      "sentence": "\\textbf{Hypothesis.} At matched parameters, the gap that remains between the best ODE block and SwiGLU at epoch 160 belongs to SwiGLU's multiplicative gate.",
+      "sentence": "Because W3 had also been within the margin of SwiGLU at epoch 100, we then registered and ran its continuation to epoch 160 from the saved epoch-120 checkpoint.",
       "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/2",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/progress/completed_epochs",
       "full_precision_source_value": 160,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M161"
+      "id": "M168"
     },
     {
       "printed": "120",
-      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "sentence": "Because W3 had also been within the margin of SwiGLU at epoch 100, we then registered and ran its continuation to epoch 160 from the saved epoch-120 checkpoint.",
       "category": "derived",
       "source_file": "reports/report4/data/twin-checkpoint.json",
       "key_path": "/path",
@@ -5361,11 +5720,272 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M162"
+      "id": "M169"
+    },
+    {
+      "printed": "-0.129",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/120/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/120/fid",
+          "value": 30.300865501426102
+        },
+        {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/fid/120/fid",
+          "value": 30.429523928226757
+        }
+      ],
+      "full_precision_source_value": -0.12865842680065498,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/J/delta/120",
+          "value": -0.12865842680065498,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M170"
+    },
+    {
+      "printed": "+0.390",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/140/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/140/fid",
+          "value": 27.582836881573
+        },
+        {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/fid/140/fid",
+          "value": 27.19295476765896
+        }
+      ],
+      "full_precision_source_value": 0.38988211391404093,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/J/delta/140",
+          "value": 0.38988211391404093,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M171"
+    },
+    {
+      "printed": "+0.179",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/160/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/160/fid",
+          "value": 25.50246662481868
+        },
+        {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/fid/160/fid",
+          "value": 25.32346686761295
+        }
+      ],
+      "full_precision_source_value": 0.17899975720573025,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/J/delta/160",
+          "value": 0.17899975720573025,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M172"
+    },
+    {
+      "printed": "120",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/decision/judged_epochs/0",
+      "full_precision_source_value": 120,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M173"
+    },
+    {
+      "printed": "140",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/decision/judged_epochs/1",
+      "full_precision_source_value": 140,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M174"
     },
     {
       "printed": "160",
-      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "direct",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M175"
+    },
+    {
+      "printed": "3071",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "direct",
+      "source_file": "ffn.py",
+      "key_path": "line 108",
+      "excerpt": "'diag_linear': 3071",
+      "full_precision_source_value": 3071,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "ffn.py",
+          "key_path": "line 108",
+          "excerpt": "'diag_flow': 3071",
+          "value": 3071,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M176"
+    },
+    {
+      "printed": "1200",
+      "sentence": "Against W3 the twin is negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width 3071, as at 1200, the ISRU response contributes nothing measurable.",
+      "category": "direct",
+      "source_file": "docs/celeba128-wide-20261114/configuration.json",
+      "key_path": "/common/ode_hidden_dim",
+      "full_precision_source_value": 1200,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M177"
+    },
+    {
+      "printed": "+0.825",
+      "sentence": "Against SwiGLU it is a difference ($+0.825$, $+1.597$, $+1.199$): an ungated MLP at matched parameters trails SwiGLU, so the remaining gap belongs to SwiGLU's gate.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/120/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/120/fid",
+          "value": 30.300865501426102
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/1/baseline",
+          "value": "29.476015090942383"
+        }
+      ],
+      "full_precision_source_value": 0.8248504104837195,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/G/delta/120",
+          "value": 0.8248504104837195,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M178"
+    },
+    {
+      "printed": "+1.597",
+      "sentence": "Against SwiGLU it is a difference ($+0.825$, $+1.597$, $+1.199$): an ungated MLP at matched parameters trails SwiGLU, so the remaining gap belongs to SwiGLU's gate.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/140/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/140/fid",
+          "value": 27.582836881573
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/2/baseline",
+          "value": "25.98558807373047"
+        }
+      ],
+      "full_precision_source_value": 1.5972488078425329,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/G/delta/140",
+          "value": 1.5972488078425329,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M179"
+    },
+    {
+      "printed": "+1.199",
+      "sentence": "Against SwiGLU it is a difference ($+0.825$, $+1.597$, $+1.199$): an ungated MLP at matched parameters trails SwiGLU, so the remaining gap belongs to SwiGLU's gate.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/160/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/160/fid",
+          "value": 25.50246662481868
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/3/baseline",
+          "value": "24.30356788635254"
+        }
+      ],
+      "full_precision_source_value": 1.1988987384661414,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/G/delta/160",
+          "value": 1.1988987384661414,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M180"
+    },
+    {
+      "printed": "160",
+      "sentence": "At epoch 160, K1 and SwiGLU narrowed to K1's width differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the response at width 1200 changed FID by less than 0.8 at every judged epoch.",
       "category": "direct",
       "source_file": "docs/celeba128-width-20261130/results.json",
       "key_path": "/decision/judged_epochs/2",
@@ -5373,60 +5993,206 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M163"
+      "id": "M181"
     },
     {
-      "printed": "3.5",
-      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
-      "category": "estimate",
-      "source_file": "docs/celeba128-twin-20261201/timing.json",
-      "key_path": "/arms/diag_linear/train_stage_seconds",
-      "formula": "(2 × train_stage_seconds + 3 × fid_stage_seconds) / 3600",
+      "printed": "0.213",
+      "sentence": "At epoch 160, K1 and SwiGLU narrowed to K1's width differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the response at width 1200 changed FID by less than 0.8 at every judged epoch.",
+      "category": "derived",
+      "source_file": "docs/celeba128-ablation-20261130/results.json",
+      "key_path": "/arms/swiglu_narrow/fid/160/fid",
+      "formula": "a - b",
       "inputs": [
         {
-          "source_file": "docs/celeba128-twin-20261201/timing.json",
-          "key_path": "/arms/diag_linear/train_stage_seconds",
-          "value": 3273.062382327742
+          "source_file": "docs/celeba128-ablation-20261130/results.json",
+          "key_path": "/arms/swiglu_narrow/fid/160/fid",
+          "value": 28.001331541986815
         },
         {
-          "source_file": "docs/celeba128-twin-20261201/timing.json",
-          "key_path": "/arms/diag_linear/fid_stage_seconds",
-          "value": 2021.723167695338
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/3/K1",
+          "value": "27.788681030273438"
         }
       ],
-      "projection_gpu": {
-        "source_file": "docs/celeba128-twin-20261201/timing.json",
-        "key_path": "/arms/diag_linear/gpu",
-        "value": "NVIDIA L40S"
-      },
-      "remaining_jobs": [
-        "diag_linear-fid-120",
-        "diag_linear-fid-140",
-        "diag_linear-fid-160",
-        "diag_linear-train-140",
-        "diag_linear-train-160"
-      ],
-      "full_precision_source_value": 3.5031372965948604,
+      "full_precision_source_value": 0.21265051171337745,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M164"
+      "id": "M182"
     },
     {
-      "printed": "0",
-      "sentence": "Its epoch-120 checkpoint is saved, so continuing it to epoch 160 costs about 3.5 GPU-hours with the unchanged recipe and seed~0.",
+      "printed": "0.179",
+      "sentence": "At epoch 160, K1 and SwiGLU narrowed to K1's width differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the response at width 1200 changed FID by less than 0.8 at every judged epoch.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/fid/160/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/fid/160/fid",
+          "value": 25.50246662481868
+        },
+        {
+          "source_file": "docs/celeba128-width-20261130/results.json",
+          "key_path": "/arms/diag_flow/fid/160/fid",
+          "value": 25.32346686761295
+        }
+      ],
+      "full_precision_source_value": 0.17899975720573025,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/decision/T/J/delta/160",
+          "value": 0.17899975720573025,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M183"
+    },
+    {
+      "printed": "1200",
+      "sentence": "At epoch 160, K1 and SwiGLU narrowed to K1's width differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the response at width 1200 changed FID by less than 0.8 at every judged epoch.",
       "category": "direct",
-      "source_file": "docs/celeba128-twin-20261201/screen.json",
-      "key_path": "/fid/100/receipt/seed",
-      "full_precision_source_value": 0,
+      "source_file": "docs/celeba128-wide-20261114/configuration.json",
+      "key_path": "/common/ode_hidden_dim",
+      "full_precision_source_value": 1200,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M165"
+      "id": "M184"
+    },
+    {
+      "printed": "0.8",
+      "sentence": "At epoch 160, K1 and SwiGLU narrowed to K1's width differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the response at width 1200 changed FID by less than 0.8 at every judged epoch.",
+      "category": "derived",
+      "source_file": "docs/celeba128-ablation-20261130/results.json",
+      "key_path": "/arms/linear_shell/fid/120/fid",
+      "formula": "smallest one-decimal upper bound strictly above every absolute R1 minus K1 FID",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-ablation-20261130/results.json",
+          "key_path": "/arms/linear_shell/fid/120/fid",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/celeba128-ablation-20261130/results.json",
+              "key_path": "/arms/linear_shell/fid/120/fid",
+              "value": 31.805819362946693
+            },
+            {
+              "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+              "key_path": "/1/K1",
+              "value": "32.50212860107422"
+            }
+          ],
+          "value": -0.696309238127526
+        },
+        {
+          "source_file": "docs/celeba128-ablation-20261130/results.json",
+          "key_path": "/arms/linear_shell/fid/140/fid",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/celeba128-ablation-20261130/results.json",
+              "key_path": "/arms/linear_shell/fid/140/fid",
+              "value": 29.029481173737565
+            },
+            {
+              "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+              "key_path": "/2/K1",
+              "value": "29.629058837890625"
+            }
+          ],
+          "value": -0.5995776641530597
+        },
+        {
+          "source_file": "docs/celeba128-ablation-20261130/results.json",
+          "key_path": "/arms/linear_shell/fid/160/fid",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/celeba128-ablation-20261130/results.json",
+              "key_path": "/arms/linear_shell/fid/160/fid",
+              "value": 27.037572993877347
+            },
+            {
+              "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+              "key_path": "/3/K1",
+              "value": "27.788681030273438"
+            }
+          ],
+          "value": -0.75110803639609
+        }
+      ],
+      "full_precision_source_value": 0.8,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M185"
+    },
+    {
+      "printed": "one",
+      "sentence": "On Ring8 the shared state flow's one lead does not survive the choice of checkpoint.",
+      "category": "derived",
+      "source_file": "docs/report4/equal-compute/results.json",
+      "key_path": "/rows/2/pooled_sw2",
+      "formula": "count datasets where the native midpoint endpoint beats both matched-compute controls",
+      "inputs": [
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/2/pooled_sw2",
+          "value": 0.07090918671454718
+        },
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/0/pooled_sw2",
+          "value": 0.09138499274711388
+        },
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/1/pooled_sw2",
+          "value": 0.08505510961096674
+        },
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/6/pooled_sw2",
+          "value": 0.05174562899186572
+        },
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/4/pooled_sw2",
+          "value": 0.04315524730147428
+        },
+        {
+          "source_file": "docs/report4/equal-compute/results.json",
+          "key_path": "/rows/5/pooled_sw2",
+          "value": 0.047485335125634166
+        }
+      ],
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M186"
+    },
+    {
+      "printed": "1.0",
+      "sentence": "The hypothesis would be refuted by an ODE block that beats the ordinary FFN of its own width by the 1.0 margin at epochs 120--160.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/margin",
+      "full_precision_source_value": 1.0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M187"
     },
     {
       "printed": "120",
-      "sentence": "With the same rule, the prediction is that the twin minus SwiGLU is a positive difference at epochs 120--160.",
+      "sentence": "The hypothesis would be refuted by an ODE block that beats the ordinary FFN of its own width by the 1.0 margin at epochs 120--160.",
       "category": "direct",
       "source_file": "docs/celeba128-width-20261130/results.json",
       "key_path": "/decision/judged_epochs/0",
@@ -5434,11 +6200,11 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M166"
+      "id": "M188"
     },
     {
       "printed": "160",
-      "sentence": "With the same rule, the prediction is that the twin minus SwiGLU is a positive difference at epochs 120--160.",
+      "sentence": "The hypothesis would be refuted by an ODE block that beats the ordinary FFN of its own width by the 1.0 margin at epochs 120--160.",
       "category": "direct",
       "source_file": "docs/celeba128-width-20261130/results.json",
       "key_path": "/decision/judged_epochs/2",
@@ -5446,41 +6212,40 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M167"
+      "id": "M189"
     },
     {
-      "printed": "both",
-      "sentence": "At image scale the ODE response has now been removed at both widths without measurable loss.",
-      "category": "derived",
-      "source_file": "docs/celeba128-wide-20261114/configuration.json",
-      "key_path": "/common/ode_hidden_dim",
-      "formula": "distinct widths of the two response-removal controls",
-      "inputs": [
-        {
-          "source_file": "docs/celeba128-wide-20261114/configuration.json",
-          "key_path": "/common/ode_hidden_dim",
-          "value": 1200
-        },
-        {
-          "source_file": "ffn.py",
-          "key_path": "line 108",
-          "excerpt": "'diag_linear': 3071",
-          "value": 3071,
-          "also_check": [
-            {
-              "source_file": "ffn.py",
-              "key_path": "line 108",
-              "excerpt": "'diag_flow': 3071",
-              "value": 3071
-            }
-          ]
-        }
-      ],
-      "full_precision_source_value": 2,
+      "printed": "192",
+      "sentence": "The remaining candidate is W2, whose rank-192 operator couples hidden units at SwiGLU's width; its response-removed twin is a single run like W3's.",
+      "category": "direct",
+      "source_file": "ffn.py",
+      "key_path": "line 134",
+      "excerpt": "factors = nn.Sequential(nn.Linear(width, 192",
+      "full_precision_source_value": 192,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M168"
+      "id": "M190"
+    },
+    {
+      "printed": "single",
+      "sentence": "The remaining candidate is W2, whose rank-192 operator couples hidden units at SwiGLU's width; its response-removed twin is a single run like W3's.",
+      "category": "derived",
+      "source_file": "docs/celeba128-twin-20261201/results.json",
+      "key_path": "/arms/diag_linear/run",
+      "formula": "count listed items",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-twin-20261201/results.json",
+          "key_path": "/arms/diag_linear/run",
+          "value": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0"
+        }
+      ],
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M191"
     },
     {
       "printed": "four",
@@ -5515,7 +6280,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M169"
+      "id": "M192"
     },
     {
       "printed": "eight",
@@ -5718,7 +6483,7 @@
         }
       ],
       "matches": true,
-      "id": "M170"
+      "id": "M193"
     },
     {
       "printed": "one",
@@ -5740,7 +6505,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M171"
+      "id": "M194"
     }
   ],
   "coverage_errors": []
