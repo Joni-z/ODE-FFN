@@ -2,6 +2,8 @@
 
 ## 30 November – 1 December: professor's sharing question and the CelebA width/shell controls
 
+**Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It awaits the user's review; the twin run is not launched.
+
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
 - **Result (30 November): the registered rules do not support the equivariance-bias hypothesis against the independent-stage model.**
   - Q1 is mixed: Shared has the lower equivariance error at 11 of 16 checkpoints (5k–20k); the rule needs 13.

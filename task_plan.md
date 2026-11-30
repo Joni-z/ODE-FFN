@@ -7,13 +7,14 @@
 - [x] Sharing study: law-aware targets, 20 Mac mini runs with checkpoints every 1k, field and SW2 evaluations (Codex). Reviewed and merged on 30 Nov.
 - [x] Apply the protocol's Q1–Q3 rules. Against Stage: Q1 mixed (11/16), Q2 diminishes, Q3 mixed (mass) and equivariance-specific (placement); H is not supported at this budget ([results](docs/report4/sharing-equivariance/README.md)).
 - [x] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1. Q1 is negligible and Q2 a difference, with A/D = 1.061 ([results](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)).
-- [ ] R1: extract P from the eight milestone checkpoints.
+- [ ] R1: extract P from the eight milestone checkpoints. Deferred by the user on 30 Nov ("先不用").
 - [x] W1–W3 (plan Addendum 1): M0 by Codex, review and launch on Torch. Launched 30 Nov from `b038c8a` as jobs 25184464 to 25184673 under `torch_pr_637_tandon_advanced` ([record](docs/celeba128-width-20261130/README.md#launch-record)).
 - [x] W1–W3: all 48 jobs completed on 1 Dec; contrasts applied. W2 and W3 beat K1 and trail SwiGLU (W3 +1.020 at 160); W1 is worse than K1 ([results](docs/celeba128-width-20261130/README.md#results-at-epoch-160)).
-- [ ] W1–W3: extract the saved operators (initial and eight milestones), if the write-up needs them.
+- [ ] W1–W3: extract the saved operators (initial and eight milestones). Proposed in the Report4 draft; not started.
 - [x] W1–W3: `status` and `results` phases in the collector, bound to the launch commit (Codex, reviewed 30 Nov). Check progress with `python -B scripts/collect_celeba_ablation.py --study width status`.
   - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
-- [ ] Write up the sharing study, R1/R4 and W1–W3 for the independent study by 6 December.
+- [x] Draft the independent-study write-up: [Report4 draft](reports/report4/README.md), 1 Dec. Three main pages (sharing question, equal compute, CelebA gap) and the next hypothesis: W3's response-removed twin, an ungated SiLU MLP at width 3071.
+- [ ] User review and finalization of Report4 by 6 December. The twin run needs the user's approval.
   - Working outline in `reports/report4/outline.md` (30 Nov): pages 1–3 drafted from finished evidence; W1–W3 slots and the next hypothesis wait for epoch 160.
 
 ## Autoresearch efficient solvers, 22 November

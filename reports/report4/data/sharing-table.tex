@@ -1,0 +1,15 @@
+\begin{table}[H]\centering\small
+\caption{Registered decision for the sharing question, Shared against each comparator. Q1 needs Shared lower at 13 or more of 16 checkpoints. $D_o$/$D_p$: comparator minus Shared pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}
+\label{tab:sharing}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcrrrrrr}
+\toprule
+Comparator & Q1 (of 16) & $D_o$ & $D_p$ & W25 & W50 & G30 & Combined \\
+\midrule
+Independent stages & mixed (11) & +0.024 & $-$0.003 & $-$0.007 & +0.013 & +0.003 & not supported \\
+Zero-sum stages & mixed (9) & +0.013 & $-2.4\times10^{-5}$ & $-$0.008 & +0.008 & $-3.6\times10^{-4}$ & not supported \\
+Free ISRU & mixed (11) & +0.022 & $-$0.005 & $-$0.021 & +0.024 & +0.020 & not supported \\
+SwiGLU & supported (13) & +0.029 & $-$0.002 & $-$0.002 & +0.038 & +0.009 & W: one route; G: not covered \\
+\bottomrule
+\end{tabular}}
+\end{table}

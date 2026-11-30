@@ -1,0 +1,243 @@
+"""Build Report 4's tables, CelebA figure and evidence binding from committed results.
+
+Reads only files already in the repository. It loads no model and runs no
+training, sampling or metric. Usage, from anywhere:
+
+    python3 reports/report4/make_artifacts.py
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+DATA = HERE / "data"
+FIGS = HERE / "figures"
+
+SOURCES = {
+    "celeba_csv": "docs/celeba128-width-20261130/results.csv",
+    "celeba_width": "docs/celeba128-width-20261130/results.json",
+    "celeba_ablation": "docs/celeba128-ablation-20261130/results.json",
+    "sharing_decision": "docs/report4/sharing-equivariance/decision.json",
+    "equal_compute": "docs/report4/equal-compute/results.json",
+    "fig_asymmetry": "docs/report4/sharing-equivariance/figures/asymmetry.png",
+    "fig_ring8_sw2": "docs/report4/sharing-equivariance/figures/ring8-sw2.png",
+}
+
+# Reference categorical slots (validated palette, light mode); neutral ink for the reference.
+INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+SERIES = {"K1": "#2a78d6", "W1": "#eb6834", "W2": "#1baf7a", "W3": "#eda100"}
+
+LABELS = {
+    "baseline": "Native SwiGLU (2048)",
+    "K1": "K1, dense P (1200)",
+    "R1": "R1, K1 without ISRU (1200)",
+    "R4": "R4, SwiGLU (1200)",
+    "W1": "W1, shared P (1536)",
+    "W2": "W2, rank-192 P (2048)",
+    "W3": "W3, diagonal P (3071)",
+}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def fmt(x: float, sign: bool = False) -> str:
+    if x != 0 and abs(x) < 0.0005:  # rounding would hide the value: scientific notation
+        m, e = f"{x:.1e}".split("e")
+        return f"${'+' if sign and x > 0 else ''}{m}\\times10^{{{int(e)}}}$"
+    s = f"{x:+.3f}" if sign else f"{x:.3f}"
+    return s.replace("-", "$-$")
+
+
+def load_csv() -> dict[int, dict[str, float]]:
+    rows = {}
+    with open(ROOT / SOURCES["celeba_csv"], newline="") as f:
+        for r in csv.DictReader(f):
+            rows[int(r["epoch"])] = {k: float(v) for k, v in r.items() if k != "epoch" and v}
+    return rows
+
+
+def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
+    cols = ["baseline", "K1", "R1", "R4", "W1", "W2", "W3"]
+    head = " & ".join(["Epoch", "Native", "K1", "R1", "R4", "W1", "W2", "W3"])
+    lines = [
+        r"\begin{table}[H]\centering\small",
+        r"\caption{CelebA128 FID50k (lower is better). Internal width: native 2048, K1/R1/R4 1200, "
+        r"W1 1536, W2 2048, W3 3071. Epoch 100 is a screen only.}",
+        r"\label{tab:celeba-fid}",
+        r"\begin{tabular}{r" + "r" * len(cols) + "}",
+        r"\toprule",
+        head + r" \\",
+        r"\midrule",
+    ]
+    for e in range(60, 161, 20):
+        vals = [fmt(fid[e][c]) if c in fid[e] else "--" for c in cols]
+        lines.append(f"{e} & " + " & ".join(vals) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+
+    lines += [
+        r"\begin{table}[H]\centering\small",
+        r"\caption{Registered contrasts for W1--W3: $I = X - \mathrm{K1}$ and "
+        r"$G = X - \mathrm{native}$. Margin 1.0 FID, judged on epochs 120, 140 and 160 together.}",
+        r"\label{tab:celeba-contrasts}",
+        r"\resizebox{\linewidth}{!}{%",
+        r"\begin{tabular}{rrrrrrr}",
+        r"\toprule",
+        r"Epoch & W1$-$K1 & W2$-$K1 & W3$-$K1 & W1$-$native & W2$-$native & W3$-$native \\",
+        r"\midrule",
+    ]
+    for e in ("100", "120", "140", "160"):
+        vals = [fmt(decision[w][c]["delta"][e], sign=True) for c in ("I", "G") for w in ("W1", "W2", "W3")]
+        lines.append(e + " & " + " & ".join(vals) + r" \\")
+    def verdict(w, c):
+        v = decision[w][c]["verdict"]
+        s = decision[w][c]["sign_at_160"]
+        return f"{v}, {'worse' if s == 'positive' else 'better'}" if c == "I" else f"{v}, gap"
+    lines.append(r"\midrule")
+    lines.append("Verdict & " + " & ".join(verdict(w, c) for c in ("I", "G") for w in ("W1", "W2", "W3")) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def sharing_table(dec: dict) -> str:
+    d = dec["decision"]
+    lines = [
+        r"\begin{table}[H]\centering\small",
+        r"\caption{Registered decision for the sharing question, Shared against each comparator. "
+        r"Q1 needs Shared lower at 13 or more of 16 checkpoints. $D_o$/$D_p$: comparator minus Shared "
+        r"pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}",
+        r"\label{tab:sharing}",
+        r"\resizebox{\linewidth}{!}{%",
+        r"\begin{tabular}{lcrrrrrr}",
+        r"\toprule",
+        r"Comparator & Q1 (of 16) & $D_o$ & $D_p$ & W25 & W50 & G30 & Combined \\",
+        r"\midrule",
+    ]
+    names = {"Stage": "Independent stages", "Stage0": "Zero-sum stages", "FreeISRU": "Free ISRU", "SwiGLU": "SwiGLU"}
+    for k in ("Stage", "Stage0", "FreeISRU", "SwiGLU"):
+        r = d[k]
+        q1 = f"{r['q1']['verdict']} ({r['q1']['shared_lower']})"
+        m, p = r["q3_mass"]["advantage"], r["q3_placement"]["advantage"]
+        comb = ("not supported" if "not supported" in r["combined_mass"]
+                else "W: one route; G: not covered")
+        lines.append(
+            f"{names[k]} & {q1} & {fmt(r['q2']['d_o'], True)} & {fmt(r['q2']['d_p'], True)} & "
+            f"{fmt(m['W25'], True)} & {fmt(m['W50'], True)} & {fmt(p['G30'], True)} & {comb} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def compute_table(ec: dict) -> str:
+    names = {"state_midpoint4": "Four-step midpoint", "free_isru": "Free ISRU",
+             "swiglu64": "SwiGLU", "swiglu192": "SwiGLU",
+             "midpoint4_train_midpoint2_sample": "Midpoint, two steps at sampling"}
+    by = {}
+    for r in ec["rows"]:
+        fam = "swiglu" if r["family"].startswith("swiglu") else r["family"]
+        by.setdefault(fam, {})[r["dataset"]] = r
+    lines = [
+        r"\begin{table}[H]\centering\small",
+        r"\caption{Report~3's proposal: pooled confirmation SW2 at matched cumulative training FLOPs "
+        r"(32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}",
+        r"\label{tab:compute}",
+        r"\begin{tabular}{lrrrr}",
+        r"\toprule",
+        r"Model & Ring8 SW2 & Ring8 updates & Product16 SW2 & Product16 updates \\",
+        r"\midrule",
+    ]
+    for fam in ("state_midpoint4", "midpoint4_train_midpoint2_sample", "free_isru", "swiglu"):
+        a, b = by[fam]["gmm_ring8_2d"], by[fam]["rotated_product_bimodal_16d"]
+        lines.append(
+            f"{names.get(fam, 'SwiGLU')} & {fmt(a['pooled_sw2'])} & {a['steps']:,} & "
+            f"{fmt(b['pooled_sw2'])} & {b['steps']:,} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
+    plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
+                         "xtick.color": MUTED, "ytick.color": MUTED, "font.family": "DejaVu Sans"})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"width_ratios": [1.35, 1]})
+    epochs = [100, 120, 140, 160]
+    a.plot(epochs, [fid[e]["baseline"] for e in epochs], color=INK, lw=2, ls="--", label=LABELS["baseline"])
+    for k, c in SERIES.items():
+        a.plot(epochs, [fid[e][k] for e in epochs], color=c, lw=2, marker="o", ms=4, label=LABELS[k])
+    a.set_xlabel("Epoch")
+    a.set_ylabel("FID50k")
+    a.set_xticks(epochs)
+    a.set_ylim(22, 42)
+    a.grid(axis="y", color=GRID, lw=0.8)
+    a.spines[["top", "right"]].set_visible(False)
+    a.legend(frameon=False, fontsize=7.5, loc="upper right")
+    a.set_title("FID, epochs 100–160", fontsize=9, color=INK, loc="left")
+
+    pts = [("R4", 1200, "SwiGLU"), ("baseline", 2048, "SwiGLU"),
+           ("K1", 1200, "ODE"), ("W1", 1536, "ODE"), ("W2", 2048, "ODE"), ("W3", 3071, "ODE")]
+    ode = [(w, fid[160][k], k) for k, w, f in pts if f == "ODE"]
+    swi = [(w, fid[160][k], k) for k, w, f in pts if f == "SwiGLU"]
+    b.plot([w for w, _, _ in swi], [y for _, y, _ in swi], color=INK, lw=2, ls="--", marker="s", ms=6,
+           label="SwiGLU (R4, native)")
+    for w, y, k in ode:
+        b.plot([w], [y], marker="o", ms=8, color=SERIES[k], markeredgecolor="white", markeredgewidth=1.5,
+               ls="none")
+    b.plot([w for w, _, k in ode if k != "W1"], [y for _, y, k in ode if k != "W1"], color=MUTED, lw=1,
+           zorder=0, label="ODE shell, separate P per flow")
+    offs = {"R4": (8, 3), "baseline": (8, -3), "K1": (-8, -4), "W1": (8, -3), "W2": (8, 3), "W3": (0, -14)}
+    names = {"R4": "R4", "baseline": "native", "K1": "K1", "W1": "W1", "W2": "W2", "W3": "W3"}
+    for k, w, _ in pts:
+        b.annotate(f"{names[k]} {fid[160][k]:.3f}", (w, fid[160][k]), textcoords="offset points",
+                   xytext=offs[k], fontsize=7.5, color=INK, ha="center" if offs[k][0] == 0 else ("right" if offs[k][0] < 0 else "left"))
+    b.set_xlabel("Internal FFN width")
+    b.set_ylabel("FID50k at epoch 160")
+    b.set_xticks([1200, 2048, 3071])
+    b.set_xlim(350, 3300)
+    b.set_ylim(23.5, 30.5)
+    b.grid(axis="y", color=GRID, lw=0.8)
+    b.spines[["top", "right"]].set_visible(False)
+    b.legend(frameon=False, fontsize=7.5, loc="upper right")
+    b.set_title("Epoch 160 against width", fontsize=9, color=INK, loc="left")
+    fig.tight_layout()
+    fig.savefig(FIGS / "celeba-fid.pdf")
+    fig.savefig(FIGS / "celeba-fid.png", dpi=200)
+    plt.close(fig)
+
+
+def main() -> None:
+    DATA.mkdir(exist_ok=True)
+    FIGS.mkdir(exist_ok=True)
+    fid = load_csv()
+    width = json.loads((ROOT / SOURCES["celeba_width"]).read_text())
+    dec = json.loads((ROOT / SOURCES["sharing_decision"]).read_text())
+    ec = json.loads((ROOT / SOURCES["equal_compute"]).read_text())
+
+    (DATA / "celeba-tables.tex").write_text(celeba_tables(fid, width["decision"]))
+    (DATA / "sharing-table.tex").write_text(sharing_table(dec))
+    (DATA / "compute-table.tex").write_text(compute_table(ec))
+    celeba_figure(fid)
+    shutil.copyfile(ROOT / SOURCES["fig_asymmetry"], FIGS / "asymmetry.png")
+    shutil.copyfile(ROOT / SOURCES["fig_ring8_sw2"], FIGS / "ring8-sw2.png")
+
+    evidence = {
+        "sources": {k: {"path": v, "sha256": sha256(ROOT / v)} for k, v in SOURCES.items()},
+        "celeba_fid": {str(e): fid[e] for e in sorted(fid)},
+        "celeba_decision": width["decision"],
+        "celeba_source_commit": width["source_commit"],
+    }
+    (DATA / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -42,7 +42,7 @@ D_o is the comparator's SW2 minus Shared's on the original fields. D_p is the sa
 | Comparator | D_o at 20k | Banks positive | D_p at 20k | Banks positive | Verdict |
 |---|---:|---:|---:|---:|---|
 | Stage | +0.024 | 4/4 | −0.003 | 0/4 | diminishes |
-| Stage0 | +0.013 | 4/4 | −0.000 | 1/4 | diminishes |
+| Stage0 | +0.013 | 4/4 | −2.358e−05 | 1/4 | diminishes |
 | FreeISRU | +0.022 | 4/4 | −0.005 | 0/4 | diminishes |
 | SwiGLU | +0.029 | 4/4 | −0.002 | 0/4 | diminishes |
 
@@ -76,8 +76,8 @@ A(law) is the comparator's pooled SW2 minus Shared's at 20k on the original fiel
 
 | Comparator | A(Ring8) | A(W25) | A(W50) | A(G30) | W verdict | G verdict |
 |---|---:|---:|---:|---:|---|---|
-| Stage | +0.024 (4/4) | −0.007 (1/4) | +0.013 (4/4) | +0.004 (4/4) | mixed | equivariance-specific |
-| Stage0 | +0.013 (4/4) | −0.008 (0/4) | +0.008 (4/4) | −0.000 (2/4) | mixed | mixed |
+| Stage | +0.024 (4/4) | −0.007 (1/4) | +0.013 (4/4) | +0.003 (4/4) | mixed | equivariance-specific |
+| Stage0 | +0.013 (4/4) | −0.008 (0/4) | +0.008 (4/4) | −3.637e−04 (2/4) | mixed | mixed |
 | FreeISRU | +0.022 (4/4) | −0.021 (0/4) | +0.024 (4/4) | +0.020 (4/4) | general | general |
 | SwiGLU | +0.029 (4/4) | −0.002 (1/4) | +0.038 (4/4) | +0.009 (4/4) | general | mixed |
 
