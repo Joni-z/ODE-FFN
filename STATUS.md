@@ -3,9 +3,13 @@
 ## 30 November: professor's sharing question and the CelebA width/shell controls
 
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
-- Codex is implementing it in [handoff 20261130-sharing-equivariance](handoffs/20261130-sharing-equivariance/).
-- Round 1 stopped correctly: the historical target banks would have symmetrized the broken laws. Amendment 1 fixes the target replicas.
-- All 20 training runs and all 400 checkpoint evaluations finished on 30 November with no failed job. Codex's round 4 is collecting the table, running the acceptance checks and drawing the figures. The decision rules have not been applied yet.
+- **Result (30 November): the registered rules do not support the equivariance-bias hypothesis against the independent-stage model.**
+  - Q1 is mixed: Shared has the lower equivariance error at 11 of 16 checkpoints (5k–20k); the rule needs 13.
+  - Q2 diminishes: at 20k the Stage-minus-Shared SW2 gap goes from +0.024 to −0.003 after C8 projection.
+  - Q3 is mixed for mass breaking (the gap reverses at W25 and returns at W50) and equivariance-specific for placement breaking (G30).
+  - The Ring8 endpoint advantage itself appears only at 18k and 20k; from 10k to 16k it is zero or negative.
+- All 20 runs and 400 evaluations completed with no failed job. The five Ring8 20k checkpoints reproduce the archived ones bit for bit.
+- [Results and reading](docs/report4/sharing-equivariance/README.md) · [execution record](docs/report4/sharing-equivariance/execution.md) · [review](handoffs/20261130-sharing-equivariance/REVIEW.md)
 
 **CelebA128 R1 and R4 are complete.** All 32 jobs completed (source `9bb73f5`).
 - R1 is the K1 shell with the ISRU response removed. R4 is SwiGLU at inner width 1200.
