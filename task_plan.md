@@ -19,7 +19,8 @@
 - [x] Twin: epoch-100 screen applied 1 Dec. T − W3 = +0.026 (80), −0.755 (100): stopped, five pending jobs cancelled ([result](docs/celeba128-twin-20261201/README.md#screen-result-1-december-stopped)).
 - [x] Report4: twin screen folded in, next step rewritten (continue the twin from epoch 120 to test the gate, about 3.5 GPU-h). Verifier PASS, 1 Dec.
 - [x] Twin continuation (Addendum 3): G = T − native a difference (+1.199 at 160), J = T − W3 negligible. Results collected 1 Dec.
-- [ ] Report4: replace the twin paragraph and the next-step section with the final twin result (after the late-checkpoint check below).
+- [x] Late-checkpoint check of the Ring8 lead (registered 1 Dec): reverses against SwiGLU64, mixed against Free ISRU ([result](docs/report4/late-checkpoints/README.md)).
+- [ ] Report4: fold in the twin's epoch-160 result and the late-checkpoint check; new conclusion and hypothesis (handoff 20261201-report4-final-evidence).
 
 ## Autoresearch efficient solvers, 22 November
 

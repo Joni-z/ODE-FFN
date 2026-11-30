@@ -4,6 +4,8 @@
 
 **Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It is not final; the user asked on 1 December to keep pushing.
 
+**The Ring8 lead at matched compute does not hold across late checkpoints (1 December).** Scored at every late checkpoint with the equal-compute banks, the four-step midpoint model's median SW2 is 0.101 against 0.109 (Free ISRU) and 0.085 (SwiGLU64). Under the registered rule the lead is mixed against Free ISRU and reverses against SwiGLU64; the published 0.071 is the midpoint model's best late checkpoint. [Result](docs/report4/late-checkpoints/README.md)
+
 **W3's response-removed twin is complete (1 December).** The twin keeps W3 and replaces each flow y + p ⊙ q(y) by y + p ⊙ y, an ungated SiLU MLP of width 3071. It stopped at the epoch-100 screen and was then continued to 160 under Addendum 3. At epochs 120/140/160: T − W3 = −0.129 / +0.390 / +0.179 (negligible) and T − native = +0.825 / +1.597 / +1.199 (a difference). The ISRU response contributes nothing measurable at width 3071 either, and the remaining gap to SwiGLU belongs to its gate. [Result](docs/celeba128-twin-20261201/README.md#results-at-epoch-160-addendum-3)
 
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
