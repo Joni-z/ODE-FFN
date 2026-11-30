@@ -20,7 +20,8 @@
 - [x] Report4: twin screen folded in, next step rewritten (continue the twin from epoch 120 to test the gate, about 3.5 GPU-h). Verifier PASS, 1 Dec.
 - [x] Twin continuation (Addendum 3): G = T − native a difference (+1.199 at 160), J = T − W3 negligible. Results collected 1 Dec.
 - [x] Late-checkpoint check of the Ring8 lead (registered 1 Dec): reverses against SwiGLU64, mixed against Free ISRU ([result](docs/report4/late-checkpoints/README.md)).
-- [ ] Report4: fold in the twin's epoch-160 result and the late-checkpoint check; new conclusion and hypothesis (handoff 20261201-report4-final-evidence).
+- [x] Report4: twin epoch-160 result and late-checkpoint check folded in; new conclusion and hypothesis. Verifier PASS (194 numbers), 1 Dec.
+- [ ] W2 twin (Addendum 4): M0 by Codex (`handoffs/20261201-celeba-twin2-m0/`), launch, epoch-100 screen, then add to Report4.
 
 ## Autoresearch efficient solvers, 22 November
 
