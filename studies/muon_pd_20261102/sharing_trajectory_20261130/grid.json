@@ -1,0 +1,23 @@
+{
+  "laws": [
+    "Ring8",
+    "W25",
+    "W50",
+    "G30"
+  ],
+  "models": [
+    "state_midpoint4",
+    "stage_operator_midpoint4",
+    "contrast_operator_midpoint4",
+    "free_isru",
+    "swiglu64"
+  ],
+  "seed": 0,
+  "steps": 20000,
+  "batch_size": 512,
+  "field_every": 1000,
+  "generation_every": 2000,
+  "fallback_projected_every": 4000,
+  "heun_steps": 128,
+  "workers": 3
+}
