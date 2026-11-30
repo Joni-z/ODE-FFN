@@ -74,7 +74,7 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
     lines = [
         r"\begin{table}[H]\centering\small",
         r"\caption{CelebA128 FID50k (lower is better). Internal width: native 2048, K1/R1/R4 1200, "
-        r"W1 1536, W2 2048, W3 3071. Epoch 100 is a screen only.}",
+        r"W1 1536, W2 2048, W3 3071. Epoch 100 is a screen only. Dashes: not part of the matched comparison.}",
         r"\label{tab:celeba-fid}",
         r"\begin{tabular}{r" + "r" * len(cols) + "}",
         r"\toprule",
