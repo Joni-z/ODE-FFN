@@ -15,6 +15,7 @@
 - [x] W1–W3: `status` and `results` phases in the collector, bound to the launch commit (Codex, reviewed 30 Nov). Check progress with `python -B scripts/collect_celeba_ablation.py --study width status`.
   - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
 - [ ] Write up the sharing study, R1/R4 and W1–W3 for the independent study by 6 December.
+  - Working outline in `reports/report4/outline.md` (30 Nov): pages 1–3 drafted from finished evidence; W1–W3 slots and the next hypothesis wait for epoch 160.
 
 ## Autoresearch efficient solvers, 22 November
 
