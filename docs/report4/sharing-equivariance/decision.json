@@ -1,0 +1,349 @@
+{
+  "protocol": "docs/report4/sharing-equivariance/protocol.md",
+  "headline_comparator": "Stage",
+  "shared": "state_midpoint4",
+  "comparators": {
+    "Stage": "stage_operator_midpoint4",
+    "Stage0": "contrast_operator_midpoint4",
+    "FreeISRU": "free_isru",
+    "SwiGLU": "swiglu64"
+  },
+  "decision": {
+    "Stage": {
+      "q1": {
+        "verdict": "mixed",
+        "shared_lower": 11,
+        "checkpoints": 16,
+        "mean_shared": 0.008148143078113448,
+        "mean_comparator": 0.008664640847668914
+      },
+      "q2": {
+        "verdict": "diminishes",
+        "d_o": 0.02397940771999159,
+        "d_p": -0.0027914313087323075,
+        "original_banks_positive": 4,
+        "projected_banks_positive": 0,
+        "trajectory": [
+          {
+            "step": 10000,
+            "d_o": 0.0007306253734713358,
+            "d_p": 0.0019888447547520144
+          },
+          {
+            "step": 12000,
+            "d_o": -0.008677104786718154,
+            "d_p": 0.001185720955541045
+          },
+          {
+            "step": 14000,
+            "d_o": -0.011278405092563115,
+            "d_p": -0.0012223975973809295
+          },
+          {
+            "step": 16000,
+            "d_o": -0.012430849731784765,
+            "d_p": -0.0018888715667409392
+          },
+          {
+            "step": 18000,
+            "d_o": 0.05279389147679034,
+            "d_p": -0.0018715208113349278
+          },
+          {
+            "step": 20000,
+            "d_o": 0.02397940771999159,
+            "d_p": -0.0027914313087323075
+          }
+        ]
+      },
+      "q3_mass": {
+        "verdict": "mixed",
+        "advantage": {
+          "Ring8": 0.02397940771999159,
+          "W25": -0.006950755498566011,
+          "W50": 0.01262895305541463
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "W25": 1,
+          "W50": 4
+        },
+        "ratio": 0.5266582562373254,
+        "small": false,
+        "ordered": false,
+        "shared_breaking": 0.007488905811382862,
+        "comparator_breaking": 0.007555104673767488
+      },
+      "q3_placement": {
+        "verdict": "equivariance-specific",
+        "advantage": {
+          "Ring8": 0.02397940771999159,
+          "G30": 0.003496688786274224
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "G30": 4
+        },
+        "ratio": 0.14582048176940754,
+        "small": true,
+        "ordered": true,
+        "shared_breaking": 0.0668731239506051,
+        "comparator_breaking": 0.055385014336517255
+      },
+      "combined_mass": "H is not supported at this budget",
+      "combined_placement": "H is not supported at this budget"
+    },
+    "Stage0": {
+      "q1": {
+        "verdict": "mixed",
+        "shared_lower": 9,
+        "checkpoints": 16,
+        "mean_shared": 0.008148143078113448,
+        "mean_comparator": 0.00821627131061647
+      },
+      "q2": {
+        "verdict": "diminishes",
+        "d_o": 0.013293796421537121,
+        "d_p": -2.358201123600981e-05,
+        "original_banks_positive": 4,
+        "projected_banks_positive": 1,
+        "trajectory": [
+          {
+            "step": 10000,
+            "d_o": 0.02164372291410313,
+            "d_p": 0.0014631477839730303
+          },
+          {
+            "step": 12000,
+            "d_o": -0.005309669317796889,
+            "d_p": 0.00033705124502235277
+          },
+          {
+            "step": 14000,
+            "d_o": 0.0038038956223087894,
+            "d_p": -0.00016075244884678278
+          },
+          {
+            "step": 16000,
+            "d_o": -0.004701244589736753,
+            "d_p": -0.0008332147024425317
+          },
+          {
+            "step": 18000,
+            "d_o": 0.03973585952075451,
+            "d_p": 0.003835216995529845
+          },
+          {
+            "step": 20000,
+            "d_o": 0.013293796421537121,
+            "d_p": -2.358201123600981e-05
+          }
+        ]
+      },
+      "q3_mass": {
+        "verdict": "mixed",
+        "advantage": {
+          "Ring8": 0.013293796421537121,
+          "W25": -0.008138338230725364,
+          "W50": 0.008167220982832443
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "W25": 0,
+          "W50": 4
+        },
+        "ratio": 0.6143633258593328,
+        "small": false,
+        "ordered": false,
+        "shared_breaking": 0.007488905811382862,
+        "comparator_breaking": 0.007313682370266445
+      },
+      "q3_placement": {
+        "verdict": "mixed",
+        "advantage": {
+          "Ring8": 0.013293796421537121,
+          "G30": -0.0003636719338172001
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "G30": 2
+        },
+        "ratio": -0.027356514443685892,
+        "small": true,
+        "ordered": true,
+        "shared_breaking": 0.0668731239506051,
+        "comparator_breaking": 0.06703446804723251
+      },
+      "combined_mass": "H is not supported at this budget",
+      "combined_placement": "H is not supported at this budget"
+    },
+    "FreeISRU": {
+      "q1": {
+        "verdict": "mixed",
+        "shared_lower": 11,
+        "checkpoints": 16,
+        "mean_shared": 0.008148143078113448,
+        "mean_comparator": 0.0083319224765221
+      },
+      "q2": {
+        "verdict": "diminishes",
+        "d_o": 0.02189965414137042,
+        "d_p": -0.0047097383414859,
+        "original_banks_positive": 4,
+        "projected_banks_positive": 0,
+        "trajectory": [
+          {
+            "step": 10000,
+            "d_o": 0.009372027054483978,
+            "d_p": -0.000759633918685932
+          },
+          {
+            "step": 12000,
+            "d_o": 0.007208031844494811,
+            "d_p": -0.0002941706635233559
+          },
+          {
+            "step": 14000,
+            "d_o": -0.00018976713981264104,
+            "d_p": -0.0019888847203763348
+          },
+          {
+            "step": 16000,
+            "d_o": -0.02787157144613478,
+            "d_p": -0.002111828362678387
+          },
+          {
+            "step": 18000,
+            "d_o": 0.037253452178169694,
+            "d_p": -0.0008230627915195368
+          },
+          {
+            "step": 20000,
+            "d_o": 0.02189965414137042,
+            "d_p": -0.0047097383414859
+          }
+        ]
+      },
+      "q3_mass": {
+        "verdict": "general",
+        "advantage": {
+          "Ring8": 0.02189965414137042,
+          "W25": -0.020953693044346952,
+          "W50": 0.024000180897742557
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "W25": 0,
+          "W50": 4
+        },
+        "ratio": 1.0959159785269874,
+        "small": false,
+        "ordered": false,
+        "shared_breaking": 0.007488905811382862,
+        "comparator_breaking": 0.007183518378461963
+      },
+      "q3_placement": {
+        "verdict": "general",
+        "advantage": {
+          "Ring8": 0.02189965414137042,
+          "G30": 0.019761701326233477
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "G30": 4
+        },
+        "ratio": 0.902375042028716,
+        "small": false,
+        "ordered": true,
+        "shared_breaking": 0.0668731239506051,
+        "comparator_breaking": 0.054762414479166015
+      },
+      "combined_mass": "H is not supported at this budget",
+      "combined_placement": "H is not supported at this budget"
+    },
+    "SwiGLU": {
+      "q1": {
+        "verdict": "supported",
+        "shared_lower": 13,
+        "checkpoints": 16,
+        "mean_shared": 0.008148143078113448,
+        "mean_comparator": 0.010149170497740903
+      },
+      "q2": {
+        "verdict": "diminishes",
+        "d_o": 0.028888439346380565,
+        "d_p": -0.0015471503641608618,
+        "original_banks_positive": 4,
+        "projected_banks_positive": 0,
+        "trajectory": [
+          {
+            "step": 10000,
+            "d_o": -0.0008662988988221432,
+            "d_p": -0.0023956568946695983
+          },
+          {
+            "step": 12000,
+            "d_o": -0.0020907343318559424,
+            "d_p": 0.0007908670814324986
+          },
+          {
+            "step": 14000,
+            "d_o": -0.03159419690144527,
+            "d_p": 0.0002854037768884911
+          },
+          {
+            "step": 16000,
+            "d_o": -0.01678956534041698,
+            "d_p": -0.0004124898553880627
+          },
+          {
+            "step": 18000,
+            "d_o": 0.011749438065825263,
+            "d_p": 0.000973219234170531
+          },
+          {
+            "step": 20000,
+            "d_o": 0.028888439346380565,
+            "d_p": -0.0015471503641608618
+          }
+        ]
+      },
+      "q3_mass": {
+        "verdict": "general",
+        "advantage": {
+          "Ring8": 0.028888439346380565,
+          "W25": -0.002109428727309376,
+          "W50": 0.03844297910938678
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "W25": 1,
+          "W50": 4
+        },
+        "ratio": 1.3307392153810933,
+        "small": false,
+        "ordered": false,
+        "shared_breaking": 0.007488905811382862,
+        "comparator_breaking": 0.009116403932781363
+      },
+      "q3_placement": {
+        "verdict": "mixed",
+        "advantage": {
+          "Ring8": 0.028888439346380565,
+          "G30": 0.00897554677351392
+        },
+        "banks_positive": {
+          "Ring8": 4,
+          "G30": 4
+        },
+        "ratio": 0.3106968384790391,
+        "small": false,
+        "ordered": true,
+        "shared_breaking": 0.0668731239506051,
+        "comparator_breaking": 0.05141512505873974
+      },
+      "combined_mass": "equivariance is one route, not the whole explanation",
+      "combined_placement": "not covered by the registered table (Q3 mixed)"
+    }
+  }
+}
