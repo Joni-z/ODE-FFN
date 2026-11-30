@@ -89,3 +89,17 @@ Claude submitted the run on 1 December 2026 at about 02:20 Shanghai time, under 
 - Account `torch_pr_637_tandon_advanced`. 16 jobs, IDs 25217246 to 25217278: eight training stages and eight FID50k evaluations. Submitter output: `$ops/submit-20261201.log`.
 - **The run is an epoch-100 screen** ([plan, Addendum 2](../../refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen)). The chain is submitted to 160 so that it can continue without resubmission. If |T − W3| < 1.0 at both epoch 80 and epoch 100, Claude cancels the remaining stages.
 - Progress: `python -B scripts/collect_celeba_ablation.py --study twin status`.
+
+## Screen result (1 December): stopped
+
+The registered rule stops the run when T − W3 is below 1.0 FID in absolute value at both epoch 80 and epoch 100. It was: **+0.026 at 80 and −0.755 at 100**. [Verified receipts and decision](screen.json)
+
+| Epoch | Twin T | W3 | T − W3 | Native SwiGLU | T − native | W3 − native |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 80.909 | 77.893 | +3.016 | | | |
+| 80 | 50.561 | 50.535 | +0.026 | | | |
+| 100 | 35.783 | 36.538 | −0.755 | 35.918 | −0.134 | +0.620 |
+
+- **Reading.** Removing W3's ISRU response makes no visible difference by epoch 100. At width 3071, as at width 1200 (R1), the response contributes nothing measurable, and the best ODE block on CelebA behaves as an ungated SiLU MLP of its width.
+- **What the screen cannot say.** At epoch 100 the twin is level with SwiGLU (−0.134). W3 was also within the margin of SwiGLU at 100 (+0.620) and fell behind only later (+1.020 at 160). Whether SwiGLU's gate accounts for that later gap is not answered.
+- **Jobs.** Epochs 20 to 100 completed with FIDs. The epoch-120 training stage was 28 minutes in when the screen fired and was left to finish, so its checkpoint exists without an FID. The other five jobs (FID 120; training and FID 140 and 160) were cancelled while pending. Epochs 20 to 60 are reported for completeness; FIDs above 50 are not compared.

@@ -1,0 +1,177 @@
+{
+  "plan": "refine-logs/EXPERIMENT_PLAN.md#addendum-2-1-december-w3s-response-removed-twin-epoch-100-screen",
+  "source_commit": "65dab59c608215b0dc6026606cd57a9b8f63a812",
+  "rule": "stop if |T - W3| < 1.0 at epochs 80 and 100; continue to 160 if |J100| >= 1.0 with the same sign at 80; otherwise screen again at 120",
+  "J80": 0.02640704690622897,
+  "J100": -0.7547741956316258,
+  "decision": "negligible: stop",
+  "fid": {
+    "20": {
+      "receipt": {
+        "fid": 410.3160912587145,
+        "epoch": 20,
+        "arm": "diag_linear",
+        "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0020.pth",
+        "checkpoint_sha256": "166c19fa9da8f5029c3c9a20b20fef562141ced6cfb1ef5cc7507b374a4ad9b2",
+        "seed": 0,
+        "num_images": 50000,
+        "ema": 0.9999,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "data_reference": "official CelebA train split, deterministic 128px center crop",
+        "job_id": "25217247",
+        "gpu": "NVIDIA L40S",
+        "seconds": 1365.7500576130114
+      },
+      "J_twin_minus_W3": 27.286981322507756
+    },
+    "40": {
+      "receipt": {
+        "fid": 304.62825471681265,
+        "epoch": 40,
+        "arm": "diag_linear",
+        "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0040.pth",
+        "checkpoint_sha256": "1342cc9d0001f6ff095023e7e33f6408892df2df52b54cef7461c8a1740cfc84",
+        "seed": 0,
+        "num_images": 50000,
+        "ema": 0.9999,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "data_reference": "official CelebA train split, deterministic 128px center crop",
+        "job_id": "25217249",
+        "gpu": "NVIDIA A100-SXM4-80GB",
+        "seconds": 1129.7725772310514
+      },
+      "J_twin_minus_W3": -6.948738192138762
+    },
+    "60": {
+      "receipt": {
+        "fid": 80.90854244684056,
+        "epoch": 60,
+        "arm": "diag_linear",
+        "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0060.pth",
+        "checkpoint_sha256": "a7f2b706053719adc7e03bb678da7ec30bf775f5112bb354cc64da8a795f5d9e",
+        "seed": 0,
+        "num_images": 50000,
+        "ema": 0.9999,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "data_reference": "official CelebA train split, deterministic 128px center crop",
+        "job_id": "25217255",
+        "gpu": "NVIDIA A100-SXM4-80GB",
+        "seconds": 1104.6137213148177
+      },
+      "J_twin_minus_W3": 3.0159312381503014
+    },
+    "80": {
+      "receipt": {
+        "fid": 50.56096953624677,
+        "epoch": 80,
+        "arm": "diag_linear",
+        "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0080.pth",
+        "checkpoint_sha256": "7b75f2596628eb1dd8a22b9887114ff51f0f5787d22fc2ca18b00175af5f5c77",
+        "seed": 0,
+        "num_images": 50000,
+        "ema": 0.9999,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "data_reference": "official CelebA train split, deterministic 128px center crop",
+        "job_id": "25217261",
+        "gpu": "NVIDIA H200",
+        "seconds": 634.4790477799252
+      },
+      "J_twin_minus_W3": 0.02640704690622897
+    },
+    "100": {
+      "receipt": {
+        "fid": 35.783375683547035,
+        "epoch": 100,
+        "arm": "diag_linear",
+        "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0100.pth",
+        "checkpoint_sha256": "54716ef938236bbb05c6c6aa8ee8ab143f609bd591dda19e4a430a7fccdc8e2e",
+        "seed": 0,
+        "num_images": 50000,
+        "ema": 0.9999,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "data_reference": "official CelebA train split, deterministic 128px center crop",
+        "job_id": "25217265",
+        "gpu": "NVIDIA A100-SXM4-80GB",
+        "seconds": 1101.9325041179545
+      },
+      "J_twin_minus_W3": -0.7547741956316258,
+      "G_twin_minus_native": -0.1344786255349959,
+      "W3_minus_native": 0.62029557009663
+    }
+  },
+  "jobs_at_record": {
+    "diag_linear-train-20": [
+      "25217246",
+      "COMPLETED"
+    ],
+    "diag_linear-fid-20": [
+      "25217247",
+      "COMPLETED"
+    ],
+    "diag_linear-train-40": [
+      "25217248",
+      "COMPLETED"
+    ],
+    "diag_linear-fid-40": [
+      "25217249",
+      "COMPLETED"
+    ],
+    "diag_linear-train-60": [
+      "25217254",
+      "COMPLETED"
+    ],
+    "diag_linear-fid-60": [
+      "25217255",
+      "COMPLETED"
+    ],
+    "diag_linear-train-80": [
+      "25217259",
+      "COMPLETED"
+    ],
+    "diag_linear-fid-80": [
+      "25217261",
+      "COMPLETED"
+    ],
+    "diag_linear-train-100": [
+      "25217263",
+      "COMPLETED"
+    ],
+    "diag_linear-fid-100": [
+      "25217265",
+      "COMPLETED"
+    ],
+    "diag_linear-train-120": [
+      "25217269",
+      "RUNNING"
+    ],
+    "diag_linear-fid-120": [
+      "25217270",
+      "CANCELLED"
+    ],
+    "diag_linear-train-140": [
+      "25217271",
+      "CANCELLED"
+    ],
+    "diag_linear-fid-140": [
+      "25217273",
+      "CANCELLED"
+    ],
+    "diag_linear-train-160": [
+      "25217274",
+      "CANCELLED"
+    ],
+    "diag_linear-fid-160": [
+      "25217278",
+      "CANCELLED"
+    ]
+  },
+  "references": {
+    "W3": "docs/celeba128-width-20261130/results.csv",
+    "native": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv"
+  }
+}

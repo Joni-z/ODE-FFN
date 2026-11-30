@@ -239,6 +239,8 @@ Readings, fixed before the run:
 
 W3 used 6.461 GPU-h for all 160 epochs, so the screen costs about 4 GPU-h. The run is not launched if its preflight projects more than 15 GPU-h for 160 epochs. It stops at the screen, at epoch 160 or at an execution failure, with no extension or rerun under changed settings.
 
+**Outcome, 1 December:** stopped at the screen. T − W3 was +0.026 at epoch 80 and −0.755 at epoch 100. [Result](../docs/celeba128-twin-20261201/README.md#screen-result-1-december-stopped)
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
