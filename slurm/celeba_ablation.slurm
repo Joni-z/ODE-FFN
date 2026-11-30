@@ -16,6 +16,7 @@ ops=/scratch/zz5070/ODE_FFN/operations/celeba-ablation-20261130
 study=ablation
 case "$1" in
     width) study=width; ops=/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130; shift ;;
+    twin2) study=twin2; ops=/scratch/zz5070/ODE_FFN/operations/celeba-twin2-20261201; shift ;;
     twin)  study=twin;  ops=/scratch/zz5070/ODE_FFN/operations/celeba-twin-20261201; shift ;;
 esac
 export TORCHINDUCTOR_CACHE_DIR="$ops/cache/inductor" TRITON_CACHE_DIR="$ops/cache/triton"

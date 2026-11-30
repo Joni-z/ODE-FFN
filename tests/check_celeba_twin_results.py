@@ -100,7 +100,7 @@ class ArchiveReplay(unittest.TestCase):
     def test_published_bytes(self):
         # Reconstruct the two remote replies using published per-arm receipts only.
         # Decisions and table cells are recalculated by the production collector.
-        for study in (ABLATION,WIDTH):
+        for study in (ABLATION,WIDTH,TWIN):
             with self.subTest(study=study.name), tempfile.TemporaryDirectory() as tmp:
                 doc=study.docs(ROOT)
                 archive=json.loads((doc/'results.json').read_bytes())

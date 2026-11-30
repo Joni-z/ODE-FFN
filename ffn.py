@@ -105,7 +105,7 @@ class ISRU_D(TwoFlowFFN):
         super().__init__(dim, hidden_dim, lambda width: ISRU_DLayer(width, orders))
 
 
-WIDTHS = {'shared_flow': 1536, 'lowrank_flow': 2048, 'diag_flow': 3071, 'diag_linear': 3071}
+WIDTHS = {'shared_flow': 1536, 'lowrank_flow': 2048, 'diag_flow': 3071, 'diag_linear': 3071, 'lowrank_linear': 2048}
 
 
 class SharedFlowFFN(TwoFlowFFN):
@@ -130,9 +130,9 @@ class DiagonalOperator(nn.Module):
         return self.p * y
 
 
-def lowrank_layer(width):
+def lowrank_layer(width, *, linear=False):
     factors = nn.Sequential(nn.Linear(width, 192, bias=False), nn.Linear(192, width, bias=False))
-    return ISRU_DLayer(width, 1, operator=factors)
+    return LinearLayer(width, operator=factors) if linear else ISRU_DLayer(width, 1, operator=factors)
 
 
 def replace_ffn(model, name, orders=8, hidden_dim=0):
@@ -166,6 +166,8 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
                 block.mlp = SharedFlowFFN(dim, hidden_dim)
             elif name == 'lowrank_flow':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lowrank_layer)
+            elif name == 'lowrank_linear':
+                block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: lowrank_layer(w, linear=True))
             elif name == 'diag_flow':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: ISRU_DLayer(w, 1, operator=DiagonalOperator(w)))
             elif name == 'diag_linear':

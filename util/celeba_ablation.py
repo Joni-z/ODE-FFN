@@ -35,7 +35,9 @@ ABLATION = Study('ablation', OPS, ARMS, COUNTS)
 WIDTH = Study('width', WIDTH_OPS, WIDTH_ARMS, WIDTH_COUNTS)
 TWIN = Study('twin', ROOT / 'operations/celeba-twin-20261201',
              {'diag_linear': 'diag-linear-w3071'}, {'diag_linear': 130402536})
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN)}
+TWIN2 = Study('twin2', ROOT / 'operations/celeba-twin2-20261201',
+              {'lowrank_linear': 'lowrank-linear-w2048-r192'}, {'lowrank_linear': 130347264})
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2)}
 
 
 def recipe(arm):

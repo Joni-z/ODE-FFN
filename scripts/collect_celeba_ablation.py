@@ -26,7 +26,7 @@ MILESTONES = tuple(range(20, 161, 20))
 FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
 COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991',
-           'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812'}
+           'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812', 'twin2': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -269,12 +269,19 @@ def control_rows(study):
     return rows
 
 
-def w3_reference():
-    return {int(r['epoch']): float(r['W3']) for r in control_rows(WIDTH)}
+# Each twin changes one response in its own width-matched parent.
+TWIN_CONTRASTS = {'twin': ('W3', 'T', 'J', 'G'), 'twin2': ('W2', 'T2', 'J2', 'G2')}
+
+
+def width_reference(label):
+    return {int(r['epoch']): float(r[label]) for r in control_rows(WIDTH)}
 
 
 def labels(study):
-    return {'diag_linear': 'T'} if study.name == 'twin' else WIDTH_LABELS
+    if study.name in TWIN_CONTRASTS:
+        arm, = study.arms
+        return {arm: TWIN_CONTRASTS[study.name][1]}
+    return WIDTH_LABELS
 
 
 def status(study):
@@ -282,8 +289,9 @@ def status(study):
     hashes = launch_eval_hashes(CODE, ledger['source_commit'], study.name)
     runs = run_files(study, ledger['jobs'], full=False)
     ref = references()
-    control = 'W3' if study.name == 'twin' else 'K1'
-    comparator = w3_reference() if study.name == 'twin' else ref['K1']
+    control = TWIN_CONTRASTS[study.name][0] if study.name in TWIN_CONTRASTS else 'K1'
+    comparator = ref['K1'] if control == 'K1' else width_reference(control)
+    term = 'T2' if study.name == 'twin2' else 'X'
     failed = []
     for arm, label in labels(study).items():
         jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
@@ -299,9 +307,9 @@ def status(study):
             value = receipt['fid']
             line = f"  epoch {e}: FID {value:.3f} ({receipt['gpu']})"
             if e in comparator:
-                line += f" | X - {control} {value-comparator[e]:+.3f}"
+                line += f" | {term} - {control} {value-comparator[e]:+.3f}"
             if e in ref['baseline']:
-                line += f", X - native {value-ref['baseline'][e]:+.3f}"
+                line += f", {term} - native {value-ref['baseline'][e]:+.3f}"
             print(line)
     for job in failed:
         print(f"{job['state']}: {job['name']} (job {job['job_id']})")
@@ -362,11 +370,15 @@ def results(study=ABLATION):
         if accounts != {'torch_pr_637_tandon_advanced'}:
             raise ValueError(f'Unexpected {study.name}-study accounts: {accounts}')
         report['account'] = accounts.pop()
-        if study.name == 'twin':
-            w3 = w3_reference()
-            report['references'] = dict(file=REF, baseline=base, W3_file=str((WIDTH.docs(CODE)/'results.csv').relative_to(CODE)), W3=w3)
-            table = {e: dict(epoch=e, baseline=base.get(e, ''), W3=w3[e]) for e in MILESTONES}
-            primary = ('J', 'W3', w3)
+        native_key = 'G'
+        if study.name in TWIN_CONTRASTS:
+            control, _, key, native_key = TWIN_CONTRASTS[study.name]
+            parent = width_reference(control)
+            report['references'] = dict(file=REF, baseline=base)
+            report['references'][control+'_file'] = str((WIDTH.docs(CODE)/'results.csv').relative_to(CODE))
+            report['references'][control] = parent
+            table = {e: {'epoch': e, 'baseline': base.get(e, ''), control: parent[e]} for e in MILESTONES}
+            primary = (key, control, parent)
         else:
             old = ABLATION.docs(CODE)/'results.csv'
             report['references']['R1_R4_file'] = str(old.relative_to(CODE))
@@ -377,7 +389,7 @@ def results(study=ABLATION):
             for e in table:
                 table[e][label] = arms[arm]['fid'][e]['fid']
             contrasts = {}
-            for key, name, control in (primary, ('G', 'native', base)):
+            for key, name, control in (primary, (native_key, 'native', base)):
                 delta = {e: table[e][label] - c for e, c in control.items()}
                 sign = 'negative' if delta[160] < 0 else 'positive' if delta[160] > 0 else 'zero'
                 contrasts[key] = dict(contrast=f'{label} - {name}', delta=delta,
@@ -415,7 +427,7 @@ if __name__ == '__main__':
     study = STUDIES[args.study]
     if args.phase == 'status':
         if study == ABLATION:
-            parser.error('status requires --study width or twin')
+            parser.error('status requires --study width, twin or twin2')
         try:
             sys.exit(status(study))
         except ValueError as exc:
