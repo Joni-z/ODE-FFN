@@ -15,6 +15,16 @@
   - **Q2 is a difference:** narrowing SwiGLU to 1200 costs A = 3.698 at epoch 160, against the full K1 gap D = 3.485 (A/D = 1.061).
 - [Results and limitations](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160) · [plan](refine-logs/EXPERIMENT_PLAN.md) · [review](handoffs/20261130-celeba-ablation-m0/REVIEW.md)
 
+**CelebA128 W1–W3 are registered and in implementation.** The user asked for three follow-up candidates on 30 November.
+- Hypothesis: under a fixed FFN parameter budget, FID follows the hidden width, and the dense operator's degrees of freedom contribute little.
+- Each run keeps K1's ODE, flow and shell, restricts P, and spends the saved parameters on width:
+  - W1 shares one dense P between the two flows (width 1536).
+  - W2 uses rank-192 operators (width 2048).
+  - W3 uses diagonal operators (width 3071).
+- Contrasts at 120/140/160 with the 1.0 margin: each run against K1 and against native SwiGLU.
+- Nothing is trained yet. Codex implements the arms and checks; Claude launches after review.
+- [Plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [handoff](handoffs/20261130-celeba-width-m0/BRIEF.md)
+
 ## Autoresearch on Mac mini, 22 November
 
 The selected three-call Adams–Bashforth variant improves short-budget Product16 to 0.055 versus two-step midpoint at 0.062 on confirmation. Full-budget four-step Ring8 and two-step Product16 remain the best midpoint recipes. The Ring8 checkpoint average reduces the late two-step SW2 to 0.104. [Results and code](docs/report4/efficient-solvers/README.md).

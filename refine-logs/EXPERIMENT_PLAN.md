@@ -8,6 +8,8 @@
 
 **Main line, 30 November**: the professor's question on sharing and equivariance, registered in [docs/report4/sharing-equivariance/protocol.md](../docs/report4/sharing-equivariance/protocol.md) and run on Mac mini. The CelebA runs below (R1, R4) continue on Torch as the image-scale complement.
 
+**Addendum 1, 30 November**: R1 and R4 are complete ([results](../docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)). The user then asked for three follow-up candidates, implemented by Codex and launched on Torch. They are registered [below](#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3).
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
@@ -94,6 +96,96 @@ The planning rates come from the native L40S run (113.7 s per epoch) and the sin
 - Codex profiles each arm in M0 and replaces these estimates before launch.
 
 No new data. CelebA, the reference statistics, the environment and all historical checkpoints are under `/scratch/zz5070/ODE_FFN/`.
+
+## Addendum 1, 30 November: three operator restrictions that buy width (W1–W3)
+
+Registered before any implementation or result. The user asked for three candidates on 30 November, to be implemented by Codex and launched on Torch.
+
+### Evidence this addendum starts from
+
+All values are FID50k on CelebA128 with the fixed evaluation.
+
+| Evidence | Comparison | Result |
+|---|---|---|
+| E1, 14 Nov | ODE K8 widened from 768 to 1200 | 43.908 → 38.136 at epoch 100 ([record](../docs/celeba128-wide-20261114/results.md)) |
+| E2, 30 Nov | SwiGLU narrowed from 2048 to 1200 (R4) | 24.304 → 28.001 at epoch 160 |
+| E3, 30 Nov | Everything at width 1200 | K1 27.789, R1 27.038, R4 28.001, midpoint 27.681, K8 28.083 at epoch 160 |
+
+- In both families, FID follows the hidden width. At equal width the families agree within about 1 FID.
+- Q1 was negligible: at width 1200, removing the ISRU response from K1 changes nothing measurable.
+- The K1 shell reaches only width 1200 because its two dense operators cost 2w² parameters. At w = 1200 they take 61% of the FFN budget.
+
+### Hypothesis
+
+**H_W.** Under a fixed FFN parameter budget, FID is set by the hidden width at which the nonlinearity acts. The degrees of freedom of the dense operator P contribute little.
+
+Prediction: restricting P and spending the saved parameters on width lowers FID as the width grows. At width 2048 or more, the ODE FFN reaches native SwiGLU within the 1.0 margin.
+
+### Operators
+
+The shell, the ODE and the solver are K1's, unchanged:
+
+- FFN(x) = W_out F₂(SiLU(F₁(W_in x))), with W_in ∈ ℝ^{w×768}, W_out ∈ ℝ^{768×w} and no biases.
+- Each flow is one unit Euler step of y′ = P_i q(y): F_i(y) = y + P_i (y ⊙ d(y)), with d(y) = (1 + 1.2 y²)^{−1/2}.
+
+Each candidate restricts the operator class of P and changes nothing else:
+
+| Run | Restriction of P | Width w | FFN params per block | Total params | FFN MACs per token |
+|---|---|---:|---:|---:|---:|
+| K1 (exists) | none: P₁, P₂ dense | 1200 | 4,723,200 | 130,402,560 | 4,723,200 |
+| W1 | shared: P₁ = P₂ = P, dense | 1536 | 4,718,592 | 130,347,264 | 7,077,888 |
+| W2 | low rank: P_i = U_i V_iᵀ, rank 192 | 2048 | 4,718,592 | 130,347,264 | 4,718,592 |
+| W3 | diagonal: P_i = diag(p_i) | 3071 | 4,723,198 | 130,402,536 | 4,717,056 |
+| Native SwiGLU (exists) | | 2048 | 4,723,456 | 130,405,632 | 4,718,592 |
+
+- **Size rule, with no free choice.** Each width or rank is the largest value whose FFN parameter count does not exceed K1's 4,723,200 per block. W2 fixes w at native SwiGLU's 2048 and takes the largest rank.
+- **Initialization** follows the existing rules, restricted to the new shapes:
+  - W_in and W_out are Xavier-uniform.
+  - W1's P and W2's factors (V: w → r, U: r → w) use PyTorch's default `nn.Linear` initialization, as K1's P does.
+  - W3's p_i is uniform on (−1/√w, 1/√w), the distribution of the diagonal of a default-initialized w × w operator.
+  - All of it happens inside `fork_rng`, so the training stream is not shifted.
+- **W2's response stays on the wide state.** The drift is U Vᵀ q(y), the literal restriction of P. It is not the earlier reduced-state form U q(V y), which applies the response in r coordinates and so does not use the width.
+- **W3 has no coupling between hidden units.** Each unit integrates its own scalar ODE y′ = p q(y).
+
+### Grounds under the design rule
+
+Every candidate is the same ODE with a restricted operator, so no new mechanism is introduced. Each enters on the project's own evidence:
+
+- **W1 (sharing).** Sharing is the project's leading hypothesis (Report3) and the professor's question. On Ring8 the shared operator has the lowest SW2 (0.072 against 0.096 for per-stage operators). An autonomous ODE has one operator. The image shell currently spends two.
+- **W2 (low rank).** Q1 shows the dense operator's action is not needed at width 1200, and E1–E3 show what width buys. Counter-evidence, stated in advance: on the synthetic tasks a rank-32 reduction at fixed width 64 was worse than the full operator ([record](../docs/report4/reduced-state/README.md)). W2 tests the trade when the saved parameters buy width.
+- **W3 (diagonal).** The limiting case of the same trade: all operator parameters go to width.
+
+### Runs, controls and decision rule
+
+- Three runs, each from scratch to epoch 160 with the recipe, seed, evaluation and staging of R1 and R4. FID50k every 20 epochs.
+- Controls are the existing trajectories: K1, native SwiGLU, R1 and R4. No baseline is retrained.
+- E0 is repeated with the new source, with the same 0.3 tolerance.
+
+For each run X, two contrasts are judged with the rule above (margin 1.0 FID; epochs 120, 140 and 160):
+
+| Contrast | Reference values at 120 / 140 / 160 | Reading |
+|---|---|---|
+| I = X − K1 | 32.502 / 29.629 / 27.789 | A negative difference: the reallocation helps. |
+| G = X − native | 29.476 / 25.986 / 24.304 | Negligible: the gap is closed at matched parameters. A positive difference: a gap remains. |
+
+How the answers combine:
+
+- **G negligible for W2 or W3**: the gap came from spending the budget on a dense operator. An ODE FFN with a cheap operator matches SwiGLU at matched parameters and compute.
+- **I a negative difference but G still a positive difference**: width helps the ODE shell, and something else remains (the gate, or the product of two projections).
+- **I negligible for every run**: H_W fails for the ODE shell. The R4 result then does not transfer, and this is reported as such.
+- The order of the epoch-160 FIDs across widths 1200, 1536, 2048 and 3071 is reported as a description, not a test.
+
+### Budget and stopping
+
+- About 5 GPU-h for each of W2 and W3 and about 7 GPU-h for W1, about 17 GPU-h in total. Codex profiles each arm before launch. An arm projected above 15 GPU-h is not launched.
+- Each run stops at epoch 160 or at an execution failure. No extension, and no rerun with changed settings.
+
+### Limitations stated in advance
+
+- One training seed; matched epochs.
+- W1 is matched in parameters but uses 1.5 times K1's FFN arithmetic, because P is applied twice.
+- Whether the ISRU response matters at the new widths is not tested. If a candidate closes the gap, its response-removed twin (as R1 was for K1) is the next control.
+- Operators are recorded at initialization and at the eight milestone checkpoints, not every epoch.
 
 ## Cut from revision 2
 
