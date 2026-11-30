@@ -26,6 +26,7 @@ FIGS = HERE / "figures"
 SOURCES = {
     "celeba_csv": "docs/celeba128-width-20261130/results.csv",
     "celeba_width": "docs/celeba128-width-20261130/results.json",
+    "twin_screen": "docs/celeba128-twin-20261201/screen.json",
     "celeba_ablation": "docs/celeba128-ablation-20261130/results.json",
     "sharing_decision": "docs/report4/sharing-equivariance/decision.json",
     "equal_compute": "docs/report4/equal-compute/results.json",
@@ -65,25 +66,31 @@ def load_csv() -> dict[int, dict[str, float]]:
     with open(ROOT / SOURCES["celeba_csv"], newline="") as f:
         for r in csv.DictReader(f):
             rows[int(r["epoch"])] = {k: float(v) for k, v in r.items() if k != "epoch" and v}
+    screen = json.loads((ROOT / SOURCES["twin_screen"]).read_text())
+    for epoch, record in screen["fid"].items():
+        rows[int(epoch)]["T"] = record["receipt"]["fid"]
     return rows
 
 
 def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
-    cols = ["baseline", "K1", "R1", "R4", "W1", "W2", "W3"]
-    head = " & ".join(["Epoch", "Native", "K1", "R1", "R4", "W1", "W2", "W3"])
+    epochs = sorted(fid)
     lines = [
         r"\begin{table}[H]\centering\small",
-        r"\caption{CelebA128 FID50k (lower is better). Internal width: native 2048, K1/R1/R4 1200, "
-        r"W1 1536, W2 2048, W3 3071. Epoch 100 is a screen only. Dashes: not part of the matched comparison.}",
+        r"\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, "
+        r"W1 1536, W2 2048, W3 and its twin 3071. The twin screen stopped at epoch 100. "
+        r"Dashes mark scores outside the matched comparison.}",
         r"\label{tab:celeba-fid}",
-        r"\begin{tabular}{r" + "r" * len(cols) + "}",
+        r"\setlength{\tabcolsep}{4.5pt}",
+        r"\begin{tabular}{l" + "r" * len(epochs) + "}",
         r"\toprule",
-        head + r" \\",
+        "Model / epoch & " + " & ".join(map(str, epochs)) + r" \\",
         r"\midrule",
     ]
-    for e in range(60, 161, 20):
-        vals = [fmt(fid[e][c]) if c in fid[e] else "--" for c in cols]
-        lines.append(f"{e} & " + " & ".join(vals) + r" \\")
+    for arm in ("baseline", "K1", "R1", "R4", "W1", "W2", "W3", "T"):
+        name = {"baseline": "Native", "T": "Twin"}.get(arm, arm)
+        absent = "" if arm == "T" else "--"
+        cells = [fmt(fid[e][arm]) if arm in fid[e] else absent for e in epochs]
+        lines.append(" & ".join([name, *cells]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
 
     lines += [
@@ -170,7 +177,17 @@ def compute_table(ec: dict) -> str:
 def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED, "font.family": "DejaVu Sans"})
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, (screen, a, b) = plt.subplots(1, 3, figsize=(7.8, 3.0),
+                                      gridspec_kw={"width_ratios": [0.88, 1.05, 1.22]}, layout="constrained")
+    screened = sorted(e for e in fid if "T" in fid[e])
+    for key, label, color, marker in [("W3", "W3", SERIES["W3"], "o"), ("T", "Twin", "#743d8c", "x")]:
+        screen.plot(screened, [fid[e][key] for e in screened], label=label, color=color,
+                    marker=marker, lw=1.6, ms=5, ls="--" if key == "T" else "-")
+    screen.set(xlabel="Epoch", ylabel="FID50k", xticks=screened, ylim=(0, 450))
+    screen.set_title("Screen stopped at epoch 100", fontsize=9, loc="left")
+    screen.legend(frameon=False, fontsize=7.5, loc="upper right")
+    screen.spines[["top", "right"]].set_visible(False)
+    screen.grid(axis="y", color=GRID, lw=0.8)
     epochs = [100, 120, 140, 160]
     a.plot(epochs, [fid[e]["baseline"] for e in epochs], color=INK, lw=2, ls="--", label=LABELS["baseline"])
     for k, c in SERIES.items():
@@ -181,7 +198,7 @@ def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     a.set_ylim(22, 42)
     a.grid(axis="y", color=GRID, lw=0.8)
     a.spines[["top", "right"]].set_visible(False)
-    a.legend(frameon=False, fontsize=7.5, loc="upper right")
+    a.legend(frameon=False, fontsize=7, loc="upper right", labels=["Native", *SERIES])
     a.set_title("FID, epochs 100–160", fontsize=9, color=INK, loc="left")
 
     pts = [("R4", 1200, "SwiGLU"), ("baseline", 2048, "SwiGLU"),
@@ -209,7 +226,6 @@ def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     b.spines[["top", "right"]].set_visible(False)
     b.legend(frameon=False, fontsize=7.5, loc="upper right")
     b.set_title("Epoch 160 against width", fontsize=9, color=INK, loc="left")
-    fig.tight_layout()
     fig.savefig(FIGS / "celeba-fid.pdf")
     fig.savefig(FIGS / "celeba-fid.png", dpi=200)
     plt.close(fig)
@@ -235,6 +251,7 @@ def main() -> None:
         "celeba_fid": {str(e): fid[e] for e in sorted(fid)},
         "celeba_decision": width["decision"],
         "celeba_source_commit": width["source_commit"],
+        "twin_source_commit": json.loads((ROOT / SOURCES["twin_screen"]).read_text())["source_commit"],
     }
     (DATA / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
 

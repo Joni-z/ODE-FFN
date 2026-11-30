@@ -25,6 +25,10 @@ RED = 'docs/report4/reduced-state/results.json'
 CTRL = 'docs/report4/midpoint-refresh/'
 W = 'docs/celeba128-width-20261130/'
 R = 'docs/celeba128-ablation-20261130/'
+TWIN = 'docs/celeba128-twin-20261201/'
+SCREEN = TWIN+'screen.json'
+TIMING = TWIN+'timing.json'
+CHECKPOINT = 'reports/report4/data/twin-checkpoint.json'
 H = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
 EARLY_FID = 'docs/celeba128-wide-20261114/FID-curve.csv'
 MID = 'docs/report4/celeba128-midpoint/paired-results.json'
@@ -115,6 +119,8 @@ def csv_metric(model, step, key, law='Ring8'):
 
 
 def fid(model, epoch):
+    if model == 'T':
+        return source(SCREEN,'fid',str(epoch),'receipt','fid')
     if model in ('baseline', 'K1', 'K8'):
         return field(H, None, model, epoch=epoch)
     return source((W if model.startswith('W') else R)+'results.json', 'arms',ARMS[model],'fid',str(epoch),'fid')
@@ -214,6 +220,50 @@ def milestone_count(label):
     return count_items(*(source(path,'arms',ARMS[label],'fid',key,'epoch') for key in result['fid']))
 
 
+def twin_evidence():
+    screen = data(SCREEN)
+    rule = source(SCREEN,'rule')
+    pattern = r'^stop if \|T - W3\| < ([\d.]+) at epochs (\d+) and (\d+);'
+    def threshold(group, kind):
+        return calc(f'registered stop rule, capture {group}: {pattern}',
+                    lambda text:kind(re.match(pattern,text)[group]),rule)
+    margin, first, last = threshold(1,float), threshold(2,int), threshold(3,int)
+    if sorted(map(int,screen['fid'])) != list(range(20,last['value']+1,20)):
+        raise ValueError('Incomplete twin screen receipts')
+    for milestone in (first,last):
+        epoch = milestone['value']
+        measured = subtract(fid('T',epoch),fid('W3',epoch))['value']
+        stored = screen['fid'][str(epoch)]['J_twin_minus_W3']
+        if not (measured == stored == screen[f'J{epoch}'] and abs(measured) < margin['value']):
+            raise ValueError(f'Twin stop rule or recorded delta disagrees at epoch {epoch}')
+    if screen['decision'] != 'negligible: stop':
+        raise ValueError('Twin screen did not record the reported stop')
+    saved = data(CHECKPOINT)
+    job = saved['job']
+    ledger = screen['jobs_at_record']
+    if (job['name'] != 'diag_linear-train-120' or job['id'] != ledger[job['name']][0]
+            or (job['state'],job['exit_code']) != ('COMPLETED','0:0') or saved['size_bytes'] <= 0):
+        raise ValueError('Invalid Torch checkpoint receipt')
+    parent = Path(screen['fid'][str(last['value'])]['receipt']['checkpoint']).parent
+    if Path(saved['path']) != parent/'checkpoint-0120.pth':
+        raise ValueError('Epoch-120 checkpoint path disagrees with twin run')
+    saved_epoch = calc('epoch in filename of saved Torch checkpoint',lambda p:int(Path(p).stem.split('-')[1]),
+                       source(CHECKPOINT,'path'))
+    saved_epoch['torch_observation'] = saved
+    cancelled = {name for name,(_,state) in ledger.items() if state=='CANCELLED'}
+    if (cancelled != {f'diag_linear-{phase}-{epoch}' for phase, epochs in
+                      [('train',(140,160)),('fid',(120,140,160))] for epoch in epochs}
+            or saved['fid_receipts_present'] != {str(e):False for e in (120,140,160)}):
+        raise ValueError('Outstanding twin training stages or FIDs disagree with the budget')
+    timing = ('arms','diag_linear')
+    hours = calc('(2 × train_stage_seconds + 3 × fid_stage_seconds) / 3600',
+                 lambda train,fid:(2*train+3*fid)/3600,
+                 source(TIMING,*timing,'train_stage_seconds'),source(TIMING,*timing,'fid_stage_seconds'))
+    hours.update(category='estimate', projection_gpu=source(TIMING,*timing,'gpu'),
+                 remaining_jobs=sorted(cancelled))
+    return first, last, margin, saved_epoch, hours
+
+
 def catalog():
     sh = SH+'results.json'
     dec = SH+'decision.json'
@@ -296,19 +346,10 @@ def catalog():
     gpu_files=[source(folder+'E0.json','arms','isru_d','checkpoint_sha256') for folder in (W,R)]
     gpu_diff = calc('abs(H200 FID - L40S FID), same K1 checkpoint',lambda a,b,x,y:abs(a-b) if x==y else float('nan'),
                     *(source(folder+'E0.json','arms','isru_d','fid') for folder in (W,R)),*gpu_files)
-    jobs=data(W+'results.json')['arms']['diag_flow']['jobs']
-    hours=calc('sum W3 allocation elapsed_seconds / 3600; proxy for proposed twin',
-               lambda *v:sum(v)/3600,*[source(W+'results.json','arms','diag_flow','jobs',i,'elapsed_seconds') for i in range(len(jobs))])
-    hours['category']='estimate'
+    first_screen, last_screen, screen_margin, saved_epoch, hours = twin_evidence()
     receipts=[source(W+'results.json','decision',m,k,'delta','160') for m in ('W1','W2','W3') for k in ('I','G')]
     near = calc('count endpoint contrasts within measured card spread of absolute margin',
                 lambda m,d,*v:sum(abs(abs(x)-m)<=d for x in v), margin,gpu_diff,*receipts)
-    future=excerpt('task_plan.md','The twin run needs')
-    twin=calc('one planned twin run, singular in the task plan',lambda t:int('The twin run' in t),future)
-    twin['category']='readme_only'
-    roles=excerpt('reports/report4/README.md','so it tests both')
-    checks=calc('two stated purposes: ISRU response and the gate',lambda t:int('ISRU response' in t)+int("gate" in t),roles)
-    checks['category']='readme_only'
     controls=[tied[0],red,bounded[0]]
     stator=source(sh,'inputs','laws','Ring8','distribution','distribution','weights')
     weak = [source(dec,'decision',k,'combined_mass') for k in NAMES]
@@ -367,7 +408,7 @@ def catalog():
     yield 'Two-step midpoint', [calc('step count in registered model identifier',lambda s:int(s.removeprefix('state_midpoint')),source(RED,*red_i,'family')),red]
     yield 'A bounded', [*bounded,*ordinary]
     yield 'In JiT', [dim,nflow]
-    yield 'Each flow', [scalar]
+    yield 'Each flow is', [scalar]
     yield 'With two dense', [nflow,native,w0]
     yield 'This block', [fid('K1',160),end,fid('baseline',160),gap('K1','baseline')]
     three=[fid('K1',160),midpoint,fid('K8',160)]
@@ -394,14 +435,22 @@ def catalog():
     yield 'At width 1200', [joint(w0,r4),count_items(fid('K1',160),fid('R4',160)),gap('R4','K1'),joint(native,widths['W2']),gap('R4','baseline'),gap('K1','W2')]
     yield 'Two verdicts', [near,gap('W1','K1'),gap('W3','baseline')]
     yield 'The same checkpoint', [gpu_diff]
-    yield 'W3 is the best', [calc('off-diagonal coupling in an elementwise product',lambda t:0 if 'self.p * y' in t else None,excerpt('ffn.py','return self.p * y'))]
-    yield 'Removing its ISRU', [nflow]
-    yield 'This is an ungated', [widths['W3'],source(W+'cpu.json','arms','diag_flow','params_per_block')]
-    yield 'One run', [twin,checks]
-    yield r'\textbf{Hypothesis', [widths['W3']]
-    yield 'If both hold', [checks,gap('W3','baseline')]
-    yield 'If the twin is worse', [widths['W3']]
-    yield 'The run takes', [hours,seed]
+    twin_width = joint(literal('ffn.py',r"'diag_linear': (\d+)"),widths['W3'])
+    yield "W3's operator couples", [calc('off-diagonal coupling in an elementwise product',
+            lambda t:0 if 'self.p * y' in t else None,excerpt('ffn.py','return self.p * y'))]
+    yield 'Each flow becomes', [nflow]
+    yield 'This is an ungated', [twin_width]
+    yield 'We ran it as a screen', [last_screen, screen_margin, first_screen, last_screen]
+    yield 'It did, at', [joint(source(SCREEN,f'J{e}'),gap('T','W3',e)) for e in (80,100)]
+    yield 'At width 3071', [twin_width,w0]
+    yield 'At epoch 100 the twin', [source(SCREEN,'fid','100','receipt','epoch'),
+                                    fid('T',100),fid('baseline',100)]
+    yield 'W3 was within', [gap('W3','baseline',100)]
+    yield r'\textbf{Hypothesis', [end]
+    yield 'Its epoch-120 checkpoint', [saved_epoch,end,hours,source(SCREEN,'fid','100','receipt','seed')]
+    yield 'With the same rule', [judged[0],end]
+    yield 'At image scale', [calc('distinct widths of the two response-removal controls',
+                                  lambda a,b:len({a,b}),w0,twin_width)]
     yield 'We will also extract', [count_items(*(source(arm_result(a)[0],'arms',ARMS[a],'run') for a in SNAPSHOT_ARMS)),
                                   joint(*(milestone_count(a) for a in SNAPSHOT_ARMS))]
     yield r'\textbf{Limitations', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
@@ -500,20 +549,21 @@ def audit_compute_table():
 
 def celeba_tables():
     cols = ['baseline','K1',*ARMS]
-    fids = [['Epoch','Native',*cols[1:]]]
+    fids = [['Model / epoch',*map(str,MILESTONES)]]
+    rows = {arm:[{'baseline':'Native'}.get(arm,arm)] for arm in cols}
+    twin_row = ['Twin']
     checks = []
     available = {int(r['epoch']) for r in data(H)}
     for epoch in range(20,161,20):
-        row = [str(epoch)]
         for model in cols:
             recorded = field(W+'results.csv',None,model,epoch=epoch)['value']
             historical = model in ('baseline','K1') and epoch not in available
             expected = None if historical else float(fid(model,epoch)['value'])
             if (float(recorded) if recorded else None) != expected:
                 checks.append(f'{W}results.csv epoch {epoch}, {model}: {recorded!r} vs {expected}')
-            row.append('--' if historical else expected)
-        if epoch>=60:
-            fids.append(row)
+            rows[model].append('--' if historical else expected)
+        twin_row.append(fid('T',epoch)['value'] if str(epoch) in data(SCREEN)['fid'] else '')
+    fids.extend([*rows.values(),twin_row])
 
     arms = ('W1','W2','W3')
     controls = ('K1','baseline')
@@ -557,7 +607,7 @@ def check_captions():
         'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000]],
         'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']]],
         'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
-                               *registered,decision['screen_epoch']],
+                               *registered,max(map(int,data(SCREEN)['fid']))],
                               [decision['margin'],*decision['judged_epochs']]]}
     issues = []
     for name, refs in expected.items():
@@ -641,7 +691,7 @@ def missing_build_inputs(missing):
     # when it is cited by the evidence, just like a source elsewhere in the tree.
     report = HERE.relative_to(ROOT)
     required = {p for p in missing if Path(p).is_relative_to(report) and Path(p).suffix != '.md'}
-    required.add(EARLY_FID)  # Two historical scores read directly when writing the verification record.
+    required.add(EARLY_FID)  # Historical scores read directly when writing the verification record.
     evidence = report/'data/evidence.json'
     claims = report/'data/claims.json'
     if evidence.as_posix() not in missing:
@@ -705,12 +755,15 @@ def clean_build(tracked, missing):
 
 def evidence_checks():
     document = data('reports/report4/data/evidence.json')
-    expected = {W+'results.csv',W+'results.json',R+'results.json',EC,SH+'decision.json',
+    expected = {W+'results.csv',W+'results.json',R+'results.json',SCREEN,EC,SH+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
     scores = {r['epoch']:{k:float(v) for k,v in r.items() if k!='epoch' and v}
               for r in data(W+'results.csv')}
+    for e in data(SCREEN)['fid']:
+        scores[e]['T'] = fid('T',int(e))['value']
     fields = dict(source_set=set(hashes)==expected,
+                  twin_launch_commit=document['twin_source_commit']==data(SCREEN)['source_commit'],
                   all_fids=scores==document['celeba_fid'],
                   decision=document['celeba_decision']==data(W+'results.json')['decision'],
                   launch_commit=document['celeba_source_commit']==data(W+'results.json')['source_commit'])
@@ -813,7 +866,7 @@ def main():
     checks['temporary_build']['missing_tracked'] = skipped
     # A dash in the width-study table means no entry in its matched reference. The original
     # training receipts for dense K1 nonetheless have scores at these epochs.
-    omissions = [field(EARLY_FID,None,'FID50k',epoch=e,order=1) for e in (60,80)]
+    omissions = [field(EARLY_FID,None,'FID50k',epoch=e,order=1) for e in (20,40,60,80)]
     passed=all(c['passed'] for c in checks.values())
     verification=dict(date=datetime.now().astimezone().isoformat(timespec='seconds'),
                       commit_checked=run('git','rev-parse','HEAD').strip(),
