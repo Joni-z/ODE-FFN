@@ -15,6 +15,7 @@
   - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
 - [x] Draft the independent-study write-up: [Report4 draft](reports/report4/README.md), 1 Dec. Three main pages (sharing question, equal compute, CelebA gap) and the next hypothesis: W3's response-removed twin, an ungated SiLU MLP at width 3071.
 - [ ] User review and finalization of Report4 by 6 December. The twin run needs the user's approval.
+  - Twin registered as proposed Addendum 2 (1 Dec). Codex is preparing it on CPU only (`handoffs/20261201-celeba-twin-m0/`); no Torch job before approval. If the user declines, discard the worktree.
 
 ## Autoresearch efficient solvers, 22 November
 
