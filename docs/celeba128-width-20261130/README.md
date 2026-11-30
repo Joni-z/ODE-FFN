@@ -8,6 +8,60 @@ These arms spend K1's parameter budget on a wider hidden state. Each flow comput
 | W2 | `lowrank_flow` | Two independent rank-192 operators. Each applies V then U to the full-width response | 2048 | 4,718,592 | 130,347,264 | `20261201-lowrank-w2048-r192-s0/` |
 | W3 | `diag_flow` | One diagonal vector per flow | 3071 | 4,723,198 | 130,402,536 | `20261201-diag-w3071-s0/` |
 
+## Results at epoch 160
+
+All three arms finished eight training stages and eight FID50k evaluations. All 48 Slurm jobs completed with exit code 0 under `torch_pr_637_tandon_advanced`. The collector checks each receipt before using it:
+- the evaluation source hashes match launch commit `b038c8a`, read from Git;
+- the job IDs match the launch ledger;
+- every run used seed 0, EMA 0.9999, 50,000 images, batch 256 and single-branch Heun50;
+- every run logged epochs 1–160, and its parameter count equals the registered one;
+- each run directory holds its initial operators, `operators-0000.pt`, with the SHA256 recorded.
+
+Claude also compared the six FIDs at epochs 120 and 160 with the raw receipts on Torch: identical. The native and K1 columns are the earlier [matched 160-epoch runs](../celeba128-wide-20261114/continuation-160/matched-results.md); R1 and R4 are from the [shell and width controls](../celeba128-ablation-20261130/README.md#results-at-epoch-160). [Full-precision scores, checkpoint hashes, job records and decision](results.json) · [table for epochs 20–160](results.csv)
+
+FID50k, with the internal width in parentheses:
+
+| Epoch | Native SwiGLU (2048) | K1 (1200) | R1 (1200) | R4, SwiGLU (1200) | W1, shared (1536) | W2, low rank (2048) | W3, diagonal (3071) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 100 (screen only) | 35.918 | 37.925 | 37.119 | 39.840 | 39.733 | 37.107 | 36.538 |
+| 120 | 29.476 | 32.502 | 31.806 | 32.911 | 35.000 | 31.759 | 30.430 |
+| 140 | 25.986 | 29.629 | 29.029 | 29.869 | 31.771 | 28.481 | 27.193 |
+| 160 | 24.304 | 27.789 | 27.038 | 28.001 | 28.800 | 26.253 | 25.323 |
+
+The two registered contrasts, I = X − K1 and G = X − native, judged with the [plan's rule](../../refine-logs/EXPERIMENT_PLAN.md#decision-rule-fixed-before-any-new-result) (margin 1.0 FID on epochs 120, 140 and 160 together):
+
+| Epoch | W1 − K1 | W2 − K1 | W3 − K1 | W1 − native | W2 − native | W3 − native |
+|---|---:|---:|---:|---:|---:|---:|
+| 100 (screen only) | +1.808 | −0.818 | −1.387 | +3.815 | +1.189 | +0.620 |
+| 120 | +2.498 | −0.743 | −2.073 | +5.524 | +2.283 | +0.954 |
+| 140 | +2.142 | −1.148 | −2.436 | +5.786 | +2.496 | +1.207 |
+| 160 | +1.012 | −1.536 | −2.465 | +4.497 | +1.949 | +1.020 |
+| **Verdict** | difference, worse | difference, better | difference, better | difference | difference | difference |
+
+Reading, under the plan's combined rules:
+
+- **W2 and W3: width helps the ODE shell, and a gap to SwiGLU remains.** For both, I is a negative difference and G a positive difference. This is the plan's case "width helps the ODE shell, and something else remains (the gate, or the product of two projections)". At epoch 160, W3 removes 2.465 of K1's 3.485 gap to native (71%) and W2 removes 1.536 (44%).
+- **H_W's prediction is not met.** The plan predicted that at width 2048 or more the ODE FFN would reach native SwiGLU within the margin. W2 at width 2048 stays 1.949 above it, and W3 at width 3071 stays 1.020 above it. G is not negligible for any arm.
+- **W1: the shared operator does worse than K1 despite the wider state.** I is a positive difference (+2.498, +2.142, +1.012), a case the plan's readings do not cover. At this budget, one operator at width 1536 is worse than two at width 1200, although W1 also uses 1.5 times K1's FFN arithmetic. The deficit shrinks over training.
+- **Order across widths** (description, not a test). At epoch 160: K1 at 1200 is 27.789, W1 at 1536 is 28.800, W2 at 2048 is 26.253 and W3 at 3071 is 25.323. For the three arms with a separate operator per flow, FID falls as the width grows. W1 breaks that order.
+
+**Two verdicts sit at the margin.** W1 − K1 at epoch 160 is 0.012 above it, and W3 − native is 0.020 above it. In E0 the same checkpoint scored 0.044 apart on two card types, so on another card either verdict could become inconclusive. Neither could become negligible: both contrasts exceed the margin by more than 0.2 at epoch 140. The readings above do not depend on these two values.
+
+**Descriptive only (not pre-registered).** At width 1200 the ODE shell and SwiGLU were level (K1 − R4 = −0.213 at epoch 160). Widening from 1200 to 2048 lowered SwiGLU's FID by 3.698 (R4 → native) but the ODE shell's by only 1.536 (K1 → W2). W2 also restricts its operator to rank 192, so this does not separate a weaker width response of the shell from the cost of the restriction.
+
+Limitations:
+- One training seed. Epochs are matched; no run is converged.
+- **Mixed GPU types.** Stages and FIDs ran on whichever A100, H100, H200 or L40S was free. Each receipt names its card. The evaluator differs by about 0.05 FID between card types (E0).
+- **Restriction and width change together in every arm.** Whether the ISRU response matters at the new widths is not tested; the plan names the response-removed twin, as R1 was for K1, as the next control.
+- W1 is matched in parameters, not in arithmetic.
+- The operators are saved at initialization and at the eight milestone checkpoints. They have not been extracted or analysed yet.
+
+GPU time (Slurm accounting):
+- W1: 5.632 GPU-h, 3.374 for training and 2.258 for FID.
+- W2: 6.349 GPU-h, 3.987 and 2.362.
+- W3: 6.461 GPU-h, 3.954 and 2.507.
+- 18.442 GPU-h in total, against about 17 planned. Each arm is below the 15 GPU-h cap.
+
 ## Source and CPU checks
 
 The source comparison uses commit `c21d127ae6be6c2a2791c7159f7335dea2c149e9`. The test exports its Python files to a temporary directory and checks six JiT-B/16 configurations against them. It compares the initial state, the fixed-batch training loss and all gradients. A second pass opens the zero-initialized head and modulation layers to measure gradients through every FFN. The full-width dense K1 comparisons use float64. [CPU fingerprints and errors](cpu.json)

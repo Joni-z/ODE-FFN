@@ -34,7 +34,7 @@ Limitations:
 - One training seed. Epochs are matched; neither run is converged.
 - **Mixed GPU types.**
   - Slurm placed stages on whichever eligible card was free: A100, H100, H200 or L40S. The GPU used for each FID is in its receipt.
-  - In E0 the same evaluator on another card moved FID by at most 0.005, far below the margin.
+  - In E0 the same evaluator on another card moved FID by at most 0.005. The later width-study E0 found 0.044 for the K1 checkpoint (L40S against H200), so about 0.05 is the better estimate. Both are far below the margin.
   - Training on different cards is not bitwise reproducible, as with any rerun.
 - **R1's P is saved only at the eight milestone checkpoints** ([review note](../../handoffs/20261130-celeba-ablation-m0/REVIEW.md#notes)). Its P trajectory has not been extracted yet.
 

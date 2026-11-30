@@ -1,6 +1,6 @@
 # Current project status
 
-## 30 November: professor's sharing question and the CelebA width/shell controls
+## 30 November – 1 December: professor's sharing question and the CelebA width/shell controls
 
 **Professor's question (main line).** Does repeating a shared operator bias the FFN toward C8-equivariant fields? The [registered protocol](docs/report4/sharing-equivariance/protocol.md) tests it with five existing cells on Ring8 and three broken-symmetry laws (W25, W50, G30), on Mac mini.
 - **Result (30 November): the registered rules do not support the equivariance-bias hypothesis against the independent-stage model.**
@@ -19,19 +19,15 @@
   - **Q2 is a difference:** narrowing SwiGLU to 1200 costs A = 3.698 at epoch 160, against the full K1 gap D = 3.485 (A/D = 1.061).
 - [Results and limitations](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160) · [plan](refine-logs/EXPERIMENT_PLAN.md) · [review](handoffs/20261130-celeba-ablation-m0/REVIEW.md)
 
-**CelebA128 W1–W3 are training on Torch.** The user asked for three follow-up candidates on 30 November, and Claude launched them the same day after review.
-- Hypothesis: under a fixed FFN parameter budget, FID follows the hidden width, and the dense operator's degrees of freedom contribute little.
-- Each run keeps K1's ODE, flow and shell, restricts P, and spends the saved parameters on width:
-  - W1 shares one dense P between the two flows (width 1536).
-  - W2 uses rank-192 operators (width 2048).
-  - W3 uses diagonal operators (width 3071).
-- Contrasts at 120/140/160 with the 1.0 margin: each run against K1 and against native SwiGLU.
-- **Launch:** 48 jobs (25184464 to 25184673) from source `b038c8a`, account `torch_pr_637_tandon_advanced`. Each run goes from scratch to epoch 160 with FID50k every 20 epochs. No FID exists yet.
-- **Before launch:** every CPU check and CUDA preflight passed, and Claude's reruns reproduced Codex's records. E0 with the new source: native SwiGLU 24.304 (reference 24.304) and dense K1 27.833 (reference 27.789).
-- Card types differ by about 0.05 FID on the K1 checkpoint (27.784 on an L40S, 27.833 on an H200). The decision margin is 1.0.
-- The user moved the study to the `tandon_advanced` account on 30 November. A job that had waited 6.5 hours under `tandon_priority` started in 104 seconds under the new account.
-- Progress: `python -B scripts/collect_celeba_ablation.py --study width status`. The `results` phase refuses to write until all 48 jobs have completed.
-- [Arms, checks and launch record](docs/celeba128-width-20261130/README.md) · [plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [review](handoffs/20261130-celeba-width-m0/REVIEW.md)
+**CelebA128 W1–W3 are complete (1 December).** Three restrictions of K1's operator that spend the saved parameters on width, registered in the plan's Addendum 1. All 48 jobs completed with exit 0 (source `b038c8a`, account `torch_pr_637_tandon_advanced`).
+- Epoch-160 FID50k: W1 (one shared P, width 1536) 28.800, W2 (rank 192, width 2048) 26.253, W3 (diagonal, width 3071) 25.323. For comparison, K1 is 27.789 and native SwiGLU 24.304.
+- Under the plan's rule (margin 1.0 FID at 120/140/160):
+  - **W2 and W3 beat K1 and still trail SwiGLU.** W3 − K1 is −2.073, −2.436, −2.465 and W3 − native +0.954, +1.207, +1.020. W2 − K1 is −0.743, −1.148, −1.536 and W2 − native +2.283, +2.496, +1.949. Plan reading: width helps the ODE shell, and something else remains (the gate or the product of two projections).
+  - **H_W's prediction is not met:** no arm reaches native SwiGLU within the margin. W3 removes 71% of K1's gap, W2 44%.
+  - **W1 is worse than K1** despite the wider state: +2.498, +2.142, +1.012. The plan's readings do not cover this case.
+- W1 − K1 and W3 − native at epoch 160 sit 0.012 and 0.020 above the margin, inside the 0.05 card-to-card evaluator difference. On another card either could become inconclusive, never negligible.
+- 18.442 GPU-h in total. Operators are saved at initialization and at the eight milestones; not analysed yet.
+- [Results, reading and limitations](docs/celeba128-width-20261130/README.md#results-at-epoch-160) · [plan, Addendum 1](refine-logs/EXPERIMENT_PLAN.md#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) · [review](handoffs/20261130-celeba-width-m0/REVIEW.md)
 
 ## Autoresearch on Mac mini, 22 November
 

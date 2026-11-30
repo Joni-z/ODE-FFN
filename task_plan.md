@@ -9,9 +9,8 @@
 - [x] R1/R4: monitor to epoch 160; apply the plan's decision rule against baseline and K1. Q1 is negligible and Q2 a difference, with A/D = 1.061 ([results](docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)).
 - [ ] R1: extract P from the eight milestone checkpoints.
 - [x] W1–W3 (plan Addendum 1): M0 by Codex, review and launch on Torch. Launched 30 Nov from `b038c8a` as jobs 25184464 to 25184673 under `torch_pr_637_tandon_advanced` ([record](docs/celeba128-width-20261130/README.md#launch-record)).
-- [ ] W1–W3: monitor to epoch 160, then apply the two contrasts per run (against K1 and against native SwiGLU).
-  - Ledger and monitor on Torch: `/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130/training/{launch,monitor}.json`.
-  - A stage that times out cancels its dependents; the ledger then needs a manual resubmission.
+- [x] W1–W3: all 48 jobs completed on 1 Dec; contrasts applied. W2 and W3 beat K1 and trail SwiGLU (W3 +1.020 at 160); W1 is worse than K1 ([results](docs/celeba128-width-20261130/README.md#results-at-epoch-160)).
+- [ ] W1–W3: extract the saved operators (initial and eight milestones), if the write-up needs them.
 - [x] W1–W3: `status` and `results` phases in the collector, bound to the launch commit (Codex, reviewed 30 Nov). Check progress with `python -B scripts/collect_celeba_ablation.py --study width status`.
   - The collector edit changed two hashed files, so the launcher's gate passes only from the frozen Torch checkout at `b038c8a`. Resubmit from there if a stage fails.
 - [ ] Write up the sharing study, R1/R4 and W1–W3 for the independent study by 6 December.

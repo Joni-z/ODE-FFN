@@ -8,7 +8,7 @@
 
 **Main line, 30 November**: the professor's question on sharing and equivariance, registered in [docs/report4/sharing-equivariance/protocol.md](../docs/report4/sharing-equivariance/protocol.md) and run on Mac mini. The CelebA runs below (R1, R4) continue on Torch as the image-scale complement.
 
-**Addendum 1, 30 November**: R1 and R4 are complete ([results](../docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)). The user then asked for three follow-up candidates, implemented by Codex and launched on Torch. They are registered [below](#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3).
+**Addendum 1, 30 November**: R1 and R4 are complete ([results](../docs/celeba128-ablation-20261130/README.md#results-at-epoch-160)). The user then asked for three follow-up candidates, implemented by Codex and launched on Torch. They are registered [below](#addendum-1-30-november-three-operator-restrictions-that-buy-width-w1w3) and were complete on 1 December ([results](../docs/celeba128-width-20261130/README.md#results-at-epoch-160)).
 
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
