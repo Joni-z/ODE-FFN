@@ -17,7 +17,7 @@
 - [ ] Report4 is not final (user, 1 Dec): keep pushing the research behind it and fold new results into the draft.
 - [x] Twin M0 (Codex): arm, CPU checks, preflight and E0; launched 1 Dec from `65dab59` as jobs 25217246 to 25217278.
 - [x] Twin: epoch-100 screen applied 1 Dec. T − W3 = +0.026 (80), −0.755 (100): stopped, five pending jobs cancelled ([result](docs/celeba128-twin-20261201/README.md#screen-result-1-december-stopped)).
-- [ ] Report4: fold in the twin screen and rewrite the next-hypothesis section (Codex updates the generator and verifier).
+- [x] Report4: twin screen folded in, next step rewritten (continue the twin from epoch 120 to test the gate, about 3.5 GPU-h). Verifier PASS, 1 Dec.
 
 ## Autoresearch efficient solvers, 22 November
 
