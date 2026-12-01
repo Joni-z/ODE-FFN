@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[hmargin=0.85in,vmargin=0.75in]{geometry}
+\usepackage[hmargin=0.85in,vmargin=0.65in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array}
 \usepackage{microtype,float,caption}
 \usepackage[hidelinks]{hyperref}
@@ -93,6 +93,12 @@ the registered rules the hypothesis is not supported at this budget against
 any of the three ODE comparators (Table~\ref{tab:sharing}). Sharing is
 associated with a lower symmetry error, but this does not explain its Ring8
 result, and that result is not stable across the checkpoints of one seed.
+
+Medians over the 16k, 18k and 20k checkpoints suggested the predicted
+shrinkage, so we registered it and tested it on the never-sampled 15k, 17k
+and 19k checkpoints. There the shared model has no Ring8 advantage over
+independent stages ($-0.009$), and its advantage over SwiGLU persists on
+every law.
 
 \section{Equal training compute on the synthetic tasks}
 Report~3 proposed letting ordinary FFNs train until they have spent the
@@ -215,10 +221,6 @@ synthetic models are small velocity MLPs, and nothing there is an image claim.
 \clearpage
 \supporttitle{The sharing question}
 \input{data/sharing-table.tex}
-{\small For SwiGLU, Q1 is supported and the combined table reads ``equivariance
-is one route, not the whole explanation'' for mass breaking; placement
-breaking is not covered by the registered table. SwiGLU keeps its registered
-Muon optimizer, so its row mixes architecture and optimizer.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/asymmetry.png}

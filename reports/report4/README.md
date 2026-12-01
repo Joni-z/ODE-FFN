@@ -6,7 +6,7 @@
 
 The main text covers four pieces of work since Report 3:
 
-1. **The professor's sharing question.** Does repeating one shared operator bias the FFN toward C8-equivariant fields? Under the registered rules the hypothesis is not supported at this budget: sharing is associated with a slightly lower symmetry error, but that does not explain its Ring8 advantage, and the advantage varies across checkpoints.
+1. **The professor's sharing question.** Does repeating one shared operator bias the FFN toward C8-equivariant fields? Under the registered rules the hypothesis is not supported at this budget: sharing is associated with a slightly lower symmetry error, but that does not explain its Ring8 advantage, and the advantage varies across checkpoints. At the three newly scored checkpoints, Shared has no median Ring8 advantage over independent stages and retains an advantage over SwiGLU on all four laws. [Odd-checkpoint scores and decision](../../docs/report4/sharing-late/README.md)
 2. **Report 3's proposal, equal training compute.** At matched training FLOPs, the shared state flow leads both ordinary controls at the Ring8 endpoint and trails them on Product16. Across the late Ring8 checkpoints, the registered verdict is mixed against Free ISRU and reverses against SwiGLU64. [Late-checkpoint scores and decision](../../docs/report4/late-checkpoints/README.md)
 3. **The CelebA gap (R1, R4).** Narrowing SwiGLU to the ODE block's width reproduces the whole gap, and removing the ISRU response changes nothing measurable.
 4. **Width-buying restrictions (W1–W3).** Spending the operator budget on width closes 44–71% of the gap, but no variant matches SwiGLU, and sharing one operator across the two maps (W1) is worse than K1.
@@ -25,4 +25,4 @@ The main text covers four pieces of work since Report 3:
 
 ## Verification
 
-`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 206 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 239 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.
+`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 214 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 274 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.

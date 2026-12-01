@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-01T11:04:01+08:00",
-  "commit_checked": "235b7723c32626ccb0274cd6975156d68f467b75",
-  "draft_base_commit": "3a2c3d0b70c9f05916f5c6eb439a7ffef09ffd2f",
+  "date": "2026-12-01T13:38:36+08:00",
+  "commit_checked": "aa45666537cea8292a3757a56e5d7bc7ce8ef32e",
+  "draft_base_commit": "8d704ccf3230f376e7759219e31712f7f7b14130",
   "checked_draft_sha256": {
-    "report4.tex": "6a55ffa66f5d3a7f77a87e6f420bb4b678e06f1f47c324cc2e8d8d810ae2af6f",
-    "report4.pdf": "733cb76e21f95b3f22ea156e39f0c309ae832a5ab6957895f2b69d90df2bf478",
-    "make_artifacts.py": "a9c4b9fc4bb176d7b4e196eaedf2973fccdf2691d373c24c8eec322cf412e282",
+    "report4.tex": "5fb3615d37f88e4e53c1309573285e12d4759ebb8ad909e5d4be021f7943dbbe",
+    "report4.pdf": "39bf45c2b4e6e7ddbfb19ffb52f9986fcab80726915031f3e3c53b9a23af1d96",
+    "make_artifacts.py": "03a0661b7df3edaeced60cac71b9e1d94eb147c534a3921697b34d05d729ee95",
     "data/celeba-tables.tex": "eeb06b3f3c5e96e1dac126da498e62eeb124faa57da550680e6b3ecab5423293",
     "figures/celeba-fid.pdf": "cba1dbfad55e2d3a2a54dc8c9456b0c2a50828f4b4ea17e28d1faa0bb46f43b2"
   },
   "status": "PASS",
   "counts": {
-    "checked": 206,
-    "matched": 206,
-    "derived": 119,
+    "checked": 214,
+    "matched": 214,
+    "derived": 121,
     "readme_only": 0,
     "estimates": 0,
     "mismatched": 0
   },
-  "claims_sha256": "d6c6fb11eec5f55c2a6340c9bbe8971d5098eaedc2a2428a1b96a533a6b2dc4f",
+  "claims_sha256": "2fb214e0ad5a3139b1b711a6f651c4796eb226ddf4b9e5cf7e4afdbc39ad6d1c",
   "checks": {
     "main_text": {
       "passed": true,
@@ -27,7 +27,7 @@
     "table_cells": {
       "passed": true,
       "cells": {
-        "sharing-table.tex": 40,
+        "sharing-table.tex": 75,
         "compute-table.tex": 67,
         "celeba-tables.tex": 132
       },
@@ -47,6 +47,9 @@
         "docs/report4/late-checkpoints/results.json": true,
         "docs/report4/late-checkpoints/results.csv": true,
         "docs/report4/sharing-equivariance/decision.json": true,
+        "docs/report4/sharing-late/decision.json": true,
+        "docs/report4/sharing-late/results.csv": true,
+        "docs/report4/sharing-equivariance/results.csv": true,
         "docs/celeba128-twin2-20261201/screen.json": true,
         "docs/celeba128-twin-20261201/results.csv": true,
         "docs/celeba128-twin-20261201/results.json": true
@@ -342,6 +345,7 @@
           "six_pages": true,
           "hypothesis_on_page_3": true,
           "sharing_starts_page_4": true,
+          "sharing_followup_on_page_4": true,
           "no_main_table_caption": true,
           "references_resolved": true,
           "author": true,
@@ -357,6 +361,7 @@
           "six_pages": true,
           "hypothesis_on_page_3": true,
           "sharing_starts_page_4": true,
+          "sharing_followup_on_page_4": true,
           "no_main_table_caption": true,
           "references_resolved": true,
           "author": true,

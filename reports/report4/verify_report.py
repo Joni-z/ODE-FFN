@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SH = 'docs/report4/sharing-equivariance/'
+SH_LATE = 'docs/report4/sharing-late/'
 EC = 'docs/report4/equal-compute/results.json'
 TR = 'docs/report4/tied-residual/trained-results.json'
 RED = 'docs/report4/reduced-state/results.json'
@@ -45,7 +46,7 @@ ARMS = dict(R1='linear_shell', R4='swiglu_narrow', W1='shared_flow', W2='lowrank
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
 WORDS = dict(none=0, no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, single=1)
 SKIPS = {
-    'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in/0.75in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.',
+    'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in/0.65in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.',
     'identifiers': 'Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.',
     'definitions': 'ISRU 1.2; law constants 0.25, 0.5, 0.3; equation constants, subscripts, exponents, zero-sum offsets, and algebraic ones in the ISRU, linear twin and target laws.',
     'cross-references': 'Section/Report numbers, labels and references; powers of ten are parsed with their mantissas.',
@@ -195,6 +196,65 @@ def ring8_leads():
     number['all_sampled_steps'] = votes
     # Include every qualifying step, so an extra or missing one also fails coverage.
     return number, winners
+
+
+@cache
+def sharing_followup():
+    decision = data(SH_LATE+'decision.json')
+    odd_path, even_path = SH_LATE+'results.csv', SH+'results.csv'
+    laws = ('Ring8', 'W25', 'W50', 'G30')
+    models = data(SH+'decision.json')['comparators']
+    if set(models) != set(NAMES) or set(decision['decision']) != set(NAMES) or decision['shared'] != SHARED:
+        raise ValueError('Unexpected comparators in sharing follow-up')
+    odd_steps, even_steps = decision['decisive_steps'], decision['descriptive_steps']
+    expected = {(law, model, step) for law in laws for model in [SHARED, *models.values()] for step in odd_steps}
+    actual = [(r['law'], r['model'], int(r['step'])) for r in data(odd_path)]
+    if set(actual) != expected or len(actual) != len(expected):
+        raise ValueError('Missing, duplicated or unexpected follow-up SW2 row')
+    for law, model, step in actual:
+        if csv_metric(model,step,'original_pooled_sw2',law)['value'] != '':
+            raise ValueError(f'Odd checkpoint was already sampled: {law}, {model}, {step}')
+
+    def medians(path, steps):
+        values = {}
+        for model in [SHARED, *models.values()]:
+            for law in laws:
+                refs = [field(path,None,'original_pooled_sw2',law=law,model=model,step=s) for s in steps]
+                values[model,law] = calc('median original-field pooled SW2 over the selected checkpoints',
+                                         lambda *v:statistics.median(map(float,v)),*refs)
+        return {name:{law:subtract(values[model,law],values[SHARED,law]) for law in laws}
+                for name,model in models.items()}
+
+    odd, even = medians(odd_path,odd_steps), medians(even_path,even_steps)
+    rows = [['Comparator', *laws, 'Mass breaking', 'Placement breaking']]
+    for name in NAMES:
+        record = decision['decision'][name]
+        gaps = {law:ref['value'] for law,ref in odd[name].items()}
+        descriptive = {law:ref['value'] for law,ref in even[name].items()}
+        if gaps != record['advantage'] or descriptive != record['even_descriptive']:
+            raise ValueError(f'Sharing follow-up medians disagree with the decision for {name}')
+        ring, w25, w50, g30 = (gaps[law] for law in laws)
+        mass = placement = 'not applicable'
+        if ring > 0:
+            if ring > w25 > w50 and w50 <= 0.25*ring:
+                mass = 'confirms H'
+            elif w50 >= 0.75*ring:
+                mass = 'contradicts H (general)'
+            else:
+                mass = 'not confirmed'
+            placement = 'confirms H' if g30 <= 0.25*ring else 'not confirmed'
+        if (mass,placement) != (record['mass'],record['placement']):
+            raise ValueError(f'Sharing follow-up verdicts disagree with the registered rule for {name}')
+        rows.append([NAMES[name], ring, w25, w50, g30, mass, placement])
+        if name != 'SwiGLU' and not descriptive['Ring8'] > descriptive['W25'] > descriptive['W50']:
+            raise ValueError(f'Descriptive checkpoints do not show mass shrinkage for {name}')
+    if not all(ref['value'] > 0 for ref in odd['SwiGLU'].values()):
+        raise ValueError('Shared does not lead SwiGLU on every law at the odd checkpoints')
+
+    def step_refs(path, key):
+        return [joint(field(path,None,'step',law='Ring8',model=SHARED,step=s),
+                      source(SH_LATE+'decision.json',key,i)) for i,s in enumerate(decision[key])]
+    return step_refs(even_path,'descriptive_steps') + step_refs(odd_path,'decisive_steps'), odd, rows
 
 
 def sharing_bank_layout():
@@ -489,6 +549,12 @@ def catalog():
                                csv_metric(SHARED,20000,'breaking_error','G30'),csv_metric(STAGE,20000,'breaking_error','G30')]
     yield 'Under the registered', [abstain]
     yield 'Sharing is associated', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
+    followup_steps, odd, _ = sharing_followup()
+    yield 'Medians over', followup_steps
+    ring_gap = odd['Stage']['Ring8']
+    advantage = calc('1 if the comparator median exceeds the Shared median, otherwise 0',
+                     lambda gap:int(gap > 0),ring_gap)
+    yield 'There the shared model', [advantage,dict(ring_gap, swiglu_advantages_by_law=odd['SwiGLU'])]
     yield 'Report~3 proposed', [ec(SHARED,RING,'steps')]
     yield 'At that budget', [scored(SHARED),scored(sw),scored(free),joint(wins(sw),wins(free)),banks]
     yield 'On Product16', [calc('count ordinary controls below midpoint',lambda a,b,m:int(a<m)+int(b<m),
@@ -754,7 +820,8 @@ def check_captions():
     native = int(dim*native_ratio*2/3)
     registered = [literal('ffn.py',rf"'{ARMS[m]}': (\d+)")['value'] for m in ('W1','W2','W3')]
     expected = {
-        'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000]],
+        'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000],
+                              data(SH_LATE+'decision.json')['decisive_steps']],
         'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']], []],
         'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
                                *registered,twin2_evidence()[2]['value'],twin_evidence()[3]['value']],
@@ -773,7 +840,7 @@ def check_captions():
 
 def check_tables():
     fids, contrasts, problems = celeba_tables()
-    layout = {'sharing-table.tex':[audit_sharing_table()], 'compute-table.tex':[audit_compute_table(),audit_late_table()],
+    layout = {'sharing-table.tex':[audit_sharing_table(),sharing_followup()[2]], 'compute-table.tex':[audit_compute_table(),audit_late_table()],
               'celeba-tables.tex':[fids, contrasts]}
     counts = {}
     for filename, expected in layout.items():
@@ -815,6 +882,7 @@ def check_pdf(path):
     checks = dict(six_pages=len(pages)==6 and bool(re.search(r'^Pages:\s*6\s*$',info,re.M)),
                   hypothesis_on_page_3=len(pages)>=3 and 'Hypothesis for the next two weeks' in pages[2],
                   sharing_starts_page_4=len(pages)>=4 and bool(re.match(r'^\s*(?:\d+\s+)?The sharing question\b',pages[3])),
+                  sharing_followup_on_page_4=len(pages)>=4 and 'Registered odd-checkpoint follow-up' in pages[3],
                   no_main_table_caption=not re.search(r'\bTable\s+\d+\s*:', '\n'.join(pages[:3])),
                   references_resolved=not re.search(r'\?\?|\[\?\]|undefined reference','\n'.join(pages),re.I),
                   author=bool(author and author[1].strip()=='Zhizhe Zhang'),
@@ -907,6 +975,7 @@ def evidence_checks():
     document = data('reports/report4/data/evidence.json')
     expected = {W+'results.csv',W+'results.json',R+'results.json',TWIN_RESULT,T2_SCREEN,TWIN+'results.csv',EC,SH+'decision.json',
                 LATE+'results.csv',LATE+'results.json',LATE+'decision.json',
+                SH+'results.csv',SH_LATE+'results.csv',SH_LATE+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
     scores = {r['epoch']:{k:float(v) for k,v in r.items() if k!='epoch' and v}
