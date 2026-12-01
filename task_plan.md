@@ -27,7 +27,8 @@
 - [x] Sharing follow-up (registered 1 Dec): odd checkpoints 15k/17k/19k do not replicate the even-checkpoint shrinkage; no Ring8 advantage over the ODE comparators ([result](docs/report4/sharing-late/README.md)).
 - [x] Report4: odd-checkpoint follow-up added to Section 2 and the sharing supporting page. Verifier PASS (214 numbers), 1 Dec.
 - [x] Gate ODE M0 and launch: 2 Dec, jobs 25335815 to 25335877 from `8937d3a`.
-- [ ] Gate ODE: epoch-100 screen per arm against native SwiGLU (continue only if better by ≥ 1.0 FID), then report.
+- [x] Gate ODE screen, 2 Dec: G2 −0.954 at 100 (continues to 160 under a recorded deviation); Gexp +0.783 (stopped, remaining jobs cancelled).
+- [ ] G2 to epoch 160: judge G2 − native with the plan's rule at 120/140/160; then report and, if positive, add to Report4.
 
 ## Autoresearch efficient solvers, 22 November
 

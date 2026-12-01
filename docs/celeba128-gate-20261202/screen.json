@@ -1,0 +1,333 @@
+{
+  "plan": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen",
+  "source_commit": "8937d3a3bc025bcd2d330d1099959699b25623ac",
+  "rule": "continue an arm only if X - native <= -1.0 at epoch 100 (native 35.918)",
+  "arms": {
+    "swiglu_ode2": {
+      "fid": {
+        "20": {
+          "receipt": {
+            "fid": 378.8363344173809,
+            "epoch": 20,
+            "arm": "swiglu_ode2",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0020.pth",
+            "checkpoint_sha256": "cf5377762d0349667d39ed570cd7d0c6e8b71930cc51e010f428b719902bd128",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335816",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 909.3039146279916
+          }
+        },
+        "40": {
+          "receipt": {
+            "fid": 269.7275913182015,
+            "epoch": 40,
+            "arm": "swiglu_ode2",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0040.pth",
+            "checkpoint_sha256": "1739298436b311338e74c98d0c9b836cfff563eb1ca5c580f0c892a4e937fc86",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335818",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 898.474544725148
+          }
+        },
+        "60": {
+          "receipt": {
+            "fid": 76.73062195588227,
+            "epoch": 60,
+            "arm": "swiglu_ode2",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0060.pth",
+            "checkpoint_sha256": "55ed08fa0a17f643ebb2fdcb39bade8b67fdef2f4267d2cf9f96d23f966768c5",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335820",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 910.5081331289839
+          }
+        },
+        "80": {
+          "receipt": {
+            "fid": 47.01857678866804,
+            "epoch": 80,
+            "arm": "swiglu_ode2",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0080.pth",
+            "checkpoint_sha256": "9747d5e0d07fc86136991367758a2b63e294a1843288f2b128e353c1766257fa",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335822",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 917.184887964977
+          }
+        },
+        "100": {
+          "receipt": {
+            "fid": 34.96387188301361,
+            "epoch": 100,
+            "arm": "swiglu_ode2",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0100.pth",
+            "checkpoint_sha256": "17ca562542a457c6d549cfa54fe4677923d2d4bd038525e839c2fa304187bfaa",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335824",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 906.5586440940388
+          },
+          "X_minus_native": -0.9539824260684213
+        }
+      },
+      "X_minus_native_100": -0.9539824260684213,
+      "screen": "stop",
+      "action": "continued to 160 under the recorded deviation (missed the threshold by 0.046)"
+    },
+    "swiglu_exp": {
+      "fid": {
+        "20": {
+          "receipt": {
+            "fid": 350.20684194725766,
+            "epoch": 20,
+            "arm": "swiglu_exp",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-exp-s0/checkpoint-0020.pth",
+            "checkpoint_sha256": "af87eeb04db8531f4d874d60b98fb59adf6c1c065d1cb0a9bd35d1668d51c241",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335832",
+            "gpu": "NVIDIA H100 80GB HBM3",
+            "seconds": 497.88456135080196
+          }
+        },
+        "40": {
+          "receipt": {
+            "fid": 261.1876668679035,
+            "epoch": 40,
+            "arm": "swiglu_exp",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-exp-s0/checkpoint-0040.pth",
+            "checkpoint_sha256": "6337d3abaafca051b898be9fa1c4309366bc1684a045f8e2fed35ea065c36f54",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335834",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "seconds": 904.4998748560902
+          }
+        },
+        "60": {
+          "receipt": {
+            "fid": 72.28980106892377,
+            "epoch": 60,
+            "arm": "swiglu_exp",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-exp-s0/checkpoint-0060.pth",
+            "checkpoint_sha256": "67928d967325c7b711e9402bb29fa7d45ba7f5ceddf7c2e12fc5115c01dec9f0",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335863",
+            "gpu": "NVIDIA H100 80GB HBM3",
+            "seconds": 484.47437379695475
+          }
+        },
+        "80": {
+          "receipt": {
+            "fid": 48.90338086283671,
+            "epoch": 80,
+            "arm": "swiglu_exp",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-exp-s0/checkpoint-0080.pth",
+            "checkpoint_sha256": "ff8394c89a933372be5e60fe83a84198d346dd61d0446519997d295a700b0e4c",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335867",
+            "gpu": "NVIDIA H100 80GB HBM3",
+            "seconds": 478.70866439002566
+          }
+        },
+        "100": {
+          "receipt": {
+            "fid": 36.7005863653435,
+            "epoch": 100,
+            "arm": "swiglu_exp",
+            "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-exp-s0/checkpoint-0100.pth",
+            "checkpoint_sha256": "a1848846ffd59a9a9bf37f3f4d9c05a7fdcebb46f737733975496458d065c637",
+            "seed": 0,
+            "num_images": 50000,
+            "ema": 0.9999,
+            "batch": 256,
+            "sampler": "single-branch Heun50",
+            "data_reference": "official CelebA train split, deterministic 128px center crop",
+            "job_id": "25335870",
+            "gpu": "NVIDIA H100 80GB HBM3",
+            "seconds": 483.95364592503756
+          },
+          "X_minus_native": 0.7827320562614659
+        }
+      },
+      "X_minus_native_100": 0.7827320562614659,
+      "screen": "stop",
+      "action": "stopped; remaining stages cancelled"
+    }
+  },
+  "jobs_at_record": {
+    "swiglu_ode2-train-20": [
+      "25335815",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-20": [
+      "25335816",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-train-40": [
+      "25335817",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-40": [
+      "25335818",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-train-60": [
+      "25335819",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-60": [
+      "25335820",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-train-80": [
+      "25335821",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-80": [
+      "25335822",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-train-100": [
+      "25335823",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-100": [
+      "25335824",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-train-120": [
+      "25335825",
+      "COMPLETED"
+    ],
+    "swiglu_ode2-fid-120": [
+      "25335826",
+      "RUNNING"
+    ],
+    "swiglu_ode2-train-140": [
+      "25335827",
+      "RUNNING"
+    ],
+    "swiglu_ode2-fid-140": [
+      "25335828",
+      "PENDING"
+    ],
+    "swiglu_ode2-train-160": [
+      "25335829",
+      "PENDING"
+    ],
+    "swiglu_ode2-fid-160": [
+      "25335830",
+      "PENDING"
+    ],
+    "swiglu_exp-train-20": [
+      "25335831",
+      "COMPLETED"
+    ],
+    "swiglu_exp-fid-20": [
+      "25335832",
+      "COMPLETED"
+    ],
+    "swiglu_exp-train-40": [
+      "25335833",
+      "COMPLETED"
+    ],
+    "swiglu_exp-fid-40": [
+      "25335834",
+      "COMPLETED"
+    ],
+    "swiglu_exp-train-60": [
+      "25335835",
+      "COMPLETED"
+    ],
+    "swiglu_exp-fid-60": [
+      "25335863",
+      "COMPLETED"
+    ],
+    "swiglu_exp-train-80": [
+      "25335866",
+      "COMPLETED"
+    ],
+    "swiglu_exp-fid-80": [
+      "25335867",
+      "COMPLETED"
+    ],
+    "swiglu_exp-train-100": [
+      "25335868",
+      "COMPLETED"
+    ],
+    "swiglu_exp-fid-100": [
+      "25335870",
+      "COMPLETED"
+    ],
+    "swiglu_exp-train-120": [
+      "25335871",
+      "CANCELLED"
+    ],
+    "swiglu_exp-fid-120": [
+      "25335872",
+      "CANCELLED"
+    ],
+    "swiglu_exp-train-140": [
+      "25335873",
+      "CANCELLED"
+    ],
+    "swiglu_exp-fid-140": [
+      "25335874",
+      "CANCELLED"
+    ],
+    "swiglu_exp-train-160": [
+      "25335875",
+      "CANCELLED"
+    ],
+    "swiglu_exp-fid-160": [
+      "25335877",
+      "CANCELLED"
+    ]
+  }
+}

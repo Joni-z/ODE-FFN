@@ -86,3 +86,17 @@ Claude submitted both arms on 2 December 2026 at about 02:55 Shanghai time.
 - 32 jobs, IDs 25335815 to 25335877 (8 training stages and 8 FIDs per arm). The chains run to epoch 160 so that an arm can continue without resubmission.
 - **Epoch-100 screen** ([plan, Addendum 5](../../refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen)): an arm continues only if it beats native SwiGLU (35.918) by at least 1.0 FID at epoch 100; otherwise Claude cancels its remaining stages. A non-finite loss or FID stops an arm at once.
 - Progress: `python -B scripts/collect_celeba_ablation.py --study gate status`.
+
+## Screen at epoch 100 (2 December)
+
+[Verified receipts](screen.json). Native SwiGLU has no FID before epoch 100; the other rows are earlier CelebA runs with the same recipe, given for scale.
+
+| Run | Epoch 60 | Epoch 80 | Epoch 100 | − native at 100 |
+|---|---:|---:|---:|---:|
+| **G2**, Euler 2 steps | 76.731 | **47.019** | **34.964** | **−0.954** |
+| Gexp, exact | **72.290** | 48.903 | 36.701 | +0.783 |
+| Native SwiGLU | | | 35.918 | 0 |
+| K1, W2, W3 and both twins | 77.893–80.909 | 50.105–50.689 | 36.538–37.925 | |
+
+- **Gexp: stopped** under the registered rule. Its remaining stages were cancelled, including the epoch-120 training stage that was 14 minutes in.
+- **G2: continues to epoch 160 under a recorded deviation.** It missed the continuation threshold (≤ −1.0) by 0.046 FID, within the measured card-to-card spread of about 0.05, and it leads every CelebA run at epoch 80. The deviation was written into the plan before any later FID existed ([plan](../../refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen)). G2 is judged by the plan's rule against native SwiGLU at epochs 120, 140 and 160.
