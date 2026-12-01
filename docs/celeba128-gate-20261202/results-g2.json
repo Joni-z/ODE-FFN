@@ -1,0 +1,393 @@
+{
+  "plan": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen",
+  "source_commit": "8937d3a3bc025bcd2d330d1099959699b25623ac",
+  "arm": "swiglu_ode2",
+  "note": "G2 continued past the epoch-100 screen under a deviation recorded before any later FID; judged with the plan rule",
+  "references": {
+    "file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+    "baseline": {
+      "100": 35.91785430908203,
+      "120": 29.476015090942383,
+      "140": 25.98558807373047,
+      "160": 24.30356788635254
+    }
+  },
+  "fid": {
+    "20": {
+      "fid": 378.8363344173809,
+      "epoch": 20,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0020.pth",
+      "checkpoint_sha256": "cf5377762d0349667d39ed570cd7d0c6e8b71930cc51e010f428b719902bd128",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335816",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "seconds": 909.3039146279916
+    },
+    "40": {
+      "fid": 269.7275913182015,
+      "epoch": 40,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0040.pth",
+      "checkpoint_sha256": "1739298436b311338e74c98d0c9b836cfff563eb1ca5c580f0c892a4e937fc86",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335818",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "seconds": 898.474544725148
+    },
+    "60": {
+      "fid": 76.73062195588227,
+      "epoch": 60,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0060.pth",
+      "checkpoint_sha256": "55ed08fa0a17f643ebb2fdcb39bade8b67fdef2f4267d2cf9f96d23f966768c5",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335820",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "seconds": 910.5081331289839
+    },
+    "80": {
+      "fid": 47.01857678866804,
+      "epoch": 80,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0080.pth",
+      "checkpoint_sha256": "9747d5e0d07fc86136991367758a2b63e294a1843288f2b128e353c1766257fa",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335822",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "seconds": 917.184887964977
+    },
+    "100": {
+      "fid": 34.96387188301361,
+      "epoch": 100,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0100.pth",
+      "checkpoint_sha256": "17ca562542a457c6d549cfa54fe4677923d2d4bd038525e839c2fa304187bfaa",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335824",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "seconds": 906.5586440940388
+    },
+    "120": {
+      "fid": 29.397767685077156,
+      "epoch": 120,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0120.pth",
+      "checkpoint_sha256": "10f17d8ad98a424cfb3a40f61bc65c9c2789cacd1199bf07584fcdf07487362d",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335826",
+      "gpu": "NVIDIA L40S",
+      "seconds": 1249.9943805928342
+    },
+    "140": {
+      "fid": 26.826358117367533,
+      "epoch": 140,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0140.pth",
+      "checkpoint_sha256": "e5f10fee13e521b18a47af1bc3769ed3d3e41c2e5c8f6e4d298cf65e9f37059f",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335828",
+      "gpu": "NVIDIA L40S",
+      "seconds": 1214.814156880835
+    },
+    "160": {
+      "fid": 24.95305000992346,
+      "epoch": 160,
+      "arm": "swiglu_ode2",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+      "checkpoint_sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+      "seed": 0,
+      "num_images": 50000,
+      "ema": 0.9999,
+      "batch": 256,
+      "sampler": "single-branch Heun50",
+      "data_reference": "official CelebA train split, deterministic 128px center crop",
+      "job_id": "25335830",
+      "gpu": "NVIDIA L40S",
+      "seconds": 1223.2237512061838
+    }
+  },
+  "decision": {
+    "contrast": "G2 - native",
+    "delta": {
+      "100": -0.9539824260684213,
+      "120": -0.07824740586522694,
+      "140": 0.8407700436370646,
+      "160": 0.6494821235709196
+    },
+    "verdict": "negligible",
+    "margin": 1.0,
+    "judged_epochs": [
+      120,
+      140,
+      160
+    ]
+  },
+  "jobs": [
+    {
+      "name": "swiglu_ode2-train-20",
+      "job_id": "25335815",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1679,
+      "node": "ga026",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-20",
+      "job_id": "25335816",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 982,
+      "node": "ga003",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-40",
+      "job_id": "25335817",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1632,
+      "node": "ga005",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-40",
+      "job_id": "25335818",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 954,
+      "node": "ga005",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-60",
+      "job_id": "25335819",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1701,
+      "node": "ga013",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-60",
+      "job_id": "25335820",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 962,
+      "node": "ga008",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-80",
+      "job_id": "25335821",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1664,
+      "node": "ga013",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-80",
+      "job_id": "25335822",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 990,
+      "node": "ga009",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-100",
+      "job_id": "25335823",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1654,
+      "node": "ga013",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-100",
+      "job_id": "25335824",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 973,
+      "node": "ga001",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-120",
+      "job_id": "25335825",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1674,
+      "node": "ga018",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-120",
+      "job_id": "25335826",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1309,
+      "node": "gl055",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-140",
+      "job_id": "25335827",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 938,
+      "node": "gh013",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-140",
+      "job_id": "25335828",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1274,
+      "node": "gl029",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-train-160",
+      "job_id": "25335829",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1639,
+      "node": "ga007",
+      "account": "torch_pr_637_tandon_advanced"
+    },
+    {
+      "name": "swiglu_ode2-fid-160",
+      "job_id": "25335830",
+      "state": "COMPLETED",
+      "exit": "0:0",
+      "elapsed_seconds": 1282,
+      "node": "gl048",
+      "account": "torch_pr_637_tandon_advanced"
+    }
+  ],
+  "gexp_jobs": [
+    {
+      "name": "swiglu_exp-train-20",
+      "job_id": "25335831",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-fid-20",
+      "job_id": "25335832",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-train-40",
+      "job_id": "25335833",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-fid-40",
+      "job_id": "25335834",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-train-60",
+      "job_id": "25335835",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-fid-60",
+      "job_id": "25335863",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-train-80",
+      "job_id": "25335866",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-fid-80",
+      "job_id": "25335867",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-train-100",
+      "job_id": "25335868",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-fid-100",
+      "job_id": "25335870",
+      "state": "COMPLETED"
+    },
+    {
+      "name": "swiglu_exp-train-120",
+      "job_id": "25335871",
+      "state": "CANCELLED"
+    },
+    {
+      "name": "swiglu_exp-fid-120",
+      "job_id": "25335872",
+      "state": "CANCELLED"
+    },
+    {
+      "name": "swiglu_exp-train-140",
+      "job_id": "25335873",
+      "state": "CANCELLED"
+    },
+    {
+      "name": "swiglu_exp-fid-140",
+      "job_id": "25335874",
+      "state": "CANCELLED"
+    },
+    {
+      "name": "swiglu_exp-train-160",
+      "job_id": "25335875",
+      "state": "CANCELLED"
+    },
+    {
+      "name": "swiglu_exp-fid-160",
+      "job_id": "25335877",
+      "state": "CANCELLED"
+    }
+  ],
+  "gpu_hours": {
+    "G2": 5.918611111111111,
+    "Gexp": 3.263611111111111
+  }
+}

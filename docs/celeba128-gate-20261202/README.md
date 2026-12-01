@@ -100,3 +100,19 @@ Claude submitted both arms on 2 December 2026 at about 02:55 Shanghai time.
 
 - **Gexp: stopped** under the registered rule. Its remaining stages were cancelled, including the epoch-120 training stage that was 14 minutes in.
 - **G2: continues to epoch 160 under a recorded deviation.** It missed the continuation threshold (≤ −1.0) by 0.046 FID, within the measured card-to-card spread of about 0.05, and it leads every CelebA run at epoch 80. The deviation was written into the plan before any later FID existed ([plan](../../refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen)). G2 is judged by the plan's rule against native SwiGLU at epochs 120, 140 and 160.
+
+## G2 at epoch 160: negligible against native SwiGLU (2 December)
+
+All 16 G2 jobs completed (5.919 GPU-h; Gexp used 3.264 before it was stopped). [Verified receipts and decision](results-g2.json)
+
+| Epoch | G2 | Native SwiGLU | G2 − native |
+|---:|---:|---:|---:|
+| 100 | 34.964 | 35.918 | −0.954 |
+| 120 | 29.398 | 29.476 | −0.078 |
+| 140 | 26.826 | 25.986 | +0.841 |
+| 160 | 24.953 | 24.304 | +0.649 |
+
+- **Verdict under the plan's rule: negligible** (|Δ| < 1.0 at 120, 140 and 160).
+- G2 trains faster early (it leads every CelebA run at epoch 80 and native at 100), but native catches up by epoch 120 and ends 0.649 ahead.
+- Gexp, the exact solution of the gate ODE, was worse than native already at epoch 100 (+0.783). Solving the gate ODE more accurately does not help, as solving the ISRU flow more accurately did not (K8, RK4).
+- **Reading.** Integrating SwiGLU's gate as an ODE gives no measurable gain at epochs 120–160. Together with the width and twin studies, no ODE treatment of the FFN tested on CelebA improves on SwiGLU at matched parameters.

@@ -28,7 +28,8 @@
 - [x] Report4: odd-checkpoint follow-up added to Section 2 and the sharing supporting page. Verifier PASS (214 numbers), 1 Dec.
 - [x] Gate ODE M0 and launch: 2 Dec, jobs 25335815 to 25335877 from `8937d3a`.
 - [x] Gate ODE screen, 2 Dec: G2 −0.954 at 100 (continues to 160 under a recorded deviation); Gexp +0.783 (stopped, remaining jobs cancelled).
-- [ ] G2 to epoch 160: judge G2 − native with the plan's rule at 120/140/160; then report and, if positive, add to Report4.
+- [x] G2 to epoch 160: G2 − native negligible (−0.078, +0.841, +0.649), 2 Dec.
+- [ ] Report4: one paragraph on the gate ODE (G2 negligible, Gexp worse) in Section 4 and the supporting CelebA table.
 
 ## Autoresearch efficient solvers, 22 November
 
