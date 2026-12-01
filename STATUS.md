@@ -4,6 +4,8 @@
 
 **Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It is not final; the user asked on 1 December to keep pushing.
 
+**Professor's question, follow-up (1 December): the apparent shrinkage of the sharing advantage does not replicate.** Medians over 16k/18k/20k suggested the advantage shrinks with broken symmetry. Registered and tested on the never-sampled 15k/17k/19k checkpoints, Shared has no Ring8 advantage over Stage, Stage0 or FreeISRU (−0.009, −0.017, −0.003), and its advantage over SwiGLU persists on all laws. [Result](docs/report4/sharing-late/README.md)
+
 **W2's response-removed twin: stopped at the epoch-100 screen (1 December).** T2 keeps W2 and replaces each flow y + U Vᵀ q(y) by y + U Vᵀ y, an ungated SiLU MLP of width 2048. T2 − W2 was −0.092 at epoch 80 and −0.346 at 100, so the remaining stages were cancelled. With R1 (width 1200) and the W3 twin (width 3071), removing the ISRU response has now made no measurable difference at three widths and three operator classes. [Result](docs/celeba128-twin2-20261201/README.md#screen-result-1-december-stopped)
 
 **The Ring8 lead at matched compute does not hold across late checkpoints (1 December).** Scored at every late checkpoint with the equal-compute banks, the four-step midpoint model's median SW2 is 0.101 against 0.109 (Free ISRU) and 0.085 (SwiGLU64). Under the registered rule the lead is mixed against Free ISRU and reverses against SwiGLU64; the published 0.071 is the midpoint model's best late checkpoint. [Result](docs/report4/late-checkpoints/README.md)
