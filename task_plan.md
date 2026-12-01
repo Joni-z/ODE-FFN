@@ -23,7 +23,7 @@
 - [x] Report4: twin epoch-160 result and late-checkpoint check folded in; new conclusion and hypothesis. Verifier PASS (194 numbers), 1 Dec.
 - [x] W2 twin M0 (Codex) and launch: 1 Dec, jobs 25264024 to 25264055 from `2911e0d`.
 - [x] W2 twin screen, 1 Dec: T2 − W2 = −0.092 (80), −0.346 (100); stopped, five pending jobs cancelled.
-- [ ] Report4: add the W2 twin screen to Sections 4–5 (handoff 20261201-report4-twin2).
+- [x] Report4: W2 twin screen added to Sections 1, 4 and 5. Verifier PASS (206 numbers), 1 Dec.
 
 ## Autoresearch efficient solvers, 22 November
 
