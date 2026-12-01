@@ -77,3 +77,12 @@ Each maximum covers 96 block forwards. With stage startup, data loading and FID5
 | Dense K1 | 25334250 | A100 SXM4 80 GB | 27.830 | +0.041 | 1,007 s |
 
 Both replays passed the 0.300 tolerance. The checkpoint hashes, seed, sample count, EMA, sampler and reference match the earlier twin2 replay. The dry run listed 16 training stages and 16 FID jobs. The two gate arms have CPU and CUDA measurements only. [Full E0 receipts](E0.json)
+
+## Launch record
+
+Claude submitted both arms on 2 December 2026 at about 02:55 Shanghai time.
+
+- Source commit `8937d3a3bc025bcd2d330d1099959699b25623ac`, frozen checkout `$ops/committed-8937d3a3bc025bcd2d330d1099959699b25623ac`; account `torch_pr_637_tandon_advanced`.
+- 32 jobs, IDs 25335815 to 25335877 (8 training stages and 8 FIDs per arm). The chains run to epoch 160 so that an arm can continue without resubmission.
+- **Epoch-100 screen** ([plan, Addendum 5](../../refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen)): an arm continues only if it beats native SwiGLU (35.918) by at least 1.0 FID at epoch 100; otherwise Claude cancels its remaining stages. A non-finite loss or FID stops an arm at once.
+- Progress: `python -B scripts/collect_celeba_ablation.py --study gate status`.

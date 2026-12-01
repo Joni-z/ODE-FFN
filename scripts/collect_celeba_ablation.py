@@ -27,7 +27,7 @@ FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
 COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991',
            'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
-           'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': None}
+           'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac'}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
