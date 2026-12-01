@@ -29,7 +29,7 @@
 - [x] Gate ODE M0 and launch: 2 Dec, jobs 25335815 to 25335877 from `8937d3a`.
 - [x] Gate ODE screen, 2 Dec: G2 −0.954 at 100 (continues to 160 under a recorded deviation); Gexp +0.783 (stopped, remaining jobs cancelled).
 - [x] G2 to epoch 160: G2 − native negligible (−0.078, +0.841, +0.649), 2 Dec.
-- [ ] Report4: one paragraph on the gate ODE (G2 negligible, Gexp worse) in Section 4 and the supporting CelebA table.
+- [x] Report4: gate-ODE paragraph in Section 4, one sentence each in Sections 1 and 5, G2/Gexp in the CelebA table and figure. Verifier PASS (222 numbers), 2 Dec.
 
 ## Autoresearch efficient solvers, 22 November
 
