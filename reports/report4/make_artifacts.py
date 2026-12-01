@@ -34,6 +34,9 @@ SOURCES = {
     "late_results": "docs/report4/late-checkpoints/results.json",
     "late_decision": "docs/report4/late-checkpoints/decision.json",
     "celeba_ablation": "docs/celeba128-ablation-20261130/results.json",
+    "sharing_late_decision": "docs/report4/sharing-late/decision.json",
+    "sharing_late_scores": "docs/report4/sharing-late/results.csv",
+    "sharing_scores": "docs/report4/sharing-equivariance/results.csv",
     "sharing_decision": "docs/report4/sharing-equivariance/decision.json",
     "equal_compute": "docs/report4/equal-compute/results.json",
     "fig_asymmetry": "docs/report4/sharing-equivariance/figures/asymmetry.png",
@@ -126,7 +129,7 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
     return "\n".join(lines)
 
 
-def sharing_table(dec: dict) -> str:
+def sharing_table(dec: dict, followup: dict) -> str:
     d = dec["decision"]
     lines = [
         r"\begin{table}[H]\centering\small",
@@ -152,6 +155,27 @@ def sharing_table(dec: dict) -> str:
             f"{fmt(m['W25'], True)} & {fmt(m['W50'], True)} & {fmt(p['G30'], True)} & {comb} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""]
+    lines += [
+        r"{\small For SwiGLU, Q1 is supported and the combined table reads ``equivariance",
+        r"is one route, not the whole explanation'' for mass breaking; placement",
+        r"breaking is not covered by the registered table. SwiGLU keeps its registered",
+        r"Muon optimizer, so its row mixes architecture and optimizer.}",
+        "",
+        r"\begin{table}[H]\centering\small",
+        r"\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median "
+        r"original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared.}",
+        r"\label{tab:sharing-late}",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\begin{tabular}{lrrrrll}",
+        r"\toprule",
+        r"Comparator & Ring8 & W25 & W50 & G30 & Mass breaking & Placement breaking \\",
+        r"\midrule",
+    ]
+    for key, name in names.items():
+        result = followup["decision"][key]
+        gaps = [fmt(result["advantage"][law], sign=True) for law in ("Ring8", "W25", "W50", "G30")]
+        lines.append(" & ".join([name, *gaps, result["mass"], result["placement"]]) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
 
 
@@ -281,10 +305,11 @@ def main() -> None:
     fid = load_csv()
     width = json.loads((ROOT / SOURCES["celeba_width"]).read_text())
     dec = json.loads((ROOT / SOURCES["sharing_decision"]).read_text())
+    followup = json.loads((ROOT / SOURCES["sharing_late_decision"]).read_text())
     ec = json.loads((ROOT / SOURCES["equal_compute"]).read_text())
 
     (DATA / "celeba-tables.tex").write_text(celeba_tables(fid, width["decision"]))
-    (DATA / "sharing-table.tex").write_text(sharing_table(dec))
+    (DATA / "sharing-table.tex").write_text(sharing_table(dec, followup))
     (DATA / "compute-table.tex").write_text(compute_table(ec) + "\n" + late_table())
     celeba_figure(fid)
     shutil.copyfile(ROOT / SOURCES["fig_asymmetry"], FIGS / "asymmetry.png")

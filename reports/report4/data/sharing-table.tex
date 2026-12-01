@@ -13,3 +13,24 @@ SwiGLU & supported (13) & +0.029 & $-$0.002 & $-$0.002 & +0.038 & +0.009 & W: on
 \bottomrule
 \end{tabular}}
 \end{table}
+
+{\small For SwiGLU, Q1 is supported and the combined table reads ``equivariance
+is one route, not the whole explanation'' for mass breaking; placement
+breaking is not covered by the registered table. SwiGLU keeps its registered
+Muon optimizer, so its row mixes architecture and optimizer.}
+
+\begin{table}[H]\centering\small
+\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared.}
+\label{tab:sharing-late}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrll}
+\toprule
+Comparator & Ring8 & W25 & W50 & G30 & Mass breaking & Placement breaking \\
+\midrule
+Independent stages & $-$0.009 & +0.011 & +0.015 & +0.015 & not applicable & not applicable \\
+Zero-sum stages & $-$0.017 & $-$0.010 & +0.001 & +0.018 & not applicable & not applicable \\
+Free ISRU & $-$0.003 & +0.006 & $-$0.003 & +0.008 & not applicable & not applicable \\
+SwiGLU & +0.017 & +0.025 & +0.021 & +0.025 & contradicts H (general) & not confirmed \\
+\bottomrule
+\end{tabular}
+\end{table}

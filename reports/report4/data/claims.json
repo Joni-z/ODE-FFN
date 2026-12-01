@@ -1,7 +1,7 @@
 {
   "main_text": "report4.tex, end of title through first \\clearpage",
   "skipped": {
-    "preamble, layout and document metadata": "Entire preamble, report number/date, 11pt, 0.85in/0.75in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.",
+    "preamble, layout and document metadata": "Entire preamble, report number/date, 11pt, 0.85in/0.65in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.",
     "identifiers": "Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.",
     "definitions": "ISRU 1.2; law constants 0.25, 0.5, 0.3; equation constants, subscripts, exponents, zero-sum offsets, and algebraic ones in the ISRU, linear twin and target laws.",
     "cross-references": "Section/Report numbers, labels and references; powers of ten are parsed with their mantissas.",
@@ -3104,6 +3104,468 @@
       "id": "M061"
     },
     {
+      "printed": "16k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-equivariance/results.csv",
+      "key_path": "/15/step",
+      "full_precision_source_value": "16000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/descriptive_steps/0",
+          "value": 16000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M062"
+    },
+    {
+      "printed": "18k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-equivariance/results.csv",
+      "key_path": "/17/step",
+      "full_precision_source_value": "18000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/descriptive_steps/1",
+          "value": 18000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M063"
+    },
+    {
+      "printed": "20k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-equivariance/results.csv",
+      "key_path": "/19/step",
+      "full_precision_source_value": "20000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/descriptive_steps/2",
+          "value": 20000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M064"
+    },
+    {
+      "printed": "15k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-late/results.csv",
+      "key_path": "/0/step",
+      "full_precision_source_value": "15000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/decisive_steps/0",
+          "value": 15000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M065"
+    },
+    {
+      "printed": "17k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-late/results.csv",
+      "key_path": "/1/step",
+      "full_precision_source_value": "17000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/decisive_steps/1",
+          "value": 17000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M066"
+    },
+    {
+      "printed": "19k",
+      "sentence": "Medians over the 16k, 18k and 20k checkpoints suggested the predicted shrinkage, so we registered it and tested it on the never-sampled 15k, 17k and 19k checkpoints.",
+      "category": "direct",
+      "source_file": "docs/report4/sharing-late/results.csv",
+      "key_path": "/2/step",
+      "full_precision_source_value": "19000",
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/report4/sharing-late/decision.json",
+          "key_path": "/decisive_steps/2",
+          "value": 19000,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M067"
+    },
+    {
+      "printed": "no",
+      "sentence": "There the shared model has no Ring8 advantage over independent stages ($-0.009$), and its advantage over SwiGLU persists on every law.",
+      "category": "derived",
+      "source_file": "docs/report4/sharing-late/results.csv",
+      "key_path": "/3/original_pooled_sw2",
+      "formula": "1 if the comparator median exceeds the Shared median, otherwise 0",
+      "inputs": [
+        {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/3/original_pooled_sw2",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/3/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/3/original_pooled_sw2",
+                  "value": "0.1244605053879857"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/4/original_pooled_sw2",
+                  "value": "0.10020437089973565"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/5/original_pooled_sw2",
+                  "value": "0.17284149878121577"
+                }
+              ],
+              "value": 0.1244605053879857
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/0/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/0/original_pooled_sw2",
+                  "value": "0.13326372127543099"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/1/original_pooled_sw2",
+                  "value": "0.09510390858288083"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/2/original_pooled_sw2",
+                  "value": "0.16920755115477518"
+                }
+              ],
+              "value": 0.13326372127543099
+            }
+          ],
+          "value": -0.008803215887445287
+        }
+      ],
+      "full_precision_source_value": 0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M068"
+    },
+    {
+      "printed": "-0.009",
+      "sentence": "There the shared model has no Ring8 advantage over independent stages ($-0.009$), and its advantage over SwiGLU persists on every law.",
+      "category": "derived",
+      "source_file": "docs/report4/sharing-late/results.csv",
+      "key_path": "/3/original_pooled_sw2",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/3/original_pooled_sw2",
+          "formula": "median original-field pooled SW2 over the selected checkpoints",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/3/original_pooled_sw2",
+              "value": "0.1244605053879857"
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/4/original_pooled_sw2",
+              "value": "0.10020437089973565"
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/5/original_pooled_sw2",
+              "value": "0.17284149878121577"
+            }
+          ],
+          "value": 0.1244605053879857
+        },
+        {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/0/original_pooled_sw2",
+          "formula": "median original-field pooled SW2 over the selected checkpoints",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/0/original_pooled_sw2",
+              "value": "0.13326372127543099"
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/1/original_pooled_sw2",
+              "value": "0.09510390858288083"
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/2/original_pooled_sw2",
+              "value": "0.16920755115477518"
+            }
+          ],
+          "value": 0.13326372127543099
+        }
+      ],
+      "swiglu_advantages_by_law": {
+        "Ring8": {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/12/original_pooled_sw2",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/12/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/12/original_pooled_sw2",
+                  "value": "0.14976858932039672"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/13/original_pooled_sw2",
+                  "value": "0.11508683748081112"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/14/original_pooled_sw2",
+                  "value": "0.17313849611486531"
+                }
+              ],
+              "value": 0.14976858932039672
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/0/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/0/original_pooled_sw2",
+                  "value": "0.13326372127543099"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/1/original_pooled_sw2",
+                  "value": "0.09510390858288083"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/2/original_pooled_sw2",
+                  "value": "0.16920755115477518"
+                }
+              ],
+              "value": 0.13326372127543099
+            }
+          ],
+          "value": 0.01650486804496573
+        },
+        "W25": {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/27/original_pooled_sw2",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/27/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/27/original_pooled_sw2",
+                  "value": "0.12781463607163462"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/28/original_pooled_sw2",
+                  "value": "0.0887391769153326"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/29/original_pooled_sw2",
+                  "value": "0.17725617953749626"
+                }
+              ],
+              "value": 0.12781463607163462
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/15/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/15/original_pooled_sw2",
+                  "value": "0.10277910987979372"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/16/original_pooled_sw2",
+                  "value": "0.08861403125917802"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/17/original_pooled_sw2",
+                  "value": "0.16021173510782605"
+                }
+              ],
+              "value": 0.10277910987979372
+            }
+          ],
+          "value": 0.025035526191840907
+        },
+        "W50": {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/42/original_pooled_sw2",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/42/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/42/original_pooled_sw2",
+                  "value": "0.10796977747006581"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/43/original_pooled_sw2",
+                  "value": "0.13648243877224217"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/44/original_pooled_sw2",
+                  "value": "0.15307642812486758"
+                }
+              ],
+              "value": 0.13648243877224217
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/30/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/30/original_pooled_sw2",
+                  "value": "0.1011936115025435"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/31/original_pooled_sw2",
+                  "value": "0.11585709927119171"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/32/original_pooled_sw2",
+                  "value": "0.14755796951685377"
+                }
+              ],
+              "value": 0.11585709927119171
+            }
+          ],
+          "value": 0.020625339501050458
+        },
+        "G30": {
+          "source_file": "docs/report4/sharing-late/results.csv",
+          "key_path": "/57/original_pooled_sw2",
+          "formula": "a - b",
+          "inputs": [
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/57/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/57/original_pooled_sw2",
+                  "value": "0.12416716180630866"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/58/original_pooled_sw2",
+                  "value": "0.09817083229556109"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/59/original_pooled_sw2",
+                  "value": "0.2189253050274901"
+                }
+              ],
+              "value": 0.12416716180630866
+            },
+            {
+              "source_file": "docs/report4/sharing-late/results.csv",
+              "key_path": "/45/original_pooled_sw2",
+              "formula": "median original-field pooled SW2 over the selected checkpoints",
+              "inputs": [
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/45/original_pooled_sw2",
+                  "value": "0.08540824403429076"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/46/original_pooled_sw2",
+                  "value": "0.09955837776506733"
+                },
+                {
+                  "source_file": "docs/report4/sharing-late/results.csv",
+                  "key_path": "/47/original_pooled_sw2",
+                  "value": "0.19397905597828308"
+                }
+              ],
+              "value": 0.09955837776506733
+            }
+          ],
+          "value": 0.024608784041241324
+        }
+      },
+      "full_precision_source_value": -0.008803215887445287,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M069"
+    },
+    {
       "printed": "20k",
       "sentence": "Report~3 proposed letting ordinary FFNs train until they have spent the cumulative training FLOPs of the 20k-update midpoint model.",
       "category": "direct",
@@ -3113,7 +3575,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M062"
+      "id": "M070"
     },
     {
       "printed": "0.071",
@@ -3125,7 +3587,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M063"
+      "id": "M071"
     },
     {
       "printed": "0.085",
@@ -3137,7 +3599,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M064"
+      "id": "M072"
     },
     {
       "printed": "0.091",
@@ -3149,7 +3611,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M065"
+      "id": "M073"
     },
     {
       "printed": "five",
@@ -3230,7 +3692,7 @@
         }
       ],
       "matches": true,
-      "id": "M066"
+      "id": "M074"
     },
     {
       "printed": "eight",
@@ -3242,7 +3704,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M067"
+      "id": "M075"
     },
     {
       "printed": "both",
@@ -3272,7 +3734,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M068"
+      "id": "M076"
     },
     {
       "printed": "0.043",
@@ -3284,7 +3746,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M069"
+      "id": "M077"
     },
     {
       "printed": "0.047",
@@ -3296,7 +3758,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M070"
+      "id": "M078"
     },
     {
       "printed": "0.052",
@@ -3308,7 +3770,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M071"
+      "id": "M079"
     },
     {
       "printed": "0.006",
@@ -3327,7 +3789,7 @@
         }
       ],
       "matches": true,
-      "id": "M072"
+      "id": "M080"
     },
     {
       "printed": "0.011",
@@ -3339,7 +3801,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M073"
+      "id": "M081"
     },
     {
       "printed": "one",
@@ -3359,7 +3821,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M074"
+      "id": "M082"
     },
     {
       "printed": "20\\%",
@@ -3372,7 +3834,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M075"
+      "id": "M083"
     },
     {
       "printed": "0.071",
@@ -3412,7 +3874,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M076"
+      "id": "M084"
     },
     {
       "printed": "0.237",
@@ -3452,7 +3914,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M077"
+      "id": "M085"
     },
     {
       "printed": "0.101",
@@ -3492,7 +3954,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M078"
+      "id": "M086"
     },
     {
       "printed": "0.109",
@@ -3527,7 +3989,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M079"
+      "id": "M087"
     },
     {
       "printed": "0.085",
@@ -3557,7 +4019,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M080"
+      "id": "M088"
     },
     {
       "printed": "3",
@@ -3625,7 +4087,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M081"
+      "id": "M089"
     },
     {
       "printed": "5",
@@ -3665,7 +4127,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M082"
+      "id": "M090"
     },
     {
       "printed": "1",
@@ -3728,7 +4190,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M083"
+      "id": "M091"
     },
     {
       "printed": "5",
@@ -3768,7 +4230,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M084"
+      "id": "M092"
     },
     {
       "printed": "Three",
@@ -3798,7 +4260,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M085"
+      "id": "M093"
     },
     {
       "printed": "Eight",
@@ -3810,7 +4272,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M086"
+      "id": "M094"
     },
     {
       "printed": "0.077",
@@ -3822,7 +4284,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M087"
+      "id": "M095"
     },
     {
       "printed": "0.055",
@@ -3834,7 +4296,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M088"
+      "id": "M096"
     },
     {
       "printed": "0.071",
@@ -3846,7 +4308,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M089"
+      "id": "M097"
     },
     {
       "printed": "0.052",
@@ -3858,7 +4320,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M090"
+      "id": "M098"
     },
     {
       "printed": "Two",
@@ -3878,7 +4340,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M091"
+      "id": "M099"
     },
     {
       "printed": "0.042",
@@ -3890,7 +4352,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M092"
+      "id": "M100"
     },
     {
       "printed": "0.065",
@@ -3902,7 +4364,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M093"
+      "id": "M101"
     },
     {
       "printed": "0.027",
@@ -3914,7 +4376,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M094"
+      "id": "M102"
     },
     {
       "printed": "0.054",
@@ -3926,7 +4388,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M095"
+      "id": "M103"
     },
     {
       "printed": "0.021",
@@ -3938,7 +4400,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M096"
+      "id": "M104"
     },
     {
       "printed": "768",
@@ -3950,7 +4412,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M097"
+      "id": "M105"
     },
     {
       "printed": "two",
@@ -3970,7 +4432,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M098"
+      "id": "M106"
     },
     {
       "printed": "one",
@@ -3982,7 +4444,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M099"
+      "id": "M107"
     },
     {
       "printed": "two",
@@ -4002,7 +4464,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M100"
+      "id": "M108"
     },
     {
       "printed": "2048",
@@ -4040,7 +4502,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M101"
+      "id": "M109"
     },
     {
       "printed": "1200",
@@ -4052,7 +4514,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M102"
+      "id": "M110"
     },
     {
       "printed": "27.789",
@@ -4064,7 +4526,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M103"
+      "id": "M111"
     },
     {
       "printed": "160",
@@ -4076,7 +4538,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M104"
+      "id": "M112"
     },
     {
       "printed": "24.304",
@@ -4088,7 +4550,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M105"
+      "id": "M113"
     },
     {
       "printed": "3.485",
@@ -4113,7 +4575,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M106"
+      "id": "M114"
     },
     {
       "printed": "two",
@@ -4138,7 +4600,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M107"
+      "id": "M115"
     },
     {
       "printed": "four",
@@ -4150,7 +4612,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M108"
+      "id": "M116"
     },
     {
       "printed": "0.402",
@@ -4211,115 +4673,115 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M109"
-    },
-    {
-      "printed": "120",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/0",
-      "full_precision_source_value": 120,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M110"
-    },
-    {
-      "printed": "140",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/1",
-      "full_precision_source_value": 140,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M111"
-    },
-    {
-      "printed": "160",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/2",
-      "full_precision_source_value": 160,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M112"
-    },
-    {
-      "printed": "1.0",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/margin",
-      "full_precision_source_value": 1.0,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M113"
-    },
-    {
-      "printed": "1.0",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/margin",
-      "full_precision_source_value": 1.0,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M114"
-    },
-    {
-      "printed": "160",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/2",
-      "full_precision_source_value": 160,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M115"
-    },
-    {
-      "printed": "120",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/0",
-      "full_precision_source_value": 120,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M116"
-    },
-    {
-      "printed": "140",
-      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
-      "category": "direct",
-      "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/judged_epochs/1",
-      "full_precision_source_value": 140,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
       "id": "M117"
     },
     {
-      "printed": "1.0",
+      "printed": "120",
       "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
       "category": "direct",
       "source_file": "docs/celeba128-width-20261130/results.json",
-      "key_path": "/decision/margin",
-      "full_precision_source_value": 1.0,
+      "key_path": "/decision/judged_epochs/0",
+      "full_precision_source_value": 120,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
       "id": "M118"
+    },
+    {
+      "printed": "140",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/1",
+      "full_precision_source_value": 140,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M119"
+    },
+    {
+      "printed": "160",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M120"
+    },
+    {
+      "printed": "1.0",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/margin",
+      "full_precision_source_value": 1.0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M121"
+    },
+    {
+      "printed": "1.0",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/margin",
+      "full_precision_source_value": 1.0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M122"
+    },
+    {
+      "printed": "160",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M123"
+    },
+    {
+      "printed": "120",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/0",
+      "full_precision_source_value": 120,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M124"
+    },
+    {
+      "printed": "140",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/judged_epochs/1",
+      "full_precision_source_value": 140,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M125"
+    },
+    {
+      "printed": "1.0",
+      "sentence": "Every contrast below is judged on epochs 120, 140 and 160 together with a margin of 1.0 FID: a \\emph{difference} needs $|\\Delta|\\ge1.0$ at epoch 160 with the same sign at 120 and 140; \\emph{negligible} needs $|\\Delta|<1.0$ at all three.",
+      "category": "direct",
+      "source_file": "docs/celeba128-width-20261130/results.json",
+      "key_path": "/decision/margin",
+      "full_precision_source_value": 1.0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M126"
     },
     {
       "printed": "three",
@@ -4349,7 +4811,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M119"
+      "id": "M127"
     },
     {
       "printed": "Two",
@@ -4374,7 +4836,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M120"
+      "id": "M128"
     },
     {
       "printed": "one",
@@ -4456,7 +4918,7 @@
         }
       ],
       "matches": true,
-      "id": "M121"
+      "id": "M129"
     },
     {
       "printed": "-0.696",
@@ -4481,7 +4943,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M122"
+      "id": "M130"
     },
     {
       "printed": "-0.600",
@@ -4506,7 +4968,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M123"
+      "id": "M131"
     },
     {
       "printed": "-0.751",
@@ -4531,7 +4993,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M124"
+      "id": "M132"
     },
     {
       "printed": "1200",
@@ -4544,7 +5006,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M125"
+      "id": "M133"
     },
     {
       "printed": "3.698",
@@ -4569,7 +5031,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M126"
+      "id": "M134"
     },
     {
       "printed": "160",
@@ -4581,7 +5043,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M127"
+      "id": "M135"
     },
     {
       "printed": "Three",
@@ -4641,7 +5103,7 @@
         }
       ],
       "matches": true,
-      "id": "M128"
+      "id": "M136"
     },
     {
       "printed": "one",
@@ -4666,7 +5128,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M129"
+      "id": "M137"
     },
     {
       "printed": "two",
@@ -4686,7 +5148,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M130"
+      "id": "M138"
     },
     {
       "printed": "1536",
@@ -4699,7 +5161,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M131"
+      "id": "M139"
     },
     {
       "printed": "192",
@@ -4712,7 +5174,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M132"
+      "id": "M140"
     },
     {
       "printed": "2048",
@@ -4758,7 +5220,7 @@
         }
       ],
       "matches": true,
-      "id": "M133"
+      "id": "M141"
     },
     {
       "printed": "3071",
@@ -4771,7 +5233,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M134"
+      "id": "M142"
     },
     {
       "printed": "-1.536",
@@ -4796,7 +5258,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M135"
+      "id": "M143"
     },
     {
       "printed": "-2.465",
@@ -4821,7 +5283,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M136"
+      "id": "M144"
     },
     {
       "printed": "160",
@@ -4833,7 +5295,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M137"
+      "id": "M145"
     },
     {
       "printed": "+1.949",
@@ -4858,7 +5320,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M138"
+      "id": "M146"
     },
     {
       "printed": "+1.020",
@@ -4883,7 +5345,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M139"
+      "id": "M147"
     },
     {
       "printed": "71\\%",
@@ -4934,7 +5396,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M140"
+      "id": "M148"
     },
     {
       "printed": "44\\%",
@@ -4985,7 +5447,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M141"
+      "id": "M149"
     },
     {
       "printed": "+2.498",
@@ -5010,7 +5472,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M142"
+      "id": "M150"
     },
     {
       "printed": "+2.142",
@@ -5035,7 +5497,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M143"
+      "id": "M151"
     },
     {
       "printed": "+1.012",
@@ -5060,7 +5522,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M144"
+      "id": "M152"
     },
     {
       "printed": "1.5",
@@ -5091,7 +5553,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M145"
+      "id": "M153"
     },
     {
       "printed": "two",
@@ -5111,7 +5573,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M146"
+      "id": "M154"
     },
     {
       "printed": "one",
@@ -5131,7 +5593,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M147"
+      "id": "M155"
     },
     {
       "printed": "2048",
@@ -5169,7 +5631,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M148"
+      "id": "M156"
     },
     {
       "printed": "1200",
@@ -5189,7 +5651,7 @@
         }
       ],
       "matches": true,
-      "id": "M149"
+      "id": "M157"
     },
     {
       "printed": "two",
@@ -5214,7 +5676,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M150"
+      "id": "M158"
     },
     {
       "printed": "0.213",
@@ -5239,7 +5701,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M151"
+      "id": "M159"
     },
     {
       "printed": "2048",
@@ -5285,7 +5747,7 @@
         }
       ],
       "matches": true,
-      "id": "M152"
+      "id": "M160"
     },
     {
       "printed": "3.698",
@@ -5310,7 +5772,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M153"
+      "id": "M161"
     },
     {
       "printed": "1.536",
@@ -5335,7 +5797,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M154"
+      "id": "M162"
     },
     {
       "printed": "Two",
@@ -5413,7 +5875,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M155"
+      "id": "M163"
     },
     {
       "printed": "+1.012",
@@ -5438,7 +5900,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M156"
+      "id": "M164"
     },
     {
       "printed": "+1.020",
@@ -5463,7 +5925,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M157"
+      "id": "M165"
     },
     {
       "printed": "0.05",
@@ -5498,7 +5960,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M158"
+      "id": "M166"
     },
     {
       "printed": "no",
@@ -5518,7 +5980,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M159"
+      "id": "M167"
     },
     {
       "printed": "both",
@@ -5538,7 +6000,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M160"
+      "id": "M168"
     },
     {
       "printed": "3071",
@@ -5559,7 +6021,7 @@
         }
       ],
       "matches": true,
-      "id": "M161"
+      "id": "M169"
     },
     {
       "printed": "100",
@@ -5579,7 +6041,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M162"
+      "id": "M170"
     },
     {
       "printed": "1.0",
@@ -5599,7 +6061,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M163"
+      "id": "M171"
     },
     {
       "printed": "80",
@@ -5619,7 +6081,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M164"
+      "id": "M172"
     },
     {
       "printed": "100",
@@ -5639,7 +6101,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M165"
+      "id": "M173"
     },
     {
       "printed": "+0.026",
@@ -5671,7 +6133,7 @@
         }
       ],
       "matches": true,
-      "id": "M166"
+      "id": "M174"
     },
     {
       "printed": "-0.755",
@@ -5703,7 +6165,7 @@
         }
       ],
       "matches": true,
-      "id": "M167"
+      "id": "M175"
     },
     {
       "printed": "100",
@@ -5723,7 +6185,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M168"
+      "id": "M176"
     },
     {
       "printed": "160",
@@ -5735,7 +6197,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M169"
+      "id": "M177"
     },
     {
       "printed": "120",
@@ -5773,7 +6235,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M170"
+      "id": "M178"
     },
     {
       "printed": "-0.129",
@@ -5805,7 +6267,7 @@
         }
       ],
       "matches": true,
-      "id": "M171"
+      "id": "M179"
     },
     {
       "printed": "+0.390",
@@ -5837,7 +6299,7 @@
         }
       ],
       "matches": true,
-      "id": "M172"
+      "id": "M180"
     },
     {
       "printed": "+0.179",
@@ -5869,7 +6331,7 @@
         }
       ],
       "matches": true,
-      "id": "M173"
+      "id": "M181"
     },
     {
       "printed": "120",
@@ -5881,7 +6343,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M174"
+      "id": "M182"
     },
     {
       "printed": "140",
@@ -5893,7 +6355,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M175"
+      "id": "M183"
     },
     {
       "printed": "160",
@@ -5905,7 +6367,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M176"
+      "id": "M184"
     },
     {
       "printed": "3071",
@@ -5926,7 +6388,7 @@
         }
       ],
       "matches": true,
-      "id": "M177"
+      "id": "M185"
     },
     {
       "printed": "1200",
@@ -5938,7 +6400,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M178"
+      "id": "M186"
     },
     {
       "printed": "+0.825",
@@ -5970,7 +6432,7 @@
         }
       ],
       "matches": true,
-      "id": "M179"
+      "id": "M187"
     },
     {
       "printed": "+1.597",
@@ -6002,7 +6464,7 @@
         }
       ],
       "matches": true,
-      "id": "M180"
+      "id": "M188"
     },
     {
       "printed": "+1.199",
@@ -6034,7 +6496,7 @@
         }
       ],
       "matches": true,
-      "id": "M181"
+      "id": "M189"
     },
     {
       "printed": "192",
@@ -6047,7 +6509,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M182"
+      "id": "M190"
     },
     {
       "printed": "100",
@@ -6067,7 +6529,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M183"
+      "id": "M191"
     },
     {
       "printed": "2048",
@@ -6120,7 +6582,7 @@
         }
       ],
       "matches": true,
-      "id": "M184"
+      "id": "M192"
     },
     {
       "printed": "1.0",
@@ -6140,7 +6602,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M185"
+      "id": "M193"
     },
     {
       "printed": "80",
@@ -6160,7 +6622,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M186"
+      "id": "M194"
     },
     {
       "printed": "100",
@@ -6180,7 +6642,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M187"
+      "id": "M195"
     },
     {
       "printed": "-0.092",
@@ -6212,7 +6674,7 @@
         }
       ],
       "matches": true,
-      "id": "M188"
+      "id": "M196"
     },
     {
       "printed": "-0.346",
@@ -6244,7 +6706,7 @@
         }
       ],
       "matches": true,
-      "id": "M189"
+      "id": "M197"
     },
     {
       "printed": "160",
@@ -6256,7 +6718,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M190"
+      "id": "M198"
     },
     {
       "printed": "0.213",
@@ -6281,7 +6743,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M191"
+      "id": "M199"
     },
     {
       "printed": "0.179",
@@ -6313,7 +6775,7 @@
         }
       ],
       "matches": true,
-      "id": "M192"
+      "id": "M200"
     },
     {
       "printed": "0.8",
@@ -6382,7 +6844,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M193"
+      "id": "M201"
     },
     {
       "printed": "1200",
@@ -6394,7 +6856,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M194"
+      "id": "M202"
     },
     {
       "printed": "0.4",
@@ -6459,7 +6921,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M195"
+      "id": "M203"
     },
     {
       "printed": "80",
@@ -6479,7 +6941,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M196"
+      "id": "M204"
     },
     {
       "printed": "100",
@@ -6499,7 +6961,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M197"
+      "id": "M205"
     },
     {
       "printed": "2048",
@@ -6552,7 +7014,7 @@
         }
       ],
       "matches": true,
-      "id": "M198"
+      "id": "M206"
     },
     {
       "printed": "one",
@@ -6597,7 +7059,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M199"
+      "id": "M207"
     },
     {
       "printed": "1.0",
@@ -6609,7 +7071,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M200"
+      "id": "M208"
     },
     {
       "printed": "120",
@@ -6621,7 +7083,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M201"
+      "id": "M209"
     },
     {
       "printed": "160",
@@ -6633,7 +7095,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M202"
+      "id": "M210"
     },
     {
       "printed": "none",
@@ -7184,7 +7646,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M203"
+      "id": "M211"
     },
     {
       "printed": "four",
@@ -7219,7 +7681,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M204"
+      "id": "M212"
     },
     {
       "printed": "eight",
@@ -7422,7 +7884,7 @@
         }
       ],
       "matches": true,
-      "id": "M205"
+      "id": "M213"
     },
     {
       "printed": "one",
@@ -7444,7 +7906,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M206"
+      "id": "M214"
     }
   ],
   "coverage_errors": []
