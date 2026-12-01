@@ -108,6 +108,21 @@ Breaking error at 20k (×1,000) and the projection penalty (projected minus orig
 
 Taken together: sharing is associated with a slightly lower symmetry error, but at this budget the evidence does not establish an equivariance bias as the explanation of its Ring8 result, and that result is itself not stable across late checkpoints.
 
+### Every point of the professor's feedback, with its final status (1 December)
+
+The feedback is quoted in full in the [protocol](protocol.md). Each of its claims and suggestions maps to one registered test.
+
+| The professor's point | Test | Result | Evidence |
+|---|---|---|---|
+| Repeated application of a shared operator may give an inductive bias toward more consistent, more equivariant transformations | Q1: model asymmetry of Shared against Stage, Stage0, FreeISRU and SwiGLU at 16 checkpoints (5k–20k) | Shared is lowest on average and at 20k, but below Stage at only 11 of 16 checkpoints (rule: 13). Mixed against all three ODE comparators; supported against SwiGLU only | [Q1](#q1-equivariance-error-during-training-ring8), [decision.json](decision.json) |
+| Weight sharing might reduce symmetry-breaking error compared with independently parameterized FFNs | Breaking error at 20k on Ring8, and on the broken laws | Lowest for Shared on Ring8 (4.682 against 5.926 for Stage, ×1,000); not lowest on W50 or G30 | [Q2](#q2-projection-ring8), [Q3](#q3-targets-with-broken-symmetry) |
+| Compare equivariance error of shared iteration, independent-stage iteration and SwiGLU throughout training | Q1 trajectories, with Stage0 and FreeISRU as extra controls | Reported for all five models at every 1,000 updates | [figure](figures/asymmetry.png), [results.csv](results.csv) |
+| Apply C8 projection to all models and check whether the generation differences disappear | Q2 on every second checkpoint | At 20k they disappear: all five projected models lie within 0.005 SW2, and Shared's +0.024 lead over Stage becomes −0.003 in every bank | [Q2](#q2-projection-ring8) |
+| If sharing lowers equivariance error and its advantage disappears after projection, that explains its benefit | Combined reading, registered in advance | Not met: Q1 is mixed. In addition, the benefit itself is not robust. From 10k to 16k the Stage − Shared gap is zero or negative, and scored at every late checkpoint at matched compute the Ring8 lead reverses against SwiGLU64 and is mixed against Free ISRU | [combined reading](#decision-under-the-registered-rules), [late checkpoints](../late-checkpoints/README.md) |
+| Targets with deliberately broken symmetry show whether the advantage is specific to equivariance or a general regularization effect | Q3 on W25, W50 (mass breaking) and G30 (placement breaking) | Against Stage: no shrinkage with mass breaking (−0.007 at W25, +0.013 at W50), so not equivariance-specific; with placement breaking the advantage shrinks to 15% and Shared fits the asymmetric part worse. Against FreeISRU and SwiGLU the mass-breaking verdict is general: the 20k advantage persists | [Q3](#q3-targets-with-broken-symmetry) |
+
+**Answer to the professor.** Sharing is associated with a slightly lower symmetry error, and projection removes the endpoint differences as predicted. But the equivariance error is not consistently lower through training, and against the independent-stage model the advantage does not shrink as mass symmetry is broken. At this budget and with one seed, the evidence does not support an equivariance bias as the explanation. Against FreeISRU and SwiGLU the 20k advantage persists under mass breaking, which points to a general effect, but these are single-endpoint comparisons, and the late-checkpoint check shows that on Ring8 such endpoint leads do not survive the choice of checkpoint.
+
 ## Limitations
 
 - One training seed. Bank-level agreement measures sampling noise, not seed-to-seed variation.
