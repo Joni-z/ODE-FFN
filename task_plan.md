@@ -25,7 +25,7 @@
 - [x] W2 twin screen, 1 Dec: T2 − W2 = −0.092 (80), −0.346 (100); stopped, five pending jobs cancelled.
 - [x] Report4: W2 twin screen added to Sections 1, 4 and 5. Verifier PASS (206 numbers), 1 Dec.
 - [x] Sharing follow-up (registered 1 Dec): odd checkpoints 15k/17k/19k do not replicate the even-checkpoint shrinkage; no Ring8 advantage over the ODE comparators ([result](docs/report4/sharing-late/README.md)).
-- [ ] Report4: one sentence in Section 2 and a supporting row for the odd-checkpoint follow-up (handoff 20261201-report4-sharing-late).
+- [x] Report4: odd-checkpoint follow-up added to Section 2 and the sharing supporting page. Verifier PASS (214 numbers), 1 Dec.
 
 ## Autoresearch efficient solvers, 22 November
 
