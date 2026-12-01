@@ -99,7 +99,7 @@ def main():
             parser.error('E0 requires a historical epoch-160 checkpoint')
         score(cfg, RUNS / HISTORICAL[args.arm] / 'checkpoint-0160.pth', 160, study.ops / 'e0' / args.arm, study)
     else:
-        run = RUNS / ('20261201-' + study.arms[args.arm] + '-s0')
+        run = RUNS / study.run_name(args.arm)
         if args.phase == 'train':
             train_stage(cfg, run, args.epoch)
         else:

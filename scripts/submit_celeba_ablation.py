@@ -9,7 +9,7 @@ from pathlib import Path
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
-from util.ablation_proof import eval_hashes, source_hashes
+from util.ablation_proof import eval_hashes, source_hashes, validate_gate_probe
 from util.celeba_ablation import ABLATION, COUNTS, RUNS, STUDIES
 
 
@@ -42,6 +42,8 @@ def validate(study=ABLATION):
         proof = ready['cuda'][arm]
         if proof['status'] != 'PASS' or proof['source_sha256'] != hashes or proof['params'] != count:
             raise ValueError(f'CUDA readiness mismatch for {arm}')
+        if study.name == 'gate':
+            validate_gate_probe(proof)
         if not 0 < times['arms'][arm]['projected_gpu_hours'] <= 15:
             raise ValueError(f'Timing outside budget for {arm}')
     if e0['status'] != 'PASS':
@@ -55,8 +57,8 @@ def validate(study=ABLATION):
 
 
 def schedule(study=ABLATION):
-    for arm, slug in study.arms.items():
-        run = RUNS / f'20261201-{slug}-s0'
+    for arm in study.arms:
+        run = RUNS / study.run_name(arm)
         previous = None
         for epoch in range(20,161,20):
             train = f'{arm}-train-{epoch}'
@@ -76,8 +78,8 @@ def submit(study):
         if record['source_commit'] != commit or record.get('pending_submission'):
             raise ValueError('Resolve outstanding submission or source mismatch before continuing')
         ids = {j['name']:j['job_id'] for j in record['jobs']}
-        for arm, slug in study.arms.items():
-            run = RUNS / f'20261201-{slug}-s0'
+        for arm in study.arms:
+            run = RUNS / study.run_name(arm)
             stamp = run/'source-commit.txt'
             if run.exists():
                 if not stamp.is_file() or stamp.read_text().strip()!=commit:

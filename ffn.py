@@ -135,6 +135,29 @@ def lowrank_layer(width, *, linear=False):
     return LinearLayer(width, operator=factors) if linear else ISRU_DLayer(width, 1, operator=factors)
 
 
+GATE_ARMS = ('swiglu_ode2', 'swiglu_exp')
+
+
+class IntegratedGateFFN(nn.Module):
+    """Reuse the initialized JiT projections and integrate only the scalar gate."""
+
+    def __init__(self, native, arm):
+        super().__init__()
+        self.w12, self.w3, self.ffn_dropout = native.w12, native.w3, native.ffn_dropout
+        self.training = native.training
+        self.arm = arm
+
+    def forward(self, x):
+        a, v = self.w12(x).chunk(2, dim=-1)
+        g = F.silu(a)
+        if self.arm == 'swiglu_ode2':
+            gate = ((g + 1) / 2).square()
+        else:
+            # CUDA autocast may evaluate exp in float32. Keep the native hidden dtype.
+            gate = (g - 1).exp().to(g.dtype)
+        return self.w3(self.ffn_dropout(gate * v))
+
+
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
     if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200:
@@ -145,11 +168,14 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
         raise ValueError('Internal ODE width requires an ODE FFN')
     if name == 'swiglu':
         return
-    if name not in WIDTHS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
+    if name not in WIDTHS and name not in GATE_ARMS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
         raise ValueError(f'Unknown FFN: {name}')
     # Candidate initialization must not shift the training RNG stream.
     with torch.random.fork_rng(devices=[]):
         for block in model.blocks:
+            if name in GATE_ARMS:
+                block.mlp = IntegratedGateFFN(block.mlp, name)
+                continue
             if name == 'swiglu_narrow':
                 # JiT scales its constructor argument by 2/3 internally.
                 native = block.mlp

@@ -24,6 +24,11 @@ class Study:
     arms: dict
     counts: dict
 
+    run_date: str = '20261201'
+
+    def run_name(self, arm):
+        return f'{self.run_date}-{self.arms[arm]}-s0'
+
     def docs(self, code):
         return code / 'docs' / self.ops.name.replace('celeba-', 'celeba128-', 1)
 
@@ -37,7 +42,10 @@ TWIN = Study('twin', ROOT / 'operations/celeba-twin-20261201',
              {'diag_linear': 'diag-linear-w3071'}, {'diag_linear': 130402536})
 TWIN2 = Study('twin2', ROOT / 'operations/celeba-twin2-20261201',
               {'lowrank_linear': 'lowrank-linear-w2048-r192'}, {'lowrank_linear': 130347264})
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2)}
+GATE = Study('gate', ROOT / 'operations/celeba-gate-20261202',
+             {'swiglu_ode2': 'swiglu-ode2', 'swiglu_exp': 'swiglu-exp'},
+             {'swiglu_ode2': COUNTS['swiglu'], 'swiglu_exp': COUNTS['swiglu']}, run_date='20261202')
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE)}
 
 
 def recipe(arm):

@@ -22,7 +22,7 @@ from engine_jit import train_one_epoch, evaluate
 from util.datasets import celeba_train
 
 from denoiser import Denoiser
-from ffn import WIDTHS
+from ffn import GATE_ARMS, WIDTHS
 
 
 def get_args_parser():
@@ -34,7 +34,7 @@ def get_args_parser():
     parser.add_argument('--model', default='JiT-B/16', type=str, metavar='MODEL',
                         help='Name of the model to train')
     parser.add_argument('--ffn', default='swiglu', choices=('swiglu', 'isru', 'isru_d', 'midpoint',
-                        'linear_shell', 'swiglu_narrow', *WIDTHS))
+                        'linear_shell', 'swiglu_narrow', *WIDTHS, *GATE_ARMS))
     parser.add_argument('--ode_order', default=8, type=int)
     parser.add_argument('--ode_hidden_dim', default=0, type=int,
                         help='Internal width. Restricted K1 arms require the registered width for their operator.')

@@ -1,5 +1,6 @@
 """Hash repository source used for the CelebA M0 checks."""
 import json
+import math
 import subprocess
 from hashlib import sha256
 from pathlib import Path
@@ -8,18 +9,31 @@ from pathlib import Path
 def source_hashes(root, study='ablation'):
     patterns = ('*.py', 'util/*.py', 'tests/check_celeba_ablation.py',
                 'scripts/celeba_ablation_stage.py', 'scripts/activate_torch.sh', 'slurm/celeba_ablation.slurm')
-    if study in ('width', 'twin', 'twin2'):
+    if study in ('width', 'twin', 'twin2', 'gate'):
         patterns += ('tests/check_celeba_width.py', 'scripts/submit_celeba_ablation.py',
                      'scripts/collect_celeba_ablation.py', 'scripts/monitor_slurm.py', f'slurm/celeba_{study}.slurm')
-        if study in ('twin', 'twin2'):
+        if study in ('twin', 'twin2', 'gate'):
             patterns += ('tests/check_celeba_twin.py', 'tests/check_celeba_twin_results.py',
                          'tests/check_celeba_width_results.py')
-        if study == 'twin2':
+        if study in ('twin2', 'gate'):
             patterns += ('tests/check_celeba_twin2.py', 'tests/check_celeba_twin2_results.py')
+        if study == 'gate':
+            patterns += ('tests/check_celeba_gate.py', 'tests/check_celeba_gate_results.py')
         if any(not Path(root, name).is_file() for name in patterns if '*' not in name):
             raise FileNotFoundError(f'Incomplete {study}-study source')
     return {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
             for pattern in patterns for p in sorted(Path(root).glob(pattern))}
+
+
+def validate_gate_probe(row):
+    n = row['optimizer_steps']
+    losses = row['losses']
+    peak = row['max_abs_hidden']
+    if (not 0 < n <= 50 or len(losses) != n or row['every_step_loss_finite'] is not True
+            or not all(isinstance(x, (float, int)) and math.isfinite(x) for x in losses)
+            or row['hidden_observations_per_block'] != [n] * 12
+            or not isinstance(peak, (float, int)) or not math.isfinite(peak) or peak < 0):
+        raise ValueError(f'Incomplete or nonfinite gate preflight: {row["arm"]}')
 
 
 def eval_hashes(root, study='ablation'):
