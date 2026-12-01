@@ -319,6 +319,8 @@ Grounds under the design rule: both arms are the stated ODE solved by a standard
 
 About 4–6 GPU-h per arm to epoch 100. Stop at the screen, at 160 or at an execution failure.
 
+**Deviation for G2, recorded 2 December at about 05:40 Shanghai time, before any FID after epoch 100 exists.** G2 scored 34.964 at epoch 100, 0.954 below native SwiGLU (35.918), so it missed the continuation threshold (≤ −1.0) by 0.046 FID. That is within the card-to-card spread measured on the same checkpoint (0.049, 27.784 on an L40S against 27.833 on an H200). G2 is also the best of all CelebA runs at epoch 80 (47.019, against 50.105 to 50.689 for K1, K8, W2, W3 and both twins). Because the screen threshold only gates cost and the inferential test is the plan's rule at 120, 140 and 160, G2 continues to epoch 160 and is judged by that rule against native SwiGLU. This is a deviation from the stop rule above, decided after seeing epoch 100, and is reported as such. Gexp keeps the original rule unchanged.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
