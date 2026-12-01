@@ -43,7 +43,7 @@ native SwiGLU comes from width and from SwiGLU's gate. Narrowing SwiGLU to the
 ODE block's width reproduces the whole gap, spending the operator's parameters
 on width closes 44--71\% of it, and an ungated MLP at matched parameters leaves
 the rest. Removing the ODE's nonlinear response changes nothing measurable at
-width 1200 or 3071.
+width 1200, 2048 or 3071.
 
 Synthetic tests use the setup of Report~3: three-block velocity MLPs
 (width~64 for the ODE variants) on Ring8 and Product16 at batch~512. The
@@ -187,6 +187,10 @@ negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width
 3071, as at 1200, the ISRU response contributes nothing measurable. Against
 SwiGLU it is a difference ($+0.825$, $+1.597$, $+1.199$): an ungated MLP at
 matched parameters trails SwiGLU, so the remaining gap belongs to SwiGLU's gate.
+The same screen applied to W2, whose rank-192 operator couples hidden units at
+SwiGLU's width, also stopped at epoch 100: its response-removed twin, an ungated
+MLP of width 2048, lay within 1.0 FID of W2 at epochs 80 and 100
+($-0.092$, $-0.346$).
 
 \section{Hypothesis for the next two weeks}
 \textbf{Hypothesis.} At matched width, the ODE block computes no more than an
@@ -194,12 +198,12 @@ ordinary FFN of that width, and at matched parameters it can only lose, because
 its operator spends parameters that the ordinary FFN spends on width. Every
 completed control agrees. At epoch 160, K1 and SwiGLU narrowed to K1's width
 differ by 0.213 FID, and W3 and its response-removed twin by 0.179; removing the
-response at width 1200 changed FID by less than 0.8 at every judged epoch. On
-Ring8 the shared state flow's one lead does not survive the choice of
+response changed FID by less than 0.8 at every judged epoch at width 1200, and
+by less than 0.4 at epochs 80 and 100 at width 2048 with a coupling operator.
+On Ring8 the shared state flow's one lead does not survive the choice of
 checkpoint. The hypothesis would be refuted by an ODE block that beats the
-ordinary FFN of its own width by the 1.0 margin at epochs 120--160. The
-remaining candidate is W2, whose rank-192 operator couples hidden units at
-SwiGLU's width; its response-removed twin is a single run like W3's. We will
+ordinary FFN of its own width by the 1.0 margin at epochs 120--160; none of
+the blocks tested here does. We will
 also extract the operators that W1--W3 saved at initialization and that all four
 runs saved at the eight milestones, to record how $P$ evolves during training.
 
@@ -240,8 +244,8 @@ models.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/celeba-fid.pdf}
-\caption{CelebA128 FID50k. Left: W3 and its twin through epoch 160. The screen stopped at 100; the registered continuation resumed from the epoch-120 checkpoint. Center: epochs
-100--160 for native SwiGLU, the four ODE blocks and the twin. Right: epoch 160 against internal width. SwiGLU gains 3.698
+\caption{CelebA128 FID50k. Left: W2 and W3 with their ungated twins. T2 (W2's twin) stopped at the epoch-100 screen. W3's twin resumed from its epoch-120 checkpoint and ran to 160. Center: epochs
+100--160 for native SwiGLU, the four ODE blocks and W3's twin. Right: epoch 160 against internal width. SwiGLU gains 3.698
 from width 1200 to 2048; the ODE shell with a separate operator per flow gains
 1.536 at 2048 and 2.465 at 3071. Sharing one operator (W1) breaks the order.}
 \label{fig:celeba}

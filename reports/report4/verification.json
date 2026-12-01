@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-01T07:11:16+08:00",
-  "commit_checked": "1b00b731a2b85ad85d25055b697d6a1957a4a935",
-  "draft_base_commit": "76908df7708ad630757860a23d4bcaad0ec0c809",
+  "date": "2026-12-01T11:04:01+08:00",
+  "commit_checked": "235b7723c32626ccb0274cd6975156d68f467b75",
+  "draft_base_commit": "3a2c3d0b70c9f05916f5c6eb439a7ffef09ffd2f",
   "checked_draft_sha256": {
-    "report4.tex": "cda3ae0e9909c0595287ec5f4e95e0d935830b1f31e188f8890266c187c671d7",
-    "report4.pdf": "207c9b869597d35d7f80691680685b44424b4b2610cd68233ba617be9b336644",
-    "make_artifacts.py": "940da232245e0da5ca77434226c10fffcf46378bae47075d5aca01b866a3b09c",
-    "data/celeba-tables.tex": "46cec0480676e3186b4825c09be70419cb8bd0ab6fc4abe863b15c3292c47ca0",
-    "figures/celeba-fid.pdf": "d63ea5e858cccc94807ab529cdd7f42920a08d29353d712bf03bdb437be1f9a1"
+    "report4.tex": "6a55ffa66f5d3a7f77a87e6f420bb4b678e06f1f47c324cc2e8d8d810ae2af6f",
+    "report4.pdf": "733cb76e21f95b3f22ea156e39f0c309ae832a5ab6957895f2b69d90df2bf478",
+    "make_artifacts.py": "a9c4b9fc4bb176d7b4e196eaedf2973fccdf2691d373c24c8eec322cf412e282",
+    "data/celeba-tables.tex": "eeb06b3f3c5e96e1dac126da498e62eeb124faa57da550680e6b3ecab5423293",
+    "figures/celeba-fid.pdf": "cba1dbfad55e2d3a2a54dc8c9456b0c2a50828f4b4ea17e28d1faa0bb46f43b2"
   },
   "status": "PASS",
   "counts": {
-    "checked": 194,
-    "matched": 194,
-    "derived": 110,
+    "checked": 206,
+    "matched": 206,
+    "derived": 119,
     "readme_only": 0,
     "estimates": 0,
     "mismatched": 0
   },
-  "claims_sha256": "c4e2f1d5465505455e3dabca33a9ebc97dc24f6699bdfd7f3cfaeddc55fcdbb0",
+  "claims_sha256": "d6c6fb11eec5f55c2a6340c9bbe8971d5098eaedc2a2428a1b96a533a6b2dc4f",
   "checks": {
     "main_text": {
       "passed": true,
@@ -29,7 +29,7 @@
       "cells": {
         "sharing-table.tex": 40,
         "compute-table.tex": 67,
-        "celeba-tables.tex": 123
+        "celeba-tables.tex": 132
       },
       "errors": [],
       "caption_errors": []
@@ -47,11 +47,13 @@
         "docs/report4/late-checkpoints/results.json": true,
         "docs/report4/late-checkpoints/results.csv": true,
         "docs/report4/sharing-equivariance/decision.json": true,
+        "docs/celeba128-twin2-20261201/screen.json": true,
         "docs/celeba128-twin-20261201/results.csv": true,
         "docs/celeba128-twin-20261201/results.json": true
       },
       "fields": {
         "source_set": true,
+        "twin2_launch_commit": true,
         "twin_launch_commit": true,
         "all_fids": true,
         "decision": true,
@@ -321,14 +323,14 @@
             1124,
             432
           ],
-          "rgb_sha256": "1c7ef110b7b3d83df996395c7330c76daa39419c53b22e1614082d97c6c4706c"
+          "rgb_sha256": "a6a9194b73d571a743fc9e88699aab5b0063392eef429b208eaf1ffcb393ff94"
         },
         "rebuilt": {
           "size": [
             1124,
             432
           ],
-          "rgb_sha256": "1c7ef110b7b3d83df996395c7330c76daa39419c53b22e1614082d97c6c4706c"
+          "rgb_sha256": "a6a9194b73d571a743fc9e88699aab5b0063392eef429b208eaf1ffcb393ff94"
         }
       },
       "worktree_pdf": {

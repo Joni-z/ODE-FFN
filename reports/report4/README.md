@@ -13,7 +13,7 @@ The main text covers four pieces of work since Report 3:
 
 **Completed twin comparison.** W3’s response-removed twin stopped at the epoch-100 screen and resumed from its saved epoch-120 checkpoint under the registered continuation. Its epoch-160 FID of 25.502 put it 0.179 above W3 and 1.199 above native SwiGLU, with registered verdicts of negligible and difference, respectively. [Full FIDs and registered contrasts](../../docs/celeba128-twin-20261201/results.json)
 
-**Next test.** Remove the response from W2, whose rank-192 operator mixes hidden units at native SwiGLU’s width of 2048. An ODE block that beats the ordinary FFN of its own width by the registered 1.0-FID margin would refute the hypothesis. [Report hypothesis](report4.pdf#page=3)
+**W2 twin screen.** Removing the rank-192 block's ISRU response at width 2048 changed FID by −0.092 at epoch 80 and −0.346 at epoch 100, meeting the registered stopping rule. [Screen receipts](../../docs/celeba128-twin2-20261201/screen.json)
 
 ## Source and build
 
@@ -25,4 +25,4 @@ The main text covers four pieces of work since Report 3:
 
 ## Verification
 
-`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 194 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 230 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.
+`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 206 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 239 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.

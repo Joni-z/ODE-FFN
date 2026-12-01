@@ -27,6 +27,7 @@ FIGS = HERE / "figures"
 SOURCES = {
     "celeba_csv": "docs/celeba128-width-20261130/results.csv",
     "celeba_width": "docs/celeba128-width-20261130/results.json",
+    "twin2_screen": "docs/celeba128-twin2-20261201/screen.json",
     "twin_results": "docs/celeba128-twin-20261201/results.json",
     "twin_csv": "docs/celeba128-twin-20261201/results.csv",
     "late_scores": "docs/report4/late-checkpoints/results.csv",
@@ -74,6 +75,9 @@ def load_csv() -> dict[int, dict[str, float]]:
     with open(ROOT / SOURCES["twin_csv"], newline="") as f:
         for row in csv.DictReader(f):
             rows[int(row["epoch"])]["T"] = float(row["T"])
+    screen = json.loads((ROOT / SOURCES["twin2_screen"]).read_text())
+    for epoch, record in screen["fid"].items():
+        rows[int(epoch)]["T2"] = record["receipt"]["fid"]
     return rows
 
 
@@ -82,7 +86,8 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
     lines = [
         r"\begin{table}[H]\centering\small",
         r"\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, "
-        r"W1 1536, W2 2048, W3 and its twin 3071. The screen stopped the twin at epoch 100. The registered continuation resumed from its epoch-120 checkpoint. "
+        r"W1 1536, W2 and T2 2048, W3 and its twin 3071. Both screens stopped at epoch 100. "
+        r"Only W3's twin resumed from its epoch-120 checkpoint. "
         r"Dashes mark scores outside the matched comparison.}",
         r"\label{tab:celeba-fid}",
         r"\setlength{\tabcolsep}{4.5pt}",
@@ -91,8 +96,8 @@ def celeba_tables(fid: dict[int, dict[str, float]], decision: dict) -> str:
         "Model / epoch & " + " & ".join(map(str, epochs)) + r" \\",
         r"\midrule",
     ]
-    for arm in ("baseline", "K1", "R1", "R4", "W1", "W2", "W3", "T"):
-        name = {"baseline": "Native", "T": "Twin"}.get(arm, arm)
+    for arm in ("baseline", "K1", "R1", "R4", "W1", "W2", "W3", "T", "T2"):
+        name = {"baseline": "Native", "T": "W3 twin", "T2": "T2 (W2 twin)"}.get(arm, arm)
         cells = [fmt(fid[e][arm]) if arm in fid[e] else "--" for e in epochs]
         lines.append(" & ".join([name, *cells]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
@@ -213,12 +218,15 @@ def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
                          "xtick.color": MUTED, "ytick.color": MUTED, "font.family": "DejaVu Sans"})
     fig, (screen, a, b) = plt.subplots(1, 3, figsize=(7.8, 3.0),
                                       gridspec_kw={"width_ratios": [0.88, 1.05, 1.22]}, layout="constrained")
-    twin_epochs = sorted(fid)
-    for key, label, color, marker in [("W3", "W3", SERIES["W3"], "o"), ("T", "Twin", "#743d8c", "x")]:
-        screen.plot(twin_epochs, [fid[e][key] for e in twin_epochs], label=label, color=color,
-                    marker=marker, lw=1.6, ms=5, ls="--" if key == "T" else "-")
+    for key, label, color, marker, style in (
+        ("W3", "W3", SERIES["W3"], "o", "-"), ("T", "W3 twin", "#743d8c", "x", "--"),
+        ("W2", "W2", SERIES["W2"], "s", "-"), ("T2", "T2 (stop at 100)", "#245c8a", "^", "--"),
+    ):
+        epochs = sorted(e for e, scores in fid.items() if key in scores)
+        screen.plot(epochs, [fid[e][key] for e in epochs], label=label, color=color,
+                    marker=marker, lw=1.4, ms=4, ls=style, markerfacecolor="none")
     screen.set(xlabel="Epoch", ylabel="FID50k", xticks=[20, 60, 100, 160], ylim=(0, 450))
-    screen.set_title("W3 and its ungated twin", fontsize=9, loc="left")
+    screen.set_title("W2, W3 and their twins", fontsize=9, loc="left")
     screen.legend(frameon=False, fontsize=7.5, loc="upper right")
     screen.spines[["top", "right"]].set_visible(False)
     screen.grid(axis="y", color=GRID, lw=0.8)
@@ -234,7 +242,7 @@ def celeba_figure(fid: dict[int, dict[str, float]]) -> None:
     a.set_ylim(22, 42)
     a.grid(axis="y", color=GRID, lw=0.8)
     a.spines[["top", "right"]].set_visible(False)
-    a.legend(frameon=False, fontsize=7, loc="upper right", labels=["Native", *SERIES, "Twin"])
+    a.legend(frameon=False, fontsize=7, loc="upper right", labels=["Native", *SERIES, "W3 twin"])
     a.set_title("FID, epochs 100–160", fontsize=9, color=INK, loc="left")
 
     pts = [("R4", 1200, "SwiGLU"), ("baseline", 2048, "SwiGLU"),
@@ -287,6 +295,7 @@ def main() -> None:
         "celeba_fid": {str(e): fid[e] for e in sorted(fid)},
         "celeba_decision": width["decision"],
         "celeba_source_commit": width["source_commit"],
+        "twin2_source_commit": json.loads((ROOT / SOURCES["twin2_screen"]).read_text())["source_commit"],
         "twin_source_commit": json.loads((ROOT / SOURCES["twin_results"]).read_text())["source_commit"],
     }
     (DATA / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
