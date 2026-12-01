@@ -275,6 +275,8 @@ Registered before the run. Report4's revised hypothesis names it as the remainin
   - Otherwise screen again at 120 with the same test on 100 and 120.
 - **Budget.** About 4 GPU-h to epoch 100. Stop at the screen, at 160 or at an execution failure.
 
+**Outcome, 1 December:** stopped at the screen. T2 − W2 was −0.092 at epoch 80 and −0.346 at epoch 100. [Result](../docs/celeba128-twin2-20261201/README.md#screen-result-1-december-stopped)
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.

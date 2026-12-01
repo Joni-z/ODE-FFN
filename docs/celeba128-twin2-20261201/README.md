@@ -76,3 +76,16 @@ Claude submitted the run on 1 December 2026 at about 07:50 Shanghai time, under 
 - 16 jobs, IDs 25264024 to 25264055. The chain runs to epoch 160 so that it can continue without resubmission.
 - **Epoch-100 screen** ([plan, Addendum 4](../../refine-logs/EXPERIMENT_PLAN.md#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen)): if |T2 − W2| < 1.0 at both epoch 80 and epoch 100, Claude cancels the remaining stages.
 - Progress: `python -B scripts/collect_celeba_ablation.py --study twin2 status`.
+
+## Screen result (1 December): stopped
+
+The registered rule stops the run when T2 − W2 is below 1.0 FID in absolute value at both epoch 80 and epoch 100. It was: **−0.092 at 80 and −0.346 at 100**. [Verified receipts and decision](screen.json)
+
+| Epoch | Twin T2 | W2 | T2 − W2 | Native SwiGLU | T2 − native | W2 − native |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 82.549 | 79.247 | +3.302 | | | |
+| 80 | 50.597 | 50.689 | −0.092 | | | |
+| 100 | 36.761 | 37.107 | −0.346 | 35.918 | +0.844 | +1.189 |
+
+- **Reading.** Removing W2's ISRU response makes no visible difference by epoch 100. The response contributes nothing measurable at width 2048 with a rank-192 coupling operator, as at width 1200 (dense, R1) and width 3071 (diagonal, the W3 twin).
+- **Jobs.** Epochs 20 to 100 completed with FIDs. The epoch-120 training stage was 28 minutes in when the screen fired and was left to finish. The other five jobs (FID 120; training and FID 140 and 160) were cancelled while pending. FIDs above 50 are not compared.
