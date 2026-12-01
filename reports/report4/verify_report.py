@@ -27,6 +27,7 @@ W = 'docs/celeba128-width-20261130/'
 R = 'docs/celeba128-ablation-20261130/'
 TWIN = 'docs/celeba128-twin-20261201/'
 SCREEN = TWIN+'screen.json'
+T2_SCREEN = 'docs/celeba128-twin2-20261201/screen.json'
 TWIN_RESULT = TWIN+'results.json'
 LATE = 'docs/report4/late-checkpoints/'
 LATE_MODELS = ('state_midpoint4', 'free_isru', 'swiglu64')
@@ -42,7 +43,7 @@ RING = 'gmm_ring8_2d'
 PROD = 'rotated_product_bimodal_16d'
 ARMS = dict(R1='linear_shell', R4='swiglu_narrow', W1='shared_flow', W2='lowrank_flow', W3='diag_flow')
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
-WORDS = dict(no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, single=1)
+WORDS = dict(none=0, no=0, zero=0, both=2, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, single=1)
 SKIPS = {
     'preamble, layout and document metadata': 'Entire preamble, report number/date, 11pt, 0.85in/0.75in, 1.0 line spread, 1.14, 1.5em, other TeX spacing, and title block.',
     'identifiers': 'Ring8, Product16, C8, W25, W50, G30, JiT-B/16, CelebA128, SW2, FID50k, Heun50, K1/K8, R1/R4, W1/W2/W3.',
@@ -51,7 +52,7 @@ SKIPS = {
     'non-numeric idioms': 'The hypothesis uses no more than as a comparison, not a count. Single-branch is a sampler name.',
     'editorial enumeration': 'Section headings, three enumerated findings, ordinals, and the two-week planning horizon.',
 }
-TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\\times10\^\{-?\d+\}|k)?(?:\\%)?|\b(?:no|zero|both|one|two|three|four|five|six|seven|eight|single)\b(?!-branch))', re.I)
+TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\\times10\^\{-?\d+\}|k)?(?:\\%)?|\b(?:none|no|zero|both|one|two|three|four|five|six|seven|eight|single)\b(?!-branch))', re.I)
 
 
 def inventory():
@@ -123,6 +124,10 @@ def csv_metric(model, step, key, law='Ring8'):
 
 
 def fid(model, epoch):
+    if model == 'T2':
+        return source(T2_SCREEN,'fid',str(epoch),'receipt','fid')
+    if model == 'midpoint4':
+        return source(MID,*selected(MID,None,epoch=epoch),'results',model,'fid')
     if model == 'T':
         return source(TWIN_RESULT,'arms','diag_linear','fid',str(epoch),'fid')
     if model in ('baseline', 'K1', 'K8'):
@@ -224,14 +229,20 @@ def milestone_count(label):
     return count_items(*(source(path,'arms',ARMS[label],'fid',key,'epoch') for key in result['fid']))
 
 
-def twin_evidence():
-    screen = data(SCREEN)
-    rule = source(SCREEN,'rule')
-    pattern = r'^stop if \|T - W3\| < ([\d.]+) at epochs (\d+) and (\d+);'
+def screen_rule(path, contrast):
+    rule = source(path,'rule')
+    pattern = r'^stop if \|' + re.escape(contrast) + r'\| < ([\d.]+) at epochs (\d+) and (\d+);'
+    if not re.match(pattern,rule['value']):
+        raise ValueError(f'Unexpected registered rule in {path}')
     def threshold(group, kind):
         return calc(f'registered stop rule, capture {group}: {pattern}',
                     lambda text:kind(re.match(pattern,text)[group]),rule)
-    margin, first, last = threshold(1,float), threshold(2,int), threshold(3,int)
+    return threshold(1,float), threshold(2,int), threshold(3,int)
+
+
+def twin_evidence():
+    screen = data(SCREEN)
+    margin, first, last = screen_rule(SCREEN,'T - W3')
     if sorted(map(int,screen['fid'])) != list(range(20,last['value']+1,20)):
         raise ValueError('Incomplete twin screen receipts')
     for milestone in (first,last):
@@ -278,6 +289,30 @@ def twin_evidence():
         if judged != [120,140,160] or m != margin['value'] or verdict != rec['verdict'] or verdict != expected:
             raise ValueError('Twin verdict disagrees with the registered comparison: '+key)
     return first, last, margin, saved_epoch
+
+
+@cache
+def twin2_evidence():
+    screen = data(T2_SCREEN)
+    margin, first, last = screen_rule(T2_SCREEN,'T2 - W2')
+    epochs = sorted(map(int,screen['fid']))
+    if epochs != [e for e in MILESTONES if e <= last['value']] or screen['decision'] != 'negligible: stop':
+        raise ValueError('T2 screen decision or milestone inventory disagrees with the registered stop')
+    deltas = {}
+    for e in epochs:
+        entry = screen['fid'][str(e)]
+        receipt = entry['receipt']
+        delta = subtract(fid('T2',e), field(W+'results.csv',None,'W2',epoch=e))
+        if (receipt['epoch'] != e or receipt['arm'] != 'lowrank_linear'
+                or screen['jobs_at_record'][f'lowrank_linear-fid-{e}'] != [receipt['job_id'],'COMPLETED']
+                or delta['value'] != entry['J2_twin2_minus_W2']):
+            raise ValueError(f'Inconsistent T2 receipt or FID difference at epoch {e}')
+        if e in (first['value'],last['value']):
+            recorded = source(T2_SCREEN,f'J2_{e}')
+            if delta['value'] != recorded['value'] or abs(delta['value']) >= margin['value']:
+                raise ValueError(f'T2 did not satisfy the recorded screen at epoch {e}')
+            deltas[e] = joint(delta,recorded)
+    return margin,first,last,deltas
 
 
 @cache
@@ -420,7 +455,8 @@ def catalog():
     sharing_banks, samples = sharing_bank_layout()
     twin_width = joint(literal('ffn.py',r"'diag_linear': (\d+)"),widths['W3'])
     yield 'Narrowing SwiGLU', [recovered('W2'),recovered('W3')]
-    yield "Removing the ODE's nonlinear", [w0,twin_width]
+    lowrank_width = joint(literal('ffn.py',r"'lowrank_linear': (\d+)"),widths['W2'],native)
+    yield "Removing the ODE's nonlinear", [w0,lowrank_width,twin_width]
     yield 'Synthetic tests', [literal(code,r'dim,kind,width=64,depth=(\d+)'),literal(code,r'dim,kind,width=(\d+),depth=3'),grid('batch_size')]
     reference = joint(ec(SHARED,RING,'steps'),ec(SHARED,PROD,'steps'))
     controls_at_budget = [ec(m,ds,'steps') for ds,m in ((RING,free),(RING,sw),(PROD,free),(PROD,'swiglu192'))]
@@ -512,18 +548,30 @@ def catalog():
     yield 'Against W3 the twin', [*(twin_delta('W3','J',e) for e in (120,140,160)),
                                   *twin_judged,twin_width,w0]
     yield 'Against SwiGLU it', [twin_delta('baseline','G',e) for e in (120,140,160)]
-    removal_gaps = [gap('R1','K1',e) for e in (120,140,160)]
-    bound = calc('smallest one-decimal upper bound strictly above every absolute R1 minus K1 FID',
-                 lambda *x:(int(max(map(abs,x))*10)+1)/10,*removal_gaps)
-    yield 'At epoch 160, K1', [end,gap('R4','K1'),twin_delta('W3','J',160),w0,bound]
+    t2_margin, first, last, deltas = twin2_evidence()
+    rank = literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)')
+    screen_deltas = [deltas[e['value']] for e in (first,last)]
+    yield 'The same screen applied', [rank,last,lowrank_width,t2_margin,first,last,*screen_deltas]
+    def upper_tenth(refs):
+        return calc('smallest one-decimal bound strictly above all absolute FID differences',
+                    lambda *x:(int(max(map(abs,x))*10)+1)/10,*refs)
+    yield 'At epoch 160, K1', [end,gap('R4','K1'),twin_delta('W3','J',160),
+                               upper_tenth([gap('R1','K1',e) for e in (120,140,160)]),w0,
+                               upper_tenth(screen_deltas),first,last,lowrank_width]
     one_lead = calc('count datasets where the native midpoint endpoint beats both matched-compute controls',
                     lambda *v:sum(v[i]<min(v[i+1:i+3]) for i in (0,3)),
                     scored(SHARED),scored(free),scored(sw),
                     scored(SHARED,PROD),scored(free,PROD),scored('swiglu192',PROD))
     yield 'On Ring8 the shared', [one_lead]
-    yield 'The hypothesis would', [margin,judged[0],end]
-    yield 'The remaining candidate', [literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)'),
-        count_items(source(TWIN_RESULT,'arms','diag_linear','run'))]
+    # Evaluate completed width-matched comparisons only. W1 lacks a width-1536
+    # ordinary control; T2 has no judged-epoch receipts. W2 has native at all three.
+    same_width = [(ode,control) for ode in ('K1','K8','midpoint4') for control in ('R1','R4')]
+    same_width.extend([('W2','baseline'),('W3','T')])
+    wins_at_width = [calc(f'{ode} minus {control}: negative difference at the registered judged epochs',
+                          lambda m,a,b,c:int(c <= -m and a < 0 and b < 0),margin,
+                          *(gap(ode,control,e['value']) for e in judged)) for ode,control in same_width]
+    yield 'The hypothesis would', [margin,judged[0],end,calc('count favorable judged width-matched comparisons',
+                                                            lambda *wins:sum(wins),*wins_at_width)]
     yield 'We will also extract', [count_items(*(source(arm_result(a)[0],'arms',ARMS[a],'run') for a in SNAPSHOT_ARMS)),
                                   joint(*(milestone_count(a) for a in SNAPSHOT_ARMS))]
     yield r'\textbf{Limitations', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
@@ -645,7 +693,8 @@ def celeba_tables():
     cols = ['baseline','K1',*ARMS]
     fids = [['Model / epoch',*map(str,MILESTONES)]]
     rows = {arm:[{'baseline':'Native'}.get(arm,arm)] for arm in cols}
-    twin_row = ['Twin']
+    twin_row = ['W3 twin']
+    t2_row = ['T2 (W2 twin)']
     checks = []
     available = {int(r['epoch']) for r in data(H)}
     for epoch in range(20,161,20):
@@ -663,7 +712,8 @@ def celeba_tables():
             if (float(record[label]) if record[label] else None) != expected:
                 checks.append(f'Twin results.csv epoch {epoch}, {label}: inconsistent with FID receipt')
         twin_row.append(twin)
-    fids.extend([*rows.values(),twin_row])
+        t2_row.append(fid('T2',epoch)['value'] if str(epoch) in data(T2_SCREEN)['fid'] else '--')
+    fids.extend([*rows.values(),twin_row,t2_row])
 
     arms = ('W1','W2','W3')
     controls = ('K1','baseline')
@@ -707,7 +757,7 @@ def check_captions():
         'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000]],
         'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']], []],
         'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
-                               *registered,max(map(int,data(SCREEN)['fid'])),twin_evidence()[3]['value']],
+                               *registered,twin2_evidence()[2]['value'],twin_evidence()[3]['value']],
                               [decision['margin'],*decision['judged_epochs']]]}
     issues = []
     for name, refs in expected.items():
@@ -855,7 +905,7 @@ def clean_build(tracked, missing):
 
 def evidence_checks():
     document = data('reports/report4/data/evidence.json')
-    expected = {W+'results.csv',W+'results.json',R+'results.json',TWIN_RESULT,TWIN+'results.csv',EC,SH+'decision.json',
+    expected = {W+'results.csv',W+'results.json',R+'results.json',TWIN_RESULT,T2_SCREEN,TWIN+'results.csv',EC,SH+'decision.json',
                 LATE+'results.csv',LATE+'results.json',LATE+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
@@ -863,7 +913,11 @@ def evidence_checks():
               for r in data(W+'results.csv')}
     for e in data(TWIN_RESULT)['arms']['diag_linear']['fid']:
         scores[e]['T'] = fid('T',int(e))['value']
+    for e, entry in data(T2_SCREEN)['fid'].items():
+        scores[e]['T2'] = entry['receipt']['fid']
     fields = dict(source_set=set(hashes)==expected,
+                  twin2_launch_commit=document['twin2_source_commit']==data(T2_SCREEN)['source_commit']
+                                     ==run('git','rev-parse','--verify','2911e0d^{commit}').strip(),
                   twin_launch_commit=document['twin_source_commit']==data(TWIN_RESULT)['source_commit']==data(SCREEN)['source_commit'],
                   all_fids=scores==document['celeba_fid'],
                   decision=document['celeba_decision']==data(W+'results.json')['decision'],
