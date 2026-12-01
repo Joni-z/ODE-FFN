@@ -16,6 +16,8 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 5, 2 December**: SwiGLU's gate integrated as an ODE, two arms (Euler 2 steps and exact), epoch-100 screen. [Below](#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen).
+
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
 **Workflow**: Claude plans and reviews. Codex implements in its own worktree through `scripts/codex_task.py` ([handoffs](../handoffs/README.md)). Every formal Torch training launch needs the user's explicit approval.
 
@@ -276,6 +278,46 @@ Registered before the run. Report4's revised hypothesis names it as the remainin
 - **Budget.** About 4 GPU-h to epoch 100. Stop at the screen, at 160 or at an execution failure.
 
 **Outcome, 1 December:** stopped at the screen. T2 − W2 was −0.092 at epoch 80 and −0.346 at epoch 100. [Result](../docs/celeba128-twin2-20261201/README.md#screen-result-1-december-stopped)
+
+## Addendum 5, 2 December: SwiGLU's gate integrated as an ODE (epoch-100 screen)
+
+Registered before any code or run. The user asked for both arms on 2 December.
+
+### Why
+
+At matched parameters the remaining CelebA gap belongs to SwiGLU's gate (Addendum 3), while the ISRU response contributes nothing at widths 1200, 2048 and 3071. The gate is therefore the one place left where an ODE treatment could matter.
+
+### Derivation
+
+In JiT's SwiGLU, a = W₁x, v = W₂x and the hidden vector is h = g ⊙ v with g = silu(a). Take the elementwise linear ODE
+
+    z(0) = v,   z′(t) = (g − 1) ⊙ z(t),   t ∈ [0, 1],
+
+where g depends on the input only. One explicit Euler step of size 1 gives z(1) = g ⊙ v, which is exactly SwiGLU. Solving it more accurately gives
+
+| Arm | `--ffn` | Solve | Hidden vector h |
+|---|---|---|---|
+| Native (exists) | `swiglu` | Euler, 1 step | g ⊙ v |
+| G2 | `swiglu_ode2` | Euler, 2 steps | ((g + 1)/2)² ⊙ v |
+| Gexp | `swiglu_exp` | exact | exp(g − 1) ⊙ v |
+
+- Same module, same parameters and the same initialization as native SwiGLU; only the gate formula changes. No new parameters.
+- Consequence of the derivation, stated in advance: the exact flow of a linear ODE never changes sign, so G2 and Gexp gates are positive and cannot close a unit completely (as g → 0, the gate tends to 0.25 for G2 and e⁻¹ ≈ 0.368 for Gexp, against 0 for native). They also grow faster than native for large g (quadratic, exponential).
+
+Grounds under the design rule: both arms are the stated ODE solved by a standard scheme, and the gate is where the project's own evidence (Addendum 3) places the remaining effect.
+
+### Screen and decision
+
+- From scratch, with native SwiGLU's recipe, seed 0, staging and evaluation; E0 with the new source; account `tandon_advanced`.
+- Native SwiGLU has no FID before epoch 100 (its original run predates periodic evaluation), so the screen uses epoch 100 alone, against 35.918.
+  - For each arm X separately: if X − native ≤ −1.0 at epoch 100, continue to 160 and judge X − native with the plan's rule at 120/140/160 (29.476 / 25.986 / 24.304).
+  - Otherwise stop and cancel the remaining stages.
+  - A non-finite training loss or FID stops that arm at once.
+- Limitation, accepted for speed: one screening epoch, and in W1–W3 gaps grew after epoch 100.
+
+### Budget
+
+About 4–6 GPU-h per arm to epoch 100. Stop at the screen, at 160 or at an execution failure.
 
 ## Cut from revision 2
 

@@ -26,6 +26,7 @@
 - [x] Report4: W2 twin screen added to Sections 1, 4 and 5. Verifier PASS (206 numbers), 1 Dec.
 - [x] Sharing follow-up (registered 1 Dec): odd checkpoints 15k/17k/19k do not replicate the even-checkpoint shrinkage; no Ring8 advantage over the ODE comparators ([result](docs/report4/sharing-late/README.md)).
 - [x] Report4: odd-checkpoint follow-up added to Section 2 and the sharing supporting page. Verifier PASS (214 numbers), 1 Dec.
+- [ ] Gate ODE (Addendum 5, 2 Dec): G2 and Gexp arms. M0 by Codex (`handoffs/20261202-celeba-gate-m0/`), launch, epoch-100 screen against native SwiGLU (continue only if better by ≥ 1.0 FID).
 
 ## Autoresearch efficient solvers, 22 November
 
