@@ -1,0 +1,79 @@
+# CelebA128 gate study
+
+G2 and Gexp retain the native JiT-B/16 weights, SiLU gate input, value projection and output projection. G2 takes two Euler steps of the registered gate ODE. Gexp uses its exact exponential solution. Each arm has 130,405,632 parameters.
+
+## M0
+
+1. Check both formulas, parameter and RNG identity, resume refusals, historical replay and collector fixtures on CPU.
+2. Match the Torch copy to the CPU source hashes. Run each arm's bounded CUDA probe and the two historical epoch-160 E0 replays.
+3. Collect the receipts and dry-run both staged chains. The PI launches after review.
+
+## Epoch-100 screen
+
+Both arms keep native's seed 0, internal width 2048 and training recipe. At epoch 100 subtract the native FID (35.918 at printed precision) from the arm's FID. Continue that arm if the unrounded difference is at most −1.000. Otherwise stop. For a continued arm, the registered verdict uses epochs 120, 140 and 160 together. A nonfinite loss or FID stops that arm. [Addendum 5](../../refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen)
+
+## Commands
+
+With the JiT environment active, the local CPU proof and fixtures are:
+
+~~~sh
+python -B tests/check_celeba_gate.py --device cpu --output docs/celeba128-gate-20261202/cpu.json
+python -B tests/check_celeba_gate_results.py
+~~~
+
+From the verified source copy on Torch:
+
+~~~sh
+cd /scratch/zz5070/ODE_FFN/operations/celeba-gate-20261202/src
+export SBATCH_ACCOUNT=torch_pr_637_tandon_advanced ODE_FFN_CODE="$PWD"
+mkdir -p ../preflight
+sbatch --parsable --time=30 --job-name=m0gate-g2 slurm/celeba_gate.slurm preflight swiglu_ode2
+sbatch --parsable --time=30 --job-name=m0gate-gexp slurm/celeba_gate.slurm preflight swiglu_exp
+sbatch --parsable --time=45 --job-name=m0gate-native-e0 slurm/celeba_gate.slurm e0 swiglu 160
+sbatch --parsable --time=50 --job-name=m0gate-k1-e0 slurm/celeba_gate.slurm e0 isru_d 160
+~~~
+
+Each preflight observes the actual hidden vector immediately before dropout in every block during all eight training forwards at batch 256. The receipt contains every loss, the largest absolute hidden value and the count of observations per block. Training timings include these reductions. The hooks are removed before timing single-branch Heun50.
+
+Collect the receipts and inspect the schedule:
+
+~~~sh
+python -B scripts/collect_celeba_ablation.py --study gate preflight
+python -B scripts/collect_celeba_ablation.py --study gate e0
+python -B scripts/submit_celeba_ablation.py --study gate --dry-run
+~~~
+
+The PI launches from the reviewed clean checkout on Torch:
+
+~~~sh
+SBATCH_ACCOUNT=torch_pr_637_tandon_advanced python -B scripts/submit_celeba_ablation.py --study gate --submit
+~~~
+
+Run directories are under /scratch/zz5070/ODE_FFN/runs/celeba/ as 20261202-swiglu-ode2-s0 and 20261202-swiglu-exp-s0. Each milestone receipt is in fid/epoch-NNNN/fid.json. The ledger and monitor are in the study's operations directory under training/. After the PI registers the launch commit, use:
+
+~~~sh
+python -B scripts/collect_celeba_ablation.py --study gate status
+python -B scripts/collect_celeba_ablation.py --study gate results
+~~~
+
+## CPU evidence
+
+Each arm matched all 183 native state tensors and the post-construction CPU RNG. Both binary64 forward comparisons had maximum absolute error zero, including exact native output for the one-step gate. All 12 previous arm/order settings reproduced the initialization, fixed-batch losses and gradient hashes at the initial and opened output heads of commit cc2c9a5. All 15 CPU check scripts passed. The three studies with published end-of-run result pairs (ablation, width and twin) reproduced all six files byte for byte; twin2 has an epoch-100 screen and was exercised through its local receipt fixtures. [CPU receipt](cpu.json)
+
+## CUDA preflight
+
+| Arm | Job | GPU | Finite losses | Max abs(h) | Seconds/update | Peak training GiB | Heun50 seconds/batch |
+|---|---:|---|---:|---:|---:|---:|---:|
+| G2 | 25334247 | H200 | 8/8 | 6.412 | 0.050 | 13.043 | 1.547 |
+| Gexp | 25334248 | A100 SXM4 80 GB | 8/8 | 10.529 | 0.115 | 13.002 | 3.622 |
+
+Each maximum covers 96 block forwards. With stage startup, data loading and FID50k included, the timing projection to epoch 100 is 5.881 GPU-h for G2 and 6.124 for Gexp. The corresponding projections to 160 are 9.409 and 9.798 GPU-h. These estimates use the card listed for each arm. [Preflight receipts](readiness.json) · [Timing inputs](timing.json)
+
+## Historical evaluator replay
+
+| Epoch-160 EMA | Job | GPU | FID50k | Difference from historical FID | Wall time |
+|---|---:|---|---:|---:|---:|
+| Native SwiGLU | 25334249 | A100 SXM4 80 GB | 24.341 | +0.037 | 1,019 s |
+| Dense K1 | 25334250 | A100 SXM4 80 GB | 27.830 | +0.041 | 1,007 s |
+
+Both replays passed the 0.300 tolerance. The checkpoint hashes, seed, sample count, EMA, sampler and reference match the earlier twin2 replay. The dry run listed 16 training stages and 16 FID jobs. The two gate arms have CPU and CUDA measurements only. [Full E0 receipts](E0.json)

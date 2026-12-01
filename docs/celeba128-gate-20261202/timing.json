@@ -1,0 +1,69 @@
+{
+  "arms": {
+    "swiglu_ode2": {
+      "gpu": "NVIDIA H200",
+      "steady_step_seconds": 0.050352904945611954,
+      "peak_training_bytes": 14005026304,
+      "peak_bytes": 14005026304,
+      "heun50_batch_seconds": 1.5467232028022408,
+      "setup_seconds": 170.007360056974,
+      "fid_overhead_seconds": 901.5638330786023,
+      "train_stage_seconds": 3029.424078980577,
+      "fid_stage_seconds": 1204.7215808278415,
+      "train_limit_minutes": 76,
+      "fid_limit_minutes": 31,
+      "projected_gpu_hours": 9.409212577352042
+    },
+    "swiglu_exp": {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "steady_step_seconds": 0.11508282902650535,
+      "peak_training_bytes": 13960592896,
+      "peak_bytes": 13960592896,
+      "heun50_batch_seconds": 3.62150598783046,
+      "setup_seconds": 154.32990223332308,
+      "fid_overhead_seconds": 685.6164657110348,
+      "train_stage_seconds": 3013.7466211569263,
+      "fid_stage_seconds": 1395.431639325805,
+      "train_limit_minutes": 76,
+      "fid_limit_minutes": 35,
+      "projected_gpu_hours": 9.798173912183847
+    }
+  },
+  "updates_per_epoch": 635,
+  "data_epoch_seconds": 142.97083594618016,
+  "io_calibration": "docs/celeba128-20261112/local-io-probe-w4.json",
+  "fid_calibration": [
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 100,
+      "job_id": "24093449",
+      "wall_seconds": 4833,
+      "paired_batch_seconds": 17.974839193979278,
+      "overhead_per_fid_seconds": 654.9657589900307
+    },
+    {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "epoch": 120,
+      "job_id": "24093451",
+      "wall_seconds": 2820,
+      "paired_batch_seconds": 8.049515004851855,
+      "overhead_per_fid_seconds": 621.1475295245182
+    },
+    {
+      "gpu": "NVIDIA L40S",
+      "epoch": 140,
+      "job_id": "24093454",
+      "wall_seconds": 7319,
+      "paired_batch_seconds": 28.14220578491222,
+      "overhead_per_fid_seconds": 901.5638330786023
+    },
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 160,
+      "job_id": "24093456",
+      "wall_seconds": 4948,
+      "paired_batch_seconds": 17.936049260897562,
+      "overhead_per_fid_seconds": 716.2671724320389
+    }
+  ]
+}

@@ -75,8 +75,9 @@ print(rows, end='')
                 self.runs[arm] = folder
                 (folder/'epochs.jsonl').write_text(''.join(json.dumps(dict(epoch=i, ffn=arm))+'\n' for i in range(1,161)))
                 (folder/'progress.json').write_text(json.dumps(dict(status='complete', completed_epochs=160)))
-                (folder/'operators-0000.pt').write_bytes(arm.encode())
-                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384, 'diag_linear': 130353384, 'lowrank_linear': 130298112}[arm]
+                if self.study.name != 'gate':
+                    (folder/'operators-0000.pt').write_bytes(arm.encode())
+                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384, 'diag_linear': 130353384, 'lowrank_linear': 130298112, 'swiglu_ode2': 130356480, 'swiglu_exp': 130356480}[arm]
                 log = self.study.ops/f'{name}-{n}.out'
                 log.parent.mkdir(exist_ok=True)
                 log.write_text(f'Number of trainable parameters: {count/1e6:.6f}M\n')
