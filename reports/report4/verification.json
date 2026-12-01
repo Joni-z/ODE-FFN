@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-01T13:38:36+08:00",
-  "commit_checked": "aa45666537cea8292a3757a56e5d7bc7ce8ef32e",
-  "draft_base_commit": "8d704ccf3230f376e7759219e31712f7f7b14130",
+  "date": "2026-12-02T07:10:57+08:00",
+  "commit_checked": "9c3e96c81ca42293a435f5b00e71cbf5adcfd808",
+  "draft_base_commit": "69556957e7913a047ec3b69d1807f22c74ca35d8",
   "checked_draft_sha256": {
-    "report4.tex": "5fb3615d37f88e4e53c1309573285e12d4759ebb8ad909e5d4be021f7943dbbe",
-    "report4.pdf": "39bf45c2b4e6e7ddbfb19ffb52f9986fcab80726915031f3e3c53b9a23af1d96",
-    "make_artifacts.py": "03a0661b7df3edaeced60cac71b9e1d94eb147c534a3921697b34d05d729ee95",
-    "data/celeba-tables.tex": "eeb06b3f3c5e96e1dac126da498e62eeb124faa57da550680e6b3ecab5423293",
-    "figures/celeba-fid.pdf": "cba1dbfad55e2d3a2a54dc8c9456b0c2a50828f4b4ea17e28d1faa0bb46f43b2"
+    "report4.tex": "b542e31ac0f61243f222eb294cc2256af568ad3fd5ea25f783b0ea988f2e01c7",
+    "report4.pdf": "b31616fa04a781f4ddb847a341faf80837bd5130e981ff22b54b33c658059f21",
+    "make_artifacts.py": "d5dd115e5e89f0084a4e8950cc16e7934ff499a74210a0485ef8cd9bc2ed7830",
+    "data/celeba-tables.tex": "92ba9e1ebd3ff6fb290f748082878ba9064f9b457d2b0a8075000f54bca1bc60",
+    "figures/celeba-fid.pdf": "39512e5cb9e0ab31eed9d20b61ff4b3a29bce568c8d6c554b7af939dcb3fb7e0"
   },
   "status": "PASS",
   "counts": {
-    "checked": 214,
-    "matched": 214,
-    "derived": 121,
+    "checked": 222,
+    "matched": 222,
+    "derived": 136,
     "readme_only": 0,
     "estimates": 0,
     "mismatched": 0
   },
-  "claims_sha256": "2fb214e0ad5a3139b1b711a6f651c4796eb226ddf4b9e5cf7e4afdbc39ad6d1c",
+  "claims_sha256": "74823da1c6369c722fad9ed6cc01013544fa5307402cabd7b6f4f4ef66ac272c",
   "checks": {
     "main_text": {
       "passed": true,
@@ -28,8 +28,8 @@
       "passed": true,
       "cells": {
         "sharing-table.tex": 75,
-        "compute-table.tex": 67,
-        "celeba-tables.tex": 132
+        "compute-table.tex": 85,
+        "celeba-tables.tex": 150
       },
       "errors": [],
       "caption_errors": []
@@ -37,24 +37,31 @@
     "evidence_manifest": {
       "passed": true,
       "source_sha256": {
+        "docs/report4/midpoint-refresh/archived-confirmation.json": true,
         "docs/celeba128-ablation-20261130/results.json": true,
         "docs/celeba128-width-20261130/results.csv": true,
         "docs/celeba128-width-20261130/results.json": true,
         "docs/report4/equal-compute/results.json": true,
         "docs/report4/sharing-equivariance/figures/asymmetry.png": true,
         "docs/report4/sharing-equivariance/figures/ring8-sw2.png": true,
+        "docs/celeba128-gate-20261202/results-g2.json": true,
+        "docs/celeba128-gate-20261202/screen.json": true,
         "docs/report4/late-checkpoints/decision.json": true,
         "docs/report4/late-checkpoints/results.json": true,
         "docs/report4/late-checkpoints/results.csv": true,
+        "docs/report4/midpoint-refresh/same-readout-swiglu.json": true,
+        "docs/report4/reduced-state/results.json": true,
         "docs/report4/sharing-equivariance/decision.json": true,
         "docs/report4/sharing-late/decision.json": true,
         "docs/report4/sharing-late/results.csv": true,
         "docs/report4/sharing-equivariance/results.csv": true,
+        "docs/report4/tied-residual/trained-results.json": true,
         "docs/celeba128-twin2-20261201/screen.json": true,
         "docs/celeba128-twin-20261201/results.csv": true,
         "docs/celeba128-twin-20261201/results.json": true
       },
       "fields": {
+        "gate_launch_commit": true,
         "source_set": true,
         "twin2_launch_commit": true,
         "twin_launch_commit": true,
@@ -324,16 +331,16 @@
         "worktree": {
           "size": [
             1124,
-            432
+            562
           ],
-          "rgb_sha256": "a6a9194b73d571a743fc9e88699aab5b0063392eef429b208eaf1ffcb393ff94"
+          "rgb_sha256": "cec9feddd3b8b6e05255e7717b8dafd7da795d06ec6650a732dcc5abcf482d74"
         },
         "rebuilt": {
           "size": [
             1124,
-            432
+            562
           ],
-          "rgb_sha256": "a6a9194b73d571a743fc9e88699aab5b0063392eef429b208eaf1ffcb393ff94"
+          "rgb_sha256": "cec9feddd3b8b6e05255e7717b8dafd7da795d06ec6650a732dcc5abcf482d74"
         }
       },
       "worktree_pdf": {
