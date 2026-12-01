@@ -1,5 +1,5 @@
 \begin{table}[H]\centering\small
-\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, W1 1536, W2 and T2 2048, W3 and its twin 3071. Both screens stopped at epoch 100. Only W3's twin resumed from its epoch-120 checkpoint. Dashes mark scores outside the matched comparison.}
+\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, W1 1536, W2 and T2 2048, W3 and its twin 3071. Both twins stopped at epoch 100. Only W3's twin resumed from its epoch-120 checkpoint. Gexp stopped at its epoch-100 screen. G2 missed the $-1.0$ threshold by 0.046 and continued to 160 under a deviation recorded in the plan before any later FID. Dashes mark scores outside the matched comparison.}
 \label{tab:celeba-fid}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lrrrrrrrr}
@@ -15,6 +15,8 @@ W2 & 373.878 & 312.271 & 79.247 & 50.689 & 37.107 & 31.759 & 28.481 & 26.253 \\
 W3 & 383.029 & 311.577 & 77.893 & 50.535 & 36.538 & 30.430 & 27.193 & 25.323 \\
 W3 twin & 410.316 & 304.628 & 80.909 & 50.561 & 35.783 & 30.301 & 27.583 & 25.502 \\
 T2 (W2 twin) & 357.119 & 261.155 & 82.549 & 50.597 & 36.761 & -- & -- & -- \\
+G2 & 378.836 & 269.728 & 76.731 & 47.019 & 34.964 & 29.398 & 26.826 & 24.953 \\
+Gexp & 350.207 & 261.188 & 72.290 & 48.903 & 36.701 & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}

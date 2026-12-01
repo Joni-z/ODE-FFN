@@ -12,19 +12,21 @@
 \linespread{1.0}
 \emergencystretch=1.5em
 \newcommand{\sw}{\operatorname{SW2}}
-\newcommand{\supporttitle}[1]{\section{#1}\vspace{2pt}}
+\newcommand{\supporttitle}[1]{\mainsection{#1}\vspace{2pt}}
+\makeatletter
+\newcommand{\mainsection}{\@startsection{section}{1}{0pt}{-10pt plus 2pt minus 1pt}{5pt}{\normalfont\Large\bfseries}}
+\makeatother
 \begin{document}
 \begin{center}
 {\LARGE\bfseries ODE-FFN: Progress Report 4}\par
 \vspace{4pt}
 {\large Sharing, symmetry and the width of the image FFN}\par
 \vspace{6pt}
-Zhizhe Zhang\quad\textbar\quad NYU Shanghai\par
-Draft, 1 December 2026
+Zhizhe Zhang\quad\textbar\quad NYU Shanghai\quad\textbar\quad Draft, 2 December 2026
 \end{center}
 \vspace{3pt}
 
-\section{Project and main progress}
+\mainsection{Project and main progress}
 This project studies feedforward networks (FFNs) that transform features by
 evolving a learned ODE. Report~3 named shared nonlinear iteration as the
 leading hypothesis and proposed testing it against ordinary FFNs at equal
@@ -43,7 +45,7 @@ native SwiGLU comes from width and from SwiGLU's gate. Narrowing SwiGLU to the
 ODE block's width reproduces the whole gap, spending the operator's parameters
 on width closes 44--71\% of it, and an ungated MLP at matched parameters leaves
 the rest. Removing the ODE's nonlinear response changes nothing measurable at
-width 1200, 2048 or 3071.
+width 1200, 2048 or 3071. Integrating SwiGLU's gate as an ODE does not help either.
 
 Synthetic tests use the setup of Report~3: three-block velocity MLPs
 (width~64 for the ODE variants) on Ring8 and Product16 at batch~512. The
@@ -55,7 +57,7 @@ FID50k (single-branch Heun50) every 20 epochs. All runs use seed~0. The
 sharing study and the CelebA runs committed their hypotheses, controls and
 decision rules before training started.
 
-\section{Does sharing bias the FFN toward rotation symmetry?}
+\mainsection{Does sharing bias the FFN toward rotation symmetry?}
 In Report~3, sharing one matrix across the four midpoint stages lowered Ring8
 SW2 from 0.111 to 0.091. The professor proposed an explanation: repeating one
 operator biases the learned field toward the eight-fold rotation symmetry (C8)
@@ -100,7 +102,7 @@ and 19k checkpoints. There the shared model has no Ring8 advantage over
 independent stages ($-0.009$), and its advantage over SwiGLU persists on
 every law.
 
-\section{Equal training compute on the synthetic tasks}
+\mainsection{Equal training compute on the synthetic tasks}
 Report~3 proposed letting ordinary FFNs train until they have spent the
 cumulative training FLOPs of the 20k-update midpoint model. At that budget the
 midpoint model keeps its Ring8 lead: pooled SW2 0.071 against 0.085 for
@@ -118,16 +120,13 @@ Free ISRU and 0.085 for SwiGLU. Under a rule fixed before scoring, the lead is
 mixed against Free ISRU (3 of 5 midpoint checkpoints below its median) and
 reverses against SwiGLU (1 of 5).
 
-Three further controls point the same way. Eight tied Euler updates with the
-same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and
-0.052). Two-step midpoint is the better use of the Product16 budget (0.042).
-A bounded, sign-equivariant readout improves the midpoint model to 0.065 on
-Ring8 and 0.027 on Product16, but ordinary SwiGLU with the identical readout
-reaches 0.054 and 0.021. On Ring8, then, the ODE block's lead at matched compute holds at its endpoint
+Tied Euler updates trail midpoint, fewer midpoint steps help on Product16, and
+SwiGLU leads with the same bounded readout (Table~\ref{tab:controls}).
+On Ring8, then, the ODE block's lead at matched compute holds at its endpoint
 but not across its late checkpoints, and Section~2 shows that an equivariance
 bias does not explain it.
 
-\section{Where the CelebA gap comes from}
+\mainsection{Where the CelebA gap comes from}
 In JiT the ODE block maps 768 channels to an internal width $w$, applies two
 nonlinear flows around a SiLU, and maps back:
 \begin{equation}
@@ -198,7 +197,15 @@ SwiGLU's width, also stopped at epoch 100: its response-removed twin, an ungated
 MLP of width 2048, lay within 1.0 FID of W2 at epochs 80 and 100
 ($-0.092$, $-0.346$).
 
-\section{Hypothesis for the next two weeks}
+Because the remaining gap belongs to the gate, we also treated the gate as an ODE.
+SwiGLU's $g\odot v$, with $g=\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler
+step of $z'=(g-1)\odot z$ from $z(0)=v$. With native SwiGLU's parameters and
+initialization, two Euler steps, $((g+1)/2)^2\odot v$, led native SwiGLU at
+epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$,
+$+0.841$, $+0.649$). The exact solution, $\exp(g-1)\odot v$, was worse at its
+epoch-100 screen ($+0.783$).
+
+\mainsection{Hypothesis for the next two weeks}
 \textbf{Hypothesis.} At matched width, the ODE block computes no more than an
 ordinary FFN of that width, and at matched parameters it can only lose, because
 its operator spends parameters that the ordinary FFN spends on width. Every
@@ -209,7 +216,7 @@ by less than 0.4 at epochs 80 and 100 at width 2048 with a coupling operator.
 On Ring8 the shared state flow's one lead does not survive the choice of
 checkpoint. The hypothesis would be refuted by an ODE block that beats the
 ordinary FFN of its own width by the 1.0 margin at epochs 120--160; none of
-the blocks tested here does. We will
+the blocks tested here does. Nor does integrating SwiGLU's gate as an ODE. We will
 also extract the operators that W1--W3 saved at initialization and that all four
 runs saved at the eight milestones, to record how $P$ evolves during training.
 
@@ -242,17 +249,17 @@ models.}
 
 \clearpage
 \supporttitle{CelebA128}
-\input{data/celeba-tables.tex}
+{\renewcommand{\arraystretch}{1.0}\input{data/celeba-tables.tex}}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/celeba-fid.pdf}
-\caption{CelebA128 FID50k. Left: W2 and W3 with their ungated twins. T2 (W2's twin) stopped at the epoch-100 screen. W3's twin resumed from its epoch-120 checkpoint and ran to 160. Center: epochs
-100--160 for native SwiGLU, the four ODE blocks and W3's twin. Right: epoch 160 against internal width. SwiGLU gains 3.698
-from width 1200 to 2048; the ODE shell with a separate operator per flow gains
-1.536 at 2048 and 2.465 at 3071. Sharing one operator (W1) breaks the order.}
+\caption{CelebA128 FID50k. Top: W2/W3 and their twins (T2 stopped at 100; W3's
+twin resumed from 120), and the gate variants against native SwiGLU.
+Gexp stopped at its epoch-100 screen. G2 missed the $-1.0$ threshold by 0.046
+and continued to 160 under a deviation recorded in the plan before any later FID.
+Bottom: late FIDs and gains from width 1200. SwiGLU gains 3.698 at 2048;
+separate-operator blocks gain 1.536 at 2048 and 2.465 at 3071. W1 breaks this order.
+\href{https://github.com/Joni-z/ODE-FFN/tree/main/reports/report4}{Tables, sources and plotting code.}}
 \label{fig:celeba}
 \end{figure}
-\vspace{4pt}
-{\small Tables, source bindings and plotting script:
-\href{https://github.com/Joni-z/ODE-FFN/tree/main/reports/report4}{github.com/Joni-z/ODE-FFN, reports/report4}.}
 \end{document}

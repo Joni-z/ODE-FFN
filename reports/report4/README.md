@@ -1,6 +1,6 @@
 # ODE-FFN: Progress Report 4 (draft)
 
-**Draft of 1 December 2026, for the independent-study write-up due 6 December. Author: Zhizhe Zhang. Not finalized: the user reviews and finalizes it.**
+**Draft of 2 December 2026, for the independent-study write-up due 6 December. Author: Zhizhe Zhang. Not finalized: the user reviews and finalizes it.**
 
 [Read the draft](report4.pdf). Like Report 3, the main text is **three pages**, followed by **three supporting pages** of tables and figures. Reports 1–3 are unchanged.
 
@@ -15,6 +15,8 @@ The main text covers four pieces of work since Report 3:
 
 **W2 twin screen.** Removing the rank-192 block's ISRU response at width 2048 changed FID by −0.092 at epoch 80 and −0.346 at epoch 100, meeting the registered stopping rule. [Screen receipts](../../docs/celeba128-twin2-20261201/screen.json)
 
+**SwiGLU gate ODE.** Two Euler steps led native SwiGLU by 0.954 FID at the epoch-100 screen and finished within the registered margin at all three judged epochs; the exact solution trailed native by 0.783 at the screen and stopped. [Screen](../../docs/celeba128-gate-20261202/screen.json) · [G2 continuation](../../docs/celeba128-gate-20261202/results-g2.json)
+
 ## Source and build
 
 - [LaTeX](report4.tex)
@@ -25,4 +27,4 @@ The main text covers four pieces of work since Report 3:
 
 ## Verification
 
-`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 214 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 274 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.
+`python3 reports/report4/verify_report.py` was written by Codex independently of the generator ([handoff](../../handoffs/20261201-report4-verify/REVIEW.md)). It maps all 222 main-text numbers to raw JSON or CSV values in [data/claims.json](data/claims.json), recomputes the 310 table cells, rebuilds the report in a temporary copy (tables byte-identical, CelebA figure pixel-identical) and checks the PDF's pages, fonts and log. The latest result is in [verification.json](verification.json). Its first round led to seven corrections of the prose, listed in the review.

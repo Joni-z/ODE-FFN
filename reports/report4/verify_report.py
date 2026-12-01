@@ -28,6 +28,9 @@ W = 'docs/celeba128-width-20261130/'
 R = 'docs/celeba128-ablation-20261130/'
 TWIN = 'docs/celeba128-twin-20261201/'
 SCREEN = TWIN+'screen.json'
+GATE = 'docs/celeba128-gate-20261202/'
+GATE_SCREEN = GATE+'screen.json'
+G2_FINAL = GATE+'results-g2.json'
 T2_SCREEN = 'docs/celeba128-twin2-20261201/screen.json'
 TWIN_RESULT = TWIN+'results.json'
 LATE = 'docs/report4/late-checkpoints/'
@@ -58,7 +61,7 @@ TOKEN = re.compile(r'(?<![A-Za-z0-9])(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)
 
 def inventory():
     body = (HERE/'report4.tex').read_text().split(r'\clearpage', 1)[0].split(r'\end{center}', 1)[1]
-    body = re.sub(r'\\vspace\{[^}]*\}|\\section\{[^}]*\}', '\n\n', body)
+    body = re.sub(r'\\vspace\{[^}]*\}|\\(?:main)?section\{[^}]*\}', '\n\n', body)
     body = re.sub(r'\\begin\{equation\}.*?\\end\{equation\}', '\n\n', body, flags=re.S)
     sentences = re.split(r'(?<=[.?!])\s+|\n\s*\n', body)
     for line in sentences:
@@ -125,6 +128,10 @@ def csv_metric(model, step, key, law='Ring8'):
 
 
 def fid(model, epoch):
+    if model == 'G2':
+        return source(G2_FINAL,'fid',str(epoch),'fid')
+    if model == 'Gexp':
+        return source(GATE_SCREEN,'arms','swiglu_exp','fid',str(epoch),'receipt','fid')
     if model == 'T2':
         return source(T2_SCREEN,'fid',str(epoch),'receipt','fid')
     if model == 'midpoint4':
@@ -376,6 +383,85 @@ def twin2_evidence():
 
 
 @cache
+def gate_evidence():
+    screen, final = data(GATE_SCREEN), data(G2_FINAL)
+    launch = run('git','rev-parse','--verify','8937d3a^{commit}').strip()
+    if not (screen['source_commit'] == final['source_commit'] == launch and screen['plan'] == final['plan']):
+        raise ValueError('Gate evidence disagrees on the launch commit or registered plan')
+    rule = source(GATE_SCREEN,'rule')
+    pattern = r'X - native <= (-[\d.]+) at epoch (\d+)'
+    cutoff = calc('registered continuation threshold',lambda s:float(re.search(pattern,s)[1]),rule)
+    stop = calc('registered screening epoch',lambda s:int(re.search(pattern,s)[2]),rule)
+    early = [e for e in MILESTONES if e <= stop['value']]
+    jobs = {j['name']:j for j in final['jobs']+final['gexp_jobs']}
+    deltas = {}
+    for arm,label in [('swiglu_ode2','G2'),('swiglu_exp','Gexp')]:
+        records = screen['arms'][arm]
+        all_epochs = MILESTONES if label=='G2' else early
+        if sorted(map(int,records['fid'])) != early or records['screen'] != 'stop':
+            raise ValueError(f'{label}: unexpected screen disposition or epochs')
+        for e in all_epochs:
+            key = str(e)
+            receipt = final['fid'][key] if label=='G2' else records['fid'][key]['receipt']
+            job_name = f'{arm}-fid-{e}'
+            job = jobs[job_name]
+            if (receipt['arm'] != arm or receipt['epoch'] != e or job['job_id'] != receipt['job_id']
+                    or job['state'] != 'COMPLETED' or not re.fullmatch('[0-9a-f]{64}',receipt['checkpoint_sha256'])):
+                raise ValueError(f'{job_name}: inconsistent FID receipt')
+            if e in early and (records['fid'][key]['receipt'] != receipt
+                               or screen['jobs_at_record'][job_name] != [receipt['job_id'],'COMPLETED']):
+                raise ValueError(f'{job_name}: conflicting screen and continuation records')
+            if key not in final['references']['baseline']:
+                continue
+            measured = subtract(fid(label,e),fid('baseline',e))
+            if final['references']['baseline'][key] != float(fid('baseline',e)['value']):
+                raise ValueError(f'{job_name}: native reference differs from the matched FID')
+            refs = []
+            if e == stop['value']:
+                refs.extend([source(GATE_SCREEN,'arms',arm,'X_minus_native_100'),
+                             source(GATE_SCREEN,'arms',arm,'fid',key,'X_minus_native')])
+            if label == 'G2':
+                refs.append(source(G2_FINAL,'decision','delta',key))
+            if any(ref['value'] != measured['value'] for ref in refs):
+                raise ValueError(f'{job_name}: difference from native disagrees with receipt')
+            deltas[label,e] = joint(measured,*refs)
+    judged = [source(G2_FINAL,'decision','judged_epochs',i) for i in range(3)]
+    margin = final['decision']['margin']
+    if (sorted(map(int,final['fid'])) != list(MILESTONES)
+            or [e['value'] for e in judged] != [120,140,160]
+            or margin != -cutoff['value']
+            or not all(abs(deltas['G2',e['value']]['value']) < margin for e in judged)
+            or final['decision']['verdict'] != 'negligible'
+            or any(deltas[label,stop['value']]['value'] <= cutoff['value'] for label in ('G2','Gexp'))
+            or any(jobs[f'swiglu_exp-fid-{e}']['state']!='CANCELLED' for e in MILESTONES if e not in early)
+            or 'deviation recorded before any later FID' not in final['note']):
+        raise ValueError('Gate verdict, screen or continuation conflicts with the registered record')
+    return stop,cutoff,subtract(deltas['G2',stop['value']],cutoff),judged,deltas
+
+
+@cache
+def gate_design():
+    # Subscripts, constants and Euler step counts come from the registered derivation
+    # at the commit identified by the receipts, not from the LaTeX being checked.
+    import unicodedata
+    path = source(GATE_SCREEN,'plan')['value'].split('#')[0]
+    commit = source(G2_FINAL,'source_commit')
+    text = run('git','show',commit['value']+':'+path).split('### Derivation')[-1].split('### Screen')[0]
+    def number(pattern):
+        match = re.search(pattern,unicodedata.normalize('NFKC',text))
+        if match is None:
+            raise ValueError(f'Gate derivation at launch lacks {pattern}')
+        return dict(source_file=GATE_SCREEN,key_path='/plan',value=int(match[1]),
+                    formula='Read '+pattern+' from the registered derivation at the launch commit',
+                    inputs=[source(GATE_SCREEN,'plan'),commit],excerpt=match[0])
+    return (number(r'a = W(\d)x'), number(r'v = W(\d)x'),
+            number(r'\x60swiglu\x60 \| Euler, (\d) step'), number(r'z′\(t\) = \(g − (\d)\)'),
+            number(r'z\((\d)\) = v'), number(r'\x60swiglu_ode2\x60 \| Euler, (\d) steps'),
+            number(r'\(\(g \+ (\d)\)/2\)'), number(r'\(\(g \+ 1\)/(\d)\)'),
+            number(r'\(\(g \+ 1\)/2\)(\d)'), number(r'exact \| exp\(g − (\d)\)'))
+
+
+@cache
 def late_evidence():
     path = LATE+'results.csv'
     raw = data(LATE+'results.json')
@@ -465,13 +551,6 @@ def catalog():
                   excerpt('studies/muon_pd_20261102/coefficient_20261116/state_trial.py','p=self.operator();dt='))
     substeps = literal('studies/muon_pd_20261102/coefficient_20261116/state_trial.py',r'^    substeps=(\d+)')
     scalar = source(cfg,'arms',0,'ode_order')
-    def from_family(path, key, family, dataset, array=None):
-        return field(path,array,key,family=family,dataset=dataset)
-    tied = [from_family(TR,'pooled_sw2','tied_euler8',ds,'models') for ds in (RING,PROD)]
-    red_i = selected(RED,'rows',dataset=PROD,family='state_midpoint2')
-    red = source(RED,*red_i,'scores','confirmation','matched','pooled_sw2')
-    bounded = [from_family(CTRL+'archived-confirmation.json','pooled_sw2','bounded_odd_state_midpoint4',ds) for ds in (RING,PROD)]
-    ordinary = [field(CTRL+'same-readout-swiglu.json',None,'confirmation_sw2',dataset=ds) for ds in (RING,PROD)]
     sw = 'swiglu64'
     seed = joint(grid('seed'),source(EC,'seed'),source(W+'results.json','arms','diag_flow','fid','160','seed'))
     free = 'free_isru'
@@ -485,7 +564,7 @@ def catalog():
     def different(attr):
         refs=[source(sh,'inputs','laws',law,'distribution','distribution',attr) for law in laws['value']]
         return calc('count laws differing from Ring8 in '+attr, lambda ring,*v:sum(x!=ring for x in v), *refs)
-    old_scores = [from_family(OLD,'pooled_sw2',m,RING,'rows') for m in (STAGE,SHARED)]
+    old_scores = [field(OLD,'rows','pooled_sw2',family=m,dataset=RING) for m in (STAGE,SHARED)]
     for ref,i in zip(old_scores,(1,0)):
         ref['report3_table'] = source(R3,'sharing_rows',i,1)
     design_count = count_items(*(source(W+'results.json','arms',a,'params') for a in list(ARMS.values())[2:]))
@@ -500,7 +579,6 @@ def catalog():
     receipts=[source(W+'results.json','decision',m,k,'delta','160') for m in ('W1','W2','W3') for k in ('I','G')]
     near = calc('count endpoint contrasts within measured card spread of absolute margin',
                 lambda m,d,*v:sum(abs(abs(x)-m)<=d for x in v), margin,gpu_diff,*receipts)
-    controls=[tied[0],red,bounded[0]]
     stator=source(sh,'inputs','laws','Ring8','distribution','distribution','weights')
     weak = [source(dec,'decision',k,'combined_mass') for k in NAMES]
     abstain=calc('count comparators recorded as not supported',lambda *v:sum('not supported' in x for x in v),*weak)
@@ -569,10 +647,6 @@ def catalog():
     if (verdicts[free],verdicts[sw]) != ('mixed','reverses'):
         raise ValueError('Prose verdicts disagree with the late-checkpoint evidence')
     yield 'Under a rule fixed', [below[free],count_items(*mid),below[sw],count_items(*mid)]
-    yield 'Three further', [count_items(*controls)]
-    yield 'Eight tied', [source('studies/muon_pd_20261102/tied_residual_20261121/grid.json','cells',0,'substeps'),*tied,scored(SHARED),scored(SHARED,PROD)]
-    yield 'Two-step midpoint', [calc('step count in registered model identifier',lambda s:int(s.removeprefix('state_midpoint')),source(RED,*red_i,'family')),red]
-    yield 'A bounded', [*bounded,*ordinary]
     yield 'In JiT', [dim,nflow]
     yield 'Each flow is', [scalar]
     yield 'With two dense', [nflow,native,w0]
@@ -618,6 +692,12 @@ def catalog():
     rank = literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)')
     screen_deltas = [deltas[e['value']] for e in (first,last)]
     yield 'The same screen applied', [rank,last,lowrank_width,t2_margin,first,last,*screen_deltas]
+    stop, _, _, gate_epochs, gate_deltas = gate_evidence()
+    w1,w2,one,drift,start,two,offset,denominator,power,exp_shift = gate_design()
+    yield "SwiGLU's $g", [w1,w2,one,drift,start]
+    yield "With native SwiGLU's", [two,offset,denominator,power,stop,gate_deltas['G2',stop['value']],
+                                   *gate_epochs,*(gate_deltas['G2',e['value']] for e in gate_epochs)]
+    yield 'The exact solution', [exp_shift,stop,gate_deltas['Gexp',stop['value']]]
     def upper_tenth(refs):
         return calc('smallest one-decimal bound strictly above all absolute FID differences',
                     lambda *x:(int(max(map(abs,x))*10)+1)/10,*refs)
@@ -734,6 +814,21 @@ def audit_compute_table():
     return rows
 
 
+def audit_control_table():
+    tied_steps = source('studies/muon_pd_20261102/tied_residual_20261121/grid.json','cells',0,'substeps')['value']
+    mid2 = field(RED,'rows','family',family='state_midpoint2',dataset=PROD)['value']
+    mid4 = ec(SHARED,PROD,'family')['value']
+    rows = [['Task',f'Euler ({tied_steps})',f'Midpoint ({mid4.removeprefix("state_midpoint")})',
+             f'Midpoint ({mid2.removeprefix("state_midpoint")})','Midpoint + readout','SwiGLU + readout']]
+    for ds,label in ((RING,'Ring8'),(PROD,'Product16')):
+        rows.append([label,field(TR,'models','pooled_sw2',family='tied_euler8',dataset=ds)['value'],
+                     ec(SHARED,ds)['value'],
+                     source(RED,*selected(RED,'rows',dataset=ds,family=mid2),'scores','confirmation','matched','pooled_sw2')['value'],
+                     field(CTRL+'archived-confirmation.json',None,'pooled_sw2',family='bounded_odd_state_midpoint4',dataset=ds)['value'],
+                     field(CTRL+'same-readout-swiglu.json',None,'confirmation_sw2',dataset=ds)['value']])
+    return rows
+
+
 def audit_late_table():
     _, _, _, verdicts = late_evidence()
     raw = data(LATE+'results.json')
@@ -780,6 +875,9 @@ def celeba_tables():
         twin_row.append(twin)
         t2_row.append(fid('T2',epoch)['value'] if str(epoch) in data(T2_SCREEN)['fid'] else '--')
     fids.extend([*rows.values(),twin_row,t2_row])
+    stop = gate_evidence()[0]['value']
+    for arm in ('G2','Gexp'):
+        fids.append([arm,*(fid(arm,e)['value'] if arm=='G2' or e<=stop else '--' for e in MILESTONES)])
 
     arms = ('W1','W2','W3')
     controls = ('K1','baseline')
@@ -819,12 +917,14 @@ def check_captions():
     dim = data('docs/celeba128-20261112/configuration.json')['model']['hidden_size']
     native = int(dim*native_ratio*2/3)
     registered = [literal('ffn.py',rf"'{ARMS[m]}': (\d+)")['value'] for m in ('W1','W2','W3')]
+    stop,cutoff,miss,judged,_ = gate_evidence()
+    gate_caption = [stop['value'],Decimal(str(cutoff['value'])),Decimal(format(miss['value'],'.3f')),judged[-1]['value']]
     expected = {
         'sharing-table.tex': [[threshold,len(steps),data(SH+'results.json')['grid']['steps'],20000],
                               data(SH_LATE+'decision.json')['decisive_steps']],
-        'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']], []],
+        'compute-table.tex': [[data(EC)['banks']*data(EC)['samples_per_bank'],data(EC)['outer_heun_steps'],data(EC)['seed']], [], []],
         'celeba-tables.tex': [[native,data('docs/celeba128-wide-20261114/configuration.json')['common']['ode_hidden_dim'],
-                               *registered,twin2_evidence()[2]['value'],twin_evidence()[3]['value']],
+                               *registered,twin2_evidence()[2]['value'],twin_evidence()[3]['value'],*gate_caption],
                               [decision['margin'],*decision['judged_epochs']]]}
     issues = []
     for name, refs in expected.items():
@@ -832,15 +932,22 @@ def check_captions():
         actual = []
         for line in lines:
             line = re.sub(r'Report~\d+|CelebA128|FID50k|SW2|C8|[QKRW][0-9]+|G30', ' ', line)
-            actual.append([printed_value(t) for t in re.findall(r'(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?k?',line.replace('Heun',' '))])
+            actual.append([printed_value(t) for t in re.findall(r'(?<![A-Za-z0-9])[+-]?\d+(?:,\d{3})*(?:\.\d+)?k?',line.replace('Heun',' '))])
         if actual != refs:
             issues.append(f'{name} caption values: {actual} vs {refs}')
+    figure = ' '.join((HERE/'report4.tex').read_text().split())
+    phrase = (f"Gexp stopped at its epoch-{stop['value']} screen. G2 missed the "
+              + '$' + f"{cutoff['value']:.1f}$ threshold by {miss['value']:.3f} and continued to "
+              f"{judged[-1]['value']} under a deviation recorded in the plan before any later FID.")
+    for name,text in [('figure',figure),('table',(HERE/'data/celeba-tables.tex').read_text())]:
+        if phrase not in text:
+            issues.append(f'FID {name}: screen or continuation caption disagrees with receipts')
     return issues
 
 
 def check_tables():
     fids, contrasts, problems = celeba_tables()
-    layout = {'sharing-table.tex':[audit_sharing_table(),sharing_followup()[2]], 'compute-table.tex':[audit_compute_table(),audit_late_table()],
+    layout = {'sharing-table.tex':[audit_sharing_table(),sharing_followup()[2]], 'compute-table.tex':[audit_compute_table(),audit_late_table(),audit_control_table()],
               'celeba-tables.tex':[fids, contrasts]}
     counts = {}
     for filename, expected in layout.items():
@@ -974,7 +1081,8 @@ def clean_build(tracked, missing):
 def evidence_checks():
     document = data('reports/report4/data/evidence.json')
     expected = {W+'results.csv',W+'results.json',R+'results.json',TWIN_RESULT,T2_SCREEN,TWIN+'results.csv',EC,SH+'decision.json',
-                LATE+'results.csv',LATE+'results.json',LATE+'decision.json',
+                LATE+'results.csv',LATE+'results.json',LATE+'decision.json',GATE_SCREEN,G2_FINAL,
+                TR,RED,CTRL+'archived-confirmation.json',CTRL+'same-readout-swiglu.json',
                 SH+'results.csv',SH_LATE+'results.csv',SH_LATE+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
@@ -984,7 +1092,13 @@ def evidence_checks():
         scores[e]['T'] = fid('T',int(e))['value']
     for e, entry in data(T2_SCREEN)['fid'].items():
         scores[e]['T2'] = entry['receipt']['fid']
-    fields = dict(source_set=set(hashes)==expected,
+    for e,receipt in data(G2_FINAL)['fid'].items():
+        scores[e]['G2'] = receipt['fid']
+    for e,entry in data(GATE_SCREEN)['arms']['swiglu_exp']['fid'].items():
+        scores[e]['Gexp'] = entry['receipt']['fid']
+    fields = dict(gate_launch_commit=document['gate_source_commit']==data(GATE_SCREEN)['source_commit']==data(G2_FINAL)['source_commit']
+                                     ==run('git','rev-parse','--verify','8937d3a^{commit}').strip(),
+                  source_set=set(hashes)==expected,
                   twin2_launch_commit=document['twin2_source_commit']==data(T2_SCREEN)['source_commit']
                                      ==run('git','rev-parse','--verify','2911e0d^{commit}').strip(),
                   twin_launch_commit=document['twin_source_commit']==data(TWIN_RESULT)['source_commit']==data(SCREEN)['source_commit'],

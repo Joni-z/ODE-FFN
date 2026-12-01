@@ -4233,176 +4233,6 @@
       "id": "M092"
     },
     {
-      "printed": "Three",
-      "sentence": "Three further controls point the same way.",
-      "category": "derived",
-      "source_file": "docs/report4/tied-residual/trained-results.json",
-      "key_path": "/models/3/pooled_sw2",
-      "formula": "count listed items",
-      "inputs": [
-        {
-          "source_file": "docs/report4/tied-residual/trained-results.json",
-          "key_path": "/models/3/pooled_sw2",
-          "value": 0.07674534857927093
-        },
-        {
-          "source_file": "docs/report4/reduced-state/results.json",
-          "key_path": "/rows/4/scores/confirmation/matched/pooled_sw2",
-          "value": 0.04171686045448467
-        },
-        {
-          "source_file": "docs/report4/midpoint-refresh/archived-confirmation.json",
-          "key_path": "/0/pooled_sw2",
-          "value": 0.06515937133676028
-        }
-      ],
-      "full_precision_source_value": 3,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M093"
-    },
-    {
-      "printed": "Eight",
-      "sentence": "Eight tied Euler updates with the same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and 0.052).",
-      "category": "direct",
-      "source_file": "studies/muon_pd_20261102/tied_residual_20261121/grid.json",
-      "key_path": "/cells/0/substeps",
-      "full_precision_source_value": 8,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M094"
-    },
-    {
-      "printed": "0.077",
-      "sentence": "Eight tied Euler updates with the same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and 0.052).",
-      "category": "direct",
-      "source_file": "docs/report4/tied-residual/trained-results.json",
-      "key_path": "/models/3/pooled_sw2",
-      "full_precision_source_value": 0.07674534857927093,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M095"
-    },
-    {
-      "printed": "0.055",
-      "sentence": "Eight tied Euler updates with the same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and 0.052).",
-      "category": "direct",
-      "source_file": "docs/report4/tied-residual/trained-results.json",
-      "key_path": "/models/7/pooled_sw2",
-      "full_precision_source_value": 0.05495129511781579,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M096"
-    },
-    {
-      "printed": "0.071",
-      "sentence": "Eight tied Euler updates with the same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and 0.052).",
-      "category": "direct",
-      "source_file": "docs/report4/equal-compute/results.json",
-      "key_path": "/rows/2/pooled_sw2",
-      "full_precision_source_value": 0.07090918671454718,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M097"
-    },
-    {
-      "printed": "0.052",
-      "sentence": "Eight tied Euler updates with the same number of matrix calls trail midpoint (0.077 and 0.055 against 0.071 and 0.052).",
-      "category": "direct",
-      "source_file": "docs/report4/equal-compute/results.json",
-      "key_path": "/rows/6/pooled_sw2",
-      "full_precision_source_value": 0.05174562899186572,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M098"
-    },
-    {
-      "printed": "Two",
-      "sentence": "Two-step midpoint is the better use of the Product16 budget (0.042).",
-      "category": "derived",
-      "source_file": "docs/report4/reduced-state/results.json",
-      "key_path": "/rows/4/family",
-      "formula": "step count in registered model identifier",
-      "inputs": [
-        {
-          "source_file": "docs/report4/reduced-state/results.json",
-          "key_path": "/rows/4/family",
-          "value": "state_midpoint2"
-        }
-      ],
-      "full_precision_source_value": 2,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M099"
-    },
-    {
-      "printed": "0.042",
-      "sentence": "Two-step midpoint is the better use of the Product16 budget (0.042).",
-      "category": "direct",
-      "source_file": "docs/report4/reduced-state/results.json",
-      "key_path": "/rows/4/scores/confirmation/matched/pooled_sw2",
-      "full_precision_source_value": 0.04171686045448467,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M100"
-    },
-    {
-      "printed": "0.065",
-      "sentence": "A bounded, sign-equivariant readout improves the midpoint model to 0.065 on Ring8 and 0.027 on Product16, but ordinary SwiGLU with the identical readout reaches 0.054 and 0.021.",
-      "category": "direct",
-      "source_file": "docs/report4/midpoint-refresh/archived-confirmation.json",
-      "key_path": "/0/pooled_sw2",
-      "full_precision_source_value": 0.06515937133676028,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M101"
-    },
-    {
-      "printed": "0.027",
-      "sentence": "A bounded, sign-equivariant readout improves the midpoint model to 0.065 on Ring8 and 0.027 on Product16, but ordinary SwiGLU with the identical readout reaches 0.054 and 0.021.",
-      "category": "direct",
-      "source_file": "docs/report4/midpoint-refresh/archived-confirmation.json",
-      "key_path": "/1/pooled_sw2",
-      "full_precision_source_value": 0.027009991910444755,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M102"
-    },
-    {
-      "printed": "0.054",
-      "sentence": "A bounded, sign-equivariant readout improves the midpoint model to 0.065 on Ring8 and 0.027 on Product16, but ordinary SwiGLU with the identical readout reaches 0.054 and 0.021.",
-      "category": "direct",
-      "source_file": "docs/report4/midpoint-refresh/same-readout-swiglu.json",
-      "key_path": "/0/confirmation_sw2",
-      "full_precision_source_value": 0.05378590365707986,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M103"
-    },
-    {
-      "printed": "0.021",
-      "sentence": "A bounded, sign-equivariant readout improves the midpoint model to 0.065 on Ring8 and 0.027 on Product16, but ordinary SwiGLU with the identical readout reaches 0.054 and 0.021.",
-      "category": "direct",
-      "source_file": "docs/report4/midpoint-refresh/same-readout-swiglu.json",
-      "key_path": "/1/confirmation_sw2",
-      "full_precision_source_value": 0.02050493319018986,
-      "equals_source_at_printed_precision": true,
-      "additional_settings": [],
-      "matches": true,
-      "id": "M104"
-    },
-    {
       "printed": "768",
       "sentence": "In JiT the ODE block maps 768 channels to an internal width $w$, applies two nonlinear flows around a SiLU, and maps back:",
       "category": "direct",
@@ -4412,7 +4242,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M105"
+      "id": "M093"
     },
     {
       "printed": "two",
@@ -4432,7 +4262,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M106"
+      "id": "M094"
     },
     {
       "printed": "one",
@@ -4444,7 +4274,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M107"
+      "id": "M095"
     },
     {
       "printed": "two",
@@ -4464,7 +4294,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M108"
+      "id": "M096"
     },
     {
       "printed": "2048",
@@ -4502,7 +4332,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M109"
+      "id": "M097"
     },
     {
       "printed": "1200",
@@ -4514,7 +4344,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M110"
+      "id": "M098"
     },
     {
       "printed": "27.789",
@@ -4526,7 +4356,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M111"
+      "id": "M099"
     },
     {
       "printed": "160",
@@ -4538,7 +4368,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M112"
+      "id": "M100"
     },
     {
       "printed": "24.304",
@@ -4550,7 +4380,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M113"
+      "id": "M101"
     },
     {
       "printed": "3.485",
@@ -4575,7 +4405,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M114"
+      "id": "M102"
     },
     {
       "printed": "two",
@@ -4600,7 +4430,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M115"
+      "id": "M103"
     },
     {
       "printed": "four",
@@ -4612,7 +4442,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M116"
+      "id": "M104"
     },
     {
       "printed": "0.402",
@@ -4673,7 +4503,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M117"
+      "id": "M105"
     },
     {
       "printed": "120",
@@ -4685,7 +4515,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M118"
+      "id": "M106"
     },
     {
       "printed": "140",
@@ -4697,7 +4527,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M119"
+      "id": "M107"
     },
     {
       "printed": "160",
@@ -4709,7 +4539,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M120"
+      "id": "M108"
     },
     {
       "printed": "1.0",
@@ -4721,7 +4551,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M121"
+      "id": "M109"
     },
     {
       "printed": "1.0",
@@ -4733,7 +4563,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M122"
+      "id": "M110"
     },
     {
       "printed": "160",
@@ -4745,7 +4575,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M123"
+      "id": "M111"
     },
     {
       "printed": "120",
@@ -4757,7 +4587,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M124"
+      "id": "M112"
     },
     {
       "printed": "140",
@@ -4769,7 +4599,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M125"
+      "id": "M113"
     },
     {
       "printed": "1.0",
@@ -4781,7 +4611,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M126"
+      "id": "M114"
     },
     {
       "printed": "three",
@@ -4811,7 +4641,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M127"
+      "id": "M115"
     },
     {
       "printed": "Two",
@@ -4836,7 +4666,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M128"
+      "id": "M116"
     },
     {
       "printed": "one",
@@ -4857,17 +4687,17 @@
       "additional_settings": [
         {
           "source_file": "ffn.py",
-          "key_path": "line 156",
+          "key_path": "line 182",
           "formula": "R4 changes internal width while preserving native SwiGLUFFN, dropout and backbone initialization",
           "inputs": [
             {
               "source_file": "ffn.py",
-              "key_path": "line 156",
+              "key_path": "line 182",
               "value": "narrow = type(native)(native.w3.out_features, 3 * hidden_dim // 2, native.ffn_dropout.p)"
             },
             {
               "source_file": "ffn.py",
-              "key_path": "line 140",
+              "key_path": "line 163",
               "excerpt": "if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200",
               "value": 1200
             },
@@ -4918,7 +4748,7 @@
         }
       ],
       "matches": true,
-      "id": "M129"
+      "id": "M117"
     },
     {
       "printed": "-0.696",
@@ -4943,7 +4773,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M130"
+      "id": "M118"
     },
     {
       "printed": "-0.600",
@@ -4968,7 +4798,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M131"
+      "id": "M119"
     },
     {
       "printed": "-0.751",
@@ -4993,20 +4823,20 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M132"
+      "id": "M120"
     },
     {
       "printed": "1200",
       "sentence": "R4 is SwiGLU narrowed to 1200 hidden units.",
       "category": "direct",
       "source_file": "ffn.py",
-      "key_path": "line 140",
+      "key_path": "line 163",
       "excerpt": "if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200",
       "full_precision_source_value": 1200,
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M133"
+      "id": "M121"
     },
     {
       "printed": "3.698",
@@ -5031,7 +4861,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M134"
+      "id": "M122"
     },
     {
       "printed": "160",
@@ -5043,7 +4873,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M135"
+      "id": "M123"
     },
     {
       "printed": "Three",
@@ -5103,7 +4933,7 @@
         }
       ],
       "matches": true,
-      "id": "M136"
+      "id": "M124"
     },
     {
       "printed": "one",
@@ -5128,7 +4958,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M137"
+      "id": "M125"
     },
     {
       "printed": "two",
@@ -5148,7 +4978,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M138"
+      "id": "M126"
     },
     {
       "printed": "1536",
@@ -5161,7 +4991,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M139"
+      "id": "M127"
     },
     {
       "printed": "192",
@@ -5174,7 +5004,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M140"
+      "id": "M128"
     },
     {
       "printed": "2048",
@@ -5220,7 +5050,7 @@
         }
       ],
       "matches": true,
-      "id": "M141"
+      "id": "M129"
     },
     {
       "printed": "3071",
@@ -5233,7 +5063,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M142"
+      "id": "M130"
     },
     {
       "printed": "-1.536",
@@ -5258,7 +5088,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M143"
+      "id": "M131"
     },
     {
       "printed": "-2.465",
@@ -5283,7 +5113,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M144"
+      "id": "M132"
     },
     {
       "printed": "160",
@@ -5295,7 +5125,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M145"
+      "id": "M133"
     },
     {
       "printed": "+1.949",
@@ -5320,7 +5150,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M146"
+      "id": "M134"
     },
     {
       "printed": "+1.020",
@@ -5345,7 +5175,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M147"
+      "id": "M135"
     },
     {
       "printed": "71\\%",
@@ -5396,7 +5226,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M148"
+      "id": "M136"
     },
     {
       "printed": "44\\%",
@@ -5447,7 +5277,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M149"
+      "id": "M137"
     },
     {
       "printed": "+2.498",
@@ -5472,7 +5302,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M150"
+      "id": "M138"
     },
     {
       "printed": "+2.142",
@@ -5497,7 +5327,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M151"
+      "id": "M139"
     },
     {
       "printed": "+1.012",
@@ -5522,7 +5352,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M152"
+      "id": "M140"
     },
     {
       "printed": "1.5",
@@ -5553,7 +5383,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M153"
+      "id": "M141"
     },
     {
       "printed": "two",
@@ -5573,7 +5403,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M154"
+      "id": "M142"
     },
     {
       "printed": "one",
@@ -5593,7 +5423,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M155"
+      "id": "M143"
     },
     {
       "printed": "2048",
@@ -5631,7 +5461,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M156"
+      "id": "M144"
     },
     {
       "printed": "1200",
@@ -5644,14 +5474,14 @@
       "additional_settings": [
         {
           "source_file": "ffn.py",
-          "key_path": "line 140",
+          "key_path": "line 163",
           "excerpt": "if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200",
           "value": 1200,
           "equals_source_at_printed_precision": true
         }
       ],
       "matches": true,
-      "id": "M157"
+      "id": "M145"
     },
     {
       "printed": "two",
@@ -5676,7 +5506,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M158"
+      "id": "M146"
     },
     {
       "printed": "0.213",
@@ -5701,7 +5531,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M159"
+      "id": "M147"
     },
     {
       "printed": "2048",
@@ -5747,7 +5577,7 @@
         }
       ],
       "matches": true,
-      "id": "M160"
+      "id": "M148"
     },
     {
       "printed": "3.698",
@@ -5772,7 +5602,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M161"
+      "id": "M149"
     },
     {
       "printed": "1.536",
@@ -5797,7 +5627,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M162"
+      "id": "M150"
     },
     {
       "printed": "Two",
@@ -5875,7 +5705,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M163"
+      "id": "M151"
     },
     {
       "printed": "+1.012",
@@ -5900,7 +5730,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M164"
+      "id": "M152"
     },
     {
       "printed": "+1.020",
@@ -5925,7 +5755,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M165"
+      "id": "M153"
     },
     {
       "printed": "0.05",
@@ -5960,7 +5790,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M166"
+      "id": "M154"
     },
     {
       "printed": "no",
@@ -5980,7 +5810,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M167"
+      "id": "M155"
     },
     {
       "printed": "both",
@@ -6000,7 +5830,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M168"
+      "id": "M156"
     },
     {
       "printed": "3071",
@@ -6021,7 +5851,7 @@
         }
       ],
       "matches": true,
-      "id": "M169"
+      "id": "M157"
     },
     {
       "printed": "100",
@@ -6041,7 +5871,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M170"
+      "id": "M158"
     },
     {
       "printed": "1.0",
@@ -6061,7 +5891,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M171"
+      "id": "M159"
     },
     {
       "printed": "80",
@@ -6081,7 +5911,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M172"
+      "id": "M160"
     },
     {
       "printed": "100",
@@ -6101,7 +5931,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M173"
+      "id": "M161"
     },
     {
       "printed": "+0.026",
@@ -6133,7 +5963,7 @@
         }
       ],
       "matches": true,
-      "id": "M174"
+      "id": "M162"
     },
     {
       "printed": "-0.755",
@@ -6165,7 +5995,7 @@
         }
       ],
       "matches": true,
-      "id": "M175"
+      "id": "M163"
     },
     {
       "printed": "100",
@@ -6185,7 +6015,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M176"
+      "id": "M164"
     },
     {
       "printed": "160",
@@ -6197,7 +6027,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M177"
+      "id": "M165"
     },
     {
       "printed": "120",
@@ -6235,7 +6065,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M178"
+      "id": "M166"
     },
     {
       "printed": "-0.129",
@@ -6267,7 +6097,7 @@
         }
       ],
       "matches": true,
-      "id": "M179"
+      "id": "M167"
     },
     {
       "printed": "+0.390",
@@ -6299,7 +6129,7 @@
         }
       ],
       "matches": true,
-      "id": "M180"
+      "id": "M168"
     },
     {
       "printed": "+0.179",
@@ -6331,7 +6161,7 @@
         }
       ],
       "matches": true,
-      "id": "M181"
+      "id": "M169"
     },
     {
       "printed": "120",
@@ -6343,7 +6173,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M182"
+      "id": "M170"
     },
     {
       "printed": "140",
@@ -6355,7 +6185,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M183"
+      "id": "M171"
     },
     {
       "printed": "160",
@@ -6367,7 +6197,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M184"
+      "id": "M172"
     },
     {
       "printed": "3071",
@@ -6388,7 +6218,7 @@
         }
       ],
       "matches": true,
-      "id": "M185"
+      "id": "M173"
     },
     {
       "printed": "1200",
@@ -6400,7 +6230,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M186"
+      "id": "M174"
     },
     {
       "printed": "+0.825",
@@ -6432,7 +6262,7 @@
         }
       ],
       "matches": true,
-      "id": "M187"
+      "id": "M175"
     },
     {
       "printed": "+1.597",
@@ -6464,7 +6294,7 @@
         }
       ],
       "matches": true,
-      "id": "M188"
+      "id": "M176"
     },
     {
       "printed": "+1.199",
@@ -6496,7 +6326,7 @@
         }
       ],
       "matches": true,
-      "id": "M189"
+      "id": "M177"
     },
     {
       "printed": "192",
@@ -6509,7 +6339,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M190"
+      "id": "M178"
     },
     {
       "printed": "100",
@@ -6529,7 +6359,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M191"
+      "id": "M179"
     },
     {
       "printed": "2048",
@@ -6582,7 +6412,7 @@
         }
       ],
       "matches": true,
-      "id": "M192"
+      "id": "M180"
     },
     {
       "printed": "1.0",
@@ -6602,7 +6432,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M193"
+      "id": "M181"
     },
     {
       "printed": "80",
@@ -6622,7 +6452,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M194"
+      "id": "M182"
     },
     {
       "printed": "100",
@@ -6642,7 +6472,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M195"
+      "id": "M183"
     },
     {
       "printed": "-0.092",
@@ -6674,7 +6504,7 @@
         }
       ],
       "matches": true,
-      "id": "M196"
+      "id": "M184"
     },
     {
       "printed": "-0.346",
@@ -6706,7 +6536,521 @@
         }
       ],
       "matches": true,
+      "id": "M185"
+    },
+    {
+      "printed": "1",
+      "sentence": "SwiGLU's $g\\odot v$, with $g=\\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler step of $z'=(g-1)\\odot z$ from $z(0)=v$.",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read a = W(\\d)x from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "a = W1x",
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M186"
+    },
+    {
+      "printed": "2",
+      "sentence": "SwiGLU's $g\\odot v$, with $g=\\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler step of $z'=(g-1)\\odot z$ from $z(0)=v$.",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read v = W(\\d)x from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "v = W2x",
+      "full_precision_source_value": 2,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M187"
+    },
+    {
+      "printed": "one",
+      "sentence": "SwiGLU's $g\\odot v$, with $g=\\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler step of $z'=(g-1)\\odot z$ from $z(0)=v$.",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read \\x60swiglu\\x60 \\| Euler, (\\d) step from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "`swiglu` | Euler, 1 step",
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M188"
+    },
+    {
+      "printed": "1",
+      "sentence": "SwiGLU's $g\\odot v$, with $g=\\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler step of $z'=(g-1)\\odot z$ from $z(0)=v$.",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read z′\\(t\\) = \\(g − (\\d)\\) from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "z′(t) = (g − 1)",
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M189"
+    },
+    {
+      "printed": "0",
+      "sentence": "SwiGLU's $g\\odot v$, with $g=\\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler step of $z'=(g-1)\\odot z$ from $z(0)=v$.",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read z\\((\\d)\\) = v from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "z(0) = v",
+      "full_precision_source_value": 0,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M190"
+    },
+    {
+      "printed": "two",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read \\x60swiglu_ode2\\x60 \\| Euler, (\\d) steps from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "`swiglu_ode2` | Euler, 2 steps",
+      "full_precision_source_value": 2,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M191"
+    },
+    {
+      "printed": "1",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read \\(\\(g \\+ (\\d)\\)/2\\) from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "((g + 1)/2)",
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M192"
+    },
+    {
+      "printed": "2",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read \\(\\(g \\+ 1\\)/(\\d)\\) from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "((g + 1)/2)",
+      "full_precision_source_value": 2,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M193"
+    },
+    {
+      "printed": "2",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read \\(\\(g \\+ 1\\)/2\\)(\\d) from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "((g + 1)/2)2",
+      "full_precision_source_value": 2,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M194"
+    },
+    {
+      "printed": "100",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/rule",
+      "formula": "registered screening epoch",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/rule",
+          "value": "continue an arm only if X - native <= -1.0 at epoch 100 (native 35.918)"
+        }
+      ],
+      "full_precision_source_value": 100,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M195"
+    },
+    {
+      "printed": "-0.954",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/fid/100/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/fid/100/fid",
+          "value": 34.96387188301361
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/0/baseline",
+          "value": "35.91785430908203"
+        }
+      ],
+      "full_precision_source_value": -0.9539824260684213,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/arms/swiglu_ode2/X_minus_native_100",
+          "value": -0.9539824260684213,
+          "equals_source_at_printed_precision": true
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/arms/swiglu_ode2/fid/100/X_minus_native",
+          "value": -0.9539824260684213,
+          "equals_source_at_printed_precision": true
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/decision/delta/100",
+          "value": -0.9539824260684213,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M196"
+    },
+    {
+      "printed": "120",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "direct",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/decision/judged_epochs/0",
+      "full_precision_source_value": 120,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
       "id": "M197"
+    },
+    {
+      "printed": "140",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "direct",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/decision/judged_epochs/1",
+      "full_precision_source_value": 140,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M198"
+    },
+    {
+      "printed": "160",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "direct",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/decision/judged_epochs/2",
+      "full_precision_source_value": 160,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M199"
+    },
+    {
+      "printed": "-0.078",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/fid/120/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/fid/120/fid",
+          "value": 29.397767685077156
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/1/baseline",
+          "value": "29.476015090942383"
+        }
+      ],
+      "full_precision_source_value": -0.07824740586522694,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/decision/delta/120",
+          "value": -0.07824740586522694,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M200"
+    },
+    {
+      "printed": "+0.841",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/fid/140/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/fid/140/fid",
+          "value": 26.826358117367533
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/2/baseline",
+          "value": "25.98558807373047"
+        }
+      ],
+      "full_precision_source_value": 0.8407700436370646,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/decision/delta/140",
+          "value": 0.8407700436370646,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M201"
+    },
+    {
+      "printed": "+0.649",
+      "sentence": "With native SwiGLU's parameters and initialization, two Euler steps, $((g+1)/2)^2\\odot v$, led native SwiGLU at epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+      "key_path": "/fid/160/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/fid/160/fid",
+          "value": 24.95305000992346
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/3/baseline",
+          "value": "24.30356788635254"
+        }
+      ],
+      "full_precision_source_value": 0.6494821235709196,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/decision/delta/160",
+          "value": 0.6494821235709196,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M202"
+    },
+    {
+      "printed": "1",
+      "sentence": "The exact solution, $\\exp(g-1)\\odot v$, was worse at its epoch-100 screen ($+0.783$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/plan",
+      "formula": "Read exact \\| exp\\(g − (\\d)\\) from the registered derivation at the launch commit",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/plan",
+          "value": "refine-logs/EXPERIMENT_PLAN.md#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen"
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/results-g2.json",
+          "key_path": "/source_commit",
+          "value": "8937d3a3bc025bcd2d330d1099959699b25623ac"
+        }
+      ],
+      "excerpt": "exact | exp(g − 1)",
+      "full_precision_source_value": 1,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M203"
+    },
+    {
+      "printed": "100",
+      "sentence": "The exact solution, $\\exp(g-1)\\odot v$, was worse at its epoch-100 screen ($+0.783$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/rule",
+      "formula": "registered screening epoch",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/rule",
+          "value": "continue an arm only if X - native <= -1.0 at epoch 100 (native 35.918)"
+        }
+      ],
+      "full_precision_source_value": 100,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [],
+      "matches": true,
+      "id": "M204"
+    },
+    {
+      "printed": "+0.783",
+      "sentence": "The exact solution, $\\exp(g-1)\\odot v$, was worse at its epoch-100 screen ($+0.783$).",
+      "category": "derived",
+      "source_file": "docs/celeba128-gate-20261202/screen.json",
+      "key_path": "/arms/swiglu_exp/fid/100/receipt/fid",
+      "formula": "a - b",
+      "inputs": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/arms/swiglu_exp/fid/100/receipt/fid",
+          "value": 36.7005863653435
+        },
+        {
+          "source_file": "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv",
+          "key_path": "/0/baseline",
+          "value": "35.91785430908203"
+        }
+      ],
+      "full_precision_source_value": 0.7827320562614659,
+      "equals_source_at_printed_precision": true,
+      "additional_settings": [
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/arms/swiglu_exp/X_minus_native_100",
+          "value": 0.7827320562614659,
+          "equals_source_at_printed_precision": true
+        },
+        {
+          "source_file": "docs/celeba128-gate-20261202/screen.json",
+          "key_path": "/arms/swiglu_exp/fid/100/X_minus_native",
+          "value": 0.7827320562614659,
+          "equals_source_at_printed_precision": true
+        }
+      ],
+      "matches": true,
+      "id": "M205"
     },
     {
       "printed": "160",
@@ -6718,7 +7062,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M198"
+      "id": "M206"
     },
     {
       "printed": "0.213",
@@ -6743,7 +7087,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M199"
+      "id": "M207"
     },
     {
       "printed": "0.179",
@@ -6775,7 +7119,7 @@
         }
       ],
       "matches": true,
-      "id": "M200"
+      "id": "M208"
     },
     {
       "printed": "0.8",
@@ -6844,7 +7188,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M201"
+      "id": "M209"
     },
     {
       "printed": "1200",
@@ -6856,7 +7200,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M202"
+      "id": "M210"
     },
     {
       "printed": "0.4",
@@ -6921,7 +7265,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M203"
+      "id": "M211"
     },
     {
       "printed": "80",
@@ -6941,7 +7285,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M204"
+      "id": "M212"
     },
     {
       "printed": "100",
@@ -6961,7 +7305,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M205"
+      "id": "M213"
     },
     {
       "printed": "2048",
@@ -7014,7 +7358,7 @@
         }
       ],
       "matches": true,
-      "id": "M206"
+      "id": "M214"
     },
     {
       "printed": "one",
@@ -7059,7 +7403,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M207"
+      "id": "M215"
     },
     {
       "printed": "1.0",
@@ -7071,7 +7415,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M208"
+      "id": "M216"
     },
     {
       "printed": "120",
@@ -7083,7 +7427,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M209"
+      "id": "M217"
     },
     {
       "printed": "160",
@@ -7095,7 +7439,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M210"
+      "id": "M218"
     },
     {
       "printed": "none",
@@ -7646,7 +7990,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M211"
+      "id": "M219"
     },
     {
       "printed": "four",
@@ -7681,7 +8025,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M212"
+      "id": "M220"
     },
     {
       "printed": "eight",
@@ -7884,7 +8228,7 @@
         }
       ],
       "matches": true,
-      "id": "M213"
+      "id": "M221"
     },
     {
       "printed": "one",
@@ -7906,7 +8250,7 @@
       "equals_source_at_printed_precision": true,
       "additional_settings": [],
       "matches": true,
-      "id": "M214"
+      "id": "M222"
     }
   ],
   "coverage_errors": []

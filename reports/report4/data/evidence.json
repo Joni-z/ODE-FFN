@@ -82,6 +82,8 @@
  },
  "celeba_fid": {
   "100": {
+   "G2": 34.96387188301361,
+   "Gexp": 36.7005863653435,
    "K1": 37.924861907958984,
    "R1": 37.119436075975614,
    "R4": 39.84025877631163,
@@ -93,6 +95,7 @@
    "baseline": 35.91785430908203
   },
   "120": {
+   "G2": 29.397767685077156,
    "K1": 32.50212860107422,
    "R1": 31.805819362946693,
    "R4": 32.910627968941725,
@@ -103,6 +106,7 @@
    "baseline": 29.476015090942383
   },
   "140": {
+   "G2": 26.826358117367533,
    "K1": 29.629058837890625,
    "R1": 29.029481173737565,
    "R4": 29.868849078930538,
@@ -113,6 +117,7 @@
    "baseline": 25.98558807373047
   },
   "160": {
+   "G2": 24.95305000992346,
    "K1": 27.788681030273438,
    "R1": 27.037572993877347,
    "R4": 28.001331541986815,
@@ -123,6 +128,8 @@
    "baseline": 24.30356788635254
   },
   "20": {
+   "G2": 378.8363344173809,
+   "Gexp": 350.20684194725766,
    "R1": 358.0629157593449,
    "R4": 363.5054651587996,
    "T": 410.3160912587145,
@@ -132,6 +139,8 @@
    "W3": 383.02910993620674
   },
   "40": {
+   "G2": 269.7275913182015,
+   "Gexp": 261.1876668679035,
    "R1": 229.58362201650493,
    "R4": 250.08597542959455,
    "T": 304.62825471681265,
@@ -141,6 +150,8 @@
    "W3": 311.5769929089514
   },
   "60": {
+   "G2": 76.73062195588227,
+   "Gexp": 72.28980106892377,
    "R1": 84.84262672597643,
    "R4": 88.15343776538151,
    "T": 80.90854244684056,
@@ -150,6 +161,8 @@
    "W3": 77.89261120869025
   },
   "80": {
+   "G2": 47.01857678866804,
+   "Gexp": 48.90338086283671,
    "R1": 51.321916802254464,
    "R4": 57.53162166246085,
    "T": 50.56096953624677,
@@ -160,7 +173,12 @@
   }
  },
  "celeba_source_commit": "b038c8a49cd5dd7fccc78cce223a9bf183181991",
+ "gate_source_commit": "8937d3a3bc025bcd2d330d1099959699b25623ac",
  "sources": {
+  "bounded": {
+   "path": "docs/report4/midpoint-refresh/archived-confirmation.json",
+   "sha256": "43e64e69625786d4d848e35a1dabe427c06843c93a816895a0271330edcb9d9a"
+  },
   "celeba_ablation": {
    "path": "docs/celeba128-ablation-20261130/results.json",
    "sha256": "279ad981f5657ead8c33c48715a77745b923ce90c9d769e913a5ca2d0acc8a1f"
@@ -185,6 +203,14 @@
    "path": "docs/report4/sharing-equivariance/figures/ring8-sw2.png",
    "sha256": "6941a56c32333cdfa383ec0992b1df8324e1e71b4f3f25edf313a88c0132c45a"
   },
+  "gate_g2": {
+   "path": "docs/celeba128-gate-20261202/results-g2.json",
+   "sha256": "f997db1ec77c7df5d3616dd90b101c066ff6bf364d1aafd31c89d60c4fcda9c7"
+  },
+  "gate_screen": {
+   "path": "docs/celeba128-gate-20261202/screen.json",
+   "sha256": "f9c96d00d8a1af27a665ac92ab9e6df8fbe58dbc1769c3d621cb45278b9077f1"
+  },
   "late_decision": {
    "path": "docs/report4/late-checkpoints/decision.json",
    "sha256": "51f274f5bd253ae55b34bb27d3601ca1404516c305b2d014e39d57b9d9156ca0"
@@ -196,6 +222,14 @@
   "late_scores": {
    "path": "docs/report4/late-checkpoints/results.csv",
    "sha256": "a92cad690b20a5262c57ced52982a7a3968053a8fbcd9e364d77d23fd1b7f5fb"
+  },
+  "readout": {
+   "path": "docs/report4/midpoint-refresh/same-readout-swiglu.json",
+   "sha256": "be2d5ef3ab7f0fbd23d0451fa530bee3c9fcfa2c40aae4ed85c57525454a266a"
+  },
+  "reduced": {
+   "path": "docs/report4/reduced-state/results.json",
+   "sha256": "84d6df0492c82ae9699da1822339c4609c1a803ad4116354d98217c406ada0ce"
   },
   "sharing_decision": {
    "path": "docs/report4/sharing-equivariance/decision.json",
@@ -212,6 +246,10 @@
   "sharing_scores": {
    "path": "docs/report4/sharing-equivariance/results.csv",
    "sha256": "48b108d21acc1889a23cee5a4b2ce3345e218dd24c87c557e1c946a930a4d8b8"
+  },
+  "tied": {
+   "path": "docs/report4/tied-residual/trained-results.json",
+   "sha256": "5869341765d9135bed66ff33ef567866126dc61530ff9edeefeb8e4d7c0d4b11"
   },
   "twin2_screen": {
    "path": "docs/celeba128-twin2-20261201/screen.json",
