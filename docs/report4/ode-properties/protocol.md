@@ -77,3 +77,13 @@ Ring8 and Product16 at the project's synthetic recipe (width 64, batch 512, Adam
 ## Limits
 
 One seed, EMA weights, one dataset for E1 to E6. E1, E3, E4 and E6 test exact statements or their consequences. E2, E5 and S1 are empirical and can fail. A null result is reported with the same weight.
+
+## Clarification, 2 December, before any measurement of E3 or S1
+
+No threshold changes. The worker for S1 asked two questions, and answering them exposed a gap in how folds of multi-step maps are counted.
+
+- **Folds are counted per step.** The sign of the determinant of a multi-step map is the product over its steps, so two reversed steps cancel. A negative determinant in any single step already proves that the whole map is not an ODE flow ([derivations.md](derivations.md), P3, composition). E3 (M4) and S1 therefore record, per flow, the number of tokens with a negative determinant in at least one step, and separately the sign of the full map. "Fold" in the readings means at least one negative step. The M4 figure of Amendment 3 (no reversal in 6,144 samples) is the sign of the full map only and does not count steps.
+- **S1 weights and banks.** The synthetic trainer saves live weights only, so S1 uses those, without EMA. The primary score is the pooled SW2 on the eight confirmation banks of the equal-compute protocol.
+- **S1 states.** For each checkpoint and inference depth: the first 128 sources of each of the eight banks, with source i taken just before outer Heun step i (i = 0 to 127). That gives 1,024 inputs per hidden flow, spread over the generative time.
+- **S1 fold reading.** It uses the trained solver and step count, at states from trajectories sampled with that same step count, at all three checkpoints. "No flow folds" means no negative step determinant in any of them. The other depths are described and do not enter the reading.
+
