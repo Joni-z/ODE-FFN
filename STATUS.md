@@ -44,6 +44,6 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 
 ## Waiting for the user
 
-May FID10k noise be measured with extra *sampling* seeds? The model seed stays 0.
+**Log in to Torch once** (`ssh torch` in a terminal). The shared SSH session ended on 3 December between 04:16 and 06:02, and a new login needs the user. The four Addendum 7 screens keep running on Slurm without it. Their results cannot be read, and the 18 GPU-hour cap cannot be enforced, until the session is back. Last reading at 04:15: 7.196 GPU-hours, no failed job.
 
 Earlier status text: [2 December snapshot](docs/history/2026-12-02-before-compaction/STATUS.md).
