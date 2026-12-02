@@ -22,7 +22,7 @@
     "studies/ode_insight_20261202/operators.py": "4571aad2475b2a1342f3f736501dfa369a795d2f7fb43c57d3a605813dac5b37",
     "studies/ode_insight_20261202/probe.py": "f93bb35048a06fd2c5e46ed13a0e8a995f37703b72d3a64ca5dcdbfb6ee3f945",
     "studies/ode_insight_20261202/submit.py": "05fa8820c80e92c58eec7f849a3e225ce7ca58a1791fbfe4a0c19256241603f5",
-    "studies/ode_insight_20261202/verify_export.py": "6128ce228d9ebd8edda0a3aec85bf046867ecb5b8a9478b74c3b99be95a3adaf",
+    "studies/ode_insight_20261202/verify_export.py": "77f8ae460626e6c0384084cb9e4030584698fa9ffff6c7625b9cc2c951c40a2e",
     "studies/ode_insight_20261202/watch.py": "377d4f61247e6cef9f921be9847cea3dcd418072b7689e1e8b32d9dd9ea96863",
     "util/ablation_proof.py": "d371fe297910fea0550d1fec3a1f082620cc7da6a8aa4b028752bdc7876b6410",
     "util/celeba_ablation.py": "a083d0bfb4bd5cb0405482cd76dd033709c17df1267709e437d3c4b09798d486",
@@ -33,7 +33,10 @@
     "util/misc.py": "42597a6400e9346d584fe8bb78561951f546becfd46cf9db991d48b3981c8a33",
     "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
     "studies/ode_insight_20261202/precision.py": "ea3e1dc1cdc836f76d08b407cdfa69428c2173b8263503ca57652eb86ddf351f",
-    "studies/ode_insight_20261202/precision_export.py": "d625b02ed0758a3aac026e4adee1ff2d5c636c2449cdec302b2c78731282e2c1"
+    "studies/ode_insight_20261202/precision_export.py": "d625b02ed0758a3aac026e4adee1ff2d5c636c2449cdec302b2c78731282e2c1",
+    "studies/ode_insight_20261202/midpoint_control.py": "e71ddff5b92a2a9799801efa3d6d7abe3b12e4e25f99b5ac9c0cbe8a5ecea286",
+    "studies/ode_insight_20261202/midpoint_job.sh": "25ea8691c61f451071960ce2a6578e5278cdc6425a2fcc96f104c9f182ec9f4a",
+    "studies/ode_insight_20261202/midpoint_export.py": "e8f7c04843ceeac14bb3ed91dbdd6f4916562d046b84df4a8a15bc45cb94eafb"
   },
   "raw_receipt_sha256": {
     "A-K1.json": "572cbd4a5ac5fbfa6f3b14b575c9427b1ed5a646a67eaf1b148f8bf146331a86",
@@ -68,7 +71,8 @@
     "consistency.csv": "2e0ae82f10a273e2c4f04ea0fe51154eed0856e5e39792eac30d4dfbe9207fd7",
     "flow.csv": "ec1233800774b82703884a78d7cbdc33755f290f969c0a5dc25bbac902db01f8",
     "operators.csv": "5b2efe5659b570da369e3be15619d4559f8f91d6f39f764147ab00f73a44c613",
-    "consistency-fp32.csv": "cfa800e07c446eb40f6a266b18bc45c392a3e2b9752a62cff57c0fadc4eec9b6"
+    "consistency-fp32.csv": "cfa800e07c446eb40f6a266b18bc45c392a3e2b9752a62cff57c0fadc4eec9b6",
+    "midpoint-consistency.csv": "e3c33cb5411930176694ccffc660b555d877514d414a75d45228873f95f1ea43"
   },
   "round2": {
     "record_path": "/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/at-stop/results.json",
@@ -14382,7 +14386,8 @@
     "operators": 1356,
     "flow": 2161,
     "consistency": 782,
-    "consistency_fp32": 936
+    "consistency_fp32": 936,
+    "midpoint_consistency": 394
   },
   "precision_control": {
     "parent_manifest_sha256": "39bb9077ab1dcd6291af71204b8a9bbeb190307844d0adfbd9f5e5b12d458c2e",
@@ -14625,5 +14630,393 @@
       0.9
     ],
     "pooled": "ratio of pooled L2 norms"
+  },
+  "midpoint_control": {
+    "parent_manifest_sha256": "6f242dd80966fe70c9fe4cc5fdbeee495ac7fee5ff7683572151223e093e5567",
+    "parent_verifier_sha256": "6128ce228d9ebd8edda0a3aec85bf046867ecb5b8a9478b74c3b99be95a3adaf",
+    "source_base_commit": "79fb198ceb87340c1cdd278ea221024b5b57cb9b",
+    "protocol": "docs/report4/ode-insight/protocol.md",
+    "protocol_sha256": "0b2f4fd2d563fba086cf4f123af8ca0edd45e2ec0ef749a0be2db6f6686ede86",
+    "paired_record": "docs/report4/celeba128-midpoint/paired-results.json",
+    "paired_record_sha256": "cbee39170963bca8198f76b31a68b9b720bfb6ac0a2d0fa299f62eb850f87c61",
+    "checkpoint": {
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+      "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+      "epoch": 160,
+      "ema": 0.9999,
+      "weights": "model_ema1",
+      "ffn": "midpoint",
+      "seed": 0,
+      "training_substeps": 4
+    },
+    "raw_workspace": "/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1",
+    "raw_sha256": {
+      "probe": "041a4196845332fcf34ce0e9067bb69000ab30c73c6f4390153fab6b65538ca4",
+      "budget": "76affb2a7e2701c6a7505a6a3c05e6a9f827014d5ca06234f3554245df4d7b9b",
+      "field": "9c08b0ec230752554081faa6abe578a1a54a11b9940579ed3ab7e4d3c109aa03",
+      "FID-2": "276500d75ad654f8b20679fe7af4659ed05455fab77610f51e8e695011fae951",
+      "FID-4": "3035c0c64bd7865ee46eca5040390d8ad074ac60b1e045512b9910bbc149ef6a",
+      "FID-8": "9fbaf0a66425ebbafb670310e5acffd46a0dd3adde6b096aefa4fb55f78e8283",
+      "FID-16": "fbd7907ebf2290c206aa6b1dd49958bcf93144f5012a80cb7b196ae482a37556"
+    },
+    "timing_probe": {
+      "images": 96,
+      "batch": 32,
+      "bank_sha256": "bd460a3a19f83947b1a26d1997a2977999558a1322ea2a9938d16a93129c3fed",
+      "batch_seconds": [
+        1.2559149200096726,
+        0.6814478349406272,
+        0.6817213748581707
+      ],
+      "fp32_autocast": false,
+      "matmul_tf32": false,
+      "cudnn_tf32": false,
+      "fid_probe": {
+        "2": {
+          "heun": [
+            0.22701205988414586,
+            0.22759934212081134
+          ],
+          "euler": [
+            0.1137086080852896,
+            0.11369795701466501
+          ],
+          "batch_seconds": 11.266076372005045
+        },
+        "4": {
+          "heun": [
+            0.36699044215492904,
+            0.3670644040685147
+          ],
+          "euler": [
+            0.18354946793988347,
+            0.1835440881550312
+          ],
+          "batch_seconds": 18.169705267297104
+        },
+        "8": {
+          "heun": [
+            0.6464188462123275,
+            0.646400785073638
+          ],
+          "euler": [
+            0.32318118680268526,
+            0.3231907170265913
+          ],
+          "batch_seconds": 31.997714181430638
+        },
+        "16": {
+          "heun": [
+            1.2049653618596494,
+            1.2049408601596951
+          ],
+          "euler": [
+            0.6025919599924237,
+            0.6025005360133946
+          ],
+          "batch_seconds": 59.645894691115245
+        }
+      },
+      "identity": {
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+        "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+        "epoch": 160,
+        "ema": 0.9999,
+        "weights": "model_ema1",
+        "ffn": "midpoint",
+        "seed": 0,
+        "training_substeps": 4
+      },
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "compiled": false,
+      "job": "25389009",
+      "elapsed_s": 16.452620618976653
+    },
+    "budget": {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "constraint": "h100",
+      "probe_job": "25389009",
+      "probe_gpu_seconds": 42,
+      "historical_fid10k_overhead_seconds": {
+        "1": 154.41930046351627,
+        "8": 192.60080882627517
+      },
+      "fid_fixed_seconds": 308.1612941220403,
+      "projected_seconds": {
+        "field": 260.15083995461464,
+        "FID-2": 758.8043490022421,
+        "FID-4": 1034.9495048139245,
+        "FID-8": 1588.0698613792658,
+        "FID-16": 2693.99708176665
+      },
+      "time_limit_minutes": {
+        "field": 7,
+        "FID-2": 19,
+        "FID-4": 26,
+        "FID-8": 40,
+        "FID-16": 68
+      },
+      "total_projected_gpu_hours": 1.771658788032416,
+      "cap_gpu_hours": 5
+    },
+    "jobs": {
+      "25389009": {
+        "job": "25389009",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "42",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25389136": {
+        "job": "25389136",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "241",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25389137": {
+        "job": "25389137",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "571",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25389138": {
+        "job": "25389138",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "849",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25389139": {
+        "job": "25389139",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "1524",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25389140": {
+        "job": "25389140",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "2528",
+        "node": "gh015",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      }
+    },
+    "ledger": {
+      "field": {
+        "job": "25389136",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=7",
+          "--job-name=in6-field",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/%x-%j.out",
+          "studies/ode_insight_20261202/midpoint_job.sh",
+          "field"
+        ]
+      },
+      "FID-2": {
+        "job": "25389137",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=19",
+          "--job-name=in6-FID-2",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/%x-%j.out",
+          "studies/ode_insight_20261202/midpoint_job.sh",
+          "fid",
+          "2"
+        ]
+      },
+      "FID-4": {
+        "job": "25389138",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=26",
+          "--job-name=in6-FID-4",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/%x-%j.out",
+          "studies/ode_insight_20261202/midpoint_job.sh",
+          "fid",
+          "4"
+        ]
+      },
+      "FID-8": {
+        "job": "25389139",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=40",
+          "--job-name=in6-FID-8",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/%x-%j.out",
+          "studies/ode_insight_20261202/midpoint_job.sh",
+          "fid",
+          "8"
+        ]
+      },
+      "FID-16": {
+        "job": "25389140",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=68",
+          "--job-name=in6-FID-16",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/%x-%j.out",
+          "studies/ode_insight_20261202/midpoint_job.sh",
+          "fid",
+          "16"
+        ]
+      }
+    },
+    "field": {
+      "images": 2048,
+      "batch": 32,
+      "bank_sha256": "bd460a3a19f83947b1a26d1997a2977999558a1322ea2a9938d16a93129c3fed",
+      "fp32_autocast": false,
+      "matmul_tf32": false,
+      "cudnn_tf32": false,
+      "identity": {
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+        "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+        "epoch": 160,
+        "ema": 0.9999,
+        "weights": "model_ema1",
+        "ffn": "midpoint",
+        "seed": 0,
+        "training_substeps": 4
+      },
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "compiled": false,
+      "job": "25389136",
+      "elapsed_s": 222.0815960050095
+    },
+    "fid10k": {
+      "2": {
+        "steps": 2,
+        "fid10k": 34.83576315055075,
+        "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "seed": 0,
+        "images": 10000,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "reference": "official CelebA train split, deterministic 128px center crop",
+        "autocast": "cuda-bfloat16",
+        "reference_train_images": 162770,
+        "identity": {
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+          "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+          "epoch": 160,
+          "ema": 0.9999,
+          "weights": "model_ema1",
+          "ffn": "midpoint",
+          "seed": 0,
+          "training_substeps": 4
+        },
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "compiled": false,
+        "job": "25389137",
+        "elapsed_s": 532.3125250588637
+      },
+      "4": {
+        "steps": 4,
+        "fid10k": 28.78780032964113,
+        "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "seed": 0,
+        "images": 10000,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "reference": "official CelebA train split, deterministic 128px center crop",
+        "autocast": "cuda-bfloat16",
+        "reference_train_images": 162770,
+        "identity": {
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+          "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+          "epoch": 160,
+          "ema": 0.9999,
+          "weights": "model_ema1",
+          "ffn": "midpoint",
+          "seed": 0,
+          "training_substeps": 4
+        },
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "compiled": false,
+        "job": "25389138",
+        "elapsed_s": 805.202035222901
+      },
+      "8": {
+        "steps": 8,
+        "fid10k": 28.332716740725857,
+        "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "seed": 0,
+        "images": 10000,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "reference": "official CelebA train split, deterministic 128px center crop",
+        "autocast": "cuda-bfloat16",
+        "reference_train_images": 162770,
+        "identity": {
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+          "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+          "epoch": 160,
+          "ema": 0.9999,
+          "weights": "model_ema1",
+          "ffn": "midpoint",
+          "seed": 0,
+          "training_substeps": 4
+        },
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "compiled": false,
+        "job": "25389139",
+        "elapsed_s": 1479.1911512990482
+      },
+      "16": {
+        "steps": 16,
+        "fid10k": 28.232679438244816,
+        "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "seed": 0,
+        "images": 10000,
+        "batch": 256,
+        "sampler": "single-branch Heun50",
+        "reference": "official CelebA train split, deterministic 128px center crop",
+        "autocast": "cuda-bfloat16",
+        "reference_train_images": 162770,
+        "identity": {
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+          "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+          "epoch": 160,
+          "ema": 0.9999,
+          "weights": "model_ema1",
+          "ffn": "midpoint",
+          "seed": 0,
+          "training_substeps": 4
+        },
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "compiled": false,
+        "job": "25389140",
+        "elapsed_s": 2470.574024023954
+      }
+    },
+    "reading_inputs": {
+      "pooled_midpoint4_to_16_velocity": 0.00780877564363851,
+      "fid10k_16_minus_4": -0.5551208913963137
+    }
   }
 }

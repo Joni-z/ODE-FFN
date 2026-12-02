@@ -4,6 +4,8 @@ Part 1 is complete. [Operator statistics](operators.csv) cover seven initializat
 
 The [Part C precision control](consistency-fp32.csv) adds FP32 solver measurements for K1 and W3 and a same-card BF16 versus FP32 one-step comparison for each. The accepted BF16 table is unchanged.
 
+The [four-step-trained midpoint control](midpoint-consistency.csv) reports FP32 FFN and velocity changes from the stored four-step model and four paired BF16 FID10k measurements. The final section lists the inputs to the registered readings and GPU time.
+
 ## Paired FID10k, 2 December 2026
 
 The epoch-160 dense K1 EMA scored 29.174 with the stored one-step flow and 358.237 with eight hidden Euler substeps per flow (difference +329.063). Both jobs used the same A100-SXM4-80GB GPU type, CUDA BF16 eager mode, 10,000 samples, Heun50, seed 0 and the deterministic CelebA train reference. Both recorded the same initial CUDA RNG digest and checkpoint digest. On the 2,048 fixed training inputs over five times, the eight-step network's relative velocity change was 37.478%. For W3, eight Euler substeps changed velocity by 0.699% on the same inputs. At K=1, the maximum absolute difference across every example, FFN and velocity was exactly zero for both K1 and W3.
@@ -200,5 +202,57 @@ It verified the job receipts, hashes, bank, within-precision exactness and cross
 
 ~~~sh
 rsync -a 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/round4/consistency-fp32.csv' 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/round4/results.json' docs/report4/ode-insight/
+python3 -B studies/ode_insight_20261202/verify_export.py
+~~~
+
+## Amendment 1 measurement plan
+
+1. Bind the epoch-160 midpoint EMA to the paired study's checksum. Verify four explicit midpoint substeps against the stored forward in eager FP32.
+2. On one available GPU, time all five FP32 solver variants and batch-256 Heun/Euler sampler steps for the four FID settings. Include evaluator overhead and the probe allocation in the total projection. Release full jobs only if that projection is at most 5 GPU-hours, on the probed GPU type with a 50% time margin.
+3. Check the fixed bank, all 12 block outputs and velocity, pooled norms, four FID receipts and Slurm accounting. Export the measurements without applying the protocol's readings.
+
+The epoch-160 checkpoint is `/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth`. Its SHA256 (`1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05`) agrees with `docs/report4/celeba128-midpoint/paired-results.json`. All six allocations independently checked those bytes and loaded `model_ema1` (decay 0.9999) from the checkpoint. Each of the 24 trained flows has four midpoint substeps.
+
+The fixed-input job used the same 2,048 images, noise, five time values and batch size 32 as the Part B bank. In eager FP32 with TF32 disabled, an independent midpoint implementation recomputed both stage derivatives. Every variant used the same native four-step forward as its reference, including the twelve FFN outputs and final unconditional velocity. The table gives results by time and pooled using the sums of squared output errors and reference norms in FP64. The paired sampling jobs used the original eager single-branch Heun50 evaluator, BF16 autocast, batch 256, seed 0, the same initial CUDA RNG state as the K1 FID pair and the full deterministic CelebA train reference.
+
+Run commands, from the isolated `/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/src/` checkout:
+
+~~~sh
+SBATCH_ACCOUNT=torch_pr_637_tandon_advanced sbatch --parsable --time=4 --job-name=in6-probe --output=../%x-%j.out studies/ode_insight_20261202/midpoint_job.sh probe
+python3 -B studies/ode_insight_20261202/midpoint_export.py plan
+python3 -B studies/ode_insight_20261202/midpoint_export.py collect
+~~~
+
+The probe accepted all six GPU types and ran on an H100 80GB HBM3. At batch 256 it measured two warm outer Heun steps and two final Euler steps for each hidden step count. Each FID estimate used 40 batches of 49 Heun steps plus one Euler step and 308.161 seconds of fixed overhead. That allowance is 1.6 times the larger observed non-generation cost of the two earlier K1 FID10k jobs. The FP32 estimate used the slower of two warm full-comparison batches and included startup. The total projection, including the 42-second probe, was 1.772 GPU-hours. The five wall-time limits were set to 1.5 times projected work and rounded up in minutes. All four FIDs used the probe's GPU type.
+
+## Amendment 1 results
+
+Relative velocity change uses the pooled FP32 norm across 2,048 images and all five times. For four midpoint steps the maximum absolute difference was exactly zero for every FFN output and for the velocity. FID10k uses BF16, seed 0 and the same NVIDIA H100 80GB HBM3 GPU type for all four scores.
+
+| Hidden solver | Steps | Relative velocity change | FID10k |
+|---|---:|---:|---:|
+| Midpoint | 2 | 3.588% | 34.836 |
+| Midpoint | 4 | 0.000% | 28.788 |
+| Midpoint | 8 | 0.628% | 28.333 |
+| Midpoint | 16 | 0.781% | 28.233 |
+| RK4 | 8 | 0.832% | — |
+
+The pooled four-to-sixteen-step velocity change was 0.781%. The sixteen-step FID10k minus the four-step FID10k was -0.555, computed before rounding.
+
+Slurm recorded 5,755 GPU seconds (1.599 GPU-hours) across six single-GPU allocations. All exited 0:0 on account `torch_pr_637_tandon_advanced`. Raw receipts and logs are in `/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/`.
+
+| Job | Measurement | Node | Limit (min) | GPU seconds |
+|---:|---|---|---:|---:|
+| 25389009 | Timing probe | gh004 | 4 | 42 |
+| 25389136 | FP32 FFNs and velocity | gh004 | 7 | 241 |
+| 25389137 | FID-2 (FID10k) | gh004 | 19 | 571 |
+| 25389138 | FID-4 (FID10k) | gh004 | 26 | 849 |
+| 25389139 | FID-8 (FID10k) | gh004 | 40 | 1524 |
+| 25389140 | FID-16 (FID10k) | gh015 | 68 | 2528 |
+
+Collection and verification in the assigned Mac mini worktree:
+
+~~~sh
+rsync -a 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/midpoint-consistency.csv' 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/results.json' docs/report4/ode-insight/
 python3 -B studies/ode_insight_20261202/verify_export.py
 ~~~

@@ -88,6 +88,76 @@ def verify_precision(report, accepted, identities):
     print('PASS 780 paired BF16/FP32 solver rows, 156 pure-precision rows, both FP32 K=1 exact')
 
 
+def verify_midpoint(report):
+    control = report['midpoint_control']
+    field, fids, jobs = control['field'], control['fid10k'], control['jobs']
+    budget, pilot = control['budget'], control['timing_probe']
+    assert set(fids) == {'2','4','8','16'} and len(jobs) == 6
+    assert all(j['state']=='COMPLETED' and j['exit']=='0:0' and
+               j['account']=='torch_pr_637_tandon_advanced' and 'gres/gpu=1' in j['allocation']
+               for j in jobs.values())
+    assert all(value is False for value in
+               (field['compiled'],field['fp32_autocast'],field['matmul_tf32'],field['cudnn_tf32']))
+    assert field['images']==2048 and field['batch']==32 and field['bank_sha256']==report['input_bank']['sha256']
+    assert digest(ROOT/control['protocol'])==control['protocol_sha256']
+    assert digest(ROOT/control['paired_record'])==control['paired_record_sha256']
+    paired, = (r for r in json.loads((ROOT/control['paired_record']).read_text()) if r['epoch']==160)
+    ck = control['checkpoint']
+    assert ck['path']==paired['checkpoint'] and ck['sha256']==paired['checkpoint_sha256']
+    assert ck['weights']=='model_ema1' and ck['ema']==paired['ema']==.9999 and ck['training_substeps']==4
+    assert field['identity']==pilot['identity']==ck and field['gpu']==pilot['gpu']==budget['gpu']
+    assert pilot['job']==budget['probe_job'] and budget['probe_gpu_seconds']==int(jobs[pilot['job']]['seconds'])
+    sec = budget['projected_seconds']
+    assert sec['field']==budget['probe_gpu_seconds']+320*max(pilot['batch_seconds'][1:])
+    for k in fids:
+        samples = pilot['fid_probe'][k]
+        assert sec['FID-'+k]==40*(49*max(samples['heun'])+max(samples['euler']))+budget['fid_fixed_seconds']
+    assert math.isclose((sum(sec.values())+budget['probe_gpu_seconds'])/3600,budget['total_projected_gpu_hours'])
+    assert budget['total_projected_gpu_hours']<=5 and all(
+        math.ceil(1.5*v/60)==budget['time_limit_minutes'][n] for n,v in sec.items())
+    assert len({r['job'] for r in control['ledger'].values()} | {pilot['job']})==6
+    for k, f in fids.items():
+        assert f['gpu']==field['gpu'] and f['identity']==ck and f['job']==control['ledger']['FID-'+k]['job']
+        assert f['steps']==int(k) and f['reference_train_images']==report['input_bank']['train_count']
+        for key in ('seed','images','batch','sampler','reference','autocast','cuda_rng_start_sha256','compiled'):
+            assert f[key]==report['fid10k']['1'][key]==report['fid10k']['8'][key]
+    assert field['job']==control['ledger']['field']['job']
+    rows = read_table('midpoint-consistency')
+    assert len(rows)==report['counts']['midpoint_consistency']==394
+    modes = {('midpoint',k) for k in fids} | {('rk4','8')}
+    times = [str(t) for t in report['config']['times']]
+    expected = {(meth,k,b,t) for meth,k in modes for b in [*map(str,range(12)),''] for t in [*times,'pooled']}
+    base, grouped, scores = {}, defaultdict(list), {}
+    for r in rows:
+        meth,k,b,t = (r[key] for key in ('method','steps','block','t'))
+        assert r['epoch']=='160' and r['checkpoint_sha256']==ck['sha256'] and r['gpu']==field['gpu']
+        if r['output']=='FID10k':
+            assert meth=='midpoint' and k not in scores and r['job']==fids[k]['job'] and r['precision']=='bf16'
+            scores[k]=float(r['fid10k'])
+            assert math.isfinite(scores[k]) and scores[k]==fids[k]['fid10k']
+            continue
+        expected.remove((meth,k,b,t))
+        assert r['precision']=='fp32' and r['job']==field['job'] and r['output']==('FFN' if b else 'velocity')
+        norm,err,peak,rel = (float(r[col]) for col in ('base_squared_sum','difference_squared_sum','max_abs','relative_l2'))
+        assert all(map(math.isfinite,(norm,err,peak,rel))) and norm>0 and peak>=0
+        assert math.sqrt(err/norm)==rel and base.setdefault((b,t),norm)==norm
+        if k=='4':
+            assert err==peak==rel==0
+        grouped[meth,k,b].append(r)
+    assert not expected and set(scores)==set(fids)
+    for group in grouped.values():
+        pooled, = (r for r in group if r['t']=='pooled')
+        parts = [r for r in group if r['t']!='pooled']
+        for key in ('base_squared_sum','difference_squared_sum'):
+            assert math.isclose(float(pooled[key]),math.fsum(float(r[key]) for r in parts),rel_tol=2e-15)
+        assert float(pooled['max_abs'])==max(float(r['max_abs']) for r in parts)
+    inputs = control['reading_inputs']
+    v16, = (r for r in grouped['midpoint','16',''] if r['t']=='pooled')
+    assert inputs['pooled_midpoint4_to_16_velocity']==float(v16['relative_l2'])
+    assert inputs['fid10k_16_minus_4']==scores['16']-scores['4']
+    print('PASS midpoint EMA, budget, 390 strict FP32 comparisons, exact midpoint4, four paired FID10k on '+field['gpu'])
+
+
 def main():
     report = json.loads((DOC / 'results.json').read_text())
     assert report['status'] == 'PASS' and report['config']['compiled'] is False
@@ -122,6 +192,7 @@ def main():
     assert len(eager) == 2 * 6 * 13
     assert all(float(r['max_abs']) == float(r['relative_l2']) == 0 for r in eager)
     verify_precision(report, consistency, identities)
+    verify_midpoint(report)
     scores = {r['steps']: float(r['fid10k']) for r in consistency if r['output'] == 'FID10k'}
     assert set(scores) == {'1', '8'}
     for k, score in scores.items():
