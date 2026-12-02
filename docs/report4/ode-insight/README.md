@@ -8,7 +8,7 @@ Existing CelebA128 checkpoints, EMA 0.9999, one seed, nothing trained. T is W3's
 
 1. **Dense and low-rank hidden flows are active; diagonal ones are not.** K1, R1, W1, W2 and T2 change their input by 49% to 148%. W3 and T change it by 1.5% and 2.5%.
 2. **K1 works only as a one-step map.** It was trained as one. Under a finer solve at inference its FID10k collapses.
-3. **M4 is consistent under a finer solve, and this is generic.** From 4 to 16 midpoint steps its velocity changes by 0.781%. Four midpoint steps resolve K1's P equally well, so by the registered reading the consistency comes from the solver, not from what training did to P.
+3. **M4 is consistent under a finer solve, and this is generic.** From 4 to 16 midpoint steps its velocity changes by 0.781%. Four midpoint steps resolve K1's P equally well, so by the registered reading the consistency is not specific to the model trained through the solver. What training did to P may still affect it.
 4. **Training enlarges the dense flows about 2.6 times and makes them contract volume.** K1, R1 and M4 all start active (update size 0.350 to 0.576) with almost no volume change. Neither trend is specific to M4.
 5. **At least 12 of K1's 24 trained maps are not the flow of any ODE.** They reverse orientation at some tokens, which no ODE flow on the same space can do. M4 shows no reversal in 6,144 samples.
 6. **No ODE block makes the generative flow clearly easier to integrate** than native SwiGLU.

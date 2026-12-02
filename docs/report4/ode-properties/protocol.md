@@ -12,7 +12,7 @@ Question: **what does a hidden ODE add to an FFN, and when is the trained block 
 | P1, P7 | Does the operator change what training finds? | Training run N1 (plan, Addendum 6) | Torch, one run |
 | P2 | Is the trained ISRU flow effectively linear? | E2 best linear replacement | Torch, existing checkpoints |
 | P3 | Is the trained block an ODE flow, and when does it stop being one? | E3 fold scan over epochs | Torch, existing checkpoints |
-| P4 | Does volume change matter, and does it come from diag(P)? | E4 diagonal interventions | Torch, existing checkpoints |
+| P4 | Does volume change matter, and does removing diag(P) stop it? | E4 diagonal interventions | Torch, existing checkpoints |
 | P5 | How does hidden solver accuracy scale? | E5 order and norm scan | Torch, existing checkpoints |
 | P3, P5 | Does training through more steps give a true ODE? | S1 solver ladder, Ring8 and Product16 | Mac mini, seed 0 |
 | evaluation | How noisy is FID10k? | E6 block noise | Torch |
@@ -45,7 +45,7 @@ By P3, a negative determinant at a real token proves the block is not an ODE flo
 
 ## E4. Volume and the diagonal
 
-By P4 the volume change of the exact flow comes only from diag(P).
+By P4 the exact flow preserves volume when diag(P) = 0, so the diagonal is the first thing to remove.
 
 - For M4 and K1 (epoch 160) remove diag(P) from every operator at inference, and separately keep only diag(P). Report the velocity change against the original on the Part B inputs, the median log|det| per flow, and FID10k.
 - Check, no reading needed: with diag(P) removed, the median log|det| of the M4 flows is within 1.0 of 0, up to the solver's discretization.
@@ -82,8 +82,8 @@ One seed, EMA weights, one dataset for E1 to E6. E1, E3, E4 and E6 test exact st
 
 No threshold changes. The worker for S1 asked two questions, and answering them exposed a gap in how folds of multi-step maps are counted.
 
-- **Folds are counted per step.** The sign of the determinant of a multi-step map is the product over its steps, so two reversed steps cancel. A negative determinant in any single step already proves that the whole map is not an ODE flow ([derivations.md](derivations.md), P3, composition). E3 (M4) and S1 therefore record, per flow, the number of tokens with a negative determinant in at least one step, and separately the sign of the full map. "Fold" in the readings means at least one negative step. The M4 figure of Amendment 3 (no reversal in 6,144 samples) is the sign of the full map only and does not count steps.
+- **Folds are counted per step.** The sign of the determinant of a multi-step map is the product over its steps, so two reversed steps cancel. A negative determinant in any single step already proves that the whole map is not an ODE flow ([derivations.md](derivations.md), P3, composition). E3 (M4) and S1 therefore record, per flow, the number of tokens with a negative determinant in at least one step, and separately the sign of the full map. "Fold" in the readings means at least one negative step. A zero determinant without a negative one is not detected by this count. The M4 figure of Amendment 3 (no reversal in 6,144 samples) is the sign of the full map only and does not count steps.
 - **S1 weights and banks.** The synthetic trainer saves live weights only, so S1 uses those, without EMA. The primary score is the pooled SW2 on the eight confirmation banks of the equal-compute protocol.
 - **S1 states.** For each checkpoint and inference depth: the first 128 sources of each of the eight banks, with source i taken just before outer Heun step i (i = 0 to 127). That gives 1,024 inputs per hidden flow, spread over the generative time.
 - **S1 fold reading.** It uses the trained solver and step count, at states from trajectories sampled with that same step count, at all three checkpoints. "No flow folds" means no negative step determinant in any of them. The other depths are described and do not enter the reading.
-
+- **P5 and reading 3.1.** The proof check showed that the sentence "consistency is a property of the discretization and not of training" was too strong. The derivations and the ODE insight page were reworded. No reading changed.

@@ -8,14 +8,14 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 | Task | Worker | Worktree under `~/Projects/ODEFFN-worktrees/` | State |
 |---|---|---|---|
-| Adversarial proof check | Antigravity `ctx_48d770ce8e68` | `20261201-late-checkpoints` | running |
+| Adversarial proof check | Antigravity `ctx_48d770ce8e68`, follow-up `ctx_c92c6922c042` | `20261201-late-checkpoints` | P1 to P7 checked and corrected; composition lemma running |
 | N1 implementation and preflight | Codex `ctx_fcf67848f4da` | `20261130-celeba-ablation-m0` | running |
 | E3, E4, E5 on checkpoints | Codex `ctx_8752a503c670` | `20261202-celeba-gate-m0` | running |
 | S1 solver ladder (Mac, up to 12 h) | Codex `ctx_c0d545a7941b` | `20261130-sharing-equivariance` | running |
-| E1, E2, E6 on checkpoints | Codex | `20261202-ode-insight-p1` | brief ready, next to start |
-| Literature and novelty audit | Claude worker | `20261201-celeba-twin-m0` | brief ready, next to start |
+| E1, E2, E6 on checkpoints | Codex `ctx_5f8b0fdb046a` | `20261202-ode-insight-p1` | running |
+| Literature and novelty audit | Claude `ctx_baf1c7153e80` | `20261201-celeba-twin-m0` | running |
 
-- [ ] Correct `derivations.md` from the proof check before any reading uses it.
+- [x] Correct `derivations.md` from the proof check (P1 to P7). The composition lemma is still under check, and no reading may use it before that.
 - [ ] Review N1's code and preflight, then submit N1 to epoch 160 (no further approval needed).
 - [ ] N2 only if N1 is worse than R1 by the plan's rule.
 - [ ] Apply the registered readings, then write the story into Report4.
