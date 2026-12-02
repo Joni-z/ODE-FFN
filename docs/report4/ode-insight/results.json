@@ -22,7 +22,7 @@
     "studies/ode_insight_20261202/operators.py": "4571aad2475b2a1342f3f736501dfa369a795d2f7fb43c57d3a605813dac5b37",
     "studies/ode_insight_20261202/probe.py": "f93bb35048a06fd2c5e46ed13a0e8a995f37703b72d3a64ca5dcdbfb6ee3f945",
     "studies/ode_insight_20261202/submit.py": "05fa8820c80e92c58eec7f849a3e225ce7ca58a1791fbfe4a0c19256241603f5",
-    "studies/ode_insight_20261202/verify_export.py": "77f8ae460626e6c0384084cb9e4030584698fa9ffff6c7625b9cc2c951c40a2e",
+    "studies/ode_insight_20261202/verify_export.py": "c4337b2b7a8c368d15f8623d4a54b3d137ef28a742e59d5861731b6c1ec86a35",
     "studies/ode_insight_20261202/watch.py": "377d4f61247e6cef9f921be9847cea3dcd418072b7689e1e8b32d9dd9ea96863",
     "util/ablation_proof.py": "d371fe297910fea0550d1fec3a1f082620cc7da6a8aa4b028752bdc7876b6410",
     "util/celeba_ablation.py": "a083d0bfb4bd5cb0405482cd76dd033709c17df1267709e437d3c4b09798d486",
@@ -36,7 +36,13 @@
     "studies/ode_insight_20261202/precision_export.py": "d625b02ed0758a3aac026e4adee1ff2d5c636c2449cdec302b2c78731282e2c1",
     "studies/ode_insight_20261202/midpoint_control.py": "e71ddff5b92a2a9799801efa3d6d7abe3b12e4e25f99b5ac9c0cbe8a5ecea286",
     "studies/ode_insight_20261202/midpoint_job.sh": "25ea8691c61f451071960ce2a6578e5278cdc6425a2fcc96f104c9f182ec9f4a",
-    "studies/ode_insight_20261202/midpoint_export.py": "e8f7c04843ceeac14bb3ed91dbdd6f4916562d046b84df4a8a15bc45cb94eafb"
+    "studies/ode_insight_20261202/midpoint_export.py": "e8f7c04843ceeac14bb3ed91dbdd6f4916562d046b84df4a8a15bc45cb94eafb",
+    "studies/ode_insight_20261202/generative.py": "a1a380734a54dd6d9c4fdca9ff40524f2579839c5e2484a4a40658aec369a5ed",
+    "studies/ode_insight_20261202/m4_paths.py": "c108aaa9fd156af3c876935bd4bc6751b6add9fab2182b02dec6b8fa080894b1",
+    "studies/ode_insight_20261202/part2_measure.py": "4923820dff929e492ad24b86fb1fd60413b91b8cdabc8176e45eaeb041704140",
+    "studies/ode_insight_20261202/part2_job.sh": "5f7e80723cfebc067a179ef170ca0eeae6b032874f2b4c38c183fe7daac486c5",
+    "studies/ode_insight_20261202/part2_queue.py": "5d9f6029cbb23c914cec1a1d234e7d47fb38e9da41c90a97f1cf50dd4d532da8",
+    "studies/ode_insight_20261202/part2_export.py": "69aa5c6a1be492e63eb357e6b09dd28c92605775ffb9c2e617733e3f5348d8ee"
   },
   "raw_receipt_sha256": {
     "A-K1.json": "572cbd4a5ac5fbfa6f3b14b575c9427b1ed5a646a67eaf1b148f8bf146331a86",
@@ -72,7 +78,10 @@
     "flow.csv": "ec1233800774b82703884a78d7cbdc33755f290f969c0a5dc25bbac902db01f8",
     "operators.csv": "5b2efe5659b570da369e3be15619d4559f8f91d6f39f764147ab00f73a44c613",
     "consistency-fp32.csv": "cfa800e07c446eb40f6a266b18bc45c392a3e2b9752a62cff57c0fadc4eec9b6",
-    "midpoint-consistency.csv": "e3c33cb5411930176694ccffc660b555d877514d414a75d45228873f95f1ea43"
+    "midpoint-consistency.csv": "e3c33cb5411930176694ccffc660b555d877514d414a75d45228873f95f1ea43",
+    "m4-flow.csv": "db78153cc7f6f92b6de3bdceb57b6c790b17ecab32a13704b1c0286cf3215709",
+    "generative-fid.csv": "617080f2caa4760a85cc149f7cf686284ba0c8fce80ccf94af851c66c7f26701",
+    "generative-trajectory.csv": "265c1b8ea5b333603105c6b83bd24931aa5c89fdd2ef81cd9f061d015bea99b9"
   },
   "round2": {
     "record_path": "/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/at-stop/results.json",
@@ -15017,6 +15026,3221 @@
     "reading_inputs": {
       "pooled_midpoint4_to_16_velocity": 0.00780877564363851,
       "fid10k_16_minus_4": -0.5551208913963137
+    }
+  },
+  "part2": {
+    "parent_sha256": "f6aa0d53c9bb36cdcfaac1b93a0a4fc219af8b47930e6f98a99e6041250f1896",
+    "base_commit": "9d040321eecd4b593581d81b2d10fc9b1efc5ff6",
+    "raw_directory": "/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2",
+    "raw_sha256": {
+      "budget.json": "84f11b2bf610b8c80aaf717aa1103afa509a5b02fa4c38ef92ec9ffc480441ef",
+      "fid-G2-10.json": "2b351b157ac3e3e8e3c4958b5ad360f6affebea2ec487c811d14c1ba3078f6ad",
+      "fid-G2-20.json": "e0cd32bd631179be759bfe5e8c938992832186c5678000b6bb02bc146329648e",
+      "fid-G2-5.json": "88d664e5b97b6356472b846b275b59699b7574b682abbb8a0553c6780ca55876",
+      "fid-G2-50.json": "065b1d54fa127e9d9a150780c437aa3c02ca4f5d657857079b6aaa06064e8d9e",
+      "fid-K1-10.json": "82e945f3faacb556bc99e1ab1f48f53094e8496d952823d4fe4f8470e6991262",
+      "fid-K1-20.json": "551dea615eb5ee836e9154e3fb539de42f84543f862febff6f13a543d366be0e",
+      "fid-K1-5.json": "1aec038abdb85bff88696bc7d33981d8021b960fe41ded305a6bc7b4c59712c9",
+      "fid-K1-50.json": "558d64d854a9574254f75e7557fbc4f61b78e53aae277b6b3eb5c32a4f8fde63",
+      "fid-M4-10.json": "3961016722a43e4668b4e6f607fa2c9d5595de6274fbedf98eb0ad760186459d",
+      "fid-M4-20.json": "34ea54498e185ee8133980b23d67e919843fdb7cffb14e57fe4991b6c3023864",
+      "fid-M4-5.json": "4694055557b4833d24b63ae5eaf7c0e9286ec330a01e4f10628f77be1fe400d4",
+      "fid-M4-50.json": "26e759367a16c4a1b88057153d79f5e7c90a536af2ae9ef9c8c87b2531e67df8",
+      "fid-T-10.json": "1ef8beb269f40e57ac89bffb37222ca7b3a84653c660ab28b254cedeb8ae7581",
+      "fid-T-20.json": "bdf1edd83b50dc8407104d22bc43dbe76b8b3445618f2728725ad8da36596663",
+      "fid-T-5.json": "ae1767e9936e17f6990e264c5f7cfc79d4720545d5e11015966a2252965fdab0",
+      "fid-T-50.json": "0c73fbfa02a76b8741ce8982978616c99633c00fe05d7f7ac081be27282ae547",
+      "fid-W3-10.json": "4409b19a11ffb50efb6dc6c18d6574129959b28a713276cfa46406e38f0280db",
+      "fid-W3-20.json": "c05a296c8f015160351a24331144321e7df437ecd2971b0d038420aff2e34af6",
+      "fid-W3-5.json": "ac1fe345cc211480d0a6903dd3a4eb0f657338a4950c7d8bebf8bca33c6894e5",
+      "fid-W3-50.json": "2a6da2111514a603da7d440fe8e1f8c1ed5fbe7109b1ee8617cf8b4d8be5771e",
+      "fid-native-10.json": "0e37ff2745f5d90160614fd84d39a5916a512d3f338dc8561f9a844f6a63a93b",
+      "fid-native-20.json": "513d46adbd721df5ae65b7efbb10fb34dda99245eb6ce257b91297dbe74dab6c",
+      "fid-native-5.json": "bccefc9b26846fff00dbbf876357bb06e1d80b9a0178b34bce0ab456d459e436",
+      "fid-native-50.json": "f18fbbb7794ad08953d860aa52494d3e8d96c7ac9458c92d09ab51615d6c6627",
+      "hidden-0.1.npz": "5ec4e124e287debd76424907cefb5bc5dae73ea82960b8f680f8a76d3e94ddf1",
+      "hidden-0.3.npz": "801fafba821cdf522b0082bf7d8996bcc627dd3c9487d8b424618cbb76dbee74",
+      "hidden-0.5.npz": "0e35c3027a1d3957f160fd432ed3aa19953d1495e10ea1d78f2df18ef1a43d23",
+      "hidden-0.7.npz": "de750e195d6cb94aee38301d8fbeb3d5d7996757a617cbfdcf18fbc3057380a3",
+      "hidden-0.9.npz": "b1ca304a2f68653bc54ba13c955798b9467d3e2182be4ba6eb2f4eb0001bef14",
+      "hidden.json": "dbca8bc447edd9269f848b4e7670f89fb61b638b74f7eeb2ec2ef2c7382b744a",
+      "operators.json": "210bf89e45534ed4783b1d8bc7dc689fe7b9ccb3dae44b059d29e204898d9d93",
+      "probe.json": "f4f933dfa27b5083b73d0c30d656503be896a7c0e895324828b5e3b39e11b424",
+      "trajectory-G2.json": "b4ed9175e8afc06f5032ecaa4e51f9c9b6cca70bd92a82c59f4c1a588ecb3abc",
+      "trajectory-G2.npz": "d7e8ed67a38568e9bed4d22a56cdffd604f961f0b504375940ef697c0f3ffb9a",
+      "trajectory-K1.json": "05429e2bf59d6c5b76909b5bd9d3ae687d6d2d329eb04469f5675a04faf0121f",
+      "trajectory-K1.npz": "fa4cc4f431d7fef0cedb6c9a03a4a798e04e18a33b5d343fb59af0c5eadde43d",
+      "trajectory-M4.json": "755f1e5ad3991f952b656182aecc4bd31df730783172ee6a72e76a185fd2996c",
+      "trajectory-M4.npz": "c43d9262a17bc88f9e3faab782040015416ec7c579cea4fce1b10b3667f643b4",
+      "trajectory-T.json": "da0be78de67ab5219b29614727338094c96a56f8ac4144fedac4ce83fe27e274",
+      "trajectory-T.npz": "fbbe467bde3a692b6add7a2046a23b6ab542909edc68b9274e8cf41c0dcc7c4f",
+      "trajectory-W3.json": "4c4f5c873269df3598d5aafdff86c12f9b94411065d492081464c7f379fc477e",
+      "trajectory-W3.npz": "e76ee186110b281dd63d1cb1ca284bc2c6f9358adb52b472f20a3203a102f4a6",
+      "trajectory-native.json": "8375f03459a8c620a613aaefe43b12c2c4651cf217513c472b6880c74ba1799b",
+      "trajectory-native.npz": "d2cbfeced1cd0aa938330d0838371eeb475f155af419e75513a5c8fd8f60b423"
+    },
+    "evidence_sha256": {
+      "docs/report4/ode-insight/protocol.md": "5ddd994748c2b9035f215df2a23d306c2a90a5673956bb7f9f65818b5ead9e92",
+      "docs/report4/celeba128-midpoint/paired-results.json": "cbee39170963bca8198f76b31a68b9b720bfb6ac0a2d0fa299f62eb850f87c61",
+      "docs/celeba128-gate-20261202/results-g2.json": "f997db1ec77c7df5d3616dd90b101c066ff6bf364d1aafd31c89d60c4fcda9c7"
+    },
+    "probe": {
+      "job": "25394608",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "elapsed_s": 81.538995787967,
+      "compiled": false,
+      "identities": {
+        "native": {
+          "model": "native",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+          "sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+          "ema": 0.9999
+        },
+        "K1": {
+          "model": "K1",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0160.pth",
+          "sha256": "ab6df73612293b09ee52a23e1a83143f311acca402a3a3d060703ab1200febcc",
+          "ema": 0.9999
+        },
+        "W3": {
+          "model": "W3",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+          "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63",
+          "ema": 0.9999
+        },
+        "T": {
+          "model": "T",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0160.pth",
+          "sha256": "2526b82e48c75b251157662cc58aff98514334b66a2030598279ab7ffc81c293",
+          "ema": 0.9999
+        },
+        "G2": {
+          "model": "G2",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+          "sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+          "ema": 0.9999
+        },
+        "M4": {
+          "model": "M4",
+          "epoch": 160,
+          "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+          "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+          "ema": 0.9999
+        }
+      },
+      "timings": {
+        "native": {
+          "trajectory_four_steps_s": 0.15831680106930435,
+          "heun": [
+            0.09998838393948972,
+            0.10027434513904154,
+            0.10024527297355235
+          ],
+          "euler": [
+            0.050151598174124956,
+            0.05014392803423107,
+            0.05012615700252354
+          ]
+        },
+        "K1": {
+          "trajectory_four_steps_s": 0.18859917693771422,
+          "heun": [
+            0.12321779294870794,
+            0.12329305498860776,
+            0.1233080958481878
+          ],
+          "euler": [
+            0.0616985650267452,
+            0.06175157683901489,
+            0.06190505181439221
+          ]
+        },
+        "W3": {
+          "trajectory_four_steps_s": 0.17720449599437416,
+          "heun": [
+            0.22818189300596714,
+            0.22828172892332077,
+            0.22788561508059502
+          ],
+          "euler": [
+            0.11401118990033865,
+            0.11399363889358938,
+            0.11398298921994865
+          ]
+        },
+        "T": {
+          "trajectory_four_steps_s": 0.16022214712575078,
+          "heun": [
+            0.16717348899692297,
+            0.16678696498274803,
+            0.1668293362017721
+          ],
+          "euler": [
+            0.08349397708661854,
+            0.08346608513966203,
+            0.08343354403041303
+          ]
+        },
+        "G2": {
+          "trajectory_four_steps_s": 0.16529945796355605,
+          "heun": [
+            0.11270938091911376,
+            0.11267443001270294,
+            0.11273526190780103
+          ],
+          "euler": [
+            0.05637794197537005,
+            0.05636845109984279,
+            0.056322118965908885
+          ]
+        },
+        "M4": {
+          "trajectory_four_steps_s": 0.3924850670155138,
+          "heun": [
+            0.37052876711823046,
+            0.37056468799710274,
+            0.3705632081255317
+          ],
+          "euler": [
+            0.1853236360475421,
+            0.18529653502628207,
+            0.18533149594441056
+          ]
+        }
+      },
+      "operator_s": 1.5572741790674627,
+      "hidden_64_s": 0.38899467419832945,
+      "roundtrip_three_tokens_s": 0.01573913497850299,
+      "bank_sha256": "bd460a3a19f83947b1a26d1997a2977999558a1322ea2a9938d16a93129c3fed",
+      "trajectory_latents_sha256": "eb0fdf4a4800758a3e75bffa6c1a1b8eba89f91698240ed7d83c9a63da7b8dc3"
+    },
+    "budget": {
+      "probe_job": {
+        "job": "25394608",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "102",
+        "node": "gh015",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "startup_attempts": {
+        "25394146": {
+          "job": "25394146",
+          "state": "FAILED",
+          "exit": "2:0",
+          "seconds": "30",
+          "node": "gh015",
+          "account": "torch_pr_637_tandon_advanced",
+          "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+        }
+      },
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "estimates": {
+        "trajectory-native": {
+          "seconds": 166.65344085544348,
+          "minutes": 5,
+          "args": [
+            "trajectory",
+            "native"
+          ]
+        },
+        "fid-native-remaining": {
+          "seconds": 1565.5583104465159,
+          "minutes": 40,
+          "args": [
+            "fid",
+            "native",
+            "50",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "trajectory-K1": {
+          "seconds": 190.87934155017138,
+          "minutes": 5,
+          "args": [
+            "trajectory",
+            "K1"
+          ]
+        },
+        "fid-K1-50": {
+          "seconds": 552.3213640570641,
+          "minutes": 14,
+          "args": [
+            "fid",
+            "K1",
+            "50"
+          ]
+        },
+        "fid-K1-remaining": {
+          "seconds": 1089.7468512695284,
+          "minutes": 28,
+          "args": [
+            "fid",
+            "K1",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "trajectory-W3": {
+          "seconds": 181.76359679549932,
+          "minutes": 5,
+          "args": [
+            "trajectory",
+            "W3"
+          ]
+        },
+        "fid-W3-remaining": {
+          "seconds": 1990.5197685837747,
+          "minutes": 50,
+          "args": [
+            "fid",
+            "W3",
+            "50",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "trajectory-T": {
+          "seconds": 168.17771770060062,
+          "minutes": 5,
+          "args": [
+            "trajectory",
+            "T"
+          ]
+        },
+        "fid-T-remaining": {
+          "seconds": 1787.6463171720507,
+          "minutes": 45,
+          "args": [
+            "fid",
+            "T",
+            "50",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "trajectory-G2": {
+          "seconds": 172.23956637084484,
+          "minutes": 5,
+          "args": [
+            "trajectory",
+            "G2"
+          ]
+        },
+        "fid-G2-remaining": {
+          "seconds": 1606.9278957854958,
+          "minutes": 41,
+          "args": [
+            "fid",
+            "G2",
+            "50",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "trajectory-M4": {
+          "seconds": 353.988053612411,
+          "minutes": 9,
+          "args": [
+            "trajectory",
+            "M4"
+          ]
+        },
+        "fid-M4-50": {
+          "seconds": 1041.881342434138,
+          "minutes": 27,
+          "args": [
+            "fid",
+            "M4",
+            "50"
+          ]
+        },
+        "fid-M4-remaining": {
+          "seconds": 1421.0464625157417,
+          "minutes": 36,
+          "args": [
+            "fid",
+            "M4",
+            "5",
+            "10",
+            "20"
+          ]
+        },
+        "operators": {
+          "seconds": 401.37122267857194,
+          "minutes": 11,
+          "args": [
+            "operators"
+          ]
+        },
+        "hidden": {
+          "seconds": 136.26836642622948,
+          "minutes": 4,
+          "args": [
+            "hidden"
+          ]
+        }
+      },
+      "total_gpu_hours": 3.5997193384039115,
+      "cap_gpu_hours": 8
+    },
+    "jobs": {
+      "25394608": {
+        "job": "25394608",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "102",
+        "node": "gh015",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395023": {
+        "job": "25395023",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "145",
+        "node": "gh015",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395024": {
+        "job": "25395024",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "185",
+        "node": "gh007",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395026": {
+        "job": "25395026",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "182",
+        "node": "gh012",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395027": {
+        "job": "25395027",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "179",
+        "node": "gh008",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395028": {
+        "job": "25395028",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "160",
+        "node": "gh003",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395029": {
+        "job": "25395029",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "337",
+        "node": "gh007",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395030": {
+        "job": "25395030",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "862",
+        "node": "gh004",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395031": {
+        "job": "25395031",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "175",
+        "node": "gh008",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395032": {
+        "job": "25395032",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "52",
+        "node": "gh008",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25395734": {
+        "job": "25395734",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "367",
+        "node": "gh008",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397117": {
+        "job": "25397117",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "713",
+        "node": "gh001",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397118": {
+        "job": "25397118",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "458",
+        "node": "gh002",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397119": {
+        "job": "25397119",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "1145",
+        "node": "gh007",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397122": {
+        "job": "25397122",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "969",
+        "node": "gh011",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397123": {
+        "job": "25397123",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "737",
+        "node": "gh006",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      },
+      "25397124": {
+        "job": "25397124",
+        "state": "COMPLETED",
+        "exit": "0:0",
+        "seconds": "772",
+        "node": "gh001",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      }
+    },
+    "ledger": {
+      "trajectory-native": {
+        "job": "25395023",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=5",
+          "--job-name=p2-trajectory-native",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "native"
+        ]
+      },
+      "fid-native-remaining": {
+        "job": "25397117",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=40",
+          "--job-name=p2-fid-native-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "native",
+          "50",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "trajectory-K1": {
+        "job": "25395024",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=5",
+          "--job-name=p2-trajectory-K1",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "K1"
+        ]
+      },
+      "fid-K1-50": {
+        "job": "25395734",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=14",
+          "--job-name=p2-fid-K1-50",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "K1",
+          "50"
+        ]
+      },
+      "fid-K1-remaining": {
+        "job": "25397118",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=28",
+          "--job-name=p2-fid-K1-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "K1",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "trajectory-W3": {
+        "job": "25395026",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=5",
+          "--job-name=p2-trajectory-W3",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "W3"
+        ]
+      },
+      "fid-W3-remaining": {
+        "job": "25397119",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=50",
+          "--job-name=p2-fid-W3-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "W3",
+          "50",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "trajectory-T": {
+        "job": "25395027",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=5",
+          "--job-name=p2-trajectory-T",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "T"
+        ]
+      },
+      "fid-T-remaining": {
+        "job": "25397122",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=45",
+          "--job-name=p2-fid-T-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "T",
+          "50",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "trajectory-G2": {
+        "job": "25395028",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=5",
+          "--job-name=p2-trajectory-G2",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "G2"
+        ]
+      },
+      "fid-G2-remaining": {
+        "job": "25397123",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=41",
+          "--job-name=p2-fid-G2-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "G2",
+          "50",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "trajectory-M4": {
+        "job": "25395029",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=9",
+          "--job-name=p2-trajectory-M4",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "trajectory",
+          "M4"
+        ]
+      },
+      "fid-M4-50": {
+        "job": "25395030",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=27",
+          "--job-name=p2-fid-M4-50",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "M4",
+          "50"
+        ]
+      },
+      "fid-M4-remaining": {
+        "job": "25397124",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=36",
+          "--job-name=p2-fid-M4-remaining",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "fid",
+          "M4",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "operators": {
+        "job": "25395031",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=11",
+          "--job-name=p2-operators",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "operators"
+        ]
+      },
+      "hidden": {
+        "job": "25395032",
+        "command": [
+          "sbatch",
+          "--parsable",
+          "--constraint=h100",
+          "--time=4",
+          "--job-name=p2-hidden",
+          "--output=/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/%x-%j.out",
+          "studies/ode_insight_20261202/part2_job.sh",
+          "hidden"
+        ]
+      }
+    },
+    "failed_attempts": {
+      "25395025": {
+        "job": "25395025",
+        "state": "FAILED",
+        "exit": "1:0",
+        "seconds": "369",
+        "node": "gh007",
+        "account": "torch_pr_637_tandon_advanced",
+        "allocation": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+      }
+    },
+    "projection_including_retries_gpu_hours": 3.7022193384039115,
+    "config": {
+      "ema": 0.9999,
+      "epoch": 160,
+      "outer_steps": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "images": 10000,
+      "seed": 0,
+      "trajectory_samples": 512,
+      "trajectory_steps": 50,
+      "trajectory_batch": 8,
+      "hutchinson_probes_per_sample_step": 1,
+      "hutchinson_seed": 20261202,
+      "roundtrip_tokens": 256,
+      "roundtrip_steps": [
+        4,
+        16,
+        64
+      ],
+      "roundtrip_seed": 20261202
+    },
+    "counts": {
+      "m4-flow.csv": 1203,
+      "generative-fid.csv": 24,
+      "generative-trajectory.csv": 3078
+    },
+    "missing_m4_milestones": [],
+    "roundtrip_tokens": [
+      [
+        0,
+        1,
+        0.1,
+        2003,
+        40
+      ],
+      [
+        0,
+        1,
+        0.1,
+        1199,
+        63
+      ],
+      [
+        0,
+        1,
+        0.1,
+        502,
+        31
+      ],
+      [
+        0,
+        1,
+        0.3,
+        1168,
+        20
+      ],
+      [
+        0,
+        1,
+        0.3,
+        1568,
+        19
+      ],
+      [
+        0,
+        1,
+        0.5,
+        1713,
+        2
+      ],
+      [
+        0,
+        1,
+        0.5,
+        1430,
+        14
+      ],
+      [
+        0,
+        1,
+        0.7,
+        432,
+        9
+      ],
+      [
+        0,
+        1,
+        0.7,
+        1799,
+        26
+      ],
+      [
+        0,
+        1,
+        0.9,
+        850,
+        18
+      ],
+      [
+        0,
+        1,
+        0.9,
+        260,
+        26
+      ],
+      [
+        0,
+        2,
+        0.1,
+        1405,
+        42
+      ],
+      [
+        0,
+        2,
+        0.1,
+        382,
+        54
+      ],
+      [
+        0,
+        2,
+        0.3,
+        531,
+        15
+      ],
+      [
+        0,
+        2,
+        0.3,
+        202,
+        5
+      ],
+      [
+        0,
+        2,
+        0.5,
+        707,
+        3
+      ],
+      [
+        0,
+        2,
+        0.5,
+        1486,
+        51
+      ],
+      [
+        0,
+        2,
+        0.7,
+        232,
+        41
+      ],
+      [
+        0,
+        2,
+        0.7,
+        622,
+        22
+      ],
+      [
+        0,
+        2,
+        0.7,
+        276,
+        8
+      ],
+      [
+        0,
+        2,
+        0.9,
+        1184,
+        16
+      ],
+      [
+        0,
+        2,
+        0.9,
+        1488,
+        35
+      ],
+      [
+        1,
+        1,
+        0.1,
+        730,
+        48
+      ],
+      [
+        1,
+        1,
+        0.1,
+        1772,
+        38
+      ],
+      [
+        1,
+        1,
+        0.3,
+        981,
+        50
+      ],
+      [
+        1,
+        1,
+        0.3,
+        213,
+        9
+      ],
+      [
+        1,
+        1,
+        0.5,
+        1112,
+        20
+      ],
+      [
+        1,
+        1,
+        0.5,
+        586,
+        7
+      ],
+      [
+        1,
+        1,
+        0.7,
+        2027,
+        60
+      ],
+      [
+        1,
+        1,
+        0.7,
+        1434,
+        6
+      ],
+      [
+        1,
+        1,
+        0.7,
+        803,
+        26
+      ],
+      [
+        1,
+        1,
+        0.9,
+        518,
+        9
+      ],
+      [
+        1,
+        1,
+        0.9,
+        75,
+        50
+      ],
+      [
+        1,
+        2,
+        0.1,
+        2038,
+        9
+      ],
+      [
+        1,
+        2,
+        0.1,
+        827,
+        4
+      ],
+      [
+        1,
+        2,
+        0.3,
+        1990,
+        19
+      ],
+      [
+        1,
+        2,
+        0.3,
+        901,
+        36
+      ],
+      [
+        1,
+        2,
+        0.5,
+        652,
+        0
+      ],
+      [
+        1,
+        2,
+        0.5,
+        1982,
+        29
+      ],
+      [
+        1,
+        2,
+        0.5,
+        1814,
+        45
+      ],
+      [
+        1,
+        2,
+        0.7,
+        2012,
+        29
+      ],
+      [
+        1,
+        2,
+        0.7,
+        494,
+        35
+      ],
+      [
+        1,
+        2,
+        0.7,
+        1577,
+        15
+      ],
+      [
+        1,
+        2,
+        0.9,
+        306,
+        15
+      ],
+      [
+        1,
+        2,
+        0.9,
+        251,
+        14
+      ],
+      [
+        2,
+        1,
+        0.1,
+        534,
+        35
+      ],
+      [
+        2,
+        1,
+        0.1,
+        743,
+        0
+      ],
+      [
+        2,
+        1,
+        0.3,
+        1968,
+        59
+      ],
+      [
+        2,
+        1,
+        0.3,
+        204,
+        17
+      ],
+      [
+        2,
+        1,
+        0.5,
+        1529,
+        63
+      ],
+      [
+        2,
+        1,
+        0.5,
+        1000,
+        48
+      ],
+      [
+        2,
+        1,
+        0.7,
+        363,
+        48
+      ],
+      [
+        2,
+        1,
+        0.7,
+        448,
+        35
+      ],
+      [
+        2,
+        1,
+        0.9,
+        1167,
+        60
+      ],
+      [
+        2,
+        1,
+        0.9,
+        545,
+        32
+      ],
+      [
+        2,
+        2,
+        0.1,
+        1368,
+        37
+      ],
+      [
+        2,
+        2,
+        0.1,
+        61,
+        23
+      ],
+      [
+        2,
+        2,
+        0.3,
+        1859,
+        59
+      ],
+      [
+        2,
+        2,
+        0.3,
+        1711,
+        38
+      ],
+      [
+        2,
+        2,
+        0.5,
+        332,
+        30
+      ],
+      [
+        2,
+        2,
+        0.5,
+        1929,
+        13
+      ],
+      [
+        2,
+        2,
+        0.7,
+        1553,
+        1
+      ],
+      [
+        2,
+        2,
+        0.7,
+        1513,
+        30
+      ],
+      [
+        2,
+        2,
+        0.9,
+        628,
+        17
+      ],
+      [
+        2,
+        2,
+        0.9,
+        931,
+        63
+      ],
+      [
+        3,
+        1,
+        0.1,
+        568,
+        18
+      ],
+      [
+        3,
+        1,
+        0.1,
+        1201,
+        1
+      ],
+      [
+        3,
+        1,
+        0.3,
+        965,
+        60
+      ],
+      [
+        3,
+        1,
+        0.3,
+        2041,
+        2
+      ],
+      [
+        3,
+        1,
+        0.5,
+        708,
+        10
+      ],
+      [
+        3,
+        1,
+        0.5,
+        697,
+        9
+      ],
+      [
+        3,
+        1,
+        0.7,
+        1041,
+        46
+      ],
+      [
+        3,
+        1,
+        0.7,
+        687,
+        4
+      ],
+      [
+        3,
+        1,
+        0.9,
+        1222,
+        33
+      ],
+      [
+        3,
+        1,
+        0.9,
+        891,
+        29
+      ],
+      [
+        3,
+        2,
+        0.1,
+        14,
+        18
+      ],
+      [
+        3,
+        2,
+        0.1,
+        788,
+        2
+      ],
+      [
+        3,
+        2,
+        0.3,
+        1303,
+        54
+      ],
+      [
+        3,
+        2,
+        0.3,
+        401,
+        32
+      ],
+      [
+        3,
+        2,
+        0.5,
+        737,
+        24
+      ],
+      [
+        3,
+        2,
+        0.5,
+        318,
+        0
+      ],
+      [
+        3,
+        2,
+        0.7,
+        1887,
+        1
+      ],
+      [
+        3,
+        2,
+        0.7,
+        1973,
+        22
+      ],
+      [
+        3,
+        2,
+        0.9,
+        1637,
+        11
+      ],
+      [
+        3,
+        2,
+        0.9,
+        1375,
+        33
+      ],
+      [
+        4,
+        1,
+        0.1,
+        225,
+        22
+      ],
+      [
+        4,
+        1,
+        0.1,
+        1278,
+        14
+      ],
+      [
+        4,
+        1,
+        0.1,
+        336,
+        44
+      ],
+      [
+        4,
+        1,
+        0.3,
+        1304,
+        20
+      ],
+      [
+        4,
+        1,
+        0.3,
+        546,
+        30
+      ],
+      [
+        4,
+        1,
+        0.5,
+        1519,
+        62
+      ],
+      [
+        4,
+        1,
+        0.5,
+        836,
+        44
+      ],
+      [
+        4,
+        1,
+        0.5,
+        1206,
+        15
+      ],
+      [
+        4,
+        1,
+        0.7,
+        938,
+        67
+      ],
+      [
+        4,
+        1,
+        0.7,
+        555,
+        22
+      ],
+      [
+        4,
+        1,
+        0.9,
+        346,
+        79
+      ],
+      [
+        4,
+        1,
+        0.9,
+        1244,
+        67
+      ],
+      [
+        4,
+        2,
+        0.1,
+        1553,
+        79
+      ],
+      [
+        4,
+        2,
+        0.1,
+        1072,
+        77
+      ],
+      [
+        4,
+        2,
+        0.3,
+        1746,
+        65
+      ],
+      [
+        4,
+        2,
+        0.3,
+        716,
+        75
+      ],
+      [
+        4,
+        2,
+        0.5,
+        1728,
+        46
+      ],
+      [
+        4,
+        2,
+        0.5,
+        1552,
+        10
+      ],
+      [
+        4,
+        2,
+        0.7,
+        1226,
+        7
+      ],
+      [
+        4,
+        2,
+        0.7,
+        1798,
+        48
+      ],
+      [
+        4,
+        2,
+        0.9,
+        1100,
+        68
+      ],
+      [
+        4,
+        2,
+        0.9,
+        54,
+        24
+      ],
+      [
+        5,
+        1,
+        0.1,
+        1591,
+        18
+      ],
+      [
+        5,
+        1,
+        0.1,
+        1973,
+        73
+      ],
+      [
+        5,
+        1,
+        0.3,
+        290,
+        29
+      ],
+      [
+        5,
+        1,
+        0.3,
+        749,
+        34
+      ],
+      [
+        5,
+        1,
+        0.5,
+        564,
+        72
+      ],
+      [
+        5,
+        1,
+        0.5,
+        1364,
+        37
+      ],
+      [
+        5,
+        1,
+        0.7,
+        1637,
+        90
+      ],
+      [
+        5,
+        1,
+        0.7,
+        1723,
+        76
+      ],
+      [
+        5,
+        1,
+        0.7,
+        792,
+        87
+      ],
+      [
+        5,
+        1,
+        0.9,
+        552,
+        20
+      ],
+      [
+        5,
+        1,
+        0.9,
+        1710,
+        51
+      ],
+      [
+        5,
+        2,
+        0.1,
+        733,
+        44
+      ],
+      [
+        5,
+        2,
+        0.1,
+        53,
+        53
+      ],
+      [
+        5,
+        2,
+        0.3,
+        1175,
+        17
+      ],
+      [
+        5,
+        2,
+        0.3,
+        1012,
+        34
+      ],
+      [
+        5,
+        2,
+        0.3,
+        593,
+        26
+      ],
+      [
+        5,
+        2,
+        0.5,
+        989,
+        25
+      ],
+      [
+        5,
+        2,
+        0.5,
+        1957,
+        32
+      ],
+      [
+        5,
+        2,
+        0.7,
+        887,
+        92
+      ],
+      [
+        5,
+        2,
+        0.7,
+        1931,
+        86
+      ],
+      [
+        5,
+        2,
+        0.9,
+        315,
+        54
+      ],
+      [
+        5,
+        2,
+        0.9,
+        792,
+        10
+      ],
+      [
+        6,
+        1,
+        0.1,
+        1655,
+        91
+      ],
+      [
+        6,
+        1,
+        0.1,
+        1861,
+        49
+      ],
+      [
+        6,
+        1,
+        0.3,
+        491,
+        32
+      ],
+      [
+        6,
+        1,
+        0.3,
+        554,
+        16
+      ],
+      [
+        6,
+        1,
+        0.5,
+        598,
+        71
+      ],
+      [
+        6,
+        1,
+        0.5,
+        1506,
+        44
+      ],
+      [
+        6,
+        1,
+        0.7,
+        2006,
+        85
+      ],
+      [
+        6,
+        1,
+        0.7,
+        27,
+        27
+      ],
+      [
+        6,
+        1,
+        0.9,
+        471,
+        9
+      ],
+      [
+        6,
+        1,
+        0.9,
+        722,
+        19
+      ],
+      [
+        6,
+        2,
+        0.1,
+        1731,
+        34
+      ],
+      [
+        6,
+        2,
+        0.1,
+        1271,
+        70
+      ],
+      [
+        6,
+        2,
+        0.3,
+        1279,
+        95
+      ],
+      [
+        6,
+        2,
+        0.3,
+        811,
+        76
+      ],
+      [
+        6,
+        2,
+        0.5,
+        1007,
+        62
+      ],
+      [
+        6,
+        2,
+        0.5,
+        1238,
+        4
+      ],
+      [
+        6,
+        2,
+        0.7,
+        1668,
+        35
+      ],
+      [
+        6,
+        2,
+        0.7,
+        1413,
+        69
+      ],
+      [
+        6,
+        2,
+        0.9,
+        261,
+        3
+      ],
+      [
+        6,
+        2,
+        0.9,
+        847,
+        53
+      ],
+      [
+        7,
+        1,
+        0.1,
+        1355,
+        75
+      ],
+      [
+        7,
+        1,
+        0.1,
+        1838,
+        56
+      ],
+      [
+        7,
+        1,
+        0.3,
+        168,
+        7
+      ],
+      [
+        7,
+        1,
+        0.3,
+        1588,
+        77
+      ],
+      [
+        7,
+        1,
+        0.5,
+        1651,
+        7
+      ],
+      [
+        7,
+        1,
+        0.5,
+        111,
+        93
+      ],
+      [
+        7,
+        1,
+        0.7,
+        411,
+        37
+      ],
+      [
+        7,
+        1,
+        0.7,
+        720,
+        22
+      ],
+      [
+        7,
+        1,
+        0.9,
+        404,
+        42
+      ],
+      [
+        7,
+        1,
+        0.9,
+        530,
+        33
+      ],
+      [
+        7,
+        2,
+        0.1,
+        730,
+        39
+      ],
+      [
+        7,
+        2,
+        0.1,
+        821,
+        18
+      ],
+      [
+        7,
+        2,
+        0.3,
+        1678,
+        87
+      ],
+      [
+        7,
+        2,
+        0.3,
+        99,
+        51
+      ],
+      [
+        7,
+        2,
+        0.3,
+        746,
+        22
+      ],
+      [
+        7,
+        2,
+        0.5,
+        938,
+        47
+      ],
+      [
+        7,
+        2,
+        0.5,
+        1374,
+        48
+      ],
+      [
+        7,
+        2,
+        0.7,
+        1144,
+        68
+      ],
+      [
+        7,
+        2,
+        0.7,
+        634,
+        18
+      ],
+      [
+        7,
+        2,
+        0.9,
+        801,
+        11
+      ],
+      [
+        7,
+        2,
+        0.9,
+        1077,
+        8
+      ],
+      [
+        8,
+        1,
+        0.1,
+        435,
+        43
+      ],
+      [
+        8,
+        1,
+        0.1,
+        693,
+        31
+      ],
+      [
+        8,
+        1,
+        0.1,
+        1434,
+        28
+      ],
+      [
+        8,
+        1,
+        0.3,
+        1211,
+        16
+      ],
+      [
+        8,
+        1,
+        0.3,
+        1871,
+        24
+      ],
+      [
+        8,
+        1,
+        0.5,
+        297,
+        24
+      ],
+      [
+        8,
+        1,
+        0.5,
+        1072,
+        20
+      ],
+      [
+        8,
+        1,
+        0.7,
+        1163,
+        86
+      ],
+      [
+        8,
+        1,
+        0.7,
+        473,
+        32
+      ],
+      [
+        8,
+        1,
+        0.9,
+        77,
+        66
+      ],
+      [
+        8,
+        1,
+        0.9,
+        1357,
+        80
+      ],
+      [
+        8,
+        2,
+        0.1,
+        532,
+        32
+      ],
+      [
+        8,
+        2,
+        0.1,
+        1320,
+        68
+      ],
+      [
+        8,
+        2,
+        0.3,
+        1821,
+        1
+      ],
+      [
+        8,
+        2,
+        0.3,
+        1128,
+        89
+      ],
+      [
+        8,
+        2,
+        0.5,
+        388,
+        47
+      ],
+      [
+        8,
+        2,
+        0.5,
+        773,
+        63
+      ],
+      [
+        8,
+        2,
+        0.5,
+        1440,
+        93
+      ],
+      [
+        8,
+        2,
+        0.7,
+        310,
+        30
+      ],
+      [
+        8,
+        2,
+        0.7,
+        638,
+        69
+      ],
+      [
+        8,
+        2,
+        0.9,
+        1635,
+        44
+      ],
+      [
+        8,
+        2,
+        0.9,
+        1603,
+        49
+      ],
+      [
+        9,
+        1,
+        0.1,
+        168,
+        13
+      ],
+      [
+        9,
+        1,
+        0.1,
+        1073,
+        28
+      ],
+      [
+        9,
+        1,
+        0.3,
+        457,
+        9
+      ],
+      [
+        9,
+        1,
+        0.3,
+        484,
+        95
+      ],
+      [
+        9,
+        1,
+        0.3,
+        42,
+        69
+      ],
+      [
+        9,
+        1,
+        0.5,
+        1749,
+        0
+      ],
+      [
+        9,
+        1,
+        0.5,
+        1884,
+        55
+      ],
+      [
+        9,
+        1,
+        0.7,
+        1804,
+        32
+      ],
+      [
+        9,
+        1,
+        0.7,
+        2018,
+        31
+      ],
+      [
+        9,
+        1,
+        0.9,
+        1582,
+        40
+      ],
+      [
+        9,
+        1,
+        0.9,
+        132,
+        29
+      ],
+      [
+        9,
+        2,
+        0.1,
+        252,
+        57
+      ],
+      [
+        9,
+        2,
+        0.1,
+        248,
+        60
+      ],
+      [
+        9,
+        2,
+        0.3,
+        1474,
+        25
+      ],
+      [
+        9,
+        2,
+        0.3,
+        1167,
+        28
+      ],
+      [
+        9,
+        2,
+        0.5,
+        692,
+        42
+      ],
+      [
+        9,
+        2,
+        0.5,
+        1723,
+        34
+      ],
+      [
+        9,
+        2,
+        0.7,
+        1690,
+        75
+      ],
+      [
+        9,
+        2,
+        0.7,
+        2024,
+        95
+      ],
+      [
+        9,
+        2,
+        0.9,
+        549,
+        40
+      ],
+      [
+        9,
+        2,
+        0.9,
+        1647,
+        86
+      ],
+      [
+        9,
+        2,
+        0.9,
+        1126,
+        33
+      ],
+      [
+        10,
+        1,
+        0.1,
+        263,
+        45
+      ],
+      [
+        10,
+        1,
+        0.1,
+        648,
+        20
+      ],
+      [
+        10,
+        1,
+        0.3,
+        1217,
+        2
+      ],
+      [
+        10,
+        1,
+        0.3,
+        541,
+        40
+      ],
+      [
+        10,
+        1,
+        0.3,
+        1918,
+        90
+      ],
+      [
+        10,
+        1,
+        0.5,
+        291,
+        80
+      ],
+      [
+        10,
+        1,
+        0.5,
+        1567,
+        70
+      ],
+      [
+        10,
+        1,
+        0.7,
+        1704,
+        55
+      ],
+      [
+        10,
+        1,
+        0.7,
+        1251,
+        48
+      ],
+      [
+        10,
+        1,
+        0.7,
+        1456,
+        92
+      ],
+      [
+        10,
+        1,
+        0.9,
+        758,
+        84
+      ],
+      [
+        10,
+        1,
+        0.9,
+        1252,
+        51
+      ],
+      [
+        10,
+        2,
+        0.1,
+        121,
+        56
+      ],
+      [
+        10,
+        2,
+        0.1,
+        230,
+        21
+      ],
+      [
+        10,
+        2,
+        0.3,
+        1580,
+        44
+      ],
+      [
+        10,
+        2,
+        0.3,
+        1330,
+        78
+      ],
+      [
+        10,
+        2,
+        0.5,
+        29,
+        58
+      ],
+      [
+        10,
+        2,
+        0.5,
+        1570,
+        31
+      ],
+      [
+        10,
+        2,
+        0.7,
+        1594,
+        36
+      ],
+      [
+        10,
+        2,
+        0.7,
+        1042,
+        57
+      ],
+      [
+        10,
+        2,
+        0.9,
+        1487,
+        26
+      ],
+      [
+        10,
+        2,
+        0.9,
+        31,
+        46
+      ],
+      [
+        11,
+        1,
+        0.1,
+        489,
+        20
+      ],
+      [
+        11,
+        1,
+        0.1,
+        1788,
+        7
+      ],
+      [
+        11,
+        1,
+        0.3,
+        1128,
+        58
+      ],
+      [
+        11,
+        1,
+        0.3,
+        1054,
+        58
+      ],
+      [
+        11,
+        1,
+        0.5,
+        638,
+        16
+      ],
+      [
+        11,
+        1,
+        0.5,
+        821,
+        91
+      ],
+      [
+        11,
+        1,
+        0.7,
+        1174,
+        7
+      ],
+      [
+        11,
+        1,
+        0.7,
+        966,
+        90
+      ],
+      [
+        11,
+        1,
+        0.9,
+        1820,
+        27
+      ],
+      [
+        11,
+        1,
+        0.9,
+        1672,
+        22
+      ],
+      [
+        11,
+        2,
+        0.1,
+        379,
+        89
+      ],
+      [
+        11,
+        2,
+        0.1,
+        1393,
+        53
+      ],
+      [
+        11,
+        2,
+        0.3,
+        1414,
+        13
+      ],
+      [
+        11,
+        2,
+        0.3,
+        1141,
+        47
+      ],
+      [
+        11,
+        2,
+        0.5,
+        236,
+        71
+      ],
+      [
+        11,
+        2,
+        0.5,
+        742,
+        62
+      ],
+      [
+        11,
+        2,
+        0.7,
+        1464,
+        25
+      ],
+      [
+        11,
+        2,
+        0.7,
+        299,
+        8
+      ],
+      [
+        11,
+        2,
+        0.9,
+        2015,
+        26
+      ],
+      [
+        11,
+        2,
+        0.9,
+        1264,
+        94
+      ]
+    ],
+    "m4_milestones": [
+      {
+        "model": "M4",
+        "epoch": 0,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261122-midpoint4-w1200-s0/operators/epoch-0000.pth",
+        "sha256": "c9c42a233954eca5171bbae65f5c451f309d47e12dc98607105233860c3f3af0",
+        "ema": "initial"
+      },
+      {
+        "model": "M4",
+        "epoch": 20,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261122-midpoint4-w1200-s0/checkpoint-0020.pth",
+        "sha256": "ace2e772a471fa43522a623acaded7a8b4eb03a6859caa66452158759a4a59a7",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 40,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261122-midpoint4-w1200-s0/checkpoint-0040.pth",
+        "sha256": "7ced05e086ce72e05b84888b00dc0891c18d5bc88f81ec5df436044c019947f0",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 60,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261122-midpoint4-w1200-s0/checkpoint-0060.pth",
+        "sha256": "dbc48dc9880a435a78713cbe62419cb963d9ac988f4a0476a098a18c76feeb5a",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 80,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261122-midpoint4-w1200-s0/checkpoint-0080.pth",
+        "sha256": "7b5c2be6e335b290754a16eeefbf3cc6d3134d90882f579d1a95835e0084a12c",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 100,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0100.pth",
+        "sha256": "3598a263af087fd879e0331ec763568eafab30218b09f89562c97b7442362327",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 120,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0120.pth",
+        "sha256": "2f8b691f84a4302a35524242e91b4046536cf5fed7dd4af2effc9e54043d2176",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 140,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0140.pth",
+        "sha256": "28117d000cd8f6922499bc84bdd0f14ddb5643f740d68db33fc773eb566296b5",
+        "ema": 0.9999
+      },
+      {
+        "model": "M4",
+        "epoch": 160,
+        "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+        "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+        "ema": 0.9999
+      }
+    ],
+    "fid_receipts": {
+      "native": {
+        "5": {
+          "job": "25397117",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 381.17850720207207,
+          "compiled": false,
+          "identity": {
+            "model": "native",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+            "sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+            "ema": 0.9999
+          },
+          "fid10k": 55.19366947952017,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397117",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 504.0973592340015,
+          "compiled": false,
+          "identity": {
+            "model": "native",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+            "sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+            "ema": 0.9999
+          },
+          "fid10k": 36.61198326410175,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397117",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 656.9958368770313,
+          "compiled": false,
+          "identity": {
+            "model": "native",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+            "sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+            "ema": 0.9999
+          },
+          "fid10k": 28.240768072904416,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25397117",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 281.2801902720239,
+          "compiled": false,
+          "identity": {
+            "model": "native",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+            "sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+            "ema": 0.9999
+          },
+          "fid10k": 25.55763180992409,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      },
+      "K1": {
+        "5": {
+          "job": "25397118",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 105.77491413615644,
+          "compiled": false,
+          "identity": {
+            "model": "K1",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0160.pth",
+            "sha256": "ab6df73612293b09ee52a23e1a83143f311acca402a3a3d060703ab1200febcc",
+            "ema": 0.9999
+          },
+          "fid10k": 56.89939735053022,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397118",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 230.99676306103356,
+          "compiled": false,
+          "identity": {
+            "model": "K1",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0160.pth",
+            "sha256": "ab6df73612293b09ee52a23e1a83143f311acca402a3a3d060703ab1200febcc",
+            "ema": 0.9999
+          },
+          "fid10k": 39.83908586602007,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397118",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 404.9396439460106,
+          "compiled": false,
+          "identity": {
+            "model": "K1",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0160.pth",
+            "sha256": "ab6df73612293b09ee52a23e1a83143f311acca402a3a3d060703ab1200febcc",
+            "ema": 0.9999
+          },
+          "fid10k": 31.208363451406,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25395734",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 325.71684688609093,
+          "compiled": false,
+          "identity": {
+            "model": "K1",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0160.pth",
+            "sha256": "ab6df73612293b09ee52a23e1a83143f311acca402a3a3d060703ab1200febcc",
+            "ema": 0.9999
+          },
+          "fid10k": 29.078686407975198,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      },
+      "W3": {
+        "5": {
+          "job": "25397119",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 666.4471158448141,
+          "compiled": false,
+          "identity": {
+            "model": "W3",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+            "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63",
+            "ema": 0.9999
+          },
+          "fid10k": 57.60241914045966,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397119",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 842.2668619249016,
+          "compiled": false,
+          "identity": {
+            "model": "W3",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+            "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63",
+            "ema": 0.9999
+          },
+          "fid10k": 37.96629995829065,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397119",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 1099.315756639,
+          "compiled": false,
+          "identity": {
+            "model": "W3",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+            "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63",
+            "ema": 0.9999
+          },
+          "fid10k": 28.716361815444316,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25397119",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 535.1957566188648,
+          "compiled": false,
+          "identity": {
+            "model": "W3",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-w3071-s0/checkpoint-0160.pth",
+            "sha256": "11bfb3dd3b87e5b89d1419f8b6a36c3cf27e205e452418cce63fa02b32806e63",
+            "ema": 0.9999
+          },
+          "fid10k": 26.48634233130562,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      },
+      "T": {
+        "5": {
+          "job": "25397122",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 533.5683220589999,
+          "compiled": false,
+          "identity": {
+            "model": "T",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0160.pth",
+            "sha256": "2526b82e48c75b251157662cc58aff98514334b66a2030598279ab7ffc81c293",
+            "ema": 0.9999
+          },
+          "fid10k": 56.7857071148772,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397122",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 682.8596984429751,
+          "compiled": false,
+          "identity": {
+            "model": "T",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0160.pth",
+            "sha256": "2526b82e48c75b251157662cc58aff98514334b66a2030598279ab7ffc81c293",
+            "ema": 0.9999
+          },
+          "fid10k": 37.64251794726664,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397122",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 917.9593385569751,
+          "compiled": false,
+          "identity": {
+            "model": "T",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0160.pth",
+            "sha256": "2526b82e48c75b251157662cc58aff98514334b66a2030598279ab7ffc81c293",
+            "ema": 0.9999
+          },
+          "fid10k": 28.563052849351806,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25397122",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 411.57264631800354,
+          "compiled": false,
+          "identity": {
+            "model": "T",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261201-diag-linear-w3071-s0/checkpoint-0160.pth",
+            "sha256": "2526b82e48c75b251157662cc58aff98514334b66a2030598279ab7ffc81c293",
+            "ema": 0.9999
+          },
+          "fid10k": 26.832484806483762,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      },
+      "G2": {
+        "5": {
+          "job": "25397123",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 401.44086753902957,
+          "compiled": false,
+          "identity": {
+            "model": "G2",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+            "sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+            "ema": 0.9999
+          },
+          "fid10k": 54.39461602947296,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397123",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 521.1575034239795,
+          "compiled": false,
+          "identity": {
+            "model": "G2",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+            "sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+            "ema": 0.9999
+          },
+          "fid10k": 36.72976179365307,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397123",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 687.2453914291691,
+          "compiled": false,
+          "identity": {
+            "model": "G2",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+            "sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+            "ema": 0.9999
+          },
+          "fid10k": 28.648840545540196,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25397123",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 305.6007783780806,
+          "compiled": false,
+          "identity": {
+            "model": "G2",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-swiglu-ode2-s0/checkpoint-0160.pth",
+            "sha256": "034a347515d4f0480f4ede23e7b04702f28281a4e79d9e00f29cc94e0e10abda",
+            "ema": 0.9999
+          },
+          "fid10k": 26.25872777011915,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      },
+      "M4": {
+        "5": {
+          "job": "25397124",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 147.74948323704302,
+          "compiled": false,
+          "identity": {
+            "model": "M4",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+            "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+            "ema": 0.9999
+          },
+          "fid10k": 56.54116192120861,
+          "outer_steps": 5,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "10": {
+          "job": "25397124",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 364.34396820515394,
+          "compiled": false,
+          "identity": {
+            "model": "M4",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+            "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+            "ema": 0.9999
+          },
+          "fid10k": 39.32571473874481,
+          "outer_steps": 10,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "20": {
+          "job": "25397124",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 728.9060027161613,
+          "compiled": false,
+          "identity": {
+            "model": "M4",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+            "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+            "ema": 0.9999
+          },
+          "fid10k": 30.573303417580036,
+          "outer_steps": 20,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        "50": {
+          "job": "25395030",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "elapsed_s": 816.8753796210513,
+          "compiled": false,
+          "identity": {
+            "model": "M4",
+            "epoch": 160,
+            "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261123-midpoint4-detached-s0/checkpoint-0160.pth",
+            "sha256": "1cb13e06d65ab5f91d7a9dc01738ecf1fe829f5198d15106a816548fae5d5d05",
+            "ema": 0.9999
+          },
+          "fid10k": 28.787870367495742,
+          "outer_steps": 50,
+          "seed": 0,
+          "images": 10000,
+          "batch": 256,
+          "sampler": "single-branch Heun, final Euler",
+          "precision": "bf16",
+          "reference": "official CelebA train split, deterministic 128px center crop",
+          "cuda_rng_start_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        }
+      }
     }
   }
 }
