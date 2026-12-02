@@ -8,6 +8,7 @@ Current results are in [STATUS.md](../STATUS.md). This page maps questions to ev
 |---|---|
 | What do the trained ODE blocks do? | [ODE insight](report4/ode-insight/README.md), [protocol](report4/ode-insight/protocol.md) |
 | Are the shared ODE model's Ring8 trajectories straighter or smoother? | [Ring8 trajectories](report4/ring8-trajectories/README.md), [protocol](report4/ring8-trajectories/protocol.md) |
+| What does a hidden ODE add to an FFN, by derivation and by test? | [Derivations](report4/ode-properties/derivations.md), [registered experiments](report4/ode-properties/protocol.md) |
 | Does integrating SwiGLU's gate as an ODE help? | [G2 and Gexp](celeba128-gate-20261202/README.md) |
 | Does the ISRU response matter? | [R1, with R4 for width](celeba128-ablation-20261130/README.md), [W3 twin](celeba128-twin-20261201/README.md), [W2 twin](celeba128-twin2-20261201/README.md) |
 | Does width close K1's gap? | [W1, W2 and W3](celeba128-width-20261130/README.md) |

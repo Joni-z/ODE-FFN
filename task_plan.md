@@ -4,7 +4,21 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
-- [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments. The studies registered for Report4 are finished. On CelebA128 none gives an ODE variant a gain over native SwiGLU at matched parameters.
+**Main line (user, 2 December): a rigorous story.** Every step has a derivation and an experiment that can fail. [Derivations](docs/report4/ode-properties/derivations.md) P1 to P7, [registered experiments](docs/report4/ode-properties/protocol.md) E1 to E6 and S1, [Addendum 6](refine-logs/EXPERIMENT_PLAN.md#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2) for the training runs N1 and N2.
+
+| Task | Worker | Worktree under `~/Projects/ODEFFN-worktrees/` | State |
+|---|---|---|---|
+| Adversarial proof check | Antigravity `ctx_48d770ce8e68` | `20261201-late-checkpoints` | running |
+| N1 implementation and preflight | Codex `ctx_fcf67848f4da` | `20261130-celeba-ablation-m0` | running |
+| E3, E4, E5 on checkpoints | Codex `ctx_8752a503c670` | `20261202-celeba-gate-m0` | running |
+| S1 solver ladder (Mac, up to 12 h) | Codex `ctx_c0d545a7941b` | `20261130-sharing-equivariance` | running |
+| E1, E2, E6 on checkpoints | Codex | `20261202-ode-insight-p1` | brief ready, next to start |
+| Literature and novelty audit | Claude worker | `20261201-celeba-twin-m0` | brief ready, next to start |
+
+- [ ] Correct `derivations.md` from the proof check before any reading uses it.
+- [ ] Review N1's code and preflight, then submit N1 to epoch 160 (no further approval needed).
+- [ ] N2 only if N1 is worse than R1 by the plan's rule.
+- [ ] Apply the registered readings, then write the story into Report4.
 
 ## Deferred or open
 
