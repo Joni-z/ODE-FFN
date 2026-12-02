@@ -4,6 +4,8 @@
 
 **Report4 draft (1 December).** [reports/report4](reports/report4/README.md) writes up the sharing question, equal compute, R1/R4 and W1–W3 in three main pages, and proposes W3's response-removed twin (an ungated SiLU MLP at width 3071) as the next control. It is not final; the user asked on 1 December to keep pushing.
 
+**ODE insight, Part 1 (2 December).** Dense and low-rank hidden flows are active (update size 0.485 to 1.481 of the state). W3's are near the identity (0.015), so the W3 twin is weak evidence about ISRU and W3's gain is a width result. K1, trained as a one-step map, collapses under a finer solve at inference (FID10k 29.174 to 358.237). The model trained with four midpoint steps is being tested next. [Results and corrections](docs/report4/ode-insight/README.md)
+
 **SwiGLU's gate integrated as an ODE (2 December): no gain.** SwiGLU's g ⊙ v is one Euler step of z′ = (g − 1) z from z(0) = v. G2 (two Euler steps, ((g+1)/2)² ⊙ v) led native SwiGLU at epoch 100 (−0.954) but is negligible at 120/140/160 (−0.078, +0.841, +0.649). Gexp (exact, exp(g − 1) ⊙ v) was worse at epoch 100 (+0.783) and was stopped. G2 continued past its screen under a deviation recorded in advance. [Result](docs/celeba128-gate-20261202/README.md#g2-at-epoch-160-negligible-against-native-swiglu-2-december)
 
 **Professor's question, follow-up (1 December): the apparent shrinkage of the sharing advantage does not replicate.** Medians over 16k/18k/20k suggested the advantage shrinks with broken symmetry. Registered and tested on the never-sampled 15k/17k/19k checkpoints, Shared has no Ring8 advantage over Stage, Stage0 or FreeISRU (−0.009, −0.017, −0.003), and its advantage over SwiGLU persists on all laws. [Result](docs/report4/sharing-late/README.md)
