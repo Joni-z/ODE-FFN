@@ -1,19 +1,21 @@
 # What do the trained ODE blocks do?
 
-2 December 2026 · [Protocol and amendments](protocol.md) · [Execution record](execution.md) · Engineering by Codex, reading by Claude, [blind review](../../../handoffs/20261202-ode-insight-review/REVIEW.md) by Claude and Antigravity
+2 December 2026 · [Protocol and amendments](protocol.md) · [Execution record](execution.md) · Engineering by Codex, reading by Claude, [blind review](../../../handoffs/20261202-ode-insight-review/REVIEW.md) by Claude and Antigravity, [controls reviewed](../../../handoffs/20261202-ode-insight-controls/REVIEW.md)
 
-Existing CelebA128 checkpoints, EMA 0.9999, one seed, nothing trained. T is W3's twin without ISRU and T2 is W2's. M4 is the model trained with four midpoint steps. The controls of Amendment 3 are registered and not measured yet.
+Existing CelebA128 checkpoints, EMA 0.9999, one seed, nothing trained. T is W3's twin without ISRU and T2 is W2's. M4 is the model trained with four midpoint steps.
 
 ## Findings
 
 1. **Dense and low-rank hidden flows are active; diagonal ones are not.** K1, R1, W1, W2 and T2 change their input by 49% to 148%. W3 and T change it by 1.5% and 2.5%.
 2. **K1 works only as a one-step map.** It was trained as one. Under a finer solve at inference its FID10k collapses.
-3. **M4 is consistent under a finer solve.** From 4 to 16 midpoint steps its velocity changes by 0.781%. The cause is open: four midpoint steps may resolve any P of this size.
-4. **No ODE block makes the generative flow clearly easier to integrate** than native SwiGLU.
+3. **M4 is consistent under a finer solve, and this is generic.** From 4 to 16 midpoint steps its velocity changes by 0.781%. Four midpoint steps resolve K1's P equally well, so by the registered reading the consistency comes from the solver, not from what training did to P.
+4. **Training enlarges the dense flows about 2.6 times and makes them contract volume.** K1, R1 and M4 all start active (update size 0.350 to 0.576) with almost no volume change. Neither trend is specific to M4.
+5. **At least 12 of K1's 24 trained maps are not the flow of any ODE.** They reverse orientation at some tokens, which no ODE flow on the same space can do. M4 shows no reversal in 6,144 samples.
+6. **No ODE block makes the generative flow clearly easier to integrate** than native SwiGLU.
 
 ## Registered readings
 
-Both blind reviewers recomputed these and agree.
+Both blind reviewers recomputed the readings up to 2B and agree. Claude recomputed 3.1 to 3.3 from the raw rows.
 
 | Reading | Result |
 |---|---|
@@ -23,6 +25,9 @@ Both blind reviewers recomputed these and agree.
 | **Amendment 1**, M4 from 4 to 16 steps | Solver-consistent: velocity 0.781% (limit 5%), FID10k −0.555 (limit 1.0) |
 | **2A**, M4's hidden flow | Active, 24 of 24. Numerically reversible at 64 steps |
 | **2B**, generative flow against native | No clear difference for K1, W3, T, G2 and M4 |
+| **3.1**, is solver consistency generic? | Generic. K1 0.269%, M4 0.606% (K1 must be at most twice M4) |
+| **3.2**, did M4's activity grow with training? | Yes. 0.354 to 0.936, a factor of 2.646 (limit 1.5) |
+| **3.3**, is contraction specific to M4? | Not specific. K1 −21.307, M4 −9.854 (K1 must be below half of M4) |
 
 ## Measurements
 
@@ -78,11 +83,30 @@ K1's FID10k goes from 29.174 to 358.237 with eight Euler steps. In bf16 W3 chang
 | G2 | 54.395 | 36.730 | 28.649 | 26.259 | −0.583 | −0.293 |
 | M4 | 56.541 | 39.326 | 30.573 | 28.788 | −0.517 | −0.898 |
 
+**Controls of Amendment 3**, median over 24 flows (range), on the inputs each model's own forward pass gives. [Table](controls.csv)
+
+| Relative change of the flow output | Midpoint, 4 to 16 steps | One Euler step to RK4 8 |
+|---|---:|---:|
+| K1, epoch 160 | 0.269% (0.136 to 0.834) | 19.914% (11.585 to 36.740) |
+| M4, epoch 160 | 0.606% (0.264 to 3.109) | 33.546% (19.025 to 77.719) |
+| Their common P at epoch 0 (K1 inputs) | 0.061% (0.044 to 0.084) | 7.020% (5.828 to 8.608) |
+
+| | Epoch 0 | Epoch 160 |
+|---|---:|---:|
+| Update size, K1 / R1 / W3 | 0.350 / 0.576 / 0.008 | 0.918 / 1.486 / 0.015 |
+| Displacement, M4 | 0.354 | 0.936 |
+| log\|det J\| of the map, K1 | −0.215 | −21.307 (−42.261 to −4.859) |
+| log\|det J\|, M4 | −0.015 | −9.854 (−27.207 to 5.128) |
+| log\|det J\|, R1 | −0.387 | −33.695 (−89.978 to −1.547) |
+| Tokens with a negative determinant, K1 / M4 / R1 | 0 / 0 / 0 | 1,436 / 0 / 256 of 6,144 |
+
+- Update sizes and displacements in this table pool the tokens over the five times. The tables above take the median over the times first, so the same quantity differs slightly (K1 0.916 against 0.918, M4 0.927 against 0.936).
+- K1's negative determinants lie in 12 of the 24 flows (16 to 215 of 256 tokens each). R1's 256 are one linear flow, whose determinant is the same at every token.
+
 ## What the data do not show
 
-- **That training through a solver makes M4 consistent.** K1's P was never run under 4 and 16 midpoint steps. An untrained P changes by only 0.07% to 0.13% in a synthetic check (Amendment 3, control 1).
-- **How much of M4's activity is learned.** An untrained dense P already gives a displacement of about 0.42 on synthetic inputs (control 2).
-- **That volume contraction is specific to M4.** K1 and R1 have no matching measurement. Per dimension the effect is about −0.008 (control 3).
+- **That contraction or activity is caused by ISRU or by the solver.** Both grow with training in K1, R1 and M4. K1 and R1 contract more, but one step and four steps are different maps.
+- **What K1's orientation reversals do to its output.** They have no registered reading and no FID attached. At epoch 0 no token is reversed in any of the three models.
 - **That reversibility is special.** A smooth ODE is reversible under a fine enough solve. At M4's own four steps the largest error is 17.2%.
 - **That ISRU is nearly linear or strongly nonlinear for a typical entry.** H2 is energy-weighted: the median |y| is about 0.25, where q changes it by about 3%, and large entries carry the deviation.
 - **That the models' generative flows are equally smooth.** The Jacobian norm is about 1,247 for every model because −I/(1 − t) dominates it.
@@ -93,7 +117,7 @@ K1's FID10k goes from 29.174 to 358.237 with eight Euler steps. In bf16 W3 chang
 
 - **The W3 twin is weak evidence about ISRU.** Removing the response from a flow that moves its input by 1.5% could hardly matter. The evidence rests on R1 (width 1200, to epoch 160) and T2 (width 2048, epoch-100 screen).
 - **W3 is a width result.** It behaves as an ungated SiLU MLP of width 3071, so its 71% of the K1 gap is not credited to an ODE. Why p stayed small is not established. It starts within ±0.018.
-- Two sentences Claude told the user were too broad: "the network does not use its ODE as dynamics" (true of K1 only) and "a real ODE depends on training through a solver" (cause not shown).
+- Two sentences Claude told the user were too broad: "the network does not use its ODE as dynamics" (true of K1 only) and "a real ODE depends on training through a solver" (the consistency is generic, reading 3.1).
 - Report4 still carries the earlier wording of the first two points.
 
 ## Limits and checks

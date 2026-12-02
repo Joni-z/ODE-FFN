@@ -6,7 +6,7 @@ Does evolving each token under a shared ODE improve generation in a flow-matchin
 
 - **CelebA128.** No ODE variant tested beats native SwiGLU at matched parameters. At epoch 160, SwiGLU reaches FID50k 24.304. The best block with a learned operator P reaches 25.323, and it behaves like a plain wide MLP. Four-step midpoint reaches 27.681. [All models](STATUS.md#celeba128-epoch-160)
 - **Synthetic data.** With the same bounded readout and training budget, SwiGLU has lower SW2 than four-step midpoint on Ring8 (0.054 vs. 0.076) and Product16 (0.023 vs. 0.028). [Matched comparisons](docs/report4/midpoint-refresh/README.md)
-- **Inside the trained blocks.** The one-step ODE block fails under a finer hidden solve. The block trained with four midpoint steps stays consistent, and the cause is still open. [ODE insight](docs/report4/ode-insight/README.md)
+- **Inside the trained blocks.** The one-step ODE block fails under a finer hidden solve. The block trained with four midpoint steps stays consistent, because four midpoint steps resolve any such trained P well. [ODE insight](docs/report4/ode-insight/README.md)
 
 ## Code
 
