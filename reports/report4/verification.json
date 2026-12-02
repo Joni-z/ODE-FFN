@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-02T07:10:57+08:00",
-  "commit_checked": "9c3e96c81ca42293a435f5b00e71cbf5adcfd808",
-  "draft_base_commit": "69556957e7913a047ec3b69d1807f22c74ca35d8",
+  "date": "2026-12-02T20:35:57+08:00",
+  "commit_checked": "4aa1ee9b5dd6a8051172f983a9c1d30e9e7bc78e",
+  "draft_base_commit": "7b23e300e377c2a0dc9f566c070fc18d2f6a64d5",
   "checked_draft_sha256": {
-    "report4.tex": "b542e31ac0f61243f222eb294cc2256af568ad3fd5ea25f783b0ea988f2e01c7",
-    "report4.pdf": "b31616fa04a781f4ddb847a341faf80837bd5130e981ff22b54b33c658059f21",
-    "make_artifacts.py": "d5dd115e5e89f0084a4e8950cc16e7934ff499a74210a0485ef8cd9bc2ed7830",
+    "report4.tex": "c1411f942c1c2c179c01866d4627e605482ed8309e92d238be04d062785e2198",
+    "report4.pdf": "684b3b91931af2b2195ba8d656d7dc03810fe2a5350bf659a2f83baf21f9130d",
+    "make_artifacts.py": "8016af3421a310757325a17caffa69653a62f08b4c64c8de3f95649bbc22cc7d",
     "data/celeba-tables.tex": "92ba9e1ebd3ff6fb290f748082878ba9064f9b457d2b0a8075000f54bca1bc60",
     "figures/celeba-fid.pdf": "39512e5cb9e0ab31eed9d20b61ff4b3a29bce568c8d6c554b7af939dcb3fb7e0"
   },
   "status": "PASS",
   "counts": {
-    "checked": 222,
-    "matched": 222,
-    "derived": 136,
+    "checked": 230,
+    "matched": 230,
+    "derived": 135,
     "readme_only": 0,
     "estimates": 0,
     "mismatched": 0
   },
-  "claims_sha256": "74823da1c6369c722fad9ed6cc01013544fa5307402cabd7b6f4f4ef66ac272c",
+  "claims_sha256": "435fab6c88c430af49e279bc1848e76e280499ebdee12f53d57d8eaf3c912258",
   "checks": {
     "main_text": {
       "passed": true,
@@ -49,6 +49,13 @@
         "docs/report4/late-checkpoints/decision.json": true,
         "docs/report4/late-checkpoints/results.json": true,
         "docs/report4/late-checkpoints/results.csv": true,
+        "docs/report4/ode-insight/consistency.csv": true,
+        "docs/report4/ode-insight/controls.csv": true,
+        "docs/report4/ode-insight/flow.csv": true,
+        "docs/report4/ode-insight/generative-fid.csv": true,
+        "docs/report4/ode-insight/midpoint-consistency.csv": true,
+        "docs/report4/ode-insight/operators.csv": true,
+        "docs/report4/ode-insight/results.json": true,
         "docs/report4/midpoint-refresh/same-readout-swiglu.json": true,
         "docs/report4/reduced-state/results.json": true,
         "docs/report4/sharing-equivariance/decision.json": true,
@@ -73,11 +80,6 @@
     "operator_snapshots": {
       "passed": true,
       "errors": [],
-      "claimed_initial_arms": [
-        "W1",
-        "W2",
-        "W3"
-      ],
       "initial": {
         "W1": {
           "source_file": "docs/celeba128-width-20261130/results.json",

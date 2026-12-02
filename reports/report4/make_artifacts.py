@@ -25,6 +25,9 @@ DATA = HERE / "data"
 FIGS = HERE / "figures"
 
 SOURCES = {
+    **{f"ode_insight_{Path(name).stem}": f"docs/report4/ode-insight/{name}"
+       for name in ("consistency.csv", "controls.csv", "flow.csv", "generative-fid.csv",
+                    "midpoint-consistency.csv", "operators.csv", "results.json")},
     "gate_screen": "docs/celeba128-gate-20261202/screen.json",
     "gate_g2": "docs/celeba128-gate-20261202/results-g2.json",
     "tied": "docs/report4/tied-residual/trained-results.json",

@@ -33,6 +33,7 @@ GATE_SCREEN = GATE+'screen.json'
 G2_FINAL = GATE+'results-g2.json'
 T2_SCREEN = 'docs/celeba128-twin2-20261201/screen.json'
 TWIN_RESULT = TWIN+'results.json'
+INSIGHT = 'docs/report4/ode-insight/'
 LATE = 'docs/report4/late-checkpoints/'
 LATE_MODELS = ('state_midpoint4', 'free_isru', 'swiglu64')
 CHECKPOINT = 'reports/report4/data/twin-checkpoint.json'
@@ -69,6 +70,7 @@ def inventory():
         scan = re.sub(r'(?:Report|Section)~\d+|\\ref\{[^}]*\}', ' ', sentence)
         scan = re.sub(r'(?:Ring8|Product16|C8|W25|W50|G30|JiT-B/16|CelebA128|SW2|FID50k|Heun50|[KRW][1-8])\b', ' ', scan)
         scan = re.sub(r'\$1\+0\.(?:25|5)\\cos\\varphi_k\$|\$\\varphi_k\+0\.3\\sin\\varphi_k\$|\$\(1\+p_i\)\\odot y\$', ' ', scan)
+        scan = scan.replace('FID10k', 'FID 10k')
         scan = scan.replace('zero-sum offsets', 'mean-preserving offsets')
         scan = scan.replace('There are three findings', 'There are findings').replace('--', ' ').replace(r'\ge', ' ')
         scan = scan.replace('computes no more than', 'computes at most')
@@ -291,11 +293,6 @@ def arm_result(label):
     return path, data(path)['arms'][ARMS[label]]
 
 
-def milestone_count(label):
-    path, result = arm_result(label)
-    return count_items(*(source(path,'arms',ARMS[label],'fid',key,'epoch') for key in result['fid']))
-
-
 def screen_rule(path, contrast):
     rule = source(path,'rule')
     pattern = r'^stop if \|' + re.escape(contrast) + r'\| < ([\d.]+) at epochs (\d+) and (\d+);'
@@ -500,6 +497,87 @@ def late_evidence():
     return by_model, medians, counts, verdicts
 
 
+def percent(ref):
+    return calc('100 times relative change', lambda x: 100 * float(x), ref)
+
+
+def median(refs):
+    return calc('median', lambda *v: statistics.median(map(float, v)), *refs)
+
+
+def trained_update(model, *, pool_times):
+    path = INSIGHT + 'flow.csv'
+    flows = {}
+    for i, row in enumerate(data(path)):
+        if row['model'] == model and row['epoch'] == '160' and (row['t'] == 'pooled') == pool_times:
+            flows.setdefault((row['block'], row['flow']), []).append(source(path, i, 'r_median'))
+    times = data(INSIGHT + 'results.json')['config']['times']
+    if len(flows) != 24 or any(len(rows) != (1 if pool_times else len(times)) for rows in flows.values()):
+        raise ValueError(f'{model}: incomplete trained update series')
+    return median([rows[0] if pool_times else median(rows) for rows in flows.values()])
+
+
+def insight_claims():
+    results = INSIGHT + 'results.json'
+    controls = INSIGHT + 'controls.csv'
+    midpoint = INSIGHT + 'midpoint-consistency.csv'
+
+    def control(model, epoch, metric, key='value'):
+        return field(controls, None, key, model=model, input_epoch=epoch, p_epoch=epoch,
+                     scope='model', metric=metric)
+
+    def euler(steps, key):
+        return field(INSIGHT + 'consistency.csv', None, key, model='K1', epoch=160,
+                     method='euler', steps=steps, output='FID10k')
+
+    yield 'K1 depends', [euler(1, 'steps')]
+    yield 'Eight Euler steps', [euler(8, 'steps'), joint(*(source(results, 'fid10k', k, 'images') for k in ('1','8'))),
+                                euler(1, 'fid10k'), euler(8, 'fid10k')]
+
+    def velocity(steps, key):
+        return field(midpoint, None, key, method='midpoint', precision='fp32', epoch=160,
+                     steps=steps, t='pooled', output='velocity')
+
+    trained_steps = joint(source(results, 'midpoint_control', 'checkpoint', 'training_substeps'), velocity(4, 'steps'))
+    yield 'M4 was trained', [trained_steps]
+    yield 'Refining to', [velocity(16, 'steps'), percent(velocity(16, 'relative_l2'))]
+    k1, m4 = (control(m, 160, 'midpoint4_to_16') for m in ('K1', 'M4'))
+    if float(k1['value']) > 2 * float(m4['value']):
+        raise ValueError('Registered generic midpoint-consistency criterion failed')
+    yield 'Four midpoint steps', [trained_steps, percent(k1), percent(m4)]
+
+    growth = []
+    for model in ('K1', 'R1', 'M4'):
+        metric = 'displacement' if model == 'M4' else 'update_size'
+        trained = control(model, 160, metric) if model == 'M4' else trained_update(model, pool_times=True)
+        growth.append(calc('trained / initial median update', lambda x,y: float(x)/float(y),
+                           trained, control(model, 0, metric)))
+        if not float(control(model, 160, 'logabsdet')['value']) < float(control(model, 0, 'logabsdet')['value']) <= 0:
+            raise ValueError(f'{model}: median log absolute determinant did not become more negative')
+    yield 'In K1, R1 and M4 alike', [joint(*growth)]
+
+    reversals = [source(controls, i, 'negative_count') for i, row in enumerate(data(controls))
+                 if row['model'] == 'K1' and row['input_epoch'] == row['p_epoch'] == '160'
+                 and row['scope'] == 'flow' and row['metric'] == 'logabsdet']
+    yield 'At least', [calc('count maps with a negative determinant at any sampled token',
+                            lambda *counts: sum(int(n) > 0 for n in counts), *reversals),
+                       joint(count_items(*reversals), control('K1', 160, 'logabsdet', 'n'))]
+    yield 'None of M4', [control('M4', 160, 'logabsdet', 'negative_count'),
+                         control('M4', 160, 'logabsdet', 'token_count')]
+
+    def degradation(model, steps):
+        path = INSIGHT + 'generative-fid.csv'
+        return subtract(*(field(path, None, 'fid10k', model=model, epoch=160, outer_steps=n)
+                          for n in (steps, 50)))
+
+    easier = []
+    for model in ('K1', 'W3', 'T', 'G2', 'M4'):
+        deltas = [subtract(degradation(model,n), degradation('native',n)) for n in (10,20)]
+        easier.append(calc(f'{model} meets both registered differences in FID degradation',
+                           lambda d10,d20: d10 <= -1.0 and d20 < 0, *deltas))
+    yield 'No tested ODE block', [calc('count models meeting the easier-to-integrate criterion', lambda *v: sum(v), *easier)]
+
+
 def catalog():
     sh = SH+'results.json'
     dec = SH+'decision.json'
@@ -592,9 +670,15 @@ def catalog():
     comparators, winning_steps = ring8_leads()
     sharing_banks, samples = sharing_bank_layout()
     twin_width = joint(literal('ffn.py',r"'diag_linear': (\d+)"),widths['W3'])
-    yield 'Narrowing SwiGLU', [recovered('W2'),recovered('W3')]
+    yield 'Spending operator', [recovered('W2'),recovered('W3')]
     lowrank_width = joint(literal('ffn.py',r"'lowrank_linear': (\d+)"),widths['W2'],native)
-    yield "Removing the ODE's nonlinear", [w0,lowrank_width,twin_width]
+    t2_margin, first, last, deltas = twin2_evidence()
+    update = trained_update('W3', pool_times=False)
+    def operator(model, epoch, key):
+        return field(INSIGHT+'operators.csv', None, key, model=model, epoch=epoch, block=0, flow=1)
+    yield 'Removing the nonlinear', [joint(operator('R1',160,'width'),w0),joint(operator('R1',160,'epoch'),end),
+                                     joint(operator('T2',100,'width'),lowrank_width),joint(operator('T2',100,'epoch'),last)]
+    yield 'At width 3071', [joint(operator('W3',160,'width'),twin_width),percent(update)]
     yield 'Synthetic tests', [literal(code,r'dim,kind,width=64,depth=(\d+)'),literal(code,r'dim,kind,width=(\d+),depth=3'),grid('batch_size')]
     reference = joint(ec(SHARED,RING,'steps'),ec(SHARED,PROD,'steps'))
     controls_at_budget = [ec(m,ds,'steps') for ds,m in ((RING,free),(RING,sw),(PROD,free),(PROD,'swiglu192'))]
@@ -668,36 +752,29 @@ def catalog():
     yield 'W2 factors', [literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)'),joint(widths['W2'],native)]
     yield 'W3 makes', [widths['W3']]
     yield 'W2 and W3 beat', [gap('W2','K1'),gap('W3','K1'),end,gap('W2','baseline'),gap('W3','baseline')]
-    yield 'W3 closes', [recovered('W3'),recovered('W2')]
+    yield 'W3 closes', [recovered('W3'),joint(operator('W3',160,'width'),twin_width)]
+    yield 'W2 closes', [recovered('W2')]
     yield 'W1 is worse', [*[gap('W1','K1',e) for e in (120,140,160)],width_gain()]
     yield 'This sharing', [nflow,single]
-    yield 'The registered prediction', [native]
-    yield 'At width 1200', [joint(w0,r4),count_items(fid('K1',160),fid('R4',160)),gap('R4','K1'),joint(native,widths['W2']),gap('R4','baseline'),gap('K1','W2')]
-    yield 'Two verdicts', [near,gap('W1','K1'),gap('W3','baseline')]
-    yield 'The same checkpoint', [gpu_diff]
-    yield "W3\'s operator couples", [calc('off-diagonal coupling in an elementwise product',
-            lambda t:0 if 'self.p * y' in t else None,excerpt('ffn.py','return self.p * y'))]
-    yield 'Each flow becomes', [nflow]
-    yield 'This is an ungated', [twin_width]
-    yield 'A screen fixed', [last_screen,screen_margin,first_screen,last_screen,
-                             *(joint(source(SCREEN,f'J{e}'),gap('T','W3',e)) for e in (80,100))]
-    yield 'Because W3 had', [last_screen,source(TWIN_RESULT,'arms','diag_linear','progress','completed_epochs'),saved_epoch]
+    yield 'The prediction of matching', [native,near,gap('W1','K1'),gap('W3','baseline'),gpu_diff]
+    yield 'Its screen stopped', [last_screen,screen_margin,first_screen,last_screen,
+                                *(joint(source(SCREEN,f'J{e}'),gap('T','W3',e)) for e in (80,100))]
+    yield 'Because W3 had', [last_screen,saved_epoch,source(TWIN_RESULT,'arms','diag_linear','progress','completed_epochs')]
     twin_judged = [source(TWIN_RESULT,'decision','judged_epochs',i) for i in range(3)]
     def twin_delta(control,key,e):
         return joint(gap('T',control,e),source(TWIN_RESULT,'decision','T',key,'delta',str(e)))
-    yield 'Against W3 the twin', [*(twin_delta('W3','J',e) for e in (120,140,160)),
-                                  *twin_judged,twin_width,w0]
-    yield 'Against SwiGLU it', [twin_delta('baseline','G',e) for e in (120,140,160)]
-    t2_margin, first, last, deltas = twin2_evidence()
-    rank = literal('ffn.py',r'factors = nn.Sequential\(nn.Linear\(width, (\d+)')
+    yield 'Against W3 the twin', [*twin_judged,*(twin_delta('W3','J',e) for e in (120,140,160))]
+    yield "W3's median relative", [update]
+    yield 'Against SwiGLU the twin', [twin_delta('baseline','G',e) for e in (120,140,160)]
     screen_deltas = [deltas[e['value']] for e in (first,last)]
-    yield 'The same screen applied', [rank,last,lowrank_width,t2_margin,first,last,*screen_deltas]
+    yield "W2's response-removed", [lowrank_width,t2_margin,first,last,*screen_deltas]
     stop, _, _, gate_epochs, gate_deltas = gate_evidence()
     w1,w2,one,drift,start,two,offset,denominator,power,exp_shift = gate_design()
     yield "SwiGLU's $g", [w1,w2,one,drift,start]
-    yield "With native SwiGLU's", [two,offset,denominator,power,stop,gate_deltas['G2',stop['value']],
+    yield "With native parameters", [two,offset,denominator,power,stop,gate_deltas['G2',stop['value']],
                                    *gate_epochs,*(gate_deltas['G2',e['value']] for e in gate_epochs)]
-    yield 'The exact solution', [exp_shift,stop,gate_deltas['Gexp',stop['value']]]
+    yield 'The exact solution', [exp_shift,stop,gate_deltas['Gexp',stop['value']],source(G2_FINAL,'decision','margin')]
+    yield from insight_claims()
     def upper_tenth(refs):
         return calc('smallest one-decimal bound strictly above all absolute FID differences',
                     lambda *x:(int(max(map(abs,x))*10)+1)/10,*refs)
@@ -718,8 +795,6 @@ def catalog():
                           *(gap(ode,control,e['value']) for e in judged)) for ode,control in same_width]
     yield 'The hypothesis would', [margin,judged[0],end,calc('count favorable judged width-matched comparisons',
                                                             lambda *wins:sum(wins),*wins_at_width)]
-    yield 'We will also extract', [count_items(*(source(arm_result(a)[0],'arms',ARMS[a],'run') for a in SNAPSHOT_ARMS)),
-                                  joint(*(milestone_count(a) for a in SNAPSHOT_ARMS))]
     yield r'\textbf{Limitations', [length(source(sh,'inputs','models',SHARED,'config','seeds'))]
 
 
@@ -1085,6 +1160,8 @@ def evidence_checks():
                 TR,RED,CTRL+'archived-confirmation.json',CTRL+'same-readout-swiglu.json',
                 SH+'results.csv',SH_LATE+'results.csv',SH_LATE+'decision.json',
                 SH+'figures/asymmetry.png', SH+'figures/ring8-sw2.png'}
+    expected.update(INSIGHT + name for name in ('consistency.csv', 'controls.csv', 'flow.csv', 'generative-fid.csv',
+                                                'midpoint-consistency.csv', 'operators.csv', 'results.json'))
     hashes = {r['path']:sha(ROOT/r['path']) == r['sha256'] for r in document['sources'].values()}
     scores = {r['epoch']:{k:float(v) for k,v in r.items() if k!='epoch' and v}
               for r in data(W+'results.csv')}
@@ -1109,12 +1186,6 @@ def evidence_checks():
 
 
 def operator_snapshots():
-    prose = ' '.join((HERE/'report4.tex').read_text().split())
-    scope = re.search(r'operators that ([^.,]+?) saved at initialization',prose)
-    if scope is None:
-        raise ValueError('Missing operator initialization claim')
-    expanded = re.sub(r'W(\d)--W(\d)',lambda m:' '.join('W'+str(i) for i in range(int(m[1]),int(m[2])+1)),scope[1])
-    claimed = re.findall(r'\b[RW]\d+\b',expanded)
     errors, initial, milestones = [], {}, {}
     for label in SNAPSHOT_ARMS:
         path, arm = arm_result(label)
@@ -1137,8 +1208,8 @@ def operator_snapshots():
                 errors.append(f'{label}: invalid checkpoint receipt at epoch {e}')
             milestones[label][str(e)] = dict(source_file=path,key_path=f'/arms/{name}/fid/{e}',
                                               path=receipt['checkpoint'],sha256=receipt['checkpoint_sha256'])
-    if sorted(claimed)!=sorted(initial) or sorted(initial)!=['W1','W2','W3']:
-        errors.append(f'Initialization scope: prose {claimed}, receipts {list(initial)}')
+    if sorted(initial)!=['W1','W2','W3']:
+        errors.append(f'Unexpected initialization receipts: {list(initial)}')
     # R1 predates the width study. Its historical writer skipped this arm at epoch zero.
     commit = data(R+'results.json')['source_commit']
     writer = run('git','show',commit+':util/misc.py').split('def save_operators(',1)[1].split('\ndef ',1)[0]
@@ -1146,7 +1217,7 @@ def operator_snapshots():
     stage = run('git','show',commit+':scripts/celeba_ablation_stage.py')
     if gate is None or "'linear_shell'" in gate[1] or 'operators-0000' in stage:
         errors.append('Historical R1 writer no longer corroborates milestone-only coverage')
-    return dict(passed=not errors,errors=errors,claimed_initial_arms=claimed,initial=initial,milestones=milestones,
+    return dict(passed=not errors,errors=errors,initial=initial,milestones=milestones,
                 r1_historical_writer=commit+':util/misc.py:save_operators')
 
 
@@ -1236,7 +1307,7 @@ def main():
                   ', '.join(f'{arm}={len(rows)}' for arm,rows in item['milestones'].items()))
             for error in item['errors']:
                 print(' ',error)
-    print('RESULT',verification['status'])
+    print(f"RESULT {verification['status']} ({counts['matched']}/{counts['checked']} main-text numbers matched)")
     return 0 if passed else 1
 
 
