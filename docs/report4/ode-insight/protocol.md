@@ -1,0 +1,43 @@
+# What do the trained ODE blocks actually do? P, the hidden flow and the generative flow
+
+Registered 2 December 2026, before any of the measurements below. Engineering by Codex; reading by Claude. This is a descriptive study of existing checkpoints: nothing is trained and no architecture is selected.
+
+## Why
+
+On CelebA128 the ISRU response contributes nothing measurable at widths 1200, 2048 and 3071 (R1 and both twins), more accurate hidden solves do not help (K8, RK4, Gexp), and at matched width the ODE block behaves like an ordinary FFN. These are outcome measurements. This study looks inside the trained blocks to explain them, and asks whether the ODE blocks change the generative flow itself.
+
+## Part 1: the operator P and the hidden flow (CelebA, Torch, existing checkpoints)
+
+Models: K1 (dense P, width 1200), R1 (dense P, linear flow, 1200), W1 (one shared dense P, 1536), W2 (P = U Vᵀ, rank 192, 2048), W3 (diagonal p, 3071), the W3 twin (diagonal, linear flow) and the W2 twin (U Vᵀ, linear flow). Weights: the EMA 0.9999 model that the FIDs used, at initialization (or the earliest record) and at every saved milestone (20 to 160).
+
+**A. Properties of P**, per block and flow:
+- spectral norm, Frobenius norm, stable rank, entropy effective rank (dense and low-rank operators);
+- eigenvalues: spectral radius, largest real part, fraction with positive real part (for U Vᵀ, the nonzero eigenvalues of Vᵀ U);
+- symmetric fraction ‖(P + Pᵀ)/2‖²_F / ‖P‖²_F;
+- relative change from initialization ‖P_t − P_0‖_F / ‖P_0‖_F;
+- for diagonal p: mean, standard deviation, quantiles and the fraction with |p| < 0.05;
+- K1 against R1 (same initialization, with and without q): how differently P develops.
+
+**B. The hidden flow on real inputs.** 2,048 CelebA training images, flow-matching inputs at t ∈ {0.1, 0.3, 0.5, 0.7, 0.9} built with the training recipe (noise scale 0.5), fixed seed, at epochs 100 and 160. For each block and flow, with y the flow's input:
+- update size r = ‖P q(y)‖ / ‖y‖ per token (median and 90th percentile); for the linear twins and R1, ‖P y‖ / ‖y‖;
+- nonlinearity use: median |y|, the fraction of entries with |y| > 1, and ‖q(y) − y‖ / ‖y‖.
+
+**C. Is the learned P a meaningful ODE?** For K1 and W3 at epoch 160, replace each one-step flow at inference by K Euler substeps of y′ = P q(y) (K = 2, 4, 8) and by RK4 with 8 steps, without retraining. Report the relative change of each FFN output and of the network's velocity prediction on the Part B inputs, and FID10k for K1 with K = 1 against K = 8 (same sampler, seed and reference).
+
+**Readings, fixed now:**
+- **H1, near-identity flows:** if the median r is below 0.1 in at least 20 of the 24 flows at epoch 160, the flows are close to the identity and the block acts as W_out SiLU(W_in x). This would explain why removing the response does nothing.
+- **H2, linear regime:** if fewer than 10% of entries have |y| > 1 and ‖q(y) − y‖/‖y‖ is below 0.1, q works as the identity on real inputs.
+- **C:** a small output change (below 1% relative) with no FID change means the trained block is insensitive to how its ODE is solved; a large change means the network relies on the specific one-step map, not on an ODE.
+
+## Part 2: the generative flow (after Part 1)
+
+Native SwiGLU, K1, W3, the W3 twin and G2 at epoch 160:
+- FID10k against the number of Heun steps (5, 10, 20, 50): is the ODE-block flow easier to integrate?
+- along sampling trajectories: straightness (displacement over path length), curvature, and the norm of the velocity Jacobian (Hutchinson estimate).
+- Ring8 (Mac mini): the same trajectory metrics for the five sharing-study models at their late checkpoints.
+
+Part 2 is registered here and briefed separately once Part 1 is reviewed.
+
+## Limits
+
+One seed per model; descriptive statistics on one input set; FID10k is noisier than the FID50k used elsewhere and is only compared within this study.

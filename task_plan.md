@@ -30,6 +30,7 @@
 - [x] Gate ODE screen, 2 Dec: G2 −0.954 at 100 (continues to 160 under a recorded deviation); Gexp +0.783 (stopped, remaining jobs cancelled).
 - [x] G2 to epoch 160: G2 − native negligible (−0.078, +0.841, +0.649), 2 Dec.
 - [x] Report4: gate-ODE paragraph in Section 4, one sentence each in Sections 1 and 5, G2/Gexp in the CelebA table and figure. Verifier PASS (222 numbers), 2 Dec.
+- [ ] ODE insight study (registered 2 Dec, `docs/report4/ode-insight/protocol.md`): Part 1, P properties and the hidden flow in the trained CelebA blocks (Codex, `handoffs/20261202-ode-insight-p1/`); Part 2, the generative flow (briefed after Part 1).
 
 ## Autoresearch efficient solvers, 22 November
 
