@@ -99,7 +99,12 @@ def verify_midpoint(report):
     assert all(value is False for value in
                (field['compiled'],field['fp32_autocast'],field['matmul_tf32'],field['cudnn_tf32']))
     assert field['images']==2048 and field['batch']==32 and field['bank_sha256']==report['input_bank']['sha256']
-    assert digest(ROOT/control['protocol'])==control['protocol_sha256']
+    protocol = (ROOT/control['protocol']).read_bytes()
+    if 'part2' in report:
+        assert hashlib.sha256(protocol).hexdigest()==report['part2']['evidence_sha256'][control['protocol']]
+        protocol, marker, _ = protocol.partition(b'\n## Amendment 2,')
+        assert marker, 'Expected the registered Amendment 2 after the Part 1 protocol'
+    assert hashlib.sha256(protocol).hexdigest()==control['protocol_sha256']
     assert digest(ROOT/control['paired_record'])==control['paired_record_sha256']
     paired, = (r for r in json.loads((ROOT/control['paired_record']).read_text()) if r['epoch']==160)
     ck = control['checkpoint']
@@ -193,6 +198,8 @@ def main():
     assert all(float(r['max_abs']) == float(r['relative_l2']) == 0 for r in eager)
     verify_precision(report, consistency, identities)
     verify_midpoint(report)
+    if 'part2' in report:
+        verify_part2(report, DOC)
     scores = {r['steps']: float(r['fid10k']) for r in consistency if r['output'] == 'FID10k'}
     assert set(scores) == {'1', '8'}
     for k, score in scores.items():
@@ -205,5 +212,167 @@ def main():
     print(f"FID10k K=1 {scores['1']:.3f}, K=8 {scores['8']:.3f}, delta {scores['8'] - scores['1']:+.3f}")
 
 
+
+
+def verify_part2(report, directory, raw=None):
+    """Check portable rows; with the raw directory, reconstruct every pooled number."""
+    import contextlib
+    import statistics
+
+    p = report['part2']
+    labels = ('native','K1','W3','T','G2','M4')
+    times = (.1,.3,.5,.7,.9)
+    refs = {'K1':report['fid10k']['1'],'M4':report['midpoint_control']['fid10k']['4']}
+    identities = p['probe']['identities']
+    assert set(labels)==set(identities) and p['budget']['total_gpu_hours']<=8
+    assert all(j['state']=='COMPLETED' and j['exit']=='0:0' and j['account']=='torch_pr_637_tandon_advanced'
+               and 'gres/gpu=1' in j['allocation'] for j in p['jobs'].values())
+    assert p['probe']['bank_sha256']==report['input_bank']['sha256']
+    for path,checksum in p['evidence_sha256'].items():
+        assert digest(ROOT/path)==checksum, path
+    for name in p['counts']:
+        assert digest(directory/name)==report['table_sha256'][name], name
+    def rows(name):
+        with (directory/name).open() as f:
+            result = list(csv.DictReader(f))
+        assert len(result)==p['counts'][name]
+        return result
+    def close(x,y):
+        assert math.isclose(float(x),float(y),rel_tol=1e-11,abs_tol=1e-13), (x,y)
+    def receipt(name):
+        return json.loads((raw/(name+'.json')).read_bytes())
+
+    if raw is not None:
+        import numpy as np
+        for path,checksum in p['raw_sha256'].items():
+            assert digest(raw/path)==checksum, path
+
+    fids = rows('generative-fid.csv')
+    assert len(fids)==24
+    assert {(r['model'],int(r['outer_steps'])) for r in fids}=={(m,n) for m in labels for n in (5,10,20,50)}
+    for r in fids:
+        m,n = r['model'],r['outer_steps']
+        f = p['fid_receipts'][m][n]
+        if raw is not None:
+            assert f==receipt(f'fid-{m}-{n}')
+        assert f['identity']==identities[m] and f['identity']['sha256']==r['checkpoint_sha256']
+        assert f['job']==r['job'] and f['gpu']==r['gpu']==p['probe']['gpu'] and f['outer_steps']==int(n)
+        assert f['compiled'] is False and f['precision']=='bf16' and f['seed']==0 and f['batch']==256 and f['images']==10000
+        assert f['cuda_rng_start_sha256']==refs['K1']['cuda_rng_start_sha256'] and f['reference']==refs['K1']['reference']
+        assert float(r['fid10k'])==f['fid10k'] and float(r['D'])==f['fid10k']-p['fid_receipts'][m]['50']['fid10k']
+    for m,ref in refs.items():
+        assert abs(p['fid_receipts'][m]['50']['fid10k']-ref['fid10k'])<=.1
+
+    traj = rows('generative-trajectory.csv')
+    assert len(traj)==6*513
+    for m in labels:
+        parts = {r['sample']:r for r in traj if r['model']==m}
+        pooled = parts.pop('pooled')
+        assert set(parts)==set(map(str,range(512))) and pooled['checkpoint_sha256']==identities[m]['sha256']
+        keys = ('straightness','turning_radians','jacobian_frobenius_rms')
+        for k in keys:
+            close(statistics.mean(float(r[k]) for r in parts.values()),pooled[k])
+        if raw is not None:
+            rec=receipt('trajectory-'+m)
+            assert rec['identity']==identities[m] and rec['latents_sha256']==p['probe']['trajectory_latents_sha256']
+            with np.load(raw/rec['file']) as z:
+                assert z['chord'].shape==z['jac2'].shape==(512,50) and z['angle'].shape==(512,49)
+                assert z['distance'].shape==(512,) and np.all(z['chord']>0) and np.all(z['jac2']>=0)
+                assert np.all((z['angle']>=0)&(z['angle']<=math.pi))
+                values=(z['distance']/np.sum(z['chord'],axis=1), np.sum(z['angle'],axis=1)/49,
+                        np.sqrt(np.sum(z['jac2'],axis=1)/50))
+            for k,v in zip(keys,values):
+                np.testing.assert_allclose(v,[float(parts[str(i)][k]) for i in range(512)],rtol=1e-12,atol=1e-13)
+                close(math.fsum(v)/512,pooled[k])
+
+    hidden = rows('m4-flow.csv')
+    def subset(kind):
+        return [r for r in hidden if r['kind']==kind]
+    ops = subset('operator')
+    milestones = {r['epoch']:r for r in p['m4_milestones']}
+    assert set(milestones) == set(range(0,161,20))-set(p['missing_m4_milestones'])
+    assert len(ops)==24*len(milestones)
+    assert {(int(r['epoch']),int(r['block']),int(r['flow'])) for r in ops}=={
+        (e,b,f) for e in milestones for b in range(12) for f in (1,2)}
+    assert all(r['sha256']==milestones[int(r['epoch'])]['sha256'] for r in ops)
+    choices={tuple(row) for row in p['roundtrip_tokens']}
+    assert len(choices)==256 and {(b,f,t) for b,f,t,im,tok in choices}=={
+        (b,f,t) for b in range(12) for f in (1,2) for t in times}
+    trips={(int(r['block']),int(r['flow']),float(r['t']),int(r['image']),int(r['token']),int(r['steps'])):
+           float(r['relative_error']) for r in subset('roundtrip')}
+    assert len(trips)==len(subset('roundtrip'))==768 and set(trips)=={(*x,k) for x in choices for k in (4,16,64)}
+    medians=subset('roundtrip_summary')
+    assert len(medians)==75
+    for r in medians:
+        errs=[v for (b,f,t,im,tok,k),v in trips.items() if str(k)==r['steps'] and
+              (r['block']=='all' or (str(b),str(f))==(r['block'],r['flow']))]
+        assert len(errs)==int(r['tokens'])
+        close(statistics.median(errs),r['relative_error_median'])
+    fields={(int(r['block']),int(r['flow']),r['t']):r for r in subset('hidden')}
+    assert len(fields)==len(subset('hidden'))==144
+    for b in range(12):
+        for f in (1,2):
+            parts=[fields[b,f,str(t)] for t in times]
+            pooled=fields[b,f,'pooled']
+            for k in ('tokens','entries','abs_gt1_count','y_squared_sum','q_minus_y_squared_sum'):
+                close(math.fsum(float(r[k]) for r in parts),pooled[k])
+            for r in [*parts,pooled]:
+                close(math.sqrt(float(r['q_minus_y_squared_sum'])/float(r['y_squared_sum'])),r['q_minus_y_over_y'])
+                close(int(r['abs_gt1_count'])/int(r['entries']),r['fraction_abs_gt1'])
+    if raw is not None:
+        h=receipt('hidden')
+        assert h['identity']==identities['M4'] and h['tokens']==p['roundtrip_tokens']
+        assert {tuple(row[:-1]):row[-1] for row in h['roundtrip']}==trips
+        rawops={(r['epoch'],r['block'],r['flow']):r for r in receipt('operators')['rows']}
+        for row in ops:
+            for key,val in rawops[int(row['epoch']),int(row['block']),int(row['flow'])].items():
+                assert float(row[key])==val
+        with contextlib.ExitStack() as stack:
+            banks=[stack.enter_context(np.load(raw/item['file'])) for item in sorted(h['files'],key=lambda d:d['t'])]
+            assert len(banks)==5
+            for b in range(12):
+                for f in (1,2):
+                    prefix=f'b{b}f{f}_'
+                    points=[d[prefix+'tokens'] for d in banks]
+                    energies=[d[prefix+'energy'] for d in banks]
+                    vals=[d[prefix+'values'] for d in banks]
+                    counts=[d[prefix+'counts'] for d in banks]
+                    for i,t in enumerate([*map(str,times),'pooled']):
+                        inds=list(range(5)) if t=='pooled' else [i]
+                        r=fields[b,f,t]
+                        points_i=np.vstack([points[j] for j in inds])
+                        assert points_i.shape==(2048*(64 if b<4 else 96)*len(inds),3)
+                        assert len(points_i)==int(r['tokens'])
+                        for col,metric in enumerate(['displacement','straightness','integrated_divergence']):
+                            ordered=np.sort(points_i[:,col])
+                            for q,suffix in ((.5,'median'),(.9,'p90')):
+                                at=(len(ordered)-1)*q
+                                lo,hi=math.floor(at),math.ceil(at)
+                                close(ordered[lo]+(at-lo)*(ordered[hi]-ordered[lo]),r[metric+'_'+suffix])
+                        close(np.mean(points_i[:,2]),r['integrated_divergence_mean'])
+                        energy=np.vstack([energies[j] for j in inds])
+                        for col,k in enumerate(('y_squared_sum','q_minus_y_squared_sum','abs_gt1_count')):
+                            close(math.fsum(energy[:,col]),r[k])
+                        values=np.concatenate([vals[j] for j in inds])
+                        weights=np.concatenate([counts[j] for j in inds])
+                        ix=values.argsort()
+                        cumulative=weights[ix].cumsum()
+                        n=int(cumulative[-1])
+                        assert n==int(r['entries'])==len(points_i)*1200
+                        mid=[values[ix[np.searchsorted(cumulative,pos,side='left')]] for pos in ((n+1)//2,n//2+1)]
+                        close(sum(map(float,mid))/2,r['median_abs_y'])
+        print('PASS recomputation from raw token, round-trip, trajectory and FID records')
+    print('PASS M4 milestones and 256 paired tokens, six 512-sample trajectories, 24 FIDs and D(N), both Heun50 replays')
+
+
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--part2-raw',type=Path)
+    parser.add_argument('--part2-tables',type=Path)
+    args=parser.parse_args()
+    if args.part2_raw or args.part2_tables:
+        directory=args.part2_tables or DOC
+        verify_part2(json.loads((directory/'results.json').read_bytes()),directory,args.part2_raw)
+    else:
+        main()

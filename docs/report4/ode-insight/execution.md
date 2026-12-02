@@ -256,3 +256,105 @@ Collection and verification in the assigned Mac mini worktree:
 rsync -a 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/midpoint-consistency.csv' 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/amendment1/results.json' docs/report4/ode-insight/
 python3 -B studies/ode_insight_20261202/verify_export.py
 ~~~
+
+## Amendment 2: M4 hidden flow and the six generative flows
+
+All measurements are complete. [M4 hidden flows and operators](m4-flow.csv), [paired FID10k](generative-fid.csv), and [samplewise trajectories](generative-trajectory.csv) give the full-precision results.
+
+### Measurement plan
+
+1. Verify the six epoch-160 checkpoint hashes and all available M4 milestones. Validate the instrumented forward against the stored EMA before timing.
+2. Measure the cost of M4 operators, hidden paths and round trips, the six samplers and six trajectory estimators. Gate all full allocations on the combined 8 GPU-hour budget.
+3. Check M4 and K1 at 50 outer steps on one GPU type before releasing the remaining FIDs. Reuse the same seed, evaluator and training reference for all 24 cells.
+4. Export raw-derived tables and independently recompute each pooled statistic and within-model FID difference. Record elapsed GPU time and any missing milestone.
+
+### Part 2 measurement definitions
+
+The SHA256 inventory checked 13 distinct full checkpoints before the probe. All eight M4 milestones (20 through 160) exist. M4's first four come from the original run and its last four from the detached continuation. The reference for operator change is the original run's saved seed-0 epoch-zero operator snapshot. At each later epoch the spectra are calculated from EMA 0.9999 in float64 using the Part A implementation.
+
+For hidden step j, let y_j and y_(j+1) be the actual stored-precision midpoint endpoints and m_j the half-stage. For each token we measure displacement relative to its input norm, displacement over the sum of the four endpoint chord lengths, and integrated divergence, (1/4) Σ_j Σ_i P_ii (1 + 1.2 m_ji²)^(-3/2). Norms, divergence and sums of squares are accumulated in float64. ISRU use is measured at the flow input as in Part B. For each block, flow and time the table gives the token medians and 90th percentiles; the pooled row combines tokens from all five times. The float64 forward/backward round trip uses steps +1/K then −1/K and reports ‖y_return − y_initial‖₂ / ‖y_initial‖₂. NumPy PCG64 seed 20261202 assigns two tokens to every (block, flow, time) stratum and a third to 16 randomly chosen strata. Positions are drawn without replacement within a stratum from all 2,048 images and the tokens actually entering that block, including context tokens. Each selected position is reused at K = 4, 16 and 64.
+
+All six generative trajectories start from the same 512 CPU-generated standard-normal images scaled by 0.5 (seed 0). On the 50-step native time grid we use the predictor velocity v_i = v(x_i,t_i) at each accepted state i = 0,…,49. The last outer step is Euler. For each sample, straightness is ‖x_50 − x_0‖₂ / Σ_i ‖x_(i+1) − x_i‖₂. Turning is the arithmetic mean in radians of the 49 angles acos(clip(⟨v_i,v_(i+1)⟩/(‖v_i‖₂‖v_(i+1)‖₂),−1,1)). The Jacobian statistic is sqrt((1/50) Σ_i ‖J_v(x_i,t_i)ᵀ ε_i‖₂²), one independent Rademacher vector per sample and time. This estimates the root-mean-square Frobenius norm along that trajectory. Eight-image batches use separate CUDA generators seeded with 20261202 plus the starting sample index. All models reuse the same probes. The velocity used for input differentiation is the single-branch BF16 forward, with no parameter gradients. Angles, lengths and squared VJP norms use float64. The table includes each sample and the arithmetic means over 512 samples.
+
+The first H100 probe (25394146, 30 GPU seconds) exited in argument parsing before loading a checkpoint: the Torch environment rejected an empty list for the optional FID step argument. The parser now checks the step list only in the FID phase. Its log and ledger were retained and its allocation is included in the cost projection. The replacement probe was 25394608.
+
+The successful H100 probe checked all 50 instrumented outer steps and their differentiable predictor velocities against the stored sampler on eight fixed samples for each of the six models. It also checked all 24 M4 flow outputs, 12 FFNs and the returned velocity against the stored M4 forward on 32 Part B examples. All comparisons were elementwise exact. With the earlier 30-second startup attempt and the 102-second successful probe included, Part 2 was projected at 3.600 GPU-hours. The FID allowance included the same fixed evaluator overhead used in Amendment 1 for each of the 24 scores. The 50-step reproductions ran separately before release of the other FIDs. Limits were set to 150% of each job's projection, rounded up to a whole minute.
+
+Commands from the isolated Torch checkout at `/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/src/`:
+
+~~~sh
+SBATCH_ACCOUNT=torch_pr_637_tandon_advanced sbatch --parsable --constraint=h100 --time=15 --job-name=p2-probe --output=../%x-%j.out studies/ode_insight_20261202/part2_job.sh probe
+python3 -B studies/ode_insight_20261202/part2_queue.py plan
+python3 -B studies/ode_insight_20261202/part2_queue.py checks
+~~~
+
+K1 job 25395025 generated all 10,000 images and printed FID 29.0787 on H100. Writing its full-precision receipt then failed because the common writer and the FID result both supplied the `compiled` field. The corrected writer checks the value and saves it once. The logs and failed ledger remain in the raw directory. Because the log held only four decimals, K1 was rescored from the same EMA with the same RNG in job 25395734. The extra 369 GPU seconds put the projection at 3.702 GPU-hours, including both unsuccessful allocations.
+
+Both full-precision Heun50 replays passed. M4 scored 28.787870367495742 on H100, against 28.78780032964113 on H100 in Part 1. K1 scored 29.078686407975198 on H100, against 29.174113200534748 on A100-SXM4-80GB. The absolute differences were 0.000070038 and 0.095427, respectively (limit 0.1). After both gates passed, `python3 -B studies/ode_insight_20261202/part2_queue.py rest` released the remaining 22 FIDs in six single-H100 allocations. Each cell resets the CUDA RNG before calling the original evaluator.
+
+### Part 2 measurements
+
+Each FID uses 10,000 images. Differences are computed from full precision before rounding. T denotes the W3 twin.
+
+| Model | FID 5 | FID 10 | FID 20 | FID 50 | D(10) | D(20) |
+|---|---:|---:|---:|---:|---:|---:|
+| native | 55.194 | 36.612 | 28.241 | 25.558 | 11.054 | 2.683 |
+| K1 | 56.899 | 39.839 | 31.208 | 29.079 | 10.760 | 2.130 |
+| W3 | 57.602 | 37.966 | 28.716 | 26.486 | 11.480 | 2.230 |
+| T | 56.786 | 37.643 | 28.563 | 26.832 | 10.810 | 1.731 |
+| G2 | 54.395 | 36.730 | 28.649 | 26.259 | 10.471 | 2.390 |
+| M4 | 56.541 | 39.326 | 30.573 | 28.788 | 10.538 | 1.785 |
+
+| Model | Mean straightness | Mean turning (rad) | Mean trajectory RMS Jacobian norm |
+|---|---:|---:|---:|
+| native | 0.994 | 0.025 | 1247.207 |
+| K1 | 0.994 | 0.026 | 1245.263 |
+| W3 | 0.994 | 0.025 | 1247.235 |
+| T | 0.994 | 0.025 | 1247.371 |
+| G2 | 0.994 | 0.025 | 1247.294 |
+| M4 | 0.994 | 0.026 | 1245.619 |
+
+Across 24 M4 flows, the time-pooled token medians of displacement range from 0.604 to 1.486; 24 reach 0.1. Across the 256 selected positions, median round-trip errors were 0.00428704, 6.73234e-05 and 1.05237e-06 at 4, 16 and 64 substeps.
+
+### Part 2 Slurm accounting
+
+| Job | Measurement | Node | State | GPU seconds |
+|---:|---|---|---|---:|
+| 25394146 | Probe argument parsing | gh015 | FAILED (2:0) | 30 |
+| 25394608 | Timing and exactness probe | gh015 | COMPLETED (0:0) | 102 |
+| 25395023 | trajectory-native | gh015 | COMPLETED (0:0) | 145 |
+| 25395024 | trajectory-K1 | gh007 | COMPLETED (0:0) | 185 |
+| 25395025 | K1 Heun50 receipt write | gh007 | FAILED (1:0) | 369 |
+| 25395026 | trajectory-W3 | gh012 | COMPLETED (0:0) | 182 |
+| 25395027 | trajectory-T | gh008 | COMPLETED (0:0) | 179 |
+| 25395028 | trajectory-G2 | gh003 | COMPLETED (0:0) | 160 |
+| 25395029 | trajectory-M4 | gh007 | COMPLETED (0:0) | 337 |
+| 25395030 | fid-M4-50 | gh004 | COMPLETED (0:0) | 862 |
+| 25395031 | operators | gh008 | COMPLETED (0:0) | 175 |
+| 25395032 | hidden | gh008 | COMPLETED (0:0) | 52 |
+| 25395734 | fid-K1-50 | gh008 | COMPLETED (0:0) | 367 |
+| 25397117 | fid-native-remaining | gh001 | COMPLETED (0:0) | 713 |
+| 25397118 | fid-K1-remaining | gh002 | COMPLETED (0:0) | 458 |
+| 25397119 | fid-W3-remaining | gh007 | COMPLETED (0:0) | 1145 |
+| 25397122 | fid-T-remaining | gh011 | COMPLETED (0:0) | 969 |
+| 25397123 | fid-G2-remaining | gh006 | COMPLETED (0:0) | 737 |
+| 25397124 | fid-M4-remaining | gh001 | COMPLETED (0:0) | 772 |
+
+Total allocated time including the two failed attempts: 7,939 GPU seconds (2.205 GPU-hours). The original probe projection was 3.600 GPU-hours. Including the additional K1 evaluation it was 3.702. All allocations requested one H100 on `torch_pr_637_tandon_advanced`. Full-precision receipts, per-token arrays, per-sample trajectory arrays and Slurm logs are under `/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/`.
+
+The raw check was run from the isolated Torch checkout:
+
+~~~sh
+source scripts/activate_torch.sh
+python -B studies/ode_insight_20261202/part2_export.py
+python -B studies/ode_insight_20261202/verify_export.py --part2-raw .. --part2-tables ../curated
+~~~
+
+The three tables and manifest were then copied to the assigned worktree and the complete portable verifier was run.
+
+~~~sh
+rsync -a 'torch:/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/part2/curated/' docs/report4/ode-insight/
+python3 -B studies/ode_insight_20261202/verify_export.py
+~~~
+
+The first portable verification rejected the historical Part 1 protocol checksum because the PI had appended Amendment 2. The updated verifier checks the original protocol bytes up to the amendment against the accepted SHA256, and the entire current file against the Part 2 checksum. All three exported tables remained byte-identical after re-export.

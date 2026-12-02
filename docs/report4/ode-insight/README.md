@@ -68,7 +68,44 @@ Epoch 160, existing checkpoint (FID50k 27.681). Velocity change is pooled over t
 - The velocity settles toward a limit as the solve is refined. The remaining distances to RK4 (0.832%, then about 0.204% and 0.051%) shrink by roughly four per halving of the step, the rate expected of a second-order method on a smooth ODE. This is an estimate: it subtracts norms as if the differences were aligned.
 - The FID10k change of −0.555 is inside the 1.0 limit. It is not evidence that more steps improve quality.
 - **What it shows.** Training through a solver gives a block whose output is close to the solution of its own ODE. K1 does not have this property. It is a property of the block, not a quality gain: this model is still 3.377 FID50k behind native SwiGLU (24.304).
-- **Not yet excluded.** A nearly inactive flow would also look consistent, as W3 does. The sensitivity at two steps (FID10k +6.048) argues against that, but the update size of this model has not been measured. Amendment 2 measures it.
+- **Excluded by Part 2.** A nearly inactive flow would also look consistent, as W3 does. This model's flows are active in 24 of 24 cases (next section).
+
+## Part 2 (Amendment 2)
+
+M4 is the model trained with four midpoint steps. [Hidden flow](m4-flow.csv) · [FID10k](generative-fid.csv) · [trajectories](generative-trajectory.csv)
+
+### 2A. M4's hidden flow
+
+| Quantity (median over the 24 flows; range) | Value |
+|---|---:|
+| Displacement ‖F(y) − y‖/‖y‖ | 0.927 (0.598 to 1.448) |
+| Displacement over path length | 0.973 (0.954 to 0.990) |
+| Integrated divergence | −10.106 (−26.817 to 4.793), negative in 23 of 24 |
+| Entries with \|y\| > 1 | 5.1% (1.0% to 26.1%) |
+| ‖q(y) − y‖/‖y‖ | 0.440 (0.332 to 0.739) |
+| Round-trip error, 4 / 16 / 64 steps (median of 256 tokens) | 4.287e−3 / 6.732e−5 / 1.052e−6 |
+
+- **Registered reading: active.** 24 of 24 flows have a median displacement of at least 0.1. With Amendment 1, M4 is solver-consistent and the consistency is not trivial.
+- **Registered reading: numerically reversible.** The error at 64 steps is below 1e−3 and falls with the step count. This is a weak test: a smooth ODE with moderate gain is reversible under a fine enough solve whatever P is. The informative number is the 0.429% median error at the four steps used in training.
+- **The flows contract volume.** The trace of P at initialization has a standard deviation of about 0.58 (from the uniform initialization), so a median of −10.106 is learned. It is small per dimension: −10.106 over 1200 dimensions is about −0.008 each. The eigenvalue counts did not show it. K1 and R1 have no matching measurement, so this is not shown to be specific to solver training.
+
+### 2B. The generative flow
+
+FID10k, uncompiled bf16, all on H100s with the same noise. D(N) = FID10k(N) − FID10k(50) within a model.
+
+| Model | 5 steps | 10 | 20 | 50 | D(10) − native | D(20) − native | Reading |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Native | 55.194 | 36.612 | 28.241 | 25.558 | | | |
+| K1 | 56.899 | 39.839 | 31.208 | 29.079 | −0.294 | −0.553 | no clear difference |
+| W3 | 57.602 | 37.966 | 28.716 | 26.486 | +0.426 | −0.453 | no clear difference |
+| W3 twin | 56.786 | 37.643 | 28.563 | 26.832 | −0.244 | −0.953 | no clear difference |
+| G2 | 54.395 | 36.730 | 28.649 | 26.259 | −0.583 | −0.293 | no clear difference |
+| M4 | 56.541 | 39.326 | 30.573 | 28.788 | −0.517 | −0.898 | no clear difference |
+
+- **No ODE block is easier or harder to integrate than native SwiGLU** by the registered rule. No arm reaches the 1.0 margin at 10 steps.
+- The sampling trajectories are nearly straight for every model (displacement over path length 0.994) and differ from native by less than 0.04% in straightness.
+- The Jacobian norm is about 1,247 for every model. The velocity contains the term −x/(1 − t), which is common to all of them and of about that size, so this metric cannot separate the models. It should not be read as evidence that their smoothness is equal.
+- The five-step differences were not part of the rule and are not interpreted.
 
 ## Corrections to earlier statements
 
