@@ -160,15 +160,15 @@ class IntegratedGateFFN(nn.Module):
 
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
-    if name in ('linear_shell', 'swiglu_narrow') and hidden_dim != 1200:
+    if name in ('linear_shell', 'mlp', 'swiglu_narrow') and hidden_dim != 1200:
         raise ValueError(f'{name} requires internal width 1200')
     if name in WIDTHS and hidden_dim != WIDTHS[name]:
         raise ValueError(f'{name} requires internal width {WIDTHS[name]}')
-    if hidden_dim and name not in WIDTHS and name not in ('isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
+    if hidden_dim and name not in WIDTHS and name not in ('isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow'):
         raise ValueError('Internal ODE width requires an ODE FFN')
     if name == 'swiglu':
         return
-    if name not in WIDTHS and name not in GATE_ARMS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'swiglu_narrow'):
+    if name not in WIDTHS and name not in GATE_ARMS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow'):
         raise ValueError(f'Unknown FFN: {name}')
     # Candidate initialization must not shift the training RNG stream.
     with torch.random.fork_rng(devices=[]):
@@ -198,8 +198,12 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: ISRU_DLayer(w, 1, operator=DiagonalOperator(w)))
             elif name == 'diag_linear':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: LinearLayer(w, operator=DiagonalOperator(w)))
-            elif name == 'linear_shell':
+            elif name in ('linear_shell', 'mlp'):
                 block.mlp = TwoFlowFFN(dim, hidden_dim, LinearLayer)
+                if name == 'mlp':
+                    # Draw the complete R1 initialization so every block keeps its paired projections.
+                    block.mlp.ode1 = nn.Identity()
+                    block.mlp.ode2 = nn.Identity()
             elif name == 'midpoint':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, MidpointLayer)
             else:

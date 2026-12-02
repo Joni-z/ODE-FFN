@@ -45,11 +45,13 @@ TWIN2 = Study('twin2', ROOT / 'operations/celeba-twin2-20261201',
 GATE = Study('gate', ROOT / 'operations/celeba-gate-20261202',
              {'swiglu_ode2': 'swiglu-ode2', 'swiglu_exp': 'swiglu-exp'},
              {'swiglu_ode2': COUNTS['swiglu'], 'swiglu_exp': COUNTS['swiglu']}, run_date='20261202')
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE)}
+N1 = Study('n1', ROOT / 'operations/celeba-n1-20261202',
+           {'mlp': 'mlp-w1200'}, {'mlp': 95842560}, run_date='20261202')
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1)}
 
 
 def recipe(arm):
-    width = 1200 if arm in ('linear_shell', 'swiglu_narrow', 'isru_d') else WIDTHS.get(arm, 0)
+    width = 1200 if arm in ('linear_shell', 'mlp', 'swiglu_narrow', 'isru_d') else WIDTHS.get(arm, 0)
     return get_args_parser().parse_args([
         '--dataset', 'celeba', '--model', 'JiT-B/16', '--img_size', '128', '--class_num', '1',
         '--ffn', arm, '--ode_hidden_dim', str(width), '--seed', '0',
