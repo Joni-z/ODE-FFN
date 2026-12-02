@@ -33,7 +33,9 @@
 - [x] ODE insight Part 1 (2 Dec): P and the hidden flow ([result and corrections](docs/report4/ode-insight/README.md)).
 - [x] ODE insight Amendment 1 (2 Dec): the four-step midpoint model is solver-consistent (velocity +0.781%, FID10k −0.555 from 4 to 16 steps).
 - [x] ODE insight Part 2 (2 Dec): M4's hidden flow is active; no ODE block is easier to integrate than native ([result](docs/report4/ode-insight/README.md#part-2-amendment-2)).
-- [ ] ODE insight: blind independent review of the readings (Orca, `handoffs/20261202-ode-insight-review/`). Ring8 trajectories come later.
+- [x] ODE insight: blind review by Claude and Antigravity (2 Dec). All readings confirmed; over-strong wording corrected.
+- [ ] ODE insight Amendment 3: missing controls (brief `handoffs/20261202-ode-insight-controls/`, not dispatched: Orca needs ODEFFN as a Git repository for worktrees). Ring8 trajectories come after it.
+- [ ] Ask the user whether sampling-seed replicates are allowed for FID10k noise.
 - [ ] Report4: correct the W3-twin wording. W3's flows are near the identity, so its twin is weak evidence about ISRU and W3's gain is a width result. Gexp's +0.783 at epoch 100 is inside the 1.0 margin, so say "not better", not "worse".
 
 ## Autoresearch efficient solvers, 22 November

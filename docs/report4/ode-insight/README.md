@@ -2,6 +2,8 @@
 
 2 December 2026 · [Protocol](protocol.md) · Engineering by Codex ([execution record](execution.md)) · Reading by Claude
 
+**Corrected on 2 December after a blind review by two independent agents** ([section](#blind-review-2-december)). The registered readings stand. Several statements about their meaning were too strong and are changed below.
+
 Existing CelebA128 checkpoints, EMA 0.9999, one seed. Nothing was trained. T is W3's response-removed twin and T2 is W2's.
 
 ## Readings under the protocol
@@ -67,8 +69,8 @@ Epoch 160, existing checkpoint (FID50k 27.681). Velocity change is pooled over t
 - **Registered reading: solver-consistent.** The change from 4 to 16 steps is 0.781% (limit 5%), and FID10k at 16 steps differs by −0.555 (limit 1.0).
 - The velocity settles toward a limit as the solve is refined. The remaining distances to RK4 (0.832%, then about 0.204% and 0.051%) shrink by roughly four per halving of the step, the rate expected of a second-order method on a smooth ODE. This is an estimate: it subtracts norms as if the differences were aligned.
 - The FID10k change of −0.555 is inside the 1.0 limit. It is not evidence that more steps improve quality.
-- **What it shows.** Training through a solver gives a block whose output is close to the solution of its own ODE. K1 does not have this property. It is a property of the block, not a quality gain: this model is still 3.377 FID50k behind native SwiGLU (24.304).
-- **Excluded by Part 2.** A nearly inactive flow would also look consistent, as W3 does. This model's flows are active in 24 of 24 cases (next section).
+- **What it shows.** As used, with its trained four midpoint steps, M4 computes the solution of its own hidden ODE to about 0.8% in velocity. K1 as used, with one Euler step, is about 43% away from its own. Whether training through the solver causes this is **not shown**: four midpoint steps may resolve any P of this size. An untrained random P with similar norms changes by only 0.13% from 4 to 16 steps in a synthetic check. The missing control is K1's own P under the same solver (Amendment 3). It is not a quality gain either: M4 is 3.377 FID50k behind native SwiGLU (24.304).
+- M4's flows are not close to the identity (next section), so this reading is not explained by inactive flows, as W3's is.
 
 ## Part 2 (Amendment 2)
 
@@ -85,9 +87,9 @@ M4 is the model trained with four midpoint steps. [Hidden flow](m4-flow.csv) · 
 | ‖q(y) − y‖/‖y‖ | 0.440 (0.332 to 0.739) |
 | Round-trip error, 4 / 16 / 64 steps (median of 256 tokens) | 4.287e−3 / 6.732e−5 / 1.052e−6 |
 
-- **Registered reading: active.** 24 of 24 flows have a median displacement of at least 0.1. With Amendment 1, M4 is solver-consistent and the consistency is not trivial.
-- **Registered reading: numerically reversible.** The error at 64 steps is below 1e−3 and falls with the step count. This is a weak test: a smooth ODE with moderate gain is reversible under a fine enough solve whatever P is. The informative number is the 0.429% median error at the four steps used in training.
-- **The flows contract volume.** The trace of P at initialization has a standard deviation of about 0.58 (from the uniform initialization), so a median of −10.106 is learned. It is small per dimension: −10.106 over 1200 dimensions is about −0.008 each. The eigenvalue counts did not show it. K1 and R1 have no matching measurement, so this is not shown to be specific to solver training.
+- **Registered reading: active.** 24 of 24 flows have a median displacement of at least 0.1. The threshold is low: an untrained dense P already gives a displacement of about 0.42 on synthetic inputs. No epoch-0 measurement exists for M4, so how much of 0.927 is learned is open.
+- **Registered reading: numerically reversible.** The error at 64 steps is below 1e−3 and falls with the step count. This is a weak test: a smooth ODE with moderate gain is reversible under a fine enough solve whatever P is. An untrained P does better (3.3e−8 at 64 steps in a synthetic check). At the four steps used in training the median error is 0.429% and the largest is 17.2%, so M4's map as used is not reversible to the registered 1e−3.
+- **The flows contract volume.** The trace of P at initialization has a standard deviation of about 0.58 (from the uniform initialization), so a median of −10.106 is unlikely to come from initialization alone. It is small per dimension: −10.106 over 1200 dimensions is about −0.008 each. The eigenvalue counts did not show it. K1 and R1 have no matching measurement, so this is not shown to be specific to solver training.
 
 ### 2B. The generative flow
 
@@ -102,10 +104,23 @@ FID10k, uncompiled bf16, all on H100s with the same noise. D(N) = FID10k(N) − 
 | G2 | 54.395 | 36.730 | 28.649 | 26.259 | −0.583 | −0.293 | no clear difference |
 | M4 | 56.541 | 39.326 | 30.573 | 28.788 | −0.517 | −0.898 | no clear difference |
 
-- **No ODE block is easier or harder to integrate than native SwiGLU** by the registered rule. No arm reaches the 1.0 margin at 10 steps.
+- **No clear difference from native SwiGLU** for any model by the registered rule. No arm reaches the 1.0 margin at 10 steps. FID10k noise was not measured, so a difference smaller than that noise could be hidden.
 - The sampling trajectories are nearly straight for every model (displacement over path length 0.994) and differ from native by less than 0.04% in straightness.
 - The Jacobian norm is about 1,247 for every model. The velocity contains the term −x/(1 − t), which is common to all of them and of about that size, so this metric cannot separate the models. It should not be read as evidence that their smoothness is equal.
 - The five-step differences were not part of the rule and are not interpreted.
+
+## Blind review (2 December)
+
+Claude and Antigravity each received the protocol and the raw tables and were told not to read this page. Both recomputed every registered reading and agree with the coordinator on all of them. Reports: [Claude](../../../handoffs/20261202-ode-insight-review/report-claude.md), [Antigravity](../../../handoffs/20261202-ode-insight-review/report-antigravity.md). The instruction was not technically enforced, because both worked in the shared checkout. The coordinator is also a Claude model.
+
+Points both reports make, accepted here:
+- **Solver consistency needs a control.** K1's P under 4 and 16 midpoint steps was never measured.
+- **Epoch-0 measurements are missing** for update size and displacement. W3's near-identity flows follow from an initialization 64 times smaller in spectral norm than the dense one.
+- **H2 is an energy-weighted statement.** A typical entry is nearly linear (median |y| about 0.25, where q changes it by about 3%). The large entries carry the deviation.
+- **The generative Jacobian norm cannot separate models.** The term −I/(1 − t) alone gives about 1,307.
+- **FID10k noise is unknown.**
+
+One further result, derived by Antigravity and recomputed by Claude: the learned changes of K1's and R1's P are nearly orthogonal (median cosine 0.076, range 0.036 to 0.143), although both start from the same P. There is no replicate, so this is not evidence that q caused it.
 
 ## Corrections to earlier statements
 
@@ -114,6 +129,7 @@ FID10k, uncompiled bf16, all on H100s with the same noise. D(N) = FID10k(N) − 
 3. **Why p stayed small is not established.** A small initialization and a small learning rate are possible reasons, as well as the loss having no use for p.
 
 4. **"The network does not use its ODE as dynamics" was too broad.** Claude said this to the user after the K1 result. It holds for K1, which was trained with one step, and not for the midpoint model.
+5. **"Whether the hidden layer is a real ODE depends on training through a solver" was too strong.** Claude said this to the user after Part 2. The data show the difference between M4 and K1 as used, not its cause.
 
 Report4 still carries the earlier wording for items 1 and 2.
 

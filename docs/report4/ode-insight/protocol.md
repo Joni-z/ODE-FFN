@@ -85,3 +85,20 @@ Readings, each model X against native:
 Five comparisons are made, with one seed, and FID10k is noisy. One positive reading among five is a lead to confirm with FID50k, not a result.
 
 The Ring8 trajectory metrics stay registered and are briefed separately.
+
+## Amendment 3, 2 December: the controls that the blind review found missing
+
+Registered before any of them is measured. Float32, uncompiled, Part B inputs, epoch 160 unless stated. Each flow is evaluated on the inputs y it receives in its own model's normal forward pass, so changes do not propagate between blocks.
+
+1. **Is solver consistency generic?** For K1's trained P, M4's trained P and their common epoch-0 P: the relative change of the flow output from 4 to 16 midpoint steps, and from one Euler step to RK4 with 8 steps.
+   - *Generic:* K1's median over 24 flows (4 to 16 steps) is at most twice M4's. Then M4's consistency says only that four midpoint steps resolve such a P.
+   - *Specific to the solver-trained model:* K1's median is at least five times M4's.
+   - Otherwise *unclear*.
+2. **What is learned?** Displacement at epoch 0 for M4 and update size at epoch 0 for K1, R1 and W3, on the same inputs.
+   - *M4's activity grew with training:* its epoch-160 median displacement is at least 1.5 times its epoch-0 value.
+3. **Is contraction specific?** The log-determinant of each flow's map on the same 256 tokens for K1 (one Euler step), R1 (linear) and M4 (four midpoint steps), at epochs 0 and 160.
+   - *Not specific:* K1's median at epoch 160 is at most half of M4's, both being negative (more negative than half).
+   - *Specific:* K1's median is above a tenth of M4's, or positive.
+   - Otherwise *unclear*.
+
+FID10k noise is not part of this amendment. Measuring it needs further sampling seeds, which the project rule on seeds may not allow, so the user decides.
