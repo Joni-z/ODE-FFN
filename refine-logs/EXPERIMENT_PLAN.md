@@ -16,6 +16,7 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 6, 2 December**: the width-1200 shell without its operator (N1), and a conditional arm (N2). [Below](#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2).
 **Addendum 5, 2 December**: SwiGLU's gate integrated as an ODE, two arms (Euler 2 steps and exact), epoch-100 screen. [Below](#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen).
 
 **Deliverable**: the independent-study and Report4 write-up by 6 December 2026.
@@ -322,6 +323,38 @@ About 4–6 GPU-h per arm to epoch 100. Stop at the screen, at 160 or at an exec
 **Deviation for G2, recorded 2 December at about 05:40 Shanghai time, before any FID after epoch 100 exists.** G2 scored 34.964 at epoch 100, 0.954 below native SwiGLU (35.918), so it missed the continuation threshold (≤ −1.0) by 0.046 FID. That is within the card-to-card spread measured on the same checkpoint (0.049, 27.784 on an L40S against 27.833 on an H200). G2 is also the best of all CelebA runs at epoch 80 (47.019, against 50.105 to 50.689 for K1, K8, W2, W3 and both twins). Because the screen threshold only gates cost and the inferential test is the plan's rule at 120, 140 and 160, G2 continues to epoch 160 and is judged by that rule against native SwiGLU. This is a deviation from the stop rule above, decided after seeing epoch 100, and is reported as such. Gexp keeps the original rule unchanged.
 
 **Outcome, 2 December:** Gexp was stopped at the screen (+0.783 at epoch 100). G2 − native is negligible at 120/140/160 (−0.078, +0.841, +0.649). [Result](../docs/celeba128-gate-20261202/README.md#g2-at-epoch-160-negligible-against-native-swiglu-2-december)
+
+## Addendum 6, 2 December: the shell without its operator (N1), and a conditional SwiGLU arm (N2)
+
+Registered before any code or run. The grounds are propositions P1 and P7 in [derivations.md](../docs/report4/ode-properties/derivations.md): a linear flow adds no function and can only change training.
+
+### N1: ungated MLP of width 1200
+
+- **Operator.** `FFN_N1(x) = W_out SiLU(W_in x)`, width 1200, no biases. It removes P from R1's shell, so it is a control, not a new design.
+- **Parameters.** 1,843,200 per block (K1 and R1: 4,723,200); 95,842,560 in total (130,402,560 minus 12 × 2,880,000). The W_in and W_out initial tensors equal R1's, and the training RNG stream equals R1's.
+- **Run.** From scratch to epoch 160, recipe, seed 0, staging and evaluation of R1. FID50k every 20 epochs. E0 with the new source.
+- **No epoch-100 stop.** The claim under test is equivalence at epoch 160, which a screen cannot show. A non-finite loss or FID stops the run. Expected cost: below R1's 5.085 GPU-h.
+
+| Contrast | Reference at 120 / 140 / 160 |
+|---|---|
+| D = N1 − R1 | 31.806 / 29.029 / 27.038 |
+| N1 − K1 | 32.502 / 29.629 / 27.789 |
+
+Readings, fixed now, with the plan's rule (margin 1.0 FID):
+
+- **D negligible:** the dense operator is removable without measurable loss. By P1 the linear-flow block and the plain MLP compute the same functions, so the operator's 2.88M parameters per block buy nothing at epoch 160.
+- **D a difference, N1 worse:** the linear operator helps training and costs nothing at inference (P7). N2 follows.
+- **D a difference, N1 better:** the operator hurts. It is reported as such.
+- **Anything else:** inconclusive.
+
+### N2: SwiGLU with a collapsible linear flow (conditional)
+
+Runs only if D is a difference with N1 worse. Not implemented before that.
+
+- **Operator.** `h = g ⊙ v` as in native SwiGLU, then `W₃ (I + P) h` with P of size 2048 × 2048. At inference `W₃′ = W₃ (I + P)` gives exactly native SwiGLU's architecture and parameters.
+- **Grounds.** Strict derivation (P1), and the project's own evidence that the same linear operator helped the shell (D).
+- **Fairness stated in advance.** The comparison with native SwiGLU is at equal inference parameters. Training parameters are larger, 4,194,304 more per block, and this is reported.
+- **Screen.** Epoch 100 against native 35.918. Continue to 160 only if N2 − native ≤ −1.0, otherwise stop. A later change of this rule is registered before the next FID and disclosed.
 
 ## Cut from revision 2
 

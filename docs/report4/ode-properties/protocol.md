@@ -1,0 +1,79 @@
+# Properties of the hidden ODE: experiments behind the derivations
+
+Registered 2 December 2026, before any measurement below. [Derivations](derivations.md) P1 to P7 state what is proved. Each experiment tests one consequence and has a reading fixed now. Engineering by Codex workers, reading by Claude.
+
+Question: **what does a hidden ODE add to an FFN, and when is the trained block really an ODE?**
+
+## Map from proposition to experiment
+
+| Proposition | Claim tested | Experiment | Compute |
+|---|---|---|---|
+| P1 | Linear flows are free parameters at inference | E1 collapse R1, T, T2 | Torch, existing checkpoints |
+| P1, P7 | Does the operator change what training finds? | Training run N1 (plan, Addendum 6) | Torch, one run |
+| P2 | Is the trained ISRU flow effectively linear? | E2 best linear replacement | Torch, existing checkpoints |
+| P3 | Is the trained block an ODE flow, and when does it stop being one? | E3 fold scan over epochs | Torch, existing checkpoints |
+| P4 | Does volume change matter, and does it come from diag(P)? | E4 diagonal interventions | Torch, existing checkpoints |
+| P5 | How does hidden solver accuracy scale? | E5 order and norm scan | Torch, existing checkpoints |
+| P3, P5 | Does training through more steps give a true ODE? | S1 solver ladder, Ring8 and Product16 | Mac mini, seed 0 |
+| evaluation | How noisy is FID10k? | E6 block noise | Torch |
+
+Shared rules: existing CelebA128 epoch-160 EMA checkpoints, model seed 0, single-branch Heun50, uncompiled, eager. Flow inputs are the Part B bank of the [ODE insight protocol](../ode-insight/protocol.md). Nothing is trained in E1 to E6. Models are named as there.
+
+## E1. Collapse
+
+Collapse R1, T and T2 (epoch 160; T2 epoch 120) to ungated MLPs by P1.
+
+- Report the largest relative difference between the collapsed and the original velocity over the Part B inputs in float32, FID10k of both, and FFN parameters and FLOPs per token of both.
+- Reading. *Absorbed:* the velocity difference is below 1e−4 and FID10k agrees within 0.1. Otherwise there is a bug to find, because P1 is exact.
+
+## E2. Best linear replacement
+
+For K1 and M4 (epoch 160), fit for each of the 24 flows the least-squares linear map A* from its input tokens to its output tokens. Fit on images 0 to 1023 of the bank and test on images 1024 to 2047, pooled over the five times.
+
+- Report the test residual ‖F(y) − A* y‖/‖F(y)‖ (pooled, per flow), and the same residual for I + P.
+- Replace all 24 flows by A* (an ungated MLP of width 1200) and report the velocity change on the test inputs and FID10k of the replacement and of the original model, same noise.
+- Reading per model. *Effectively linear:* pooled velocity change at most 5% and FID10k at most 1.0 above the original. *Uses its nonlinearity:* FID10k at least 5.0 above the original. Otherwise *unclear*.
+
+## E3. Folds
+
+By P3, a negative determinant at a real token proves the block is not an ODE flow. Measure the sign of `det DF` at 256 tokens per flow, with the token selection and seed of Amendment 3 control 3, for K1, W1 and W2 at epochs 0, 20, 40, 60, 80, 100, 120, 140 and 160, and for M4 at the same epochs. For W2 use the matrix determinant lemma, `det(I + U Vᵀ D) = det(I_r + Vᵀ D U)`.
+
+- Report per model and epoch: flows with at least one fold, folded tokens over all tokens, and `h‖P‖` per flow.
+- Check, no reading needed: every flow with `h‖P‖ < 1` (Euler) has no negative determinant. A violation is a bug, because it contradicts P3.
+- Reading. *Folds grow with training* in a model if the number of folded flows at epoch 160 is larger than at epoch 0 and is at least 3. *The solver prevents folds* if M4 has none at any epoch while K1 has some at epoch 160.
+- Report the smallest `h‖P‖` at which a fold appears, as description.
+
+## E4. Volume and the diagonal
+
+By P4 the volume change of the exact flow comes only from diag(P).
+
+- For M4 and K1 (epoch 160) remove diag(P) from every operator at inference, and separately keep only diag(P). Report the velocity change against the original on the Part B inputs, the median log|det| per flow, and FID10k.
+- Check, no reading needed: with diag(P) removed, the median log|det| of the M4 flows is within 1.0 of 0, up to the solver's discretization.
+- Reading, for the removal of diag(P). *Volume change matters:* FID10k at least 5.0 above the original. *It does not:* at most 1.0 above. Otherwise *unclear*.
+
+## E5. Solver order and the norm of P
+
+For K1 and M4 (epochs 0 and 160), flow-level relative L2 error of Euler, midpoint and RK4 with N ∈ {1, 2, 4, 8, 16, 32} against RK4 with 128 steps, in float64.
+
+- Fit the order p of each method from the steps where the error is above 1e−10, per flow, and report the median.
+- Report the slope of log error against log ‖P‖ at midpoint N = 4 across the flows of both epochs.
+- Reading. *Classical:* the median fitted orders are within 0.3 of 1, 2 and 4. Otherwise *not classical*, and the description says which method fails and where.
+
+## E6. FID10k noise, without a new seed
+
+FID10k of native SwiGLU and M4 on five disjoint blocks of 10,000 samples from one 50,000-sample stream of the existing sampling seed (0), with the same reference.
+
+- Report the mean and standard deviation over the five blocks.
+- No reading. A difference smaller than twice the standard deviation is described as not resolved. The blocks share one seed stream and do not measure variation between seeds.
+
+## S1. Solver ladder (synthetic)
+
+Ring8 and Product16 at the project's synthetic recipe (width 64, batch 512, AdamW 3e-4, 20,000 updates, seed 0). Cells: the existing state-flow model trained with Euler 1, midpoint 1, 2, 4 and 8 steps. Evaluate checkpoints 16k, 18k and 20k.
+
+- At inference, solve each trained model with N ∈ {1, 2, 4, 8, 16, 32} midpoint steps (Euler for the Euler cell), sampled as in the equal-compute protocol. Report median SW2 over the three checkpoints as a train-by-inference matrix, plus ‖P‖, `h‖P‖` and the fold fraction at 1,024 states.
+- Reading per cell. *Solver-consistent:* the median SW2 at N = 32 is within 10% of the median at the training step count, and no flow folds. *Trained to one map:* SW2 at N = 32 is at least 25% worse. Otherwise *partial*.
+- Prediction. The Euler-1 and midpoint-1 cells are trained to one map, and the 4 and 8 cells are solver-consistent. The prediction is reported whether or not it holds.
+
+## Limits
+
+One seed, EMA weights, one dataset for E1 to E6. E1, E3, E4 and E6 test exact statements or their consequences. E2, E5 and S1 are empirical and can fail. A null result is reported with the same weight.
