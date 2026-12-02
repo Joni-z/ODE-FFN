@@ -31,8 +31,8 @@
 - [x] G2 to epoch 160: G2 − native negligible (−0.078, +0.841, +0.649), 2 Dec.
 - [x] Report4: gate-ODE paragraph in Section 4, one sentence each in Sections 1 and 5, G2/Gexp in the CelebA table and figure. Verifier PASS (222 numbers), 2 Dec.
 - [x] ODE insight Part 1 (2 Dec): P and the hidden flow ([result and corrections](docs/report4/ode-insight/README.md)).
-- [ ] ODE insight Amendment 1: finer solves of the model trained with four midpoint steps (Codex round 6).
-- [ ] ODE insight Part 2: the generative flow (brief after Amendment 1).
+- [x] ODE insight Amendment 1 (2 Dec): the four-step midpoint model is solver-consistent (velocity +0.781%, FID10k −0.555 from 4 to 16 steps).
+- [ ] ODE insight Part 2 (Amendment 2): M4's hidden flow and the generative flow (Codex, `handoffs/20261202-ode-insight-p2/`). Ring8 trajectories come later.
 - [ ] Report4: correct the W3-twin wording. W3's flows are near the identity, so its twin is weak evidence about ISRU and W3's gain is a width result. Gexp's +0.783 at epoch 100 is inside the 1.0 margin, so say "not better", not "worse".
 
 ## Autoresearch efficient solvers, 22 November
