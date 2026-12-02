@@ -388,6 +388,8 @@ Registered after N1's epoch-160 result and before any code or run. It tests whet
 
 **Budget.** Four screens, at most about 4 GPU-h each, at most 18 GPU-h together. Stop on a non-finite loss or FID. No seeds beyond 0.
 
+**Budget, clarified before any preflight was read (3 December).** The inherited timing model gives a lower bound of 19.336 GPU-h for the four screens, and it overestimated N1 to epoch 100 (5.763 projected, 3.233 used). The cap of 18 GPU-h is unchanged and applies to the GPU-hours that Slurm actually allocates. For the launch gate, a projection calibrated on completed runs and on each arm's preflight speed is used, and it must be at most 15 GPU-h for the four screens together. The inherited estimate is kept beside it and still sets the per-job time limits. Remaining stages are cancelled before the actual use reaches 18 GPU-h.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
