@@ -93,7 +93,7 @@ class Timing(unittest.TestCase):
             validate_screen_cost({'empirical_screen': cost}, OVERPARAM.arms)
 
     def test_unregistered(self):
-        with patch.object(collector, 'remote') as remote:
+        with patch.dict(collector.COMMITS, overparam=None), patch.object(collector, 'remote') as remote:
             with self.assertRaisesRegex(ValueError, 'not registered'):
                 collector.status(OVERPARAM)
             remote.assert_not_called()
