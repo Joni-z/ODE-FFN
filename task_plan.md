@@ -4,7 +4,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
-- [ ] **ODE insight controls** ([Amendment 3](docs/report4/ode-insight/protocol.md), [brief](handoffs/20261202-ode-insight-controls/BRIEF.md)): K1's P under 4 and 16 midpoint steps, epoch-0 measurements, volume change. No training, at most 2 GPU-hours. Written, not dispatched.
+- [ ] **ODE insight controls** ([Amendment 3](docs/report4/ode-insight/protocol.md), [brief](handoffs/20261202-ode-insight-controls/BRIEF.md)): K1's P under 4 and 16 midpoint steps, epoch-0 measurements, volume change. No training, at most 2 GPU-hours. Dispatched on 2 December to a Codex worker (Orca `ctx_e84668a43dc5`), which edits only `~/Projects/ODEFFN-worktrees/20261202-ode-insight-p2`.
 
 ## Next
 
