@@ -40,12 +40,13 @@ equivariance bias as the explanation of its advantage. Second, that advantage
 does not survive the choice of checkpoint: at matched training compute the
 shared state flow leads on Ring8 at its endpoint, but scored at every late
 checkpoint its lead reverses against SwiGLU, and on Product16 it trails ordinary
-FFNs. Third, on CelebA128 the gap between the parameter-matched ODE block and
-native SwiGLU comes from width and from SwiGLU's gate. Narrowing SwiGLU to the
-ODE block's width reproduces the whole gap, spending the operator's parameters
-on width closes 44--71\% of it, and an ungated MLP at matched parameters leaves
-the rest. Removing the ODE's nonlinear response changes nothing measurable at
-width 1200, 2048 or 3071. Integrating SwiGLU's gate as an ODE does not help either.
+FFNs. Third, on CelebA128, narrowing native SwiGLU to the ODE block's width
+reproduces their full parameter-matched FID gap. Spending operator parameters on width closes
+44--71\% of it. An ungated MLP at matched parameters still trails SwiGLU.
+Removing the nonlinear response changes nothing measurable at width 1200 through
+epoch 160 or at width 2048 in the epoch-100 screen. At width 3071 the test says
+little about ISRU because W3's flows change their input by only 1.5\%.
+Neither gate variant met the criterion for a gain over native SwiGLU.
 
 Synthetic tests use the setup of Report~3: three-block velocity MLPs
 (width~64 for the ODE variants) on Ring8 and Product16 at batch~512. The
@@ -159,51 +160,52 @@ flows ($w=1536$). W2 factors each $P_i$ at rank~192 ($w=2048$, as in SwiGLU).
 W3 makes each $P_i$ diagonal ($w=3071$), so every hidden unit integrates its
 own scalar ODE. W2 and W3 beat K1 by a difference ($-1.536$ and $-2.465$ at
 epoch 160) and still trail SwiGLU by a difference ($+1.949$ and $+1.020$;
-Table~\ref{tab:celeba-contrasts}, Figure~\ref{fig:celeba}). In the registered
-reading, width helps the ODE shell and something else remains. W3 closes 71\%
-of K1's gap and W2 44\%. W1 is worse than K1 by a difference ($+2.498$,
+Table~\ref{tab:celeba-contrasts}, Figure~\ref{fig:celeba}). W3 closes 71\%
+of K1's gap through width and behaves as an ungated SiLU MLP of width 3071.
+W2 closes 44\%. W1 is worse than K1 by a difference ($+2.498$,
 $+2.142$, $+1.012$), although it is wider and uses 1.5 times K1's FFN
 arithmetic. This sharing is across the two maps rather than across the stages
 of one solve, and it does not help.
 
-The registered prediction that the ODE block would match SwiGLU at width 2048
-or more therefore fails. At width 1200 the two families were level (K1 is
-0.213 below R4), but widening to 2048 lowered SwiGLU's FID by 3.698 and the
-ODE shell's by 1.536, with W2's operator also restricted. Two verdicts sit at
-the margin: W1 against K1 ($+1.012$) and W3 against SwiGLU ($+1.020$). The
-same checkpoint scores about 0.05 apart on different GPU types, so either
-could become inconclusive, but neither could become negligible, and the
-readings above do not change.
+The prediction of matching SwiGLU at width 2048 or above failed, although two
+verdicts, W1 against K1 ($+1.012$) and W3 against SwiGLU ($+1.020$), clear
+the margin by less than the 0.05 FID variation across GPU types.
 
-W3's operator couples no hidden units, so its ISRU response can be removed
-as R1 removed K1's. Each flow becomes $(1+p_i)\odot y$, and both scalings
-fold into the projections:
+Removing ISRU from W3 leaves diagonal scalings $(1+p_i)\odot y$ that fold into the projections:
 \begin{equation}
 \mathrm{FFN}_{\mathrm{twin}}(x)=W_{\mathrm{out}}\,\mathrm{diag}(1+p_2)\,
 \mathrm{SiLU}\!\big(\mathrm{diag}(1+p_1)\,W_{\mathrm{in}}x\big).
 \label{eq:twin}
 \end{equation}
-This is an ungated SiLU MLP of width 3071 with W3's parameter count and
-initial weights. A screen fixed in advance stopped it at epoch 100, when it lay within 1.0 FID of
-W3 at epochs 80 and 100 ($+0.026$, $-0.755$). Because W3 had also been within
-the margin of SwiGLU at epoch 100, we then registered and ran its continuation
-to epoch 160 from the saved epoch-120 checkpoint. Against W3 the twin is
-negligible ($-0.129$, $+0.390$, $+0.179$ at epochs 120, 140 and 160): at width
-3071, as at 1200, the ISRU response contributes nothing measurable. Against
-SwiGLU it is a difference ($+0.825$, $+1.597$, $+1.199$): an ungated MLP at
-matched parameters trails SwiGLU, so the remaining gap belongs to SwiGLU's gate.
-The same screen applied to W2, whose rank-192 operator couples hidden units at
-SwiGLU's width, also stopped at epoch 100: its response-removed twin, an ungated
-MLP of width 2048, lay within 1.0 FID of W2 at epochs 80 and 100
-($-0.092$, $-0.346$).
+This ungated SiLU MLP has W3's parameter count and initial weights.
+Its screen stopped at epoch 100 because the twin was within 1.0 FID of W3 at
+epochs 80 and 100 ($+0.026$, $-0.755$). Because W3 had also been within the
+margin of native SwiGLU at epoch 100, we registered a continuation from the
+epoch-120 checkpoint to epoch 160. Against W3 the twin's differences were negligible
+at epochs 120, 140 and 160 ($-0.129$, $+0.390$, $+0.179$). W3's median
+relative update was only 0.015, so this comparison says little about ISRU.
+Against SwiGLU the twin's differences ($+0.825$, $+1.597$, $+1.199$) show
+that an ungated MLP at matched parameters trails SwiGLU. W2's response-removed
+twin, ungated at width 2048, also met the rule, with differences
+within 1.0 FID at epochs 80 and 100 ($-0.092$, $-0.346$).
 
-Because the remaining gap belongs to the gate, we also treated the gate as an ODE.
+The registered reading assigns the remaining gap to SwiGLU's gate, so we also integrated the gate.
 SwiGLU's $g\odot v$, with $g=\mathrm{SiLU}(W_1x)$ and $v=W_2x$, is one Euler
-step of $z'=(g-1)\odot z$ from $z(0)=v$. With native SwiGLU's parameters and
-initialization, two Euler steps, $((g+1)/2)^2\odot v$, led native SwiGLU at
-epoch 100 ($-0.954$) but were negligible at epochs 120, 140 and 160 ($-0.078$,
-$+0.841$, $+0.649$). The exact solution, $\exp(g-1)\odot v$, was worse at its
-epoch-100 screen ($+0.783$).
+step of $z'=(g-1)\odot z$ from $z(0)=v$. With native parameters and initialization,
+two Euler steps, $((g+1)/2)^2\odot v$, led native at epoch 100 ($-0.954$)
+but were negligible at epochs 120, 140 and 160 ($-0.078$, $+0.841$, $+0.649$).
+The exact solution, $\exp(g-1)\odot v$, was not better at epoch 100
+($+0.783$ against native, within the 1.0 margin).
+
+K1 depends on its trained one-step map. Eight Euler steps raised its FID10k
+from 29.174 to 358.237. M4 was trained with 4 midpoint steps. Refining to
+16 steps changed its velocity by 0.781\%. Four midpoint steps also resolved
+K1's trained $P$, with flow output changes of 0.269\% for K1 and 0.606\% for M4, a generic result under
+the registered rule. In K1, R1 and M4 alike, training enlarged updates about 2.6 times
+and made the median flow contract volume. At least 12 of K1's 24 trained
+maps reversed orientation at some tokens, ruling out ODE flows on the same
+space. None of M4's 6,144 sampled Jacobians reversed orientation. No tested
+ODE block made the generative flow clearly easier to integrate than native SwiGLU.
 
 \mainsection{Hypothesis for the next two weeks}
 \textbf{Hypothesis.} At matched width, the ODE block computes no more than an
@@ -216,9 +218,7 @@ by less than 0.4 at epochs 80 and 100 at width 2048 with a coupling operator.
 On Ring8 the shared state flow's one lead does not survive the choice of
 checkpoint. The hypothesis would be refuted by an ODE block that beats the
 ordinary FFN of its own width by the 1.0 margin at epochs 120--160; none of
-the blocks tested here does. Nor does integrating SwiGLU's gate as an ODE. We will
-also extract the operators that W1--W3 saved at initialization and that all four
-runs saved at the eight milestones, to record how $P$ evolves during training.
+the blocks tested here does. Neither gate variant met the criterion for a gain over native SwiGLU.
 
 \textbf{Limitations.} Every result uses one training seed; bank-level
 agreement measures sampling noise, not seed variation. CelebA comparisons are
