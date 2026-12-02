@@ -101,6 +101,7 @@ def verify_midpoint(report):
     assert field['images']==2048 and field['batch']==32 and field['bank_sha256']==report['input_bank']['sha256']
     protocol = (ROOT/control['protocol']).read_bytes()
     if 'part2' in report:
+        protocol = part2_protocol(report, protocol)
         assert hashlib.sha256(protocol).hexdigest()==report['part2']['evidence_sha256'][control['protocol']]
         protocol, marker, _ = protocol.partition(b'\n## Amendment 2,')
         assert marker, 'Expected the registered Amendment 2 after the Part 1 protocol'
@@ -200,6 +201,8 @@ def main():
     verify_midpoint(report)
     if 'part2' in report:
         verify_part2(report, DOC)
+    if 'controls' in report:
+        verify_controls(report, DOC)
     scores = {r['steps']: float(r['fid10k']) for r in consistency if r['output'] == 'FID10k'}
     assert set(scores) == {'1', '8'}
     for k, score in scores.items():
@@ -212,6 +215,19 @@ def main():
     print(f"FID10k K=1 {scores['1']:.3f}, K=8 {scores['8']:.3f}, delta {scores['8'] - scores['1']:+.3f}")
 
 
+
+
+def part2_protocol(report, data):
+    """Bind both versions of Amendment 3 while preserving the pre-Amendment-3 hash."""
+    if 'controls' in report:
+        c = report['controls']
+        core, marker, _ = data.partition(b'\n### Clarification to Amendment 3,')
+        assert hashlib.sha256(core).hexdigest() == c['amendment3_sha256']
+        if marker:
+            assert hashlib.sha256(data).hexdigest() == c['registered_protocol_sha256']
+        data, marker, _ = core.partition(b'\n## Amendment 3,')
+        assert marker
+    return data
 
 
 def verify_part2(report, directory, raw=None):
@@ -229,7 +245,10 @@ def verify_part2(report, directory, raw=None):
                and 'gres/gpu=1' in j['allocation'] for j in p['jobs'].values())
     assert p['probe']['bank_sha256']==report['input_bank']['sha256']
     for path,checksum in p['evidence_sha256'].items():
-        assert digest(ROOT/path)==checksum, path
+        if path == report['midpoint_control']['protocol']:
+            assert hashlib.sha256(part2_protocol(report, (ROOT/path).read_bytes())).hexdigest()==checksum
+        else:
+            assert digest(ROOT/path)==checksum, path
     for name in p['counts']:
         assert digest(directory/name)==report['table_sha256'][name], name
     def rows(name):
@@ -365,13 +384,198 @@ def verify_part2(report, directory, raw=None):
     print('PASS M4 milestones and 256 paired tokens, six 512-sample trajectories, 24 FIDs and D(N), both Heun50 replays')
 
 
+def verify_controls(report, directory, raw=None):
+    """Rebuild the C1 sums, C2 token/flow medians and C3 signed token/flow medians."""
+    import contextlib
+    import statistics
+
+    c = report['controls']
+    p, budget, jobs = c['probe'], c['budget'], c['jobs']
+    times = report['config']['times']
+    assert c['times'] == times and (c['images'], c['batch'], c['tokens_per_flow']) == (2048,32,256)
+    assert c['token_selection_seed'] == 20261202
+    assert c['bank_sha256'] == p['bank_sha256'] == report['input_bank']['sha256']
+    assert all(p[k] is False for k in ('compiled', 'autocast', 'matmul_tf32', 'cudnn_tf32'))
+    assert 'A100' in p['gpu'] or 'H100' in p['gpu']
+    refs = {(r['model'],r['epoch']):r for r in [*report['checkpoints'],*report['part2']['m4_milestones']]}
+    expected_cells = {(m, e) for m in ('K1','M4','R1') for e in (0,160)} | {('W3',0)}
+    names = {f'{m}-{e}' for m,e in expected_cells}
+    assert set(p['checks']) == set(p['timings']) == set(c['ledger']) == names
+    assert set(jobs) == {p['job'], *(v['job'] for v in c['ledger'].values())} and len(jobs) == 8
+    assert all(r['state'] == 'COMPLETED' and r['exit'] == '0:0' and r['account'] == 'torch_pr_637_tandon_advanced'
+               and 'gres/gpu=1' in r['allocation'] for r in jobs.values())
+    assert 0 < c['actual_gpu_hours'] == sum(int(r['seconds']) for r in jobs.values())/3600 <= 2
+    assert budget['probe'] == jobs[p['job']] and budget['cap_hours'] == 2 and budget['gpu'] == p['gpu']
+    probe_s = int(budget['probe']['seconds'])
+    assert budget['fixed_seconds_per_cell'] == max(45,probe_s)
+    assert 60*sum(budget['minutes'].values()) + probe_s <= 7200
+    for m,e in expected_cells:
+        name = f'{m}-{e}'
+        check = p['checks'][name]
+        ident = check['identity']
+        assert (ident['model'],ident['epoch'],ident['seed']) == (m,e,0)
+        assert all(ident[k] == refs[m,e][k] for k in ('path','sha256'))
+        assert ident['weights'] == ('model_ema1' if e else 'initial')
+        assert check['forward'] == dict(flows=24, ffns=12, velocities=1, images=32, t=0.1, max_abs=0.0)
+        if not e:
+            assert ident['exact_operators'] == 24
+            if m in ('K1','R1'):
+                assert ident['ffn_sha256'] == report['initial_check'][m]['ffn_sha256']
+        tm = p['timings'][name]
+        assert len(tm['field_batch_seconds']) == 3 and min(tm['field_batch_seconds']) > 0
+        assert len(tm['jacobian_batch_seconds']) == (0 if m=='W3' else 3)
+        n = 24 if m == 'R1' else 24*256//tm['jacobian_batch']
+        assert budget['projected_seconds'][name] == (budget['fixed_seconds_per_cell'] + 320*max(tm['field_batch_seconds'])
+                                                    + n*max(tm['jacobian_batch_seconds'],default=0))
+    assert p['checks']['K1-0']['identity']['operator_sha256'] == p['checks']['M4-0']['identity']['operator_sha256']
+    assert 0 < budget['projected_hours'] == (probe_s+sum(budget['projected_seconds'].values()))/3600 <= 2
+    assert set(p['finite_difference']) == {'K1','R1','M4'}
+    for case in p['finite_difference'].values():
+        assert max(case['jacobian_max_abs'],case['logabs_abs_error']) <= 1e-8 and case['sign'] in (-1,1)
+
+    path = directory/'controls.csv'
+    assert digest(path) == report['table_sha256'][path.name]
+    with path.open() as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == c['row_count'] == 38879
+    groups = defaultdict(list)
+    for r in rows:
+        key = int(r['control']), r['model'], int(r['input_epoch']), int(r['p_epoch']), r['metric']
+        groups[key].append(r)
+        assert math.isfinite(float(r['value']))
+    expected_groups = {(1,m,e,op,k) for m in ('K1','M4') for e in (0,160) for op in {e,0}
+                       for k in ('midpoint4_to_16','euler1_to_rk4_8')}
+    expected_groups |= {(2,m,e,e,'displacement' if m=='M4' else 'update_size')
+                        for m,e in expected_cells if e==0 or m=='M4'}
+    expected_groups |= {(3,m,e,e,'logabsdet') for m,e in expected_cells if m!='W3'}
+    assert set(groups) == expected_groups
+    inputs = {(r['control'],r['model'],r['input_epoch'],r['p_epoch'],r['metric']):r['value'] for r in c['reading_inputs']}
+    assert set(inputs) == expected_groups and len(inputs) == len(c['reading_inputs'])
+    tokens, flow_keys = {}, {(b,f) for b in range(12) for f in (1,2)}
+    if raw is not None:
+        import numpy as np
+        for file, checksum in c['raw_sha256'].items():
+            assert digest(raw/file) == checksum, file
+        assert digest(raw/'registration.md') == c['registered_protocol_sha256']
+        snapshot = raw/'src'
+        original = snapshot/'docs/report4/ode-insight/results.json'
+        assert digest(original) == c['parent_manifest_sha256']
+        archived = json.loads(original.read_bytes())
+        verifier = 'studies/ode_insight_20261202/verify_export.py'
+        assert archived['source_sha256'][verifier] == c['parent_verifier_sha256']
+        for name, checksum in report['source_sha256'].items():
+            assert digest(snapshot/name) == checksum, name
+        for section, value in archived.items():
+            if section not in ('source_sha256','table_sha256'):
+                assert report[section] == value, section
+        for section in ('source_sha256','table_sha256'):
+            for name, checksum in archived[section].items():
+                if name != verifier:
+                    assert report[section][name] == checksum, name
+        assert json.loads((raw/'probe.json').read_bytes()) == p
+        assert json.loads((raw/'budget.json').read_bytes()) == budget
+        cells = {n:json.loads((raw/(n+'.json')).read_bytes()) for n in names}
+        for name, rec in cells.items():
+            assert rec['job'] == c['ledger'][name]['job'] and rec['gpu'] == p['gpu'] and rec['bank_sha256'] == c['bank_sha256']
+            assert all(rec[k]==v for k,v in p['checks'][name].items())
+            assert all(rec[k] is False for k in ('compiled','autocast','matmul_tf32','cudnn_tf32'))
+
+    for key, data in groups.items():
+        control, m, e, op, metric = key
+        name = f'{m}-{e}'
+        by_scope = defaultdict(list)
+        for r in data:
+            by_scope[r['scope']].append(r)
+        assert set(by_scope) == {1:{'model','flow','time'},2:{'model','flow'},3:{'model','flow','token'}}[control]
+        agg, = by_scope['model']
+        flows = {(int(r['block']),int(r['flow'])):r for r in by_scope['flow']}
+        assert len(flows) == len(by_scope['flow']) == int(agg['n']) == 24 and set(flows) == flow_keys
+        assert float(agg['value']) == inputs[key] == statistics.median(float(r['value']) for r in flows.values())
+        parts = defaultdict(list)
+        for r in by_scope.get('time',[]) + by_scope.get('token',[]):
+            parts[int(r['block']),int(r['flow'])].append(r)
+        if raw is not None:
+            rec = cells[name]
+            if control == 1:
+                solver = {(v['block'],v['flow'],v['t']):v for v in rec['solver_rows'] if v['p_epoch']==op and v['metric']==metric}
+                assert len(solver)==120
+            elif control == 3:
+                logrows = {(v['block'],v['flow'],v['t'],v['image'],v['token']):(v['sign'],v['logabs']) for v in rec['volume_rows']}
+                assert len(logrows)==len(rec['volume_rows'])==6144
+        with contextlib.ExitStack() as stack:
+            if control == 2 and raw is not None:
+                assert [v['t'] for v in rec['activity_files']] == times
+                banks = [stack.enter_context(np.load(raw/v['file'])) for v in rec['activity_files']]
+                assert all(v['sha256']==c['raw_sha256'][v['file']] for v in rec['activity_files'])
+            for (b,f), row in flows.items():
+                width = 64 if b<4 else 96
+                if control == 1:
+                    points = parts[b,f]
+                    assert len(points) == 5 and {float(r['t']) for r in points} == set(times)
+                    assert int(row['n']) == 5*2048*width
+                    for r in points:
+                        assert int(r['n'])==2048*width
+                        if raw is not None:
+                            src = solver[b,f,float(r['t'])]
+                            assert all(src[k]==float(r[k]) for k in ('difference_sq','base_sq'))
+                    for k in ('difference_sq','base_sq'):
+                        assert math.fsum(float(r[k]) for r in points) == float(row[k])
+                    for r in [*points,row]:
+                        assert float(r['value']) == math.sqrt(float(r['difference_sq'])/float(r['base_sq']))
+                elif control == 2:
+                    assert int(row['n']) == 5*2048*width
+                    lo, hi = float(row['middle_low']), float(row['middle_high'])
+                    assert 0 <= lo <= hi and (lo+hi)/2 == float(row['value'])
+                    if raw is not None:
+                        ratios = [z[f'b{b}f{f}'] for z in banks]
+                        assert all(v.shape == (2048*width,) and np.isfinite(v).all() for v in ratios)
+                        ordered = np.sort(np.concatenate(ratios))
+                        mid = len(ordered)//2
+                        assert (lo,hi) == (ordered[mid-1],ordered[mid])
+                else:
+                    points = parts[b,f]
+                    assert len(points)==int(row['n'])==256
+                    positions = {(float(r['t']),int(r['image']),int(r['token'])) for r in points}
+                    assert len(positions)==256 and tokens.setdefault((b,f),positions)==positions
+                    assert sorted(sum(t==tt for t,_,_ in positions) for tt in times)==[51,51,51,51,52]
+                    assert all(0 <= im < 2048 and 0 <= tok < width for _,im,tok in positions)
+                    assert all(int(r['sign']) in (-1,1) for r in points)
+                    negatives = sum(int(r['sign']) < 0 for r in points)
+                    assert int(row['token_count']) == len(points) and int(row['negative_count']) == negatives
+                    assert float(row['negative_fraction']) == negatives/len(points)
+                    assert float(row['value'])==statistics.median(float(r['value']) for r in points)
+                    if raw is not None:
+                        for r in points:
+                            pos = b,f,float(r['t']),int(r['image']),int(r['token'])
+                            assert logrows[pos]==(int(r['sign']),float(r['value']))
+            if control == 3:
+                assert int(agg['token_count']) == sum(int(r['token_count']) for r in flows.values()) == 6144
+                assert int(agg['negative_count']) == sum(int(r['negative_count']) for r in flows.values())
+                assert float(agg['negative_fraction']) == int(agg['negative_count'])/6144
+    if raw is not None:
+        gen = np.random.default_rng(c['token_selection_seed'])
+        for b,f in sorted(flow_keys):
+            extra = gen.integers(len(times))
+            width = 64 if b<4 else 96
+            positions = {(t,*divmod(int(i),width)) for j,t in enumerate(times)
+                         for i in gen.choice(2048*width,51+int(j==extra),replace=False)}
+            assert positions == tokens[b,f]
+        print('PASS raw C1 norms, C2 token order statistics, C3 sign/logabs rows and seeded token positions')
+    print('PASS 38,879 Amendment 3 rows, all 23 model medians, seven forward identities and the GPU budget')
+
+
 if __name__ == '__main__':
     import argparse
     parser=argparse.ArgumentParser()
+    parser.add_argument('--controls-raw',type=Path)
+    parser.add_argument('--controls-tables',type=Path)
     parser.add_argument('--part2-raw',type=Path)
     parser.add_argument('--part2-tables',type=Path)
     args=parser.parse_args()
-    if args.part2_raw or args.part2_tables:
+    if args.controls_raw or args.controls_tables:
+        directory = args.controls_tables or DOC
+        verify_controls(json.loads((directory/'results.json').read_bytes()), directory, args.controls_raw)
+    elif args.part2_raw or args.part2_tables:
         directory=args.part2_tables or DOC
         verify_part2(json.loads((directory/'results.json').read_bytes()),directory,args.part2_raw)
     else:

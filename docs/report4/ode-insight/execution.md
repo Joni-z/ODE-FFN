@@ -358,3 +358,26 @@ python3 -B studies/ode_insight_20261202/verify_export.py
 ~~~
 
 The first portable verification rejected the historical Part 1 protocol checksum because the PI had appended Amendment 2. The updated verifier checks the original protocol bytes up to the amendment against the accepted SHA256, and the entire current file against the Part 2 checksum. All three exported tables remained byte-identical after re-export.
+
+## Amendment 3 controls
+
+The fixed Part B bank supplied 2,048 images at each of the five times. All measurements used eager float32 forwards with autocast and TF32 disabled on H100 80 GB GPUs. Hooks read the input and output of each native flow. Every alternative solver ran on that same input, and only the native output continued to the next layer. All seven model/epoch combinations reproduced 24 native flow outputs, 12 FFN outputs and the final velocity exactly on the first 32 images at t = 0.1 before calibration. Each full cell repeated its identity check. The four seed-zero reconstructions matched all 24 recorded operators per model. K1 and M4 had identical seed-zero operator tensors. Epoch-160 weights used the checkpoint-verified EMA 0.9999.
+
+[controls.csv](controls.csv) gives the values used by the three readings. The `model` rows give the median of the 24 `flow` values. `input_epoch` identifies the native model that supplied the input. `p_epoch` identifies the operator evaluated on that input.
+
+- **Control 1.** Each time row stores the squared difference and squared reference norm summed over every token and coordinate. Each flow row pools both sums over the five times and takes their ratio's square root. The reference is midpoint 4 for midpoint 16, and Euler 1 for RK4-8. The four common-initial-P input sets are labeled separately.
+- **Control 2.** Each flow row gives the median across all tokens and times and its two central order statistics. K1, R1 and W3 use the norm of the actual projected update divided by the input norm. M4 uses endpoint displacement divided by the input norm at both epochs, with epoch 160 remeasured in float32 to match epoch 0.
+- **Control 3.** NumPy PCG64 with seed 20261202 selects 256 positions in each flow, 51 or 52 at each time, with the same positions for all six model/epoch combinations. Each token row gives the sign and natural logarithm of the absolute determinant. Flow and model rows include the count and fraction of negative signs. For K1, the Jacobian is I + P diag(q′(y)). R1 has the constant Jacobian I + P. For an M4 step of length h = 1/4, let A(u) = P diag(q′(u)) and m = y + (h/2)Pq(y). Its Jacobian is I + h A(m)(I + (h/2)A(y)). The four step signs multiply and the four log magnitudes add. The state starts at the observed float32 token and all Jacobian calculations, including the midpoint states, use float64. On a random six-dimensional P, central finite differences checked all three complete maps, their signs and their log magnitudes.
+
+The raw arrays, token records, source snapshot, clarified registration and Slurm logs are in `/scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/controls/` on Torch. The `controls` entry in [results.json](results.json) records SHA256 digests, per-cell timing and the scheduler accounting. The clarifying registration at `ff453bd` preceded the probe.
+
+The probe projected 0.457 GPU-hours. Slurm recorded 1,340 seconds on one H100 per allocation, totaling 0.372 GPU-hours. Probe job `25411096` and measurement jobs `25411325` through `25411331` all completed with exit code 0. The portable verification runs from the repository root. The raw replay uses the deployed source under the controls directory on Torch.
+
+~~~sh
+python3 -B studies/ode_insight_20261202/verify_export.py
+~~~
+
+~~~sh
+cd /scratch/zz5070/ODE_FFN/operations/ode-insight-20261202/controls
+/scratch/zz5070/ODE_FFN/envs/jit-celeba-cu128/bin/python -B src/studies/ode_insight_20261202/verify_export.py --controls-tables curated --controls-raw .
+~~~
