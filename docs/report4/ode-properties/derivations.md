@@ -84,6 +84,22 @@ At an FFN budget B, `2dw + 2w² ≤ B` with dense operators. Without them, a wid
 
 **Consequence.** The operator preconditions the gradient of the effective weights (linear overparameterization). The output side `V_out = W_out A₂` is the same with transposes. The formula does not hold for diagonal or low-rank P, and the recipe uses AdamW (weight decay 0), where the update is a normalized, basis-dependent one and the conserved quantity of the flow is lost. The size and sign of the effect are therefore empirical. The comparison is R1 against the same shell without P (Addendum 6, N1).
 
+## P8. Why one Euler step folds and one midpoint step does not
+
+*Status: derived on 3 December after the S1 results were seen, as an explanation. Not yet checked independently. The E3 results had not been read.*
+
+**Statement (Euler, exact).** At any y, `det(I + hPD) = ∏ (1 + hλ_i)` over the eigenvalues of `PD(y)`, so its sign is `(−1)^m`, where m is the number of real eigenvalues with `hλ < −1`, counted with multiplicity. The fold of P3 therefore needs an odd number of real eigenvalues of `hPD` below −1.
+
+**Proof.** Complex eigenvalues come in conjugate pairs and contribute `|1 + hλ|² ≥ 0`. Real ones contribute a negative factor exactly when `hλ < −1`. ∎
+
+**Statement (midpoint, frozen response).** If the response is frozen during the step, `D′ = D`, the midpoint step has Jacobian `I + A + A²/2` with `A = hPD`, and `det = ∏ (1 + x_i + x_i²/2) ≥ 0` for every step size, with equality only if an eigenvalue equals `−1 ± i`.
+
+**Proof.** For real x, `x²/2 + x + 1 = ((x + 1)² + 1)/2 ≥ 1/2`. Conjugate pairs contribute a squared modulus, which is zero only at the roots `−1 ± i`. ∎
+
+The same holds for RK4 and for any Taylor polynomial of exp of even degree, because these have no real roots (a known fact). It applies to K8 in this frozen form. In the real midpoint step the response is refreshed, so `D′ ≠ D` and negative determinants are possible, as the example in the composition paragraph shows.
+
+**Consequence.** One Euler step can flip a direction (an eigenvalue of `hPD` below −1), which no ODE flow can do. The measured states agree with the Euler statement without exception: 36,864 saved states, 5,512 negative signs, zero mismatches with the parity (`eigen_parity.py`). That check confirms the code, not the theorem.
+
 ## What is known
 
 None of P1 to P7 is claimed as new theory. The [audit](literature.md) found that each is a published result or an elementary consequence of textbook mathematics: the collapse identity of P1 and P7 (Arora et al., ExpandNets, Zhang et al. 2024), the `h‖P‖ < 1` condition (Behrmann et al.), negative Jacobian determinants in residual networks (Rousseau and Fablet), the trace formula and the zero diagonal of P4 (FFJORD, Chen and Duvenaud), and solver dependence of trained models (Ott et al.). Not found in its searches, with medium confidence: an ODE flow inside an FFN hidden layer, SwiGLU read as an ODE step, the per-step determinant rule, and removing `diag(P)` from a trained block. The textbook sources of P3 (Hadamard, degree, isotopy) and P5 are not verified.

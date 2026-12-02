@@ -98,3 +98,10 @@ The worker for E2 asked, because flow 1 receives a width-1200 image of 768 coord
 - All 24 flows are fitted on native inputs and replaced together. Velocity change in strict float32; FID10k of the original and the replacement in bf16 with the same noise stream.
 - The residual of `I + P` is reported on the same test tokens. For M4 the small-input linearization `(I + P/4 + P²/32)⁴` is reported as well, because `I + P` is not its linearization.
 
+## Addition, 3 December, after S1 and before any E3 result was read
+
+P8 in [derivations.md](derivations.md) explains the S1 folds and makes two predictions for E3. They do not change any reading.
+
+- M4 has few or no negative steps at any epoch, because the midpoint polynomial has no real root when the response is frozen. Its refreshed response could still produce some.
+- In K1, W1 and W2 the folded tokens have an odd number of real eigenvalues of `PD(y)` below −1. This is an identity, so it tests the code and not the theory. If it is evaluated, it uses a sample of 32 tokens per flow.
+

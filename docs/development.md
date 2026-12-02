@@ -19,8 +19,8 @@ synthetic studies. For the current run, use [STATUS.md](../STATUS.md).
 
 On the Mac mini, `cd ~/Projects/ODEFFN` opens the main Git checkout.
 The ignored `local-archive/workspace/` holds earlier runs, Python environments,
-worktrees and local review notes. `~/ode-workspace-prep` points there so recorded
-commands can still resolve their original paths. Code sync uses GitHub. A queued
+worktrees and local review notes. For commands recorded under the former `~/ode-workspace-prep` path,
+use `~/Projects/ODEFFN/local-archive/workspace`. Code sync uses GitHub. A queued
 Slurm job stores its wrapper at submission and executes the frozen model
 runtime passed through ODE_FFN_CODE. Editing the mutable checkout does not
 change those queued jobs.
