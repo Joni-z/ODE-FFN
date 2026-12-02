@@ -147,6 +147,7 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
     model.ema_params2 = copy.deepcopy(list(model.parameters()))
     optimizer = torch.optim.AdamW(misc.add_weight_decay(model, 0), lr=5e-5, betas=(.9,.95))
     steps = []
+    n1_losses = []
     if hidden_probe is not None:
         hidden_probe.attach(model.net.blocks)
     torch.cuda.reset_peak_memory_stats()
@@ -156,6 +157,10 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast('cuda', dtype=torch.bfloat16):
             loss = model(images, labels)
+        if study_name == 'n1':
+            if not torch.isfinite(loss):
+                raise FloatingPointError(f'Nonfinite N1 preflight loss at update {i + 1}')
+            n1_losses.append(loss.item())
         if hidden_probe is not None:
             hidden_probe.record_loss(loss)
         loss.backward()
@@ -168,6 +173,8 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
     assert all(torch.isfinite(p).all() for p in model.parameters())
     del optimizer
     diagnostics = hidden_probe.finish() if hidden_probe is not None else {}
+    if study_name == 'n1':
+        diagnostics['losses'] = n1_losses
     model.eval()
     measured = speed(model, 256, 0, torch.device('cuda'))
     return dict(**diagnostics, status='PASS', arm=arm, job_id=os.environ['SLURM_JOB_ID'], gpu=torch.cuda.get_device_name(),

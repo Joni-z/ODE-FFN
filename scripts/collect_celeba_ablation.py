@@ -27,7 +27,8 @@ FROZEN_POSITION_PARAMS = (128 // 16) ** 2 * 768
 COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991',
            'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
-           'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac'}
+           'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac',
+           'n1': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -232,7 +233,7 @@ def run_files(study, jobs, full):
         request[arm] = dict(run=train['output'], full=full, fid={
             j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
         if full and study.name != 'ablation':
-            request[arm]['operators'] = study.name != 'gate'
+            request[arm]['operators'] = study.name not in ('gate', 'n1')
             request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
     return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
 
@@ -282,7 +283,13 @@ def width_reference(label):
     return {int(r['epoch']): float(r[label]) for r in control_rows(WIDTH)}
 
 
+def r1_reference():
+    return {int(row['epoch']): float(row['R1']) for row in control_rows(ABLATION)}
+
+
 def labels(study):
+    if study.name == 'n1':
+        return {'mlp': 'N1'}
     if study.name in TWIN_CONTRASTS:
         arm, = study.arms
         return {arm: TWIN_CONTRASTS[study.name][1]}
@@ -301,6 +308,10 @@ def status(study):
     if study.name == 'gate':
         comparator = {}
     term = 'T2' if study.name == 'twin2' else 'X'
+    secondary_name, secondary = 'native', ref['baseline']
+    if study.name == 'n1':
+        term, control, comparator = 'N1', 'R1', r1_reference()
+        secondary_name, secondary = 'K1', ref['K1']
     failed = []
     for arm, label in labels(study).items():
         jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
@@ -317,9 +328,9 @@ def status(study):
             line = f"  epoch {e}: FID {value:.3f} ({receipt['gpu']})"
             if e in comparator:
                 line += f" | {term} - {control} {value-comparator[e]:+.3f}"
-            if e in ref['baseline']:
+            if e in secondary:
                 separator = ', ' if e in comparator else ' | '
-                line += f"{separator}{term} - native {value-ref['baseline'][e]:+.3f}"
+                line += f"{separator}{term} - {secondary_name} {value-secondary[e]:+.3f}"
                 if study.name == 'gate' and e == 100:
                     line += ' (continue)' if value-ref['baseline'][e] <= -MARGIN else ' (stop)'
             print(line)
@@ -354,12 +365,12 @@ def results(study=ABLATION):
             for r in fid.values():
                 r.pop('source_sha256')
         elif (row['trainable_params'] + FROZEN_POSITION_PARAMS != params
-              or (study.name != 'gate' and row['operators_0000']['size_bytes'] <= 0)):
+              or (study.name not in ('gate', 'n1') and row['operators_0000']['size_bytes'] <= 0)):
             raise ValueError(f'Parameter count or initial operator file mismatch: {arm}')
         arms[arm] = dict(run=run, params=params, fid=fid, jobs=jobs, final_epoch=epochs[-1], progress=progress)
         if study.name != 'ablation':
             arms[arm].update(trainable_params=row['trainable_params'], frozen_position_params=FROZEN_POSITION_PARAMS)
-            if study.name != 'gate':
+            if study.name not in ('gate', 'n1'):
                 arms[arm]['operators_0000'] = row['operators_0000']
 
     ref = references()
@@ -393,6 +404,13 @@ def results(study=ABLATION):
             report['references'][control] = parent
             table = {e: {'epoch': e, 'baseline': base.get(e, ''), control: parent[e]} for e in MILESTONES}
             comparisons = [(key, control, parent)]
+        elif study.name == 'n1':
+            r1 = r1_reference()
+            report['references'] = dict(file=REF, K1=k1, R1=r1,
+                                        R1_file=str((ABLATION.docs(CODE)/'results.csv').relative_to(CODE)))
+            table = {e: dict(epoch=e, R1=r1[e], K1=k1.get(e, '')) for e in MILESTONES}
+            decision.pop('screen_epoch')
+            comparisons = [('D', 'R1', r1), ('N1_minus_K1', 'K1', k1)]
         elif study.name == 'gate':
             report['references'] = dict(file=REF, baseline=base)
             table = {e: dict(epoch=e, baseline=base.get(e, '')) for e in MILESTONES}
@@ -403,7 +421,8 @@ def results(study=ABLATION):
             for r in control_rows(ABLATION):
                 table[int(r['epoch'])].update(R1=float(r['R1']), R4=float(r['R4']))
             comparisons = [('I', 'K1', k1)]
-        comparisons.append((native_key, 'native', base))
+        if study.name != 'n1':
+            comparisons.append((native_key, 'native', base))
         for arm, label in labels(study).items():
             for e in table:
                 table[e][label] = arms[arm]['fid'][e]['fid']
@@ -448,7 +467,7 @@ if __name__ == '__main__':
     study = STUDIES[args.study]
     if args.phase == 'status':
         if study == ABLATION:
-            parser.error('status requires --study width, twin, twin2 or gate')
+            parser.error('status requires --study width, twin, twin2, gate or n1')
         try:
             sys.exit(status(study))
         except ValueError as exc:
