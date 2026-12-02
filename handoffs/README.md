@@ -18,14 +18,16 @@ handoffs/<YYYYMMDD>-<slug>/
 
    ```bash
    orca orchestration worker-start --environment local --spec-file <spec> --agent <claude|codex|antigravity> \
-     --worktree new-child --name <id> --base-branch main
+     --worktree current
    ```
 
-   The spec points at `handoffs/<id>/BRIEF.md` and states what the worker owns, what it must not touch and what it reports. A read-only audit can use `--worktree current`. Let Orca create the worktree. A wider sandbox than the agent's default needs the user's approval.
+   The spec points at `handoffs/<id>/BRIEF.md` and states what the worker owns, what it must not touch and what it reports. A wider sandbox than the agent's default needs the user's approval.
+
+   **Isolation.** Orca lists ODEFFN as a folder project, so `--worktree new-child` fails. Until ODEFFN is a Git project there, a worker that changes code gets an existing Git worktree that is merged and clean, fast-forwarded to `main`. The spec names that directory as the only place it may edit. A read-only task writes one report file in the shared checkout. Once Orca lists it as Git, use `--worktree new-child --name <id> --base-branch main`.
 3. **Follow.** Claude ends its turn and Orca wakes it. Use `orca orchestration worker-read --dispatch <id>` for recent output. Do not poll.
 4. **Questions.** The worker asks through Orca. Claude answers with `orca orchestration reply --id <message>` when the answer follows from the brief, the plan or the user's instructions. Otherwise Claude asks the user. `orca orchestration send --to dispatch:<id>` starts a further round in the same worktree.
 5. **Review.** When the worker reports `STATUS: DONE`, Claude runs `git status` and `git diff` in the worktree itself, reads every changed file and reruns the key checks. Claude then writes `REVIEW.md` with a verdict: accept, revise (another round) or reject.
-6. **Close.** Claude commits accepted work on the worker's branch, naming the handoff in the message, and merges it into `main`. Claude then pushes it together with the handoff folder and releases the worker and its worktree through Orca.
+6. **Close.** Claude commits accepted work on the worker's branch, naming the handoff in the message, and merges it into `main`. Claude then pushes it together with the handoff folder and releases the worker through Orca.
 
 **Retired on 2 December 2026:** `scripts/codex_task.py`, which sent briefs into the Codex conversation ODEFFN. It is kept because tasks started before that date finish on it, and because it reads their records. Those tasks use branches `codex/<id>` under `~/Projects/ODEFFN-worktrees/`.
 

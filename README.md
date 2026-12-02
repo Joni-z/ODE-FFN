@@ -4,8 +4,9 @@ Does evolving each token under a shared ODE improve generation in a flow-matchin
 
 ## Findings
 
-- **Synthetic data.** With the same bounded readout and training budget, SwiGLU achieved lower SW2 than four-step midpoint on Ring8 (0.054 vs. 0.076) and Product16 (0.023 vs. 0.028). [Matched comparisons and intermediate-state tests](docs/report4/midpoint-refresh/README.md)
-- **CelebA128.** At epoch 160, native SwiGLU reached FID50k 24.304. Four-step midpoint reached 27.681. Using two steps with the same midpoint checkpoint increased throughput from 23.049 to 37.486 images/s on an A100 and raised FID to 33.741. [Checkpoint results and timings](docs/report4/celeba128-midpoint/README.md)
+- **CelebA128.** No ODE variant tested beats native SwiGLU at matched parameters. At epoch 160, SwiGLU reaches FID50k 24.304. The best block with a learned operator P reaches 25.323, and it behaves like a plain wide MLP. Four-step midpoint reaches 27.681. [All models](STATUS.md#celeba128-epoch-160)
+- **Synthetic data.** With the same bounded readout and training budget, SwiGLU has lower SW2 than four-step midpoint on Ring8 (0.054 vs. 0.076) and Product16 (0.023 vs. 0.028). [Matched comparisons](docs/report4/midpoint-refresh/README.md)
+- **Inside the trained blocks.** The one-step ODE block fails under a finer hidden solve. The block trained with four midpoint steps stays consistent, and the cause is still open. [ODE insight](docs/report4/ode-insight/README.md)
 
 ## Code
 
@@ -18,6 +19,6 @@ Does evolving each token under a shared ODE improve generation in a flow-matchin
 
 ## Reports and records
 
-[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Research index](docs/README.md) · [Development paths](docs/development.md)
+[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Project status](STATUS.md) · [Research index](docs/README.md) · [Development paths](docs/development.md)
 
 [Upstream provenance](UPSTREAM.md) records the JiT source revision and local changes. The [research archive branch](https://github.com/Joni-z/ODE-FFN/tree/research-archive-20261101) preserves the earlier framework.
