@@ -1,0 +1,747 @@
+{
+  "raw_directory": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/ring8-trajectories-20261202",
+  "probe_sha256": "7a366edc5cd8aa4613674c1b1583f1b53f15a6c78fba55b3e938e5f274525012",
+  "probe": {
+    "start_unix": 1796214413.732517,
+    "end_unix": 1796214455.372246,
+    "source": {
+      "file": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/coefficient-20261116/sharing-symmetry/portable-v2/assets/gmm_ring8_2d/banks.npz",
+      "sha256": "35ea4bbd9f72e7e889e64203f8899643da4f4289343f48b5788c35df374346cf",
+      "array": "source_0",
+      "start": 0,
+      "stop": 2048,
+      "float64_array_sha256": "5dab13cc9efa384a696c9359ab4fba61c792e71f294e50117360872468a04418"
+    },
+    "rows": [
+      {
+        "model": "Shared",
+        "step": 15000,
+        "samples": 1024,
+        "seconds": 12.272303040954284,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 0.0,
+        "fd_max_abs_by_step": {
+          "0": 6.714476891156451e-11,
+          "32": 2.7131186186579725e-10,
+          "64": 2.7937923086085448e-09,
+          "96": 2.674541282887688e-09,
+          "127": 1.303368749733247e-10
+        }
+      },
+      {
+        "model": "Stage",
+        "step": 15000,
+        "samples": 1024,
+        "seconds": 11.618120083003305,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 0.0,
+        "fd_max_abs_by_step": {}
+      },
+      {
+        "model": "Stage0",
+        "step": 15000,
+        "samples": 1024,
+        "seconds": 12.095865499984939,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 0.0,
+        "fd_max_abs_by_step": {}
+      },
+      {
+        "model": "FreeISRU",
+        "step": 15000,
+        "samples": 1024,
+        "seconds": 2.4277096249861643,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 0.0,
+        "fd_max_abs_by_step": {}
+      },
+      {
+        "model": "SwiGLU",
+        "step": 15000,
+        "samples": 1024,
+        "seconds": 2.554787584056612,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 0.0,
+        "fd_max_abs_by_step": {}
+      },
+      {
+        "model": "Exact",
+        "step": null,
+        "samples": 1024,
+        "seconds": 0.543073250039015,
+        "endpoints_equal": true,
+        "differentiable_velocity_max_abs": 3.552713678800501e-15,
+        "fd_max_abs_by_step": {
+          "0": 1.565336749109747e-11,
+          "32": 9.149792035145765e-11,
+          "64": 5.286850957020306e-10,
+          "96": 1.5196310876319785e-09,
+          "127": 1.5738743641691144e-11
+        }
+      }
+    ],
+    "fd": {
+      "epsilon": 1e-05,
+      "atol": 2e-06,
+      "rtol": 2e-06,
+      "first_samples": 16,
+      "predictor_step_indices": [
+        0,
+        32,
+        64,
+        96,
+        127
+      ]
+    },
+    "serial_estimate_seconds": 492.7115764959017,
+    "projected_total_seconds": 657.5291996428568,
+    "budget_seconds": 7200,
+    "within_budget": true
+  },
+  "inputs_manifest": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/inputs/manifest.json",
+  "inputs_sha256": "7d0dbf53adcc6210434519f961700c56024cb83037751c3d4f5f630e9e2a5256",
+  "checkpoint_records": "docs/report4/sharing-equivariance/results.json",
+  "checkpoint_records_sha256": "f96349b67af4bed4e91e279729fa6a36d0168bfb48e4a7744cc69ad4a0361c6a",
+  "source": {
+    "file": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/coefficient-20261116/sharing-symmetry/portable-v2/assets/gmm_ring8_2d/banks.npz",
+    "sha256": "35ea4bbd9f72e7e889e64203f8899643da4f4289343f48b5788c35df374346cf",
+    "array": "source_0",
+    "start": 0,
+    "stop": 2048,
+    "float64_array_sha256": "5dab13cc9efa384a696c9359ab4fba61c792e71f294e50117360872468a04418"
+  },
+  "host": "Zzzs-Mac-mini.local",
+  "python": "3.12.4",
+  "torch": "2.10.0",
+  "numpy": "2.2.6",
+  "device": "cpu",
+  "dtype": "float64",
+  "seed": 0,
+  "heun_steps": 128,
+  "samples": 2048,
+  "batch": 1024,
+  "workers": 3,
+  "threads_per_worker": 1,
+  "start_unix": 1796214536.339775,
+  "end_unix": 1796214779.457781,
+  "results_csv_sha256": "372d96490813477f9bd0e81c3039a87ba97183abf22c548684c6e366db49098f",
+  "rows": [
+    {
+      "model": "Shared",
+      "step": 15000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0015000.pt",
+        "sha256": "53b641f190ad54494aae51e5a65c3f0a3dbb866be8e8aeae6dd0e3cf9e1b0cac"
+      },
+      "file": "Shared-15000.npz",
+      "sha256": "7c7134b6e9a14c0499ba3392f4ee686b04a4bdefe66711fdc57816b48beaa286",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 31.949169166968204,
+      "means": {
+        "straightness": 0.853727930179196,
+        "turning_radians": 0.04191399097849919,
+        "jacobian_frobenius_rms": 2.5264979085036625
+      }
+    },
+    {
+      "model": "Shared",
+      "step": 16000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0016000.pt",
+        "sha256": "0e08b6e997794d97257cf8ee4b4eb05efe315880ae6f6d6bfd295b0d15bdee77"
+      },
+      "file": "Shared-16000.npz",
+      "sha256": "9d8c71ad1a494330fcd2f2efafe10b505fc0ac7bf029d6314018a95ab7a74a53",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 33.11008354200749,
+      "means": {
+        "straightness": 0.8601440932883535,
+        "turning_radians": 0.03857039734289932,
+        "jacobian_frobenius_rms": 2.576481948463389
+      }
+    },
+    {
+      "model": "Shared",
+      "step": 17000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0017000.pt",
+        "sha256": "565ef20b8e52b12df73e3900c05a7dfa100e8dd6cf3278ba79018f050b57f77e"
+      },
+      "file": "Shared-17000.npz",
+      "sha256": "e41634743a18d67ace951a0cdd64c5f77fa637e087bbf1c6c3b491f8f67896c7",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 30.714038416044787,
+      "means": {
+        "straightness": 0.8595944122497791,
+        "turning_radians": 0.04013148505946842,
+        "jacobian_frobenius_rms": 2.565394495595586
+      }
+    },
+    {
+      "model": "Shared",
+      "step": 18000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0018000.pt",
+        "sha256": "509c6140e8d691afcc3963419340e17e288152cc4ca2e7417a1cf1e5d259833b"
+      },
+      "file": "Shared-18000.npz",
+      "sha256": "86f33639dc4a056af269f23353697dd93bdf8651859d1023ce13a2ab4cced68e",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 31.148497541958932,
+      "means": {
+        "straightness": 0.8630771843762753,
+        "turning_radians": 0.03845317064271521,
+        "jacobian_frobenius_rms": 2.5247965122451435
+      }
+    },
+    {
+      "model": "Shared",
+      "step": 19000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0019000.pt",
+        "sha256": "cdc19b990fd3fdcdec6b871bfe5c70f2a2d044b402f161b9d993847769622f78"
+      },
+      "file": "Shared-19000.npz",
+      "sha256": "3f52c7496c36db122c6560db70231700491d07c2a69a016e5335ca7183665778",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 33.75927874998888,
+      "means": {
+        "straightness": 0.8601604456858155,
+        "turning_radians": 0.039893983830984345,
+        "jacobian_frobenius_rms": 2.6061401327447187
+      }
+    },
+    {
+      "model": "Shared",
+      "step": 20000,
+      "family": "state_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/state_midpoint4/state_flow_20261116/gmm_ring8_2d/gmm_ring8_2d__state_midpoint4__adamw_0.0003/seed000/checkpoints/step_0020000.pt",
+        "sha256": "34e53f4dff2545ef8cafbc38ffcff0ea7218e0585075fccd2bda9ddf66527672"
+      },
+      "file": "Shared-20000.npz",
+      "sha256": "9731a79e5b2a4a0b1a088ee75953be2bea6aa9b24fe36dd3f0c54fa1142777c3",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 34.19895037502283,
+      "means": {
+        "straightness": 0.8623408485683219,
+        "turning_radians": 0.036245304143402254,
+        "jacobian_frobenius_rms": 2.538874659421641
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 15000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0015000.pt",
+        "sha256": "da2ccc84cff78f35b2ec44e5ae94e7ee3dc7436a219dd4f97839c4950660bd95"
+      },
+      "file": "Stage-15000.npz",
+      "sha256": "b77c5d9aa598a45eea4ce605c6d04067fd80bf9e7964faecd1f74a17ee394055",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 36.07642300002044,
+      "means": {
+        "straightness": 0.8556776106522288,
+        "turning_radians": 0.04398611283301493,
+        "jacobian_frobenius_rms": 2.5440922058134725
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 16000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0016000.pt",
+        "sha256": "ba0d64fe4ccfde00700fea732434ee257abc2bf6cb0adebfd67c37eaf4623f91"
+      },
+      "file": "Stage-16000.npz",
+      "sha256": "b6980d011e353038e0005275d2aa27b978ad2a65db79b32d9014644f2886694b",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 37.758436832984444,
+      "means": {
+        "straightness": 0.8595765893134609,
+        "turning_radians": 0.03927992119164139,
+        "jacobian_frobenius_rms": 2.568804549450615
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 17000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0017000.pt",
+        "sha256": "9490f8c8b26317d19c33bf1bb4cf6e27e9206695811c714e59bb955aa6b57552"
+      },
+      "file": "Stage-17000.npz",
+      "sha256": "402255e85b097eabebc46f5908bb467b2e8876593b2517df759aff799eb26254",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 37.45784325001296,
+      "means": {
+        "straightness": 0.8550223750651799,
+        "turning_radians": 0.04231866001691374,
+        "jacobian_frobenius_rms": 2.599537481380184
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 18000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0018000.pt",
+        "sha256": "464d9d5426f59a5388a689ee3b0e5e44cae3a434c86327223e0a67a9b5b6171a"
+      },
+      "file": "Stage-18000.npz",
+      "sha256": "9054a20df6f983f78056114146fe62408dd2e098a49a5b065314a151d671ef0c",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 32.795094374974724,
+      "means": {
+        "straightness": 0.863503699855954,
+        "turning_radians": 0.039534793056354704,
+        "jacobian_frobenius_rms": 2.5215033984893114
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 19000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0019000.pt",
+        "sha256": "34cd28478214dfc366af7a7b8bc2940b0706710a09b106c99df3a9a2b8399858"
+      },
+      "file": "Stage-19000.npz",
+      "sha256": "08b9ab7224e48ba1f103064010c3b3c4b11c5deb9d11a1dd7450e58a9e744934",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 33.09224170795642,
+      "means": {
+        "straightness": 0.8607355844475029,
+        "turning_radians": 0.04100960565603089,
+        "jacobian_frobenius_rms": 2.643419352798601
+      }
+    },
+    {
+      "model": "Stage",
+      "step": 20000,
+      "family": "stage_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/stage_operator_midpoint4/operator_sharing_20261116/gmm_ring8_2d/gmm_ring8_2d__stage_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0020000.pt",
+        "sha256": "512a44c100f3802e46cc29449ad0842196a102a283ff5dd7cac87ddda52ce4a3"
+      },
+      "file": "Stage-20000.npz",
+      "sha256": "e145afc7db7ed87faacc57949f2ad97c32586ac947090afd0cc01b739e3028ed",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 33.68741133296862,
+      "means": {
+        "straightness": 0.8611459612546104,
+        "turning_radians": 0.03564850190041507,
+        "jacobian_frobenius_rms": 2.4893500085166265
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 15000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0015000.pt",
+        "sha256": "d0da2181cb6e98da999eb5fe6123e7d5e74b649b5e976b9d82cc4f552ca9dfae"
+      },
+      "file": "Stage0-15000.npz",
+      "sha256": "a8af0b9f60e25ba4e2359e1678255d627a8bf740ccb2069e1a309c47ebcaa7c8",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 34.665187333012,
+      "means": {
+        "straightness": 0.853415059670571,
+        "turning_radians": 0.0448414893726794,
+        "jacobian_frobenius_rms": 2.536634741549841
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 16000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0016000.pt",
+        "sha256": "a7e5efb425b18a0cd530ed1c812a50eeb25670980b46576308ca0708434d04df"
+      },
+      "file": "Stage0-16000.npz",
+      "sha256": "a4424dd3d485771f9e681ba6e5fe5b7fef1b49ae9d18616cb58c1b96704faea9",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 34.34248608298367,
+      "means": {
+        "straightness": 0.8592899939158994,
+        "turning_radians": 0.03960525858150136,
+        "jacobian_frobenius_rms": 2.605345203988647
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 17000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0017000.pt",
+        "sha256": "58da160637485d3b98f68b61d504e9cec959b266ebff22970d2829e93cf7e2b9"
+      },
+      "file": "Stage0-17000.npz",
+      "sha256": "0e9d774382e1754552dd522b65cbf37c3a39131c4242eb2924a6ce7914448a7c",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 36.75042241596384,
+      "means": {
+        "straightness": 0.8575235201878254,
+        "turning_radians": 0.03886922853310018,
+        "jacobian_frobenius_rms": 2.5693588280371085
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 18000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0018000.pt",
+        "sha256": "c2d428622979bb6b1989b0c6590b1b072654ce593569bd6b808f0e4b0ee8ee9d"
+      },
+      "file": "Stage0-18000.npz",
+      "sha256": "cb6c2a77493008b0d2bf56497867a694403f34393d78be3073995ca3508bc192",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 35.091913749987725,
+      "means": {
+        "straightness": 0.8645739826727323,
+        "turning_radians": 0.04247608933895518,
+        "jacobian_frobenius_rms": 2.498399224551296
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 19000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0019000.pt",
+        "sha256": "b1e47afce713a5f398bfdf78e8c15a935aa774e71105a930f7ae768230221bde"
+      },
+      "file": "Stage0-19000.npz",
+      "sha256": "cc10332b47a3bb3955d60eccc63da497e8120aaf377eff26d96d4ddbe3b0a589",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 34.86130516702542,
+      "means": {
+        "straightness": 0.8595041971182369,
+        "turning_radians": 0.03865546497939184,
+        "jacobian_frobenius_rms": 2.6201425872959225
+      }
+    },
+    {
+      "model": "Stage0",
+      "step": 20000,
+      "family": "contrast_operator_midpoint4",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/contrast_operator_midpoint4/mean_preserving_stages_20261116/gmm_ring8_2d/gmm_ring8_2d__contrast_operator_midpoint4__adamw_0.0003/seed000/checkpoints/step_0020000.pt",
+        "sha256": "97d37b038839bc0332e141b3d69bdd7b1ccadeea24241b883599c82c241c0f10"
+      },
+      "file": "Stage0-20000.npz",
+      "sha256": "60b589faa366f088493bf00088d40f0050d264559a62027bc1d5d64c998b989a",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 37.29406149999704,
+      "means": {
+        "straightness": 0.8607538333872029,
+        "turning_radians": 0.035021036166877975,
+        "jacobian_frobenius_rms": 2.515831605649618
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 15000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0015000.pt",
+        "sha256": "b807905112ac1d171bec7d8ffe7d8771735871abf2f8e11f58ca785fda1404ab"
+      },
+      "file": "FreeISRU-15000.npz",
+      "sha256": "45dd7b403efc69318a78b94910e3c5c2571c54cf0ba4fa440465636ac45b833d",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 7.688869500008877,
+      "means": {
+        "straightness": 0.8534394297341847,
+        "turning_radians": 0.04001409147971411,
+        "jacobian_frobenius_rms": 2.5983926130739503
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 16000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0016000.pt",
+        "sha256": "daf3469c636c59af65344ff9d3f092a0ac4853a634d704c9f851258bc778eaee"
+      },
+      "file": "FreeISRU-16000.npz",
+      "sha256": "699bf9df97bf9cc0045dfd291f6251194b29420adab78112dd89a75c45f63114",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 7.2695642079925165,
+      "means": {
+        "straightness": 0.8603994699203172,
+        "turning_radians": 0.03690899714588019,
+        "jacobian_frobenius_rms": 2.6590174588345272
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 17000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0017000.pt",
+        "sha256": "9943d8fcd63724fe97d5f0e283e916a7ddb2fb53b47f01c2ee6199d74e730b20"
+      },
+      "file": "FreeISRU-17000.npz",
+      "sha256": "63bea624e115ae10ed10c8bfaf4bf6f883d0d5fd3ab80e603fa435893591993d",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 7.739831915998366,
+      "means": {
+        "straightness": 0.8559989484936138,
+        "turning_radians": 0.04142947544776063,
+        "jacobian_frobenius_rms": 2.659062716406901
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 18000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0018000.pt",
+        "sha256": "c96305ebe14ac3df06e6465fb7364a0878f1dbb803b528f06661c137dce92be8"
+      },
+      "file": "FreeISRU-18000.npz",
+      "sha256": "9852b03a9bcc01557022f21e7a63f79b3e2fbd0c18e96067b0dc71d957cc914a",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 8.623402333003469,
+      "means": {
+        "straightness": 0.8611953402624623,
+        "turning_radians": 0.03847177490000632,
+        "jacobian_frobenius_rms": 2.5849043242322214
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 19000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0019000.pt",
+        "sha256": "2adbf3b4109bb4b65a394e13bd5925267731627d837dc9987297bf8d0bba7f54"
+      },
+      "file": "FreeISRU-19000.npz",
+      "sha256": "3ef1c552b29ff367fda1f9c51b3c957f43ec7955e6e814819a7968e2d1bcabdc",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 8.340777957986575,
+      "means": {
+        "straightness": 0.8603271687838353,
+        "turning_radians": 0.04396980029902604,
+        "jacobian_frobenius_rms": 2.695909164453782
+      }
+    },
+    {
+      "model": "FreeISRU",
+      "step": 20000,
+      "family": "free_isru",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/free_isru/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__free_isru__adamw_0.0003/seed000/checkpoints/step_0020000.pt",
+        "sha256": "4af3cff38b7751554ad9847dbb2eff76cf5720c79f08336bd6158c5c13912b25"
+      },
+      "file": "FreeISRU-20000.npz",
+      "sha256": "d04aebf442eb1425d23523cee40b2cd4245c35df39bb1ce347fba119a3818ca4",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 9.10240262496518,
+      "means": {
+        "straightness": 0.8606287353659033,
+        "turning_radians": 0.036484137741916084,
+        "jacobian_frobenius_rms": 2.6401144283895635
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 15000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0015000.pt",
+        "sha256": "056b3c73b3f1cf57c130dacd4dd9681a8078c66a377f46dc6499b53c3de2531f"
+      },
+      "file": "SwiGLU-15000.npz",
+      "sha256": "20cd8ff96ad7b3486ef46e7c4a5bd2d84ec975d2017e1c492eee2b3ae9acf1de",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 8.760444957995787,
+      "means": {
+        "straightness": 0.8601923482349718,
+        "turning_radians": 0.04015070260654573,
+        "jacobian_frobenius_rms": 2.528980092122655
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 16000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0016000.pt",
+        "sha256": "d8f48eb2983094d40b8faa5c089e02903ed7b15d67d0f650f98dff81ae73681d"
+      },
+      "file": "SwiGLU-16000.npz",
+      "sha256": "635e67f32a97a111eb42ad110ad32ff4df17388ebdf8e4aba4ffae72c02681ff",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 9.306421542016324,
+      "means": {
+        "straightness": 0.8629891632022324,
+        "turning_radians": 0.03131726499146409,
+        "jacobian_frobenius_rms": 2.5740013539524456
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 17000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0017000.pt",
+        "sha256": "6f02a6e95f5f687c4205ea9ca09619f5648c1484c55d493a857a2568bbe78f33"
+      },
+      "file": "SwiGLU-17000.npz",
+      "sha256": "dfe9f87001cd16599232db615d04e19bc7c546a5e6334265c9017f475bb3e86e",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 9.445187708013691,
+      "means": {
+        "straightness": 0.850619161994403,
+        "turning_radians": 0.034195322676259285,
+        "jacobian_frobenius_rms": 2.5821981420618054
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 18000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0018000.pt",
+        "sha256": "7c8fbb0a6ec4d9518aabd98feb69223e3bc0201c05691cf8a632c90f4d60d7ca"
+      },
+      "file": "SwiGLU-18000.npz",
+      "sha256": "c734ae8827d62e640a19e6d9b0bfd21884c257ff21c4b1b1f9e5e12b133eddd5",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 8.34375345800072,
+      "means": {
+        "straightness": 0.8630934156555536,
+        "turning_radians": 0.034668589413105064,
+        "jacobian_frobenius_rms": 2.5188758688174415
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 19000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0019000.pt",
+        "sha256": "1cc694e272a5c2d0162f98a8102d46fc8777e36b58cc97c98eafd9604724d703"
+      },
+      "file": "SwiGLU-19000.npz",
+      "sha256": "7229db5d19ff9ff13378d9ebbbb1ef8ed47d2ce79a7fa6c03cbfdd3fdd9bc1ba",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 8.996888207970187,
+      "means": {
+        "straightness": 0.8604401944290394,
+        "turning_radians": 0.0323079854928771,
+        "jacobian_frobenius_rms": 2.6464753763725204
+      }
+    },
+    {
+      "model": "SwiGLU",
+      "step": 20000,
+      "family": "swiglu64",
+      "checkpoint": {
+        "path": "/Users/mr.z/Projects/ODEFFN/local-archive/workspace/sharing-trajectory-20261130/training/Ring8/swiglu64/response_screen_20261115/gmm_ring8_2d/gmm_ring8_2d__swiglu64__muon_0.02/seed000/checkpoints/step_0020000.pt",
+        "sha256": "257f9d8103437027e4911d88edeb16fd3e836978e5845ed6f87c8edb92b5004e"
+      },
+      "file": "SwiGLU-20000.npz",
+      "sha256": "3569565b7f9c646aaf68b6889c909915407b69e09bfafb4ba25f39211c1f1d40",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 0.0,
+      "seconds": 7.8635690420051105,
+      "means": {
+        "straightness": 0.8588934082227405,
+        "turning_radians": 0.03296673651032322,
+        "jacobian_frobenius_rms": 2.4984403833844153
+      }
+    },
+    {
+      "model": "Exact",
+      "step": null,
+      "family": null,
+      "checkpoint": null,
+      "file": "Exact.npz",
+      "sha256": "393a15ed8266193b0be6411989dc1a454ff1c9d8eab172f1092bb2558386da36",
+      "endpoints_equal": true,
+      "endpoint_max_abs": 0.0,
+      "differentiable_velocity_max_abs": 3.552713678800501e-15,
+      "seconds": 1.419983041996602,
+      "means": {
+        "straightness": 0.8575006451215286,
+        "turning_radians": 0.030207585345023408,
+        "jacobian_frobenius_rms": 2.622880440207954
+      }
+    }
+  ]
+}
