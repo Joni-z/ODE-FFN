@@ -103,5 +103,5 @@ The worker for E2 asked, because flow 1 receives a width-1200 image of 768 coord
 P8 in [derivations.md](derivations.md) explains the S1 folds and makes two predictions for E3. They do not change any reading.
 
 - M4 has few or no negative steps at any epoch, because the midpoint polynomial has no real root when the response is frozen. Its refreshed response could still produce some.
-- In K1, W1 and W2 the folded tokens have an odd number of real eigenvalues of `PD(y)` below −1. This is an identity, so it tests the code and not the theory. If it is evaluated, it uses a sample of 32 tokens per flow.
+- In K1, W1 and W2 the folded tokens have an odd number of real eigenvalues of `PD(y)` below −1. This is an identity (if −1 is not an eigenvalue), so it tests the code and not the theory. If it is evaluated, it uses a sample of 32 tokens per flow.
 

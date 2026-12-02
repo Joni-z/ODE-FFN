@@ -84,21 +84,25 @@ At an FFN budget B, `2dw + 2w² ≤ B` with dense operators. Without them, a wid
 
 **Consequence.** The operator preconditions the gradient of the effective weights (linear overparameterization). The output side `V_out = W_out A₂` is the same with transposes. The formula does not hold for diagonal or low-rank P, and the recipe uses AdamW (weight decay 0), where the update is a normalized, basis-dependent one and the conserved quantity of the flow is lost. The size and sign of the effect are therefore empirical. The comparison is R1 against the same shell without P (Addendum 6, N1).
 
-## P8. Why one Euler step folds and one midpoint step does not
+## P8. Orientation of one Euler step, and of midpoint with a frozen response
 
-*Status: derived on 3 December after the S1 results were seen, as an explanation. Not yet checked independently. The E3 results had not been read.*
+*Status: derived on 3 December after the S1 results were seen, as an explanation. The first version was wrong in four places and was corrected after the [adversarial check](../../../handoffs/20261202-odeprop-proofcheck/report.md). The E3 results had not been read when it was first written.*
 
-**Statement (Euler, exact).** At any y, `det(I + hPD) = ∏ (1 + hλ_i)` over the eigenvalues of `PD(y)`, so its sign is `(−1)^m`, where m is the number of real eigenvalues with `hλ < −1`, counted with multiplicity. The fold of P3 therefore needs an odd number of real eigenvalues of `hPD` below −1.
+**Statement (Euler, exact).** At any y, `det(I + hPD) = ∏ (1 + hλ_i)` over the eigenvalues of `PD(y)` counted with algebraic multiplicity. If −1 is not an eigenvalue of `hPD`, its sign is `(−1)^m`, where m is the number of real eigenvalues of `hPD` below −1. If −1 is an eigenvalue, the determinant is 0.
 
-**Proof.** Complex eigenvalues come in conjugate pairs and contribute `|1 + hλ|² ≥ 0`. Real ones contribute a negative factor exactly when `hλ < −1`. ∎
+**Proof.** The product formula holds for every real matrix by Schur triangularization. Non-real eigenvalues come in conjugate pairs and contribute `|1 + hλ|² > 0`. A real eigenvalue contributes a negative factor exactly when `hλ < −1`. ∎
 
-**Statement (midpoint, frozen response).** If the response is frozen during the step, `D′ = D`, the midpoint step has Jacobian `I + A + A²/2` with `A = hPD`, and `det = ∏ (1 + x_i + x_i²/2) ≥ 0` for every step size, with equality only if an eigenvalue equals `−1 ± i`.
+So a negative determinant, which by P3 excludes an ODE flow, needs an odd number of real eigenvalues of `hPD` below −1.
 
-**Proof.** For real x, `x²/2 + x + 1 = ((x + 1)² + 1)/2 ≥ 1/2`. Conjugate pairs contribute a squared modulus, which is zero only at the roots `−1 ± i`. ∎
+**Statement (midpoint, linearized).** Let the Jacobian factor be frozen during the step, `D(u) = D(y)`, that is, midpoint applied to `y′ = (PD)y`. Then the step has Jacobian `I + A + A²/2` with `A = hPD`, and its determinant is `≥ 0` for every step size. It is 0 only if A has the eigenvalues `−1 ± i`.
 
-The same holds for RK4 and for any Taylor polynomial of exp of even degree, because these have no real roots (a known fact). It applies to K8 in this frozen form. In the real midpoint step the response is refreshed, so `D′ ≠ D` and negative determinants are possible, as the example in the composition paragraph shows.
+**Proof.** By Schur triangularization the determinant is `∏ (1 + x_i + x_i²/2)`. For real x, `x²/2 + x + 1 = ((x + 1)² + 1)/2 ≥ 1/2`. Conjugate pairs contribute a squared modulus, which is zero only at the roots `−1 ± i`. ∎
 
-**Consequence.** One Euler step can flip a direction (an eigenvalue of `hPD` below −1), which no ODE flow can do. The measured states agree with the Euler statement without exception: 36,864 saved states, 5,512 negative signs, zero mismatches with the parity (`eigen_parity.py`). That check confirms the code, not the theorem.
+The same argument covers every even-degree Taylor polynomial of exp, such as the RK4 polynomial, because none has a real root. Each one has its own complex roots at which the determinant is zero. These are statements about the linearized Jacobian. The real midpoint and RK4 steps refresh the response (`D(u) ≠ D(y)`), and a real midpoint step can have a negative determinant (the example in the composition paragraph of P3).
+
+**K8 is not covered.** Its map is `T₈(PΔ(x)) x` with `Δ(x) = diag((1 + c x²)^{−1/2})`, a different diagonal, and its Jacobian includes the derivative of Δ. It can fold: in one dimension with `p = +3`, `F′ = −0.928` at `x = 1.163`, and in four dimensions with `‖P‖ = 4` a negative determinant occurs. K8's folds on CelebA have not been measured.
+
+**Consequence.** One Euler step can reverse orientation, and no ODE flow on the same space can. An ODE flow can flip directions in pairs (the flow of a rotation by π is `−I₂`), so a single flipped direction, not flipping itself, is what excludes it. In the saved S1 states the sign matches the parity without exception (36,864 states, 5,512 negative). That confirms the code, not the theorem.
 
 ## What is known
 
