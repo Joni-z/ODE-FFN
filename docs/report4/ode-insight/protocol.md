@@ -102,3 +102,11 @@ Registered before any of them is measured. Float32, uncompiled, Part B inputs, e
    - Otherwise *unclear*.
 
 FID10k noise is not part of this amendment. Measuring it needs further sampling seeds, which the project rule on seeds may not allow, so the user decides.
+
+### Clarification to Amendment 3, 2 December, before any of it is measured
+
+The worker asked how to handle two points that the amendment left open. No reading or threshold changes.
+
+- **Control 1.** The change is the Part C pooled relative L2, per flow. Trained P are evaluated on their own model's epoch-160 inputs. The epoch-0 P is evaluated on the inputs of the epoch-0 K1 and of the epoch-0 M4, after checking that the two P are identical. It is also evaluated on the epoch-160 inputs of K1 and M4, as description. The epoch-0 rows do not enter the reading.
+- **Control 3.** The quantity is log|det J|. A one-step or linear map can have a negative determinant, so the sign is recorded for every token and negative signs are counted per flow. "Median" means the median over the 24 flows of each flow's median over the 256 tokens, as in 2A. The 256 tokens are the same positions as in 2A, each with the inputs of the model and epoch being measured.
+- A negative determinant is an orientation reversal, which no exact ODE flow has. Its frequency is reported. It has no registered reading.
