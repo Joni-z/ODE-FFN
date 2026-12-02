@@ -41,3 +41,14 @@ Part 2 is registered here and briefed separately once Part 1 is reviewed.
 ## Limits
 
 One seed per model; descriptive statistics on one input set; FID10k is noisier than the FID50k used elsewhere and is only compared within this study.
+
+## Amendment 1, 2 December, written after the Part 1 results were seen
+
+Part C covered K1 and W3 only. K1 was trained with a one-step map, so its sensitivity to a finer solve says nothing about a model trained through a solver. The fair subject exists: the CelebA model trained with four midpoint steps (FID50k 27.681 at epoch 160). Its record has one other point, two midpoint steps at inference, which raises FID50k to 33.741.
+
+**Added measurement.** For the four-step midpoint model at epoch 160, uncompiled, on the Part B inputs: 2, 4, 8 and 16 midpoint steps and RK4 with 8 steps. Report the relative velocity change against 4 steps in float32, and FID10k at 2, 4, 8 and 16 steps in the precision used for K1.
+
+**Readings, fixed before this measurement:**
+- *Solver-consistent:* the pooled velocity change from 4 to 16 steps is at most 5% and FID10k at 16 steps is within 1.0 of FID10k at 4 steps.
+- *Not solver-consistent:* FID10k at 16 steps is higher than at 4 steps by 5.0 or more.
+- Otherwise *partial*.
