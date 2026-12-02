@@ -1,0 +1,163 @@
+STATUS: DONE
+
+# Adversarial Check of ODE Property Derivations (P1–P7)
+
+Target: `docs/report4/ode-properties/derivations.md` (checked against `ffn.py` and `docs/report4/ode-properties/protocol.md`).
+
+## Proposition verdicts (Q1)
+
+| Prop. | Verdict | Reason | Fix |
+|---|---|---|---|
+| **P1** | correct with an added hypothesis | Absorption and `A_i = I` converse hold only when `W_in, W_out` are free trainable matrices. In `ffn.py` (`TwoFlowFFN`), `w = d` sets both to `Identity`, breaking the parameter drop and making diagonal/low-rank `A_i` a strict subset of width-`d` ungated MLPs. Also `T2` is rank **at most** 192 (so `P = 0` is included). | State `w ≠ d` (free `W_in ∈ R^{w×d}, W_out ∈ R^{d×w}`, no bias) and "rank ≤ 192" for `T2`. |
+| **P2** | correct with an added hypothesis | `0 ≤ y − q(y) ≤ cy³/2` (`y ≥ 0`) is exact, but `‖P(q(y)−y)‖ ≤ (c/2)‖P‖‖y³‖` requires a monotone norm with compatible operator norm (e.g. `ℓ₂`/spectral); fails for non-monotone norms (e.g. non-diagonal `‖Mx‖₂`). Consequence "exactly when inputs are small" is false (Q6). | Fix `‖·‖ = ‖·‖₂` (Euclidean/spectral) in Setting; drop "exactly" in Consequence; scope `A* ≤ I+P` to in-sample K1. |
+| **P3** | correct with an added hypothesis | `(i)⇔(ii)⇔(iii)`, folding (`≥ 3` preimages), and Corollary constants (`√3−1 ≈ 0.732`, `4(√3−1) ≈ 2.928`) hold once `‖·‖ = ‖·‖₂` and `(iii)` states completeness on `[0,1]`. Proof omits smooth extension of `F_{h,t}, F_{h,t}^{-1}` at `t=0`, flat-derivative gluing at the `GL⁺(w)` join, and IFT + Sard in folding. Title "Exactly when it does not fold" is too strong (`y − q(y)` never folds yet has `F'(0)=0`). | Fix `‖·‖ = ‖·‖₂`, specify completeness on `[0,1]`, add the smooth-gluing and IFT/Sard details (Q2), and retitle to "Exactly when `det DF_h > 0` everywhere". |
+| **P3 (Comp.)** | correct with an added hypothesis | Proof of global non-injectivity of `M = M_N ∘ … ∘ M₁` is sound: bounded `M_j − id` gives properness, proper homotopy to `id`, `deg(M_j) = +1`, surjectivity, and folding (via IFT + Sard) for any smooth step including midpoint; lifting `a ≠ b` through surjective `M_{j−1} ∘ … ∘ M₁` (`id` if `j=1`) gives `M(a') = M(b')`. Concluding `M` is not the time-one map of "any ODE" strictly requires a **smooth** (or locally Lipschitz) ODE for solution uniqueness. | Write "any smooth (or locally Lipschitz) ODE" (matching P3(iii)), note `id` for `j=1` and IFT/Sard, and clarify that `det DM > 0` can hold *at an evaluated point* (globally `det DM` still vanishes somewhere). |
+| **P4** | correct with an added hypothesis | Exact-flow Liouville formula, `diag(P)=0 ⇒` volume-preserving, and `|log det DΦ₁| ≤ ∑|P_ii|` are exact (proof: write `D(y(t))`). Euler `log|det(I+PD)|` requires `det(I+PD) ≠ 0`; trace series converges absolutely iff `ρ(PD) < 1`. Title "Volume depends only on the diagonal of P" is **wrong** when `diag(P) ≠ 0` (off-diagonal entries change `y(s)` and thus `q'(y_i(s))`, e.g. `1.000` vs `0.126`). | Retitle to "Volume preservation depends on `diag(P)` (off-diagonals still alter volume via `y(s)` when `diag(P) ≠ 0`)"; add `det(I+PD) ≠ 0`, `D(y(t))`, and note zero-diag K1 can also *expand* (skew-symmetric `P`). |
+| **P5** | wrong | (1) "Halving the step divides the error by `2^p`" is false literally (counterexamples: pre-asymptotic large `h‖P‖`, or leading term `e_p(1)=0` such as `y(0)=0`/`P=0`); holds only asymptotically (`N → ∞`) when `e_p(1) ≠ 0`. (2) For general smooth fields, `≤ C N^{-p}` requires exact existence on `[0,1]` (counterexample `y'=y², y(0)=2` blows up at `t=1/2`), `N ≥ N₀`, and `C` depending on derivatives up to order `p+1` on a neighborhood covering numerical stages, not just "on the trajectory". (For `f = P q(y)`, all derivatives are globally bounded on `R^w`, so existence and `N ≥ 1` hold.) | Scope to globally bounded smooth fields (or add existence on `[0,1]`, `N ≥ N₀`, neighborhood bounds up to order `p+1`), and qualify step-halving as asymptotic (`N → ∞`) for `e_p(1) ≠ 0`. |
+| **P6** | correct | Exact arithmetic for `d=768, B=4,723,200`: `2dw+2w² = 4,723,200` at `w=1200`; `B/(2d) = 3075`; `T` at `w=3071` uses `1538·3071 = 4,723,198 ≤ B`. | Write `⌊B/(2d)⌋`; note `w=3075` has a strictly *larger* function class at budget `B` (equal class to `w=1200` costs `1,843,200`). |
+| **P7** | correct with an added hypothesis | `dV/dt = −(AAᵀ∇ + ∇WᵀW)` holds only for **dense unconstrained**, unshared `P` with equal learning rates and **no weight decay**. Fails for diagonal `T` (`−(A²∇ + diag(diag(∇Wᵀ))W)`), low-rank `T2` (`P=BC`), and L2 weight decay `λ` (adds `−λ(2V − W)`). | Add hypotheses: `P ∈ R^{w×w}` dense/unconstrained, unshared, equal LRs, zero weight decay; state output transpose `V_out = W_out A₂`. |
+
+## Specific checks (Q2–Q4)
+
+- **P3 (Q2):**
+  - *Properness, positive `det`, and `(i)⇔(ii)`:* `‖F_h(y) − y‖₂ ≤ h‖P‖₂√(w/c) =: M`, so `‖F_h(y)‖₂ ≥ ‖y‖₂ − M → ∞`; `F_h` is proper, and Hadamard's theorem on simply connected `R^w` makes `(i)⇒(ii)` exact. Along `y=(R,…,R)`, `q'(R)→0` so `DF_h→I` and `det DF_h > 0` somewhere; connectedness of `R^w` gives `(ii)⇒(i)`. **Holds.**
+  - *Isotopy `(ii)⇒(iii)` and `(iii)⇒(i)`:* `(iii)⇒(i)` holds by Liouville once completeness on `[0,1]` is stated. For `(ii)⇒(iii)`, `F_{h,t}(y) = y + hP(y ⊙ (1+ct²y²)^{-1/2})` extends smoothly to `[0,1]×R^w` with `F_{h,0} = DF_h(0) ∈ GL⁺(w)` and `C^∞` inverse `(t,z)↦F_{h,t}^{-1}(z)` by IFT. Gluing a smooth `GL⁺(w)` path `I → DF_h(0)` to `F_{h,t}` yields a `C^∞` vector field `X_t = (∂_t G_t) ∘ G_t^{-1}` **only after** reparameterizing both halves with a smooth transition function flat at the join (naive concatenation is merely piecewise smooth in `t`).
+  - *Proper homotopy degree & folding:* `H(s,y) = y + shPq(y)` satisfies `‖H(s,y)‖₂ ≥ ‖y‖₂ − M` uniformly on `[0,1]`, so `H` is a proper homotopy from `id` to `F_h` and `deg(F_h) = +1`. If `det DF_h(y₀) < 0`, IFT gives an open `U ∋ y₀` mapped diffeomorphically to open `V ∋ F_h(y₀)`; Sard's theorem supplies a regular value `z ∈ V` arbitrarily close to `F_h(y₀)`. Properness makes `F_h^{-1}(z)` finite; one sign `−1` in `U` plus sum `+1` forces `≥ 2` more preimages with sign `+1` (`≥ 3` total). **Holds.**
+  - *Midpoint bound:* `DM_h(y) = I + hPD(u)(I + (h/2)PD(y))` (`u = y + (h/2)Pq(y)`), so `‖DM_h − I‖₂ ≤ a(1+a/2)` with `a = h‖P‖₂`. This is `< 1` for `a < √3−1 ≈ 0.732`, giving `‖P‖₂ < 4(√3−1) ≈ 2.928` for `h=1/4` (exact sufficient constant). For E3, note that `M4` can fold on two substeps at `y₀` while `det D(M4)(y₀) > 0` (double-negative cancellation; shown below).
+  - *Time-dependent ODE framing:* Mathematically right for `(i)⇔(ii)⇔(iii)` (requiring an *autonomous* ODE breaks `(ii)⇒(iii)` in general). Overstrong points: title "Exactly when it does not fold" misses non-folding critical maps (`F(y)=y−q(y)`); `(iii)` does not give `y'=Pq(y)` or any autonomous ODE; Consequence says "trained **block**" instead of layer `F_i`.
+  - *Composition lemma (`M = M_N ∘ … ∘ M₁` with `M_j − id` bounded, added on `main` L46–48):*
+    - *Degree & surjectivity:* `‖M_j(y)−y‖₂ ≤ C_j` gives `‖y + s(M_j(y)−y)‖₂ ≥ ‖y‖₂ − C_j` uniformly on `[0,1]`, so `M_j` is proper and properly homotopic to `id`, hence `deg(M_j) = +1`. Any omitted point `p ∉ M_j(R^w)` would be vacuously a regular value with empty preimage, forcing `deg(M_j) = 0`, contradiction; thus every `M_j` and every prefix `M_{j−1} ∘ … ∘ M₁` (`id` when `j=1`) is surjective. **Holds.**
+    - *Folding for a midpoint step & positive `det` somewhere:* The folding step uses only `M_j` smooth, proper, `deg(M_j) = +1`, plus IFT and Sard's theorem — it does **not** need a separate check that `det DM_j > 0` somewhere (`deg = +1` + `det DM_j(z) < 0` already forces `≥ 2` preimages with `det DM_j > 0`). Independently, for a midpoint step `M_h` of `Pq`, `u = y + (h/2)Pq(y)` differs from `y` by a bounded vector, so along `y=(R,…,R)` every `u_i → +∞`, `D(y), D(u) → 0`, and `DM_h → I` (`det DM_h > 0` at `∞`). **Holds.**
+    - *Is the conclusion too strong?* Global non-injectivity of `M` on `R^w` (`a ≠ b` with `M_j(a)=M_j(b)` lifts to `a' ≠ b'` with `M(a')=M(b')`) is **exact**, not too strong. Two precision caveats: (a) "not the time-one map of any ODE" should specify any **smooth (or locally Lipschitz)** ODE (solution uniqueness); (b) non-injectivity is global on `R^w`, not necessarily local at the sampled token `y₀` (when two negative steps cancel, `M` can remain a local orientation-preserving diffeomorphism at `y₀`, while the colliding partner `b'` lies elsewhere; globally `det DM` must still vanish somewhere by IVT + surjectivity, so `det DM > 0` applies at evaluated points, justifying per-step counting).
+- **P4 (Q3):** Exact-flow Liouville step `d/dt log det DΦ_t = tr(PD(y(t))) = ∑_i P_{ii} q'(y_i(t))` is exact, but off-diagonal `P` changes `y(s)` and hence `log det DΦ₁` whenever `diag(P) ≠ 0`. For Euler, `log|det(I+PD)|` requires `det(I+PD) ≠ 0`. Because `M = PD` is real, `ρ(M) < 1` forces `det(I+M) = ∏(1+λ_j) > 0` and absolute convergence of `∑_{k≥1} ((-1)^{k-1}/k) tr(M^k)` to `log det(I+M)` (even when `‖M‖₂ > 1`); for `ρ(M) > 1` the series diverges even when `det > 0`. With `diag(P)=0`, `−½ tr((PD)²)` is negative for symmetric `P` (contracts), positive for skew-symmetric `P` (**expands**, `det = ∏(1+ω_k²) > 1`), and zero for strictly triangular `P`.
+- **P7 (Q4):** Dense unconstrained GF with equal LRs and no decay gives `dV/dt = −(AAᵀ∇ + ∇WᵀW)` and conserves `AᵀA − WWᵀ`. Under **Adam / AdamW**: (1) coordinatewise normalization `m̂/(√v̂+ε)` replaces the PSD Kronecker preconditioner with a nonlinear, basis-dependent, momentum-lagged update; (2) entrywise `O(η)` updates make `(ΔP)W` sum `w` terms while `A(ΔW)` scales with `‖A‖`, altering relative scaling and effective LR vs direct Adam on `V`; (3) `AᵀA − WWᵀ` is no longer conserved; (4) AdamW weight decay pulls `P → 0` (`A → I`, not `0`), inducing asymmetric decay `−ηλ(2V − W)` (doubled when `‖P‖ ≫ 1`, vs `−ηλV` without `P`); (5) discrete steps add a quadratic cross term `(ΔP)(ΔW)` of order up to `O(w η²)`.
+
+## Numerical check (Q5)
+
+Script (`numpy 2.5.1`, `scipy 1.18.0`, local CPU, ~3 s):
+
+```python
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+
+rng = np.random.default_rng(0)
+c = 1.2
+q = lambda y: y / np.sqrt(1.0 + c * y * y)
+qp = lambda y: (1.0 + c * y * y) ** (-1.5)
+silu = lambda z: z / (1.0 + np.exp(-z))
+
+# P1: absorption for R1 (dense), T (diag), T2 (rank<=3)
+d, w, n, I = 8, 12, 32, np.eye(12)
+X, Win, Wout = rng.standard_normal((d, n)), rng.standard_normal((w, d)), rng.standard_normal((d, w))
+p1 = {
+    "R1": (I + rng.standard_normal((w, w)) * 0.2, I + rng.standard_normal((w, w)) * 0.2),
+    "T":  (I + np.diag(rng.standard_normal(w) * 0.2), I + np.diag(rng.standard_normal(w) * 0.2)),
+    "T2": (I + rng.standard_normal((w, 3)) @ rng.standard_normal((3, w)) * 0.2,
+           I + rng.standard_normal((w, 3)) @ rng.standard_normal((3, w)) * 0.2),
+}
+print("P1:", ", ".join(f"{k}={np.linalg.norm(Wout@(A2@silu(A1@(Win@X)))-(Wout@A2)@silu((A1@Win)@X))/np.linalg.norm(Wout@(A2@silu(A1@(Win@X)))):.3e}" for k,(A1,A2) in p1.items()))
+
+# P3: det sign inside/outside bounds, 1D fold/boundary, M4 double-fold cancellation
+w3, I3, h_m, b_m = 6, np.eye(6), 0.25, 4.0 * (np.sqrt(3.0) - 1.0)
+min_e, neg_e, min_m, neg_m = np.inf, 0, np.inf, 0
+for _ in range(500):
+    P = rng.standard_normal((w3, w3)); P /= np.linalg.norm(P, 2)
+    Pe, Pm = P * rng.uniform(0.05, 0.999), P * rng.uniform(0.1, b_m * 0.999)
+    Y = rng.standard_normal((200, w3)) * rng.uniform(0.1, 3.0)
+    de = np.linalg.det(I3 + Pe[None] * qp(Y)[:, None, :])
+    min_e, neg_e = min(min_e, float(de.min())), neg_e + int((de <= 0).sum())
+    U = Y + 0.5 * h_m * (q(Y) @ Pm.T)
+    dm = np.linalg.det(I3 + h_m * ((Pm[None] * qp(U)[:, None, :]) @ (I3 + 0.5 * h_m * (Pm[None] * qp(Y)[:, None, :]))))
+    min_m, neg_m = min(min_m, float(dm.min())), neg_m + int((dm <= 0).sum())
+min_fold = next(float(s) for s in np.linspace(1.01, 2.5, 60)
+                if any((np.linalg.det(I3 + (P/np.linalg.norm(P,2)*s)[None]*qp(rng.standard_normal((100,w3))*0.5)[:,None,:]) < 0).any()
+                       for P in [rng.standard_normal((w3,w3)) for _ in range(30)]))
+roots = [brentq(lambda y: y - 2*q(y) - 0.05, a, b) for a, b in [(-3,-.5),(-.5,.5),(.5,3)]]
+signs = [int(np.sign(1 - 2*qp(r))) for r in roots]
+for y0 in np.linspace(0.05, 5.0, 5000):
+    y, dms = y0, []
+    for _ in range(4):
+        u = y - 1.75 * q(y); dms.append(float(1 - 3.5*qp(u)*(1 - 1.75*qp(y)))); y = y - 3.5 * q(u)
+    if sum(v < 0 for v in dms) == 2 and np.prod(dms) > 0:
+        m4c = (float(y0), [round(v, 3) for v in dms], float(np.prod(dms)), float(y)); break
+def m4_1d(y):
+    for _ in range(4): y = y - 3.5 * q(y - 1.75 * q(y))
+    return y
+b_alt = brentq(lambda y: m4_1d(y) - m4c[3], 0.0, 0.05)
+print(f"P3 Euler<1: nonpos={neg_e}/100k min_det={min_e:.3f} | fold_at={min_fold:.3f} | Midpt<2.928: nonpos={neg_m}/100k min_det={min_m:.3f}")
+print(f"P3 1D fold z=0.05: roots={[round(r,3) for r in roots]} signs={signs} | y-q(y): F'(0)={1-qp(0):.3f} | M4 cancel y0={m4c[0]:.3f} steps={m4c[1]} prod={m4c[2]:.3f} collide={b_alt:.3f}(diff={abs(m4_1d(b_alt)-m4c[3]):.1e})")
+
+# P4: Liouville, off-diagonal effect, Euler trace series
+def exact_ld(P, y0):
+    m = len(y0)
+    sol = solve_ivp(lambda _, s: np.concatenate([P@q(s[:m]), ((P*qp(s[:m])[None])@s[m:m+m*m].reshape(m,m)).ravel(), [np.sum(np.diag(P)*qp(s[:m]))]]),
+                    [0, 1], np.concatenate([y0, np.eye(m).ravel(), [0.0]]), method="DOP853", rtol=1e-12, atol=1e-13)
+    sg, ld = np.linalg.slogdet(sol.y[m:m+m*m, -1].reshape(m, m))
+    return float(sg * ld), float(sol.y[-1, -1])
+P4, y4 = rng.standard_normal((4, 4)) * 0.7, rng.standard_normal(4)
+ld, lv = exact_ld(P4, y4); P4z = P4.copy(); np.fill_diagonal(P4z, 0.0); ld0, _ = exact_ld(P4z, y4)
+ld_d, _ = exact_ld(np.array([[1.,0.],[0.,0.]]), np.array([0.,1.]))
+ld_o, _ = exact_ld(np.array([[1.,10.],[0.,0.]]), np.array([0.,1.]))
+M1, M2 = np.array([[0.3, 5.0], [0.0, 0.4]]), np.array([[1.5, 0.0], [0.0, 0.2]])
+s1 = sum(((-1)**(k-1)/k)*np.trace(np.linalg.matrix_power(M1,k)) for k in range(1,41))
+s2 = sum(((-1)**(k-1)/k)*np.trace(np.linalg.matrix_power(M2,k)) for k in range(1,21))
+S, K = np.array([[0.,0.5],[0.5,0.]]), np.array([[0.,0.5],[-0.5,0.]])
+print(f"P4 exact: logdet={ld:.3f} liouv={lv:.3f} err={abs(ld-lv):.2e} bound={np.sum(np.abs(np.diag(P4))):.3f} | diag=0: {ld0:.2e}")
+print(f"P4 off-diag (same diag): P12=0->{ld_d:.3f} vs P12=10->{ld_o:.3f} | diag=0 Euler sym={np.log(abs(np.linalg.det(np.eye(2)+S))):.3f} skew={np.log(abs(np.linalg.det(np.eye(2)+K))):.3f}")
+print(f"P4 series: rho=0.4(||M||2={np.linalg.norm(M1,2):.3f}) err={abs(np.log(np.linalg.det(np.eye(2)+M1))-s1):.2e} | rho=1.5(det=3) exact={np.log(3):.3f} s20={s2:.3e}")
+
+# P7: GF exactness, structured P, weight decay, Adam
+w7, d7, dt, lam = 6, 4, 1e-7, 0.1
+P7, W7, Vt = rng.standard_normal((w7,w7))*0.3, rng.standard_normal((w7,d7))*0.5, rng.standard_normal((w7,d7))
+A7, V7 = np.eye(w7)+P7, (np.eye(w7)+P7)@W7; G = V7 - Vt
+p7_dV = -(A7@A7.T@G + G@W7.T@W7)
+num_dV = ((A7 - dt*(G@W7.T))@(W7 - dt*(A7.T@G)) - V7)/dt
+Ad = np.eye(w7)+np.diag(np.diag(P7)); Gd = Ad@W7-Vt
+dV_d, dV_dp = -np.diag(np.diag(Gd@W7.T))@W7 - Ad@(Ad.T@Gd), -(Ad@Ad.T@Gd + Gd@W7.T@W7)
+B, C = rng.standard_normal((w7,2))*0.3, rng.standard_normal((2,w7))*0.3
+Al = np.eye(w7)+B@C; Gl = Al@W7-Vt
+dV_l, dV_lp = -((Gl@W7.T@C.T)@C + B@(B.T@Gl@W7.T))@W7 - Al@(Al.T@Gl), -(Al@Al.T@Gl + Gl@W7.T@W7)
+dV_wd = (-(G@W7.T) - lam*P7)@W7 + A7@(-(A7.T@G) - lam*W7)
+inv0 = A7.T@A7 - W7@W7.T; Ag, Wg = A7.copy(), W7.copy()
+for _ in range(100): Gg = Ag@Wg - Vt; Ag -= 1e-4*(Gg@Wg.T); Wg -= 1e-4*(Ag.T@Gg)
+Pa, Wa, mP, vP, mW, vW, cos_a = P7.copy(), W7.copy(), np.zeros_like(P7), np.zeros_like(P7), np.zeros_like(W7), np.zeros_like(W7), []
+for t in range(1, 11):
+    Aa = np.eye(w7)+Pa; Ga = Aa@Wa - Vt; gP, gW = Ga@Wa.T, Aa.T@Ga
+    mP, vP = 0.9*mP+0.1*gP, 0.999*vP+0.001*gP**2; mW, vW = 0.9*mW+0.1*gW, 0.999*vW+0.001*gW**2
+    Pn = Pa - 1e-2*(mP/(1-0.9**t))/(np.sqrt(vP/(1-0.999**t))+1e-8)
+    Wn = Wa - 1e-2*(mW/(1-0.9**t))/(np.sqrt(vW/(1-0.999**t))+1e-8)
+    dVa, dVp = (np.eye(w7)+Pn)@Wn - Aa@Wa, -(Aa@Aa.T@Ga + Ga@Wa.T@Wa)
+    cos_a.append(float(np.sum(dVa*dVp)/(np.linalg.norm(dVa)*np.linalg.norm(dVp)))); Pa, Wa = Pn, Wn
+Aa = np.eye(w7)+Pa
+print(f"P7 GF err={np.linalg.norm(num_dV-p7_dV)/np.linalg.norm(p7_dV):.3e} | diag_diff={np.linalg.norm(dV_d-dV_dp)/np.linalg.norm(dV_d):.3f} | lr_diff={np.linalg.norm(dV_l-dV_lp)/np.linalg.norm(dV_l):.3f}")
+print(f"P7 WD err(2V-W)={np.linalg.norm(dV_wd-(p7_dV-lam*(2*V7-W7))):.2e} | inv_drift GF={np.linalg.norm((Ag.T@Ag-Wg@Wg.T)-inv0)/np.linalg.norm(inv0):.3e} Adam={np.linalg.norm((Aa.T@Aa-Wa@Wa.T)-inv0)/np.linalg.norm(inv0):.3f} | Adam cos={cos_a[0]:.3f},{cos_a[-1]:.3f}")
+```
+
+Output (exit code 0):
+
+```text
+P1: R1=2.836e-16, T=1.949e-16, T2=3.279e-16
+P3 Euler<1: nonpos=0/100k min_det=0.255 | fold_at=1.212 | Midpt<2.928: nonpos=0/100k min_det=0.502
+P3 1D fold z=0.05: roots=[-1.513, -0.05, 1.647] signs=[1, -1, 1] | y-q(y): F'(0)=0.000 | M4 cancel y0=0.071 steps=[3.557, 2.868, -0.018, -1.505] prod=0.274 collide=0.005(diff=9.3e-12)
+P4 exact: logdet=-0.566 liouv=-0.566 err=5.44e-15 bound=2.691 | diag=0: -2.04e-15
+P4 off-diag (same diag): P12=0->1.000 vs P12=10->0.126 | diag=0 Euler sym=-0.288 skew=0.223
+P4 series: rho=0.4(||M||2=5.025) err=4.44e-16 | rho=1.5(det=3) exact=1.099 s20=-9.665e+01
+P7 GF err=1.393e-07 | diag_diff=1.185 | lr_diff=1.787
+P7 WD err(2V-W)=2.13e-15 | inv_drift GF=9.093e-06 Adam=0.203 | Adam cos=0.890,0.816
+```
+
+## Claims stronger than their proofs (Q6)
+
+1. **Setting (L14):** "`P` dense, diagonal or rank-192" — `T2` is rank **at most** 192; literal rank-192 excludes `P=0` (`A_i=I`) used in P1's converse.
+2. **Setting (L16), P2 (L28), P3 Corollary (L46):** Unspecified norm `‖·‖` — proofs assume `‖D(y)‖ ≤ 1` and monotonicity `|u_i| ≤ |v_i| ⇒ ‖u‖ ≤ ‖v‖`, which hold for `ℓ₂`/spectral (`ℓ_p` induced) norms, not general norms.
+3. **P2 Consequence (L32):** "nonlinear part ... is a small correction **exactly when** inputs are small." — P2 is only an upper bound: for large `‖y‖`, `q(y)` saturates so `F(y) = y + O(1) ≈ Iy` also has `O(1/‖y‖) → 0` relative linear residual, and `q(y)−y ∈ ker(P)` or small `‖P‖` makes it small for any `y`.
+4. **P2 Consequence (L32):** "residual of the best linear map on data, which is at most the residual of `I+P`." — True in-sample only (not guaranteed on E2's held-out test split) and for K1 only; M4's small-`y` linearization is `(I + P/4 + P²/32)⁴`, not `I+P`.
+5. **P3 Title (L34):** "When is a one-step map an ODE flow? **Exactly when it does not fold**" — Misses the non-folding critical boundary `det DF_h ≥ 0` with `det DF_h(y₀)=0` (`F₁(y)=y−q(y)` is injective and never folds yet is not a diffeomorphism or ODE flow).
+6. **P3 Composition (L46, L48, on `main`) & Consequence (L52):** "not the time-one map of any ODE" omits smoothness/local Lipschitzness (required for solution uniqueness), and "The sign of `det DM` can be positive" holds at evaluated points (globally `det DM` must vanish somewhere). Consequence says "the trained **block**" rather than individual layer `F_i`.
+7. **P4 Title (L50):** "**Volume depends only on the diagonal of P**" (and `protocol.md` L48) — False when `diag(P) ≠ 0`: off-diagonal entries steer `y(s)` and change `q'(y_i(s))` (`1.000` vs `0.126`). Only instantaneous divergence at fixed `z`, volume preservation at `diag(P)=0`, and the bound `∑|P_ii|` depend solely on `diag(P)`.
+8. **P5 Statement (L60):** "For a smooth field the global error ... is `≤ C N^{-p}`, with `C` depending on the bounds of `f` and its derivatives on the trajectory." — General smooth fields require existence on `[0,1]`, `N ≥ N₀`, and derivative bounds up to order `p+1` on a neighborhood covering numerical stages.
+9. **P5 Statement (L60):** "Halving the step divides the error by `2^p`." — False literally (contradicts L80 "P5 is asymptotic"); holds only asymptotically as `N → ∞` when the leading error term `e_p(1) ≠ 0`.
+10. **P5 Consequence (L64):** "Consistency from 4 to 16 midpoint steps is a property of the discretization and of the size of `P`, **not of training through the solver**." — P5 fixes `P` and `y`; training through the solver can change `‖P‖`, the structure of `P`, and the distribution of `y`, changing the 4-vs-16 error.
+11. **P6 (L68):** "at equal function class the second form is available, with width `B/(2d)`." — Width `⌊B/(2d)⌋ = 3075` has a strictly *larger* function class at budget `B`; equal function class to `w=1200` uses `2dw = 1,843,200 < B`.
+12. **P7 Statement (L72) & Scope (L80):** "P1, P3, P4 and P7 are exact for the stated maps." — P7 is exact only for **dense unconstrained** `P` (`R1`) under pure equal-LR GF without weight decay, not for the other stated linear maps `T` (diagonal) or `T2` (low-rank).
