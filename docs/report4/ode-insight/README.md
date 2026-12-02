@@ -118,7 +118,7 @@ K1's FID10k goes from 29.174 to 358.237 with eight Euler steps. In bf16 W3 chang
 - **The W3 twin is weak evidence about ISRU.** Removing the response from a flow that moves its input by 1.5% could hardly matter. The evidence rests on R1 (width 1200, to epoch 160) and T2 (width 2048, epoch-100 screen).
 - **W3 is a width result.** It behaves as an ungated SiLU MLP of width 3071, so its 71% of the K1 gap is not credited to an ODE. Why p stayed small is not established. It starts within ±0.018.
 - Two sentences Claude told the user were too broad: "the network does not use its ODE as dynamics" (true of K1 only) and "a real ODE depends on training through a solver" (the consistency is generic, reading 3.1).
-- Report4 still carries the earlier wording of the first two points.
+- Report4 was corrected on 2 December ([review](../../../handoffs/20261202-report4-insight/REVIEW.md)).
 
 ## Limits and checks
 

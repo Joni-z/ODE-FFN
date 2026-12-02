@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** two Codex workers on the Mac mini, for the [Ring8 trajectories](handoffs/20261202-ring8-trajectories/BRIEF.md) and the [Report4 corrections](handoffs/20261202-report4-insight/BRIEF.md). Nothing on Torch. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** nothing on Torch or on the Mac mini. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
@@ -37,6 +37,7 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 | Does integrating SwiGLU's gate as an ODE help? | No. G2 is negligible against native at 120, 140 and 160 | [Gate](docs/celeba128-gate-20261202/README.md) |
 | What do the trained ODE blocks do? | Dense and low-rank flows are active. K1 works only as a one-step map, and at least 12 of its 24 trained maps are not the flow of any ODE. M4 is consistent under a finer solve, which is generic. Contraction grows with training in every dense model measured. No ODE block makes the generative flow clearly easier to integrate | [ODE insight](docs/report4/ode-insight/README.md) |
 | Does sharing bias the FFN toward C8-equivariance (professor)? | Not supported against the independent-stage model | [Sharing](docs/report4/sharing-equivariance/README.md), [follow-up](docs/report4/sharing-late/README.md) |
+| Are the shared ODE model's Ring8 trajectories straighter or smoother? | No clear advantage: mixed against all four comparators | [Ring8 trajectories](docs/report4/ring8-trajectories/README.md) |
 | Does the Ring8 lead at matched compute hold? | No. It reverses against SwiGLU64 and is mixed against Free ISRU | [Late checkpoints](docs/report4/late-checkpoints/README.md) |
 
 ## Waiting for the user

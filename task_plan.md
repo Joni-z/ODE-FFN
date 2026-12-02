@@ -4,12 +4,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
-- [ ] **Ring8 trajectory metrics** ([protocol](docs/report4/ring8-trajectories/protocol.md), [brief](handoffs/20261202-ring8-trajectories/BRIEF.md)): Codex worker `ctx_1124d4c8f815`, worktree `20261201-sharing-late`.
-- [ ] **Report4 corrections and ODE insight findings** ([brief](handoffs/20261202-report4-insight/BRIEF.md)): Codex worker `ctx_8b6ca5e8413b`, worktree `20261202-report4-gate`.
-
-## Next
-
-- [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments.
+- [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments. Every registered study of the current blocks is finished, and none gives an ODE variant a quality gain.
 
 ## Deferred or open
 
