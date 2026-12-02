@@ -18,8 +18,8 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 - [x] Correct `derivations.md` from the [proof check](handoffs/20261202-odeprop-proofcheck/REVIEW.md), including the composition lemma.
 - [x] Review N1 ([review](handoffs/20261202-odeprop-n1-m0/REVIEW.md)) and submit it.
 - [x] Apply the registered readings to N1: a difference, N1 worse.
-- [ ] **Addendum 7** (registered 3 December): N1i, N1i-2x, N1i-4x and N2, epoch-100 screens. Implement, review, launch.
-  - M0 by Codex `ctx_8178dc237233`, worktree `20261130-celeba-ablation-m0`, started 3 December ([brief](handoffs/20261203-overparam-m0/BRIEF.md)).
+- [ ] **Addendum 7** (registered 3 December): N1i, N1i-2x, N1i-4x and N2, epoch-100 screens, running. Apply the screen at 80 and 100, then continue or stop each arm by the rule.
+  - M0 accepted ([review](handoffs/20261203-overparam-m0/REVIEW.md)). Launched 3 December from `4be8ddf`, 40 jobs to epoch 100. Read `python -B scripts/collect_celeba_ablation.py --study overparam status`, which also prints the GPU-hours used (cap 18).
 - [x] Condition for N2 met: N1 is worse than R1 by the plan's rule.
 - [ ] Apply the registered readings, then write the story into Report4.
 

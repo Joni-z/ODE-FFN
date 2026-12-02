@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** the Addendum 7 arms are being implemented by a Codex worker ([brief](handoffs/20261203-overparam-m0/BRIEF.md)). Nothing is training. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** four epoch-100 screens on Torch (Addendum 7: N1i, N1i-2x, N1i-4x, N2), 40 jobs launched on 3 December. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
