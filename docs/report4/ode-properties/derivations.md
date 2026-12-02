@@ -46,9 +46,9 @@ Let `F_h(y) = y + h P q(y)`, `h > 0`. "ODE" below means a smooth, possibly time-
 
 **Composition.** Let `M = M_N ∘ … ∘ M₁`, with every `M_j` smooth and `M_j − id` bounded, as Euler and midpoint steps of `P q` are. If one step has `det DM_j(z) < 0` at some z, then M is not injective, so M is not the time-one map of any ODE.
 
-*Proof.* Each `M_j` is proper with a proper homotopy to the identity, so it has degree +1 and is surjective. The fold argument applies to any smooth map that differs from the identity by a bounded map, so `M_j` is not injective: there are `a ≠ b` with `M_j(a) = M_j(b)`. The map `M_{j−1} ∘ … ∘ M₁` is surjective, so a and b have preimages `a′ ≠ b′`, and `M(a′) = M(b′)`. ∎
+*Proof.* Each `M_j` is proper with a proper homotopy to the identity, so it has degree +1 and is surjective. The fold argument applies to any smooth map that differs from the identity by a bounded map, so `M_j` is not injective: there are `a ≠ b` with `M_j(a) = M_j(b)`. The map `M_{j−1} ∘ … ∘ M₁` (the identity for j = 1) is surjective, so a and b have preimages `a′ ≠ b′`, and `M(a′) = M(b′)`. ∎
 
-The sign of `det DM` can be positive in that case, because two reversed steps cancel (a four-midpoint example with steps 3.557, 2.868, −0.018, −1.505 is in the check). Steps are therefore counted, not only the full map.
+At a given point the sign of `det DM` can still be positive, because two reversed steps cancel (a four-midpoint example with steps 3.557, 2.868, −0.018, −1.505 is in the check). Globally `det DM` must vanish somewhere, since M is proper and not injective. Steps are therefore counted, not only the full map.
 
 **Corollary (sufficient step size).** `h‖P‖ < 1` implies `det DF_h > 0`: `‖s h P D(y)‖ < 1` makes `I + s h P D(y)` invertible for `s ∈ [0, 1]`, so the determinant keeps the sign it has at `s = 0`. A midpoint step `M_h(y) = y + h P q(y + (h/2) P q(y))` has `‖DM_h − I‖ ≤ a(1 + a/2)` with `a = h‖P‖`, which is below 1 for `a < √3 − 1 ≈ 0.732`. M4 uses `h = 1/4`, so `‖P‖ < 4(√3 − 1) ≈ 2.928` is sufficient for every step. Neither bound is necessary.
 
