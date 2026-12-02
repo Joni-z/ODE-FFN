@@ -13,7 +13,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 | E3, E4, E5 on checkpoints | Codex `ctx_8752a503c670` | `20261202-celeba-gate-m0` | running |
 | S1 solver ladder (Mac, up to 12 h) | Codex `ctx_c0d545a7941b` | `20261130-sharing-equivariance` | running |
 | E1, E2, E6 on checkpoints | Codex `ctx_5f8b0fdb046a` | `20261202-ode-insight-p1` | running |
-| Literature and novelty audit | Claude `ctx_baf1c7153e80` | `20261201-celeba-twin-m0` | running |
+| Literature and novelty audit | Claude `ctx_baf1c7153e80` | `20261201-celeba-twin-m0` | done: P1 to P7 are known mathematics; see [literature.md](docs/report4/ode-properties/literature.md) |
 
 - [x] Correct `derivations.md` from the [proof check](handoffs/20261202-odeprop-proofcheck/REVIEW.md), including the composition lemma.
 - [ ] Review N1's code and preflight, then submit N1 to epoch 160 (no further approval needed).

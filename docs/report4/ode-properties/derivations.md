@@ -1,6 +1,6 @@
 # What can a hidden ODE add to an FFN? Derivations
 
-2 December 2026 · Statements and proofs by Claude, corrected after an [adversarial check](../../../handoffs/20261202-odeprop-proofcheck/report.md) by Antigravity · Experiments: [protocol.md](protocol.md)
+2 December 2026 · Statements and proofs by Claude, corrected after an [adversarial check](../../../handoffs/20261202-odeprop-proofcheck/report.md) by Antigravity · Experiments: [protocol.md](protocol.md) · What is already published: [literature.md](literature.md)
 
 ## Setting
 
@@ -68,7 +68,7 @@ For one Euler step the value is `log |det(I + PD)|`, which needs `det(I + PD) �
 
 **Statement (classical).** For f smooth with globally bounded derivatives, as `P q` has, a one-step method of order p with N steps over unit time has global error `≤ C N^{−p}`, for N large enough, with C depending on the derivatives up to order p + 1 in a neighborhood of the trajectory that contains the numerical stages. Euler has p = 1, midpoint p = 2, RK4 p = 4. If the leading error coefficient at the end point is nonzero, the error ratio between N and 2N steps tends to `2^p` as N grows.
 
-**Source.** Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*. To be cited precisely after the literature check.
+**Source.** Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*. Not verified: the book could not be opened, so a page number is still missing.
 
 **Consequence.** Accuracy from 4 to 16 midpoint steps depends on the solver and on P and the inputs. Training through the solver can change all of these, so P5 alone does not say whether a trained model is consistent. The comparison of K1 and M4 (registered reading 3.1, "generic") is an observation about these two models. The error constant grows with `‖P‖`, which can be tested across flows and epochs.
 
@@ -83,6 +83,12 @@ At an FFN budget B, `2dw + 2w² ≤ B` with dense operators. Without them, a wid
 **Proof.** `∂L/∂A = ∇ Wᵀ` and `∂L/∂W = Aᵀ ∇`, so `dV/dt = Ȧ W + A Ẇ = −∇ Wᵀ W − A Aᵀ ∇`. ∎
 
 **Consequence.** The operator preconditions the gradient of the effective weights (linear overparameterization). The output side `V_out = W_out A₂` is the same with transposes. The formula does not hold for diagonal or low-rank P, and the recipe uses AdamW (weight decay 0), where the update is a normalized, basis-dependent one and the conserved quantity of the flow is lost. The size and sign of the effect are therefore empirical. The comparison is R1 against the same shell without P (Addendum 6, N1).
+
+## What is known
+
+None of P1 to P7 is claimed as new theory. The [audit](literature.md) found that each is a published result or an elementary consequence of textbook mathematics: the collapse identity of P1 and P7 (Arora et al., ExpandNets, Zhang et al. 2024), the `h‖P‖ < 1` condition (Behrmann et al.), negative Jacobian determinants in residual networks (Rousseau and Fablet), the trace formula and the zero diagonal of P4 (FFJORD, Chen and Duvenaud), and solver dependence of trained models (Ott et al.). Not found in its searches, with medium confidence: an ODE flow inside an FFN hidden layer, SwiGLU read as an ODE step, the per-step determinant rule, and removing `diag(P)` from a trained block. The textbook sources of P3 (Hadamard, degree, isotopy) and P5 are not verified.
+
+What the study adds is the setting and the tests, not the theorems.
 
 ## Scope of the statements
 

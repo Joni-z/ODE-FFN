@@ -352,6 +352,7 @@ Readings, fixed now, with the plan's rule (margin 1.0 FID):
 Runs only if D is a difference with N1 worse. Not implemented before that.
 
 - **Operator.** `h = g ⊙ v` as in native SwiGLU, then `W₃ (I + P) h` with P of size 2048 × 2048. At inference `W₃′ = W₃ (I + P)` gives exactly native SwiGLU's architecture and parameters.
+- **Novelty.** Collapsible linear layers in FFNs are published ([audit](../docs/report4/ode-properties/literature.md), references 10 to 13). N2 would be a known kind of reparameterization, tested in this model, not a new method.
 - **Grounds.** Strict derivation (P1), and the project's own evidence that the same linear operator helped the shell (D).
 - **Fairness stated in advance.** The comparison with native SwiGLU is at equal inference parameters. Training parameters are larger, 4,194,304 more per block, and this is reported.
 - **Screen.** Epoch 100 against native 35.918. Continue to 160 only if N2 − native ≤ −1.0, otherwise stop. A later change of this rule is registered before the next FID and disclosed.
