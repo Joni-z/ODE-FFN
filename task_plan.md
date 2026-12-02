@@ -4,7 +4,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
-- [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments. Every registered study of the current blocks is finished, and none gives an ODE variant a quality gain.
+- [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments. The studies registered for Report4 are finished. On CelebA128 none gives an ODE variant a gain over native SwiGLU at matched parameters.
 
 ## Deferred or open
 
