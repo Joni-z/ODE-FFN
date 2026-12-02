@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** nothing on Torch or on the Mac mini. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** two Codex workers on the Mac mini, for the [Ring8 trajectories](handoffs/20261202-ring8-trajectories/BRIEF.md) and the [Report4 corrections](handoffs/20261202-report4-insight/BRIEF.md). Nothing on Torch. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 

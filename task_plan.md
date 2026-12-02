@@ -4,11 +4,11 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
-- [ ] **Ring8 trajectory metrics** (registered in the [ODE insight protocol](docs/report4/ode-insight/protocol.md), Mac mini CPU). Needs a brief.
+- [ ] **Ring8 trajectory metrics** ([protocol](docs/report4/ring8-trajectories/protocol.md), [brief](handoffs/20261202-ring8-trajectories/BRIEF.md)): Codex worker `ctx_1124d4c8f815`, worktree `20261201-sharing-late`.
+- [ ] **Report4 corrections and ODE insight findings** ([brief](handoffs/20261202-report4-insight/BRIEF.md)): Codex worker `ctx_8b6ca5e8413b`, worktree `20261202-report4-gate`.
 
 ## Next
 
-- [ ] **Report4 corrections:** the W3 twin is weak evidence about ISRU; W3's gain is a width result; Gexp is "not better", not "worse"; add the [ODE insight](docs/report4/ode-insight/README.md) findings, now that the controls are read.
 - [ ] **Next design.** It needs a strict derivation from the ODE or support from past experiments.
 
 ## Deferred or open
