@@ -1,11 +1,11 @@
-# Claude–Codex handoffs
+# Agent handoffs
 
-Each engineering task has one folder. Claude (PI) writes the brief and reviews the result. Codex implements it in its own worktree and reports back. The folder is the shared record: any later session, Claude or Codex, can pick up a task from it without the chat history.
+Each engineering task has one folder. Claude (PI) writes the brief and reviews the result. A worker (Codex, Claude or Antigravity) implements it in its own worktree and reports back. The folder is the shared record: any later session can pick up a task from it without the chat history.
 
 ```
 handoffs/<YYYYMMDD>-<slug>/
   BRIEF.md              Claude: the task, in the template below
-  round-<n>-report.md   Codex: the final report of round n, saved by the script
+  round-<n>-report.md   worker: the final report of round n
   round-<n>-prompt.md   Claude: the follow-up that started round n (n ≥ 2)
   REVIEW.md             Claude: the verdict on the reviewed commits
   run/                  raw events, full prompts, stderr and state (not in Git)
@@ -14,22 +14,26 @@ handoffs/<YYYYMMDD>-<slug>/
 ## Workflow
 
 1. **Brief.** Claude writes `BRIEF.md` and commits it to `main` (no push needed yet). The worktree is cut from `main`, so it sees only committed files, and `start` refuses a brief that is not committed.
-2. **Start.** For a code change, run `python3 scripts/codex_task.py start <id> --thread ODEFFN --worktree`. For a read-only audit of the main checkout, leave out `--worktree`. The brief goes as an ordinary message into that Codex conversation, through the running Codex app. It uses the conversation's own settings and shows up in the Codex window. With `--worktree`, Codex works in `~/Projects/ODEFFN-worktrees/<id>` on branch `codex/<id>` and leaves its changes uncommitted. A conversation runs one task at a time, and a message is refused while the conversation is in the middle of a turn. Without `--thread`, the task gets a new `codex exec` conversation under the `workspace-write` sandbox, which allows no commits and no network. A wider sandbox needs the user's approval. Codex runs detached. Claude runs `wait <id>` in the background and is notified when the round ends.
-3. **Follow.** `python3 scripts/codex_task.py watch <id>` shows commands, edits and messages live. `status` lists every task.
-4. **Questions.** If the brief does not settle a decision, Codex stops with `STATUS: BLOCKED` and numbered questions. Claude answers with `reply <id> <file>`. This continues the same Codex thread in the same worktree.
-5. **Review.** When Codex reports `STATUS: DONE`, Claude runs `git status` and `git diff` in the worktree itself, reads every changed file and reruns the key checks. Claude then writes `REVIEW.md` with a verdict: accept, revise (another round) or reject.
-6. **Close.** Claude commits accepted work on `codex/<id>`, naming the handoff in the message, and merges it into `main`. Claude then pushes it together with the handoff folder and removes the worktree:
+2. **Start.** Load the `orchestration` skill, which prints the guide for the installed Orca version. Then start one worker per task:
 
    ```bash
-   git worktree remove ~/Projects/ODEFFN-worktrees/<id>
-   git branch -d codex/<id>
+   orca orchestration worker-start --environment local --spec-file <spec> --agent <claude|codex|antigravity> \
+     --worktree new-child --name <id> --base-branch main
    ```
+
+   The spec points at `handoffs/<id>/BRIEF.md` and states what the worker owns, what it must not touch and what it reports. A read-only audit can use `--worktree current`. Let Orca create the worktree. A wider sandbox than the agent's default needs the user's approval.
+3. **Follow.** Claude ends its turn and Orca wakes it. Use `orca orchestration worker-read --dispatch <id>` for recent output. Do not poll.
+4. **Questions.** The worker asks through Orca. Claude answers with `orca orchestration reply --id <message>` when the answer follows from the brief, the plan or the user's instructions. Otherwise Claude asks the user. `orca orchestration send --to dispatch:<id>` starts a further round in the same worktree.
+5. **Review.** When the worker reports `STATUS: DONE`, Claude runs `git status` and `git diff` in the worktree itself, reads every changed file and reruns the key checks. Claude then writes `REVIEW.md` with a verdict: accept, revise (another round) or reject.
+6. **Close.** Claude commits accepted work on the worker's branch, naming the handoff in the message, and merges it into `main`. Claude then pushes it together with the handoff folder and releases the worker and its worktree through Orca.
+
+**Retired on 2 December 2026:** `scripts/codex_task.py`, which sent briefs into the Codex conversation ODEFFN. It is kept because tasks started before that date finish on it, and because it reads their records. Those tasks use branches `codex/<id>` under `~/Projects/ODEFFN-worktrees/`.
 
 Formal training, Slurm submissions and anything else needing the user's approval stay forbidden unless the brief records that approval for that exact launch.
 
 ## Report format
 
-Codex ends every round with:
+A worker ends every round with:
 
 ```
 STATUS: DONE | BLOCKED | FAILED
@@ -44,7 +48,7 @@ STATUS: DONE | BLOCKED | FAILED
 ```markdown
 # <Task title>
 
-Date · Implementer: Codex · Reviewer: Claude · Plan: <link to the plan or tracker row>
+Date · Implementer: <agent> · Reviewer: Claude · Plan: <link to the plan or tracker row>
 
 ## Goal
 One or two sentences: what exists when this is done.
@@ -53,7 +57,7 @@ One or two sentences: what exists when this is done.
 Files and evidence to read first.
 
 ## Scope
-Files Codex may change. Files it must not touch.
+Files the worker may change. Files it must not touch.
 
 ## Requirements
 Exact behaviour, interfaces and numerical expectations.
