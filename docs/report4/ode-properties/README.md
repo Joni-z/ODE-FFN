@@ -6,7 +6,7 @@
 |---|---|---|
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
 | E1, E2, E6 (collapse, linear replacement, noise) | running | |
-| E3, E4, E5 (folds, diagonal, solver order) | running | |
+| E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
 | N1 (the shell without its operator) | training on Torch | |
 
 ## S1: training through enough solver steps gives a block that solves its own ODE
@@ -27,3 +27,50 @@ Ring8 and Product16, width 64, seed 0, 20,000 updates. Ten trainings: Euler with
 - **Limit.** One seed per cell, small velocity MLPs. Two tasks agree, but they share the trainer and the sampler.
 
 Claude rerun of the [verifier](../../../studies/ode_properties_20261202/ladder/verify.py) passes. The midpoint-4 cells reproduce the archived weights and samples bit for bit.
+
+## E3: K1 starts to fold at epoch 100, M4 never folds
+
+CelebA128, existing checkpoints, 256 tokens for each of the 24 flows. A cell gives flows with at least one folded token / folded tokens out of 6,144. For M4 every one of its four steps is counted.
+
+| Model | Epochs 0 to 80 | 100 | 120 | 140 | 160 |
+|---|---:|---:|---:|---:|---:|
+| K1 (one Euler step, dense P) | 0 / 0 | 3 / 228 | 9 / 541 | 12 / 1,012 | 12 / 1,436 |
+| W1 (one Euler step, shared P) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| W2 (one Euler step, rank 192) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 19 |
+| M4 (four midpoint steps) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- **Registered readings.** *Folds grow with training:* yes for K1, no for W1, W2 and M4. *The solver prevents folds:* yes, as defined (M4 has none at any epoch, K1 has some at 160).
+- **What the second reading does not show.** One Euler step alone does not produce folds: W1 never folds and W2 folds in one flow only. The comparison of M4 with K1 does not isolate the solver.
+- **The norm alone does not decide it.** K1 folds only at `h‖P‖` of 1.783 or more, but some K1 flows with 4.265 do not fold, and W1 reaches 4.160 without a fold.
+- **P3 corollary not tested.** Every Euler flow has `h‖P‖` above 1. For M4, 187 of 216 rows satisfy the sufficient bound, and the other 29 have no fold either.
+- **P8 prediction held:** M4 has no negative step. The eigenvalue parity in K1 was not evaluated.
+
+## E4: removing diag(P) does not cost quality
+
+Operators changed at inference only, epoch 160. FID10k in bf16 on the same noise stream as the original.
+
+| Model | Intervention | Velocity change | Median log\|det J\| | FID10k (original) | Difference |
+|---|---|---:|---:|---:|---:|
+| K1 | remove diag(P) | 1.676% | −1.792 (from −21.307) | 27.870 (29.079) | −1.208 |
+| M4 | remove diag(P) | 1.642% | 0.025 (from −9.854) | 28.422 (28.788) | −0.366 |
+| K1 | keep diag(P) only | 128.584% | −15.622 | 299.720 (29.079) | +270.642 |
+| M4 | keep diag(P) only | 100.863% | −9.746 | 311.099 (28.788) | +282.312 |
+
+- **Registered reading: volume change does not matter** for both models (FID10k at most 1.0 above the original after removing diag(P)). The check on the theory also holds: with the diagonal removed, the M4 flows are volume-preserving (medians between −0.093 and 0.437).
+- **The learned contraction is a by-product.** It sits almost entirely on the diagonal (M4: −9.854 to 0.025; K1: −21.307 to −1.792). Training drives it, but the sampler does not need it.
+- K1's FID10k is 1.208 lower without the diagonal. FID10k noise is not measured yet (E6), so this is not read as an improvement.
+- The "diagonal only" rows have no registered reading. They show that the coupling between hidden units carries the function.
+
+## E5: the hidden solve converges at the classical orders
+
+Float64, error against RK4 with 128 steps, 24 flows, median fitted order.
+
+| Model, epoch | Euler | Midpoint | RK4 |
+|---|---:|---:|---:|
+| K1, 0 | 0.990 | 1.995 | 4.019 |
+| K1, 160 | 0.976 | 1.976 | 3.930 |
+| M4, 0 | 0.990 | 1.995 | 4.019 |
+| M4, 160 | 0.965 | 1.972 | 3.945 |
+
+- **Registered reading: classical.** All medians are within 0.3 of 1, 2 and 4.
+- The error of four midpoint steps grows with `‖P‖` (slope of log error against log norm 1.607 for K1, 2.658 for M4, 2.092 together). This is a description, and the two models differ.
