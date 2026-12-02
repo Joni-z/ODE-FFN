@@ -13,7 +13,7 @@ handoffs/<YYYYMMDD>-<slug>/
 
 ## Workflow
 
-1. **Brief.** Claude writes `BRIEF.md` and commits it to `main` (no push needed yet). The worktree is cut from `main`, so it sees only committed files, and `start` refuses a brief that is not committed.
+1. **Brief.** Claude writes `BRIEF.md` and commits it to `main` (no push needed yet). The worktree is cut from `main`, so it sees only committed files.
 2. **Start.** Load the `orchestration` skill, which prints the guide for the installed Orca version. Then start one worker per task:
 
    ```bash
@@ -29,7 +29,7 @@ handoffs/<YYYYMMDD>-<slug>/
 
 **Retired on 2 December 2026:** `scripts/codex_task.py`, which sent briefs into the Codex conversation ODEFFN. It is kept because tasks started before that date finish on it, and because it reads their records. Those tasks use branches `codex/<id>` under `~/Projects/ODEFFN-worktrees/`.
 
-Formal training, Slurm submissions and anything else needing the user's approval stay forbidden unless the brief records that approval for that exact launch.
+A worker submits only the jobs its brief names. Claude launches training after review; since 1 December 2026 that needs no approval from the user (see `AGENTS.md`).
 
 ## Report format
 
