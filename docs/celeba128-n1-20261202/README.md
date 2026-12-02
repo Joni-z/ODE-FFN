@@ -56,3 +56,21 @@ The H200 preflight (job 25415483) completed 8 updates at batch 256 in a 143-seco
 | Dense K1 | 25415485 | NVIDIA H200 | 27.835 | +0.046 | 573 |
 
 Both E0 replays used the historical checkpoint hashes, sampler, seed, EMA, image count and reference split. Both passed the 0.300 tolerance. All three M0 allocations completed with exit `0:0` and used 1,996 GPU-seconds (0.554 GPU-h). The training chain remains at dry run. [E0 receipts](E0.json)
+
+## Results at epoch 160
+
+All 16 jobs completed with exit 0 (4.703 GPU-h: 3.223 training and 1.481 FID). Source `e420d62`. [Full precision](results.json) · [table](results.csv)
+
+| Epoch | K1 | R1 | **N1** | N1 − R1 | N1 − K1 |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 37.925 | 37.119 | 41.852 | +4.732 | +3.927 |
+| 120 | 32.502 | 31.806 | 36.452 | +4.646 | +3.950 |
+| 140 | 29.629 | 29.029 | 32.664 | +3.635 | +3.035 |
+| 160 | 27.789 | 27.038 | **30.852** | +3.814 | +3.063 |
+
+- **Registered verdict: a difference for both contrasts, N1 worse** (margin 1.0 at 120, 140 and 160).
+- N1 and R1 compute the same functions (P1 in the [derivations](../report4/ode-properties/derivations.md)), and R1 has the same parameters at inference after it is collapsed. The operator P makes the training find a better function of the same class.
+- **Not yet shown:** that the cause is the preconditioning of P7. R1 also starts from a larger effective initialization and may train at a larger effective learning rate. Addendum 7 of the plan tests both.
+- N1's epoch-40 score (284.204 against R1's 229.584) is in the early phase and is not judged.
+- One seed, one recipe. FIDs ran on mixed GPU types (card-to-card spread about 0.05).
+

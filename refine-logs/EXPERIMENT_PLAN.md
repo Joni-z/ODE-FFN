@@ -16,6 +16,7 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 7, 3 December**: controls for the N1 result (initialization, learning rate) and the arm N2. [Below](#addendum-7-3-december-why-does-the-linear-operator-help-controls-for-n1-and-n2).
 **Addendum 6, 2 December**: the width-1200 shell without its operator (N1), and a conditional arm (N2). [Below](#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2).
 **Addendum 5, 2 December**: SwiGLU's gate integrated as an ODE, two arms (Euler 2 steps and exact), epoch-100 screen. [Below](#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen).
 
@@ -349,6 +350,8 @@ Readings, fixed now, with the plan's rule (margin 1.0 FID):
 
 **Launched 2 December** from `e420d62` as jobs 25419016 to 25419031 (8 training, 8 FID50k), account `torch_pr_637_tandon_advanced`. Projected 9.220 GPU-h by the timing model, which overestimated R1 by a factor of 1.9.
 
+**Outcome, 3 December:** D = N1 − R1 is a **difference, N1 worse**: +4.646, +3.635, +3.814 at 120, 140 and 160. N1 − K1 is also a difference (+3.950, +3.035, +3.063). 4.703 GPU-h. [Result](../docs/celeba128-n1-20261202/README.md#results-at-epoch-160). By the registered reading the linear operator helps training and costs nothing at inference. **N2 follows.** Two simpler explanations, initialization scale and effective learning rate, are tested in Addendum 7, and the reading is not final before that.
+
 ### N2: SwiGLU with a collapsible linear flow (conditional)
 
 Runs only if D is a difference with N1 worse. Not implemented before that.
@@ -358,6 +361,32 @@ Runs only if D is a difference with N1 worse. Not implemented before that.
 - **Grounds.** Strict derivation (P1), and the project's own evidence that the same linear operator helped the shell (D).
 - **Fairness stated in advance.** The comparison with native SwiGLU is at equal inference parameters. Training parameters are larger, 4,194,304 more per block, and this is reported.
 - **Screen.** Epoch 100 against native 35.918. Continue to 160 only if N2 − native ≤ −1.0, otherwise stop. A later change of this rule is registered before the next FID and disclosed.
+
+## Addendum 7, 3 December: why does the linear operator help? Controls for N1, and N2
+
+Registered after N1's epoch-160 result and before any code or run. It tests whether R1's advantage over N1 has a simpler cause than the training dynamics of P7.
+
+**Two alternatives.**
+- *Initialization.* R1's effective weights at initialization, `(I + P₁) W_in` and `W_out (I + P₂)`, are larger and differently correlated than N1's Xavier weights.
+- *Effective learning rate.* P adds a second path through which AdamW changes the effective weights, so R1 may simply move faster. FFN learning rates are not tuned in this recipe.
+
+**Arms**, all the ungated MLP of width 1200, 1,843,200 parameters per block, seed 0, recipe of N1:
+
+| Arm | Change against N1 |
+|---|---|
+| N1i | initialized at `W_in′ = (I + P₁) W_in` and `W_out′ = W_out (I + P₂)` of R1's seed-0 initialization, so it computes R1's initial function exactly |
+| N1i-2x | N1i with the learning rate of the two FFN projections multiplied by 2 |
+| N1i-4x | N1i with it multiplied by 4 |
+
+- **Screen at epoch 100.** R1 is 51.322 at 80 and 37.119 at 100; N1 is 56.288 and 41.852.
+  - Continue an arm to 160 only if X − R1 ≤ +1.0 at both 80 and 100. Then judge X − R1 with the plan's rule.
+  - Otherwise stop. The arm is reported as not explaining R1's advantage.
+- **Readings.** If N1i is within 1.0 of R1 at 160: the advantage was initialization. If only N1i-2x or N1i-4x is: it was effective learning rate, for the factors tested. If none is: neither explains it at these settings, and P7's dynamics remain the hypothesis. A different learning rate or schedule could still explain it.
+- **Ordinary control rule.** If an arm other than R1 closes the gap, the same factor is also tried on native SwiGLU before anything is claimed about ODE operators.
+
+**N2** runs in the same M0 and screen, as registered in Addendum 6: native SwiGLU with `W₃ (I + P) h`, P of size 2048 × 2048 (PyTorch default initialization, no bias), collapsed to native parameters at inference. Trainable parameters 8,917,760 per block and 180,737,280 in total, native 4,723,456 and 130,405,632. Screen: continue to 160 only if N2 − native ≤ −1.0 at epoch 100 (native 35.918), otherwise stop. A comparison with native SwiGLU at larger training parameters is a comparison at equal inference cost only, and it is stated that way.
+
+**Budget.** Four screens, at most about 4 GPU-h each, at most 18 GPU-h together. Stop on a non-finite loss or FID. No seeds beyond 0.
 
 ## Cut from revision 2
 

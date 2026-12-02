@@ -5,9 +5,9 @@
 | Experiment | State | Reading |
 |---|---|---|
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
-| E1, E2, E6 (collapse, linear replacement, noise) | running | |
+| E1, E2, E6 (collapse, linear replacement, noise) | done ([execution](function-execution.md), [table](function.csv), [review](../../../handoffs/20261202-odeprop-function/REVIEW.md)) | E1: absorbed. E2: both models use their nonlinearity. E6: FID10k noise 0.080 to 0.195 |
 | E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
-| N1 (the shell without its operator) | training on Torch | |
+| N1 (the shell without its operator) | done ([result](../../celeba128-n1-20261202/README.md#results-at-epoch-160)) | **N1 is worse than R1 by 3.814** at epoch 160: the linear operator helps training. Controls in [Addendum 7](../../../refine-logs/EXPERIMENT_PLAN.md) |
 
 ## S1: training through enough solver steps gives a block that solves its own ODE
 
@@ -74,3 +74,49 @@ Float64, error against RK4 with 128 steps, 24 flows, median fitted order.
 
 - **Registered reading: classical.** All medians are within 0.3 of 1, 2 and 4.
 - The error of four midpoint steps grows with `‖P‖` (slope of log error against log norm 1.607 for K1, 2.658 for M4, 2.092 together). This is a description, and the two models differ.
+
+## E1 and N1: the operator adds no function and still improves training
+
+P1 says a block with linear flows equals an ungated MLP of the same width. Both halves were tested.
+
+**E1, collapse.** R1, T and T2 were rewritten as plain MLPs by multiplying their operators into the projections.
+
+| Model | Largest velocity change (float32) | FID10k change | FFN parameters per block |
+|---|---:|---:|---:|
+| R1 | 2.605e−6 | −0.044 | 4,723,200 → 1,843,200 |
+| T | 2.298e−6 | +0.019 | 4,723,198 → 4,717,056 |
+| T2 (epoch 120) | 2.251e−6 | −0.001 | 4,718,592 → 3,145,728 |
+
+Registered reading: **absorbed** for all three (limits 1e−4 and 0.1). At inference R1 needs 39% of its FFN parameters and the same share of its matrix arithmetic.
+
+**N1, the same class trained directly.** The MLP that R1 collapses to, trained from scratch with R1's recipe, is 3.814 FID worse at epoch 160.
+
+| Model at epoch 160 | Parameters at inference | FID50k |
+|---|---:|---:|
+| R1 collapsed (trained with P) | 95,842,560 | 27.038 (R1, uncollapsed) |
+| N1 (trained without P) | 95,842,560 | 30.852 |
+| R4, SwiGLU at width 1200 | 106,939,776 | 28.001 |
+| native SwiGLU | 130,405,632 | 24.304 |
+
+The FID50k of collapsed R1 was not measured. Its FID10k differs from R1's by 0.044, below the noise. [Addendum 7](../../../refine-logs/EXPERIMENT_PLAN.md) tests whether initialization or the learning rate explains the gap.
+
+## E2: the nonlinear models use their nonlinearity
+
+The 24 flows of K1 and M4 were replaced by the best linear maps fitted on 1,024 images and tested on another 1,024.
+
+| Model | Held-out residual, fit / I + P | Velocity change | FID10k, original → fitted |
+|---|---:|---:|---:|
+| K1 | 0.065 / 0.440 | 9.919% | 29.079 → 83.772 |
+| M4 | 0.081 / 0.494 | 10.937% | 28.788 → 110.133 |
+
+- **Registered reading: both use their nonlinearity** (velocity change above 5% and FID10k more than 5.0 above the original).
+- This says what the trained networks rely on. It does not say the nonlinearity helps: R1, trained without it, has the same FID as K1.
+- The fit is stable: cutoffs 1e−5, 1e−6 and 1e−7 gave identical residuals and velocity changes.
+
+## E6: FID10k noise
+
+Five disjoint blocks of 10,000 samples from one 50,000-sample seed-0 stream: native SwiGLU 25.459 ± 0.080, M4 28.805 ± 0.195 (sample standard deviation). Twice the deviation is 0.160 and 0.389.
+
+- **Use.** A FID10k difference below these values is not resolved. E4's M4 change of −0.366 is not resolved. K1's −1.208 exceeds both values, but K1's own noise was not measured.
+- The blocks share one noise stream, so they do not measure the variation between seeds.
+
