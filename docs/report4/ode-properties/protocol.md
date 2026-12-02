@@ -87,3 +87,14 @@ No threshold changes. The worker for S1 asked two questions, and answering them 
 - **S1 states.** For each checkpoint and inference depth: the first 128 sources of each of the eight banks, with source i taken just before outer Heun step i (i = 0 to 127). That gives 1,024 inputs per hidden flow, spread over the generative time.
 - **S1 fold reading.** It uses the trained solver and step count, at states from trajectories sampled with that same step count, at all three checkpoints. "No flow folds" means no negative step determinant in any of them. The other depths are described and do not enter the reading.
 - **P5 and reading 3.1.** The proof check showed that the sentence "consistency is a property of the discretization and not of training" was too strong. The derivations and the ODE insight page were reworded. No reading changed.
+
+## E2 fit convention, 2 December, before any E2 fit
+
+The worker for E2 asked, because flow 1 receives a width-1200 image of 768 coordinates, so a full-rank fit on rounded tokens would fit rounding noise. No threshold changes.
+
+- Native strict-float32 tokens from the original model; accumulation and solve in float64; no intercept; all tokens of the fit half.
+- **Flow 1:** minimum-norm map on the column space of `W_in`, taken from `W_in` itself. Outside it A* is zero, which does not change the collapsed network.
+- **Flow 2:** minimum-norm least squares on the full space, with a relative singular value cutoff of 1e-6 on the token matrix. Cutoffs 1e-5 and 1e-7 are reported as a sensitivity check. The reading uses 1e-6.
+- All 24 flows are fitted on native inputs and replaced together. Velocity change in strict float32; FID10k of the original and the replacement in bf16 with the same noise stream.
+- The residual of `I + P` is reported on the same test tokens. For M4 the small-input linearization `(I + P/4 + P²/32)⁴` is reported as well, because `I + P` is not its linearization.
+
