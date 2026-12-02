@@ -42,7 +42,6 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 
 ## Waiting for the user
 
-1. May FID10k noise be measured with extra *sampling* seeds? The model seed stays 0.
-2. ODEFFN is a folder project in Orca, so Orca cannot create worktrees for it. The CLI cannot change this; see [notes.md](notes.md#tools).
+May FID10k noise be measured with extra *sampling* seeds? The model seed stays 0.
 
 Earlier status text: [2 December snapshot](docs/history/2026-12-02-before-compaction/STATUS.md).

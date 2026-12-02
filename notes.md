@@ -25,7 +25,7 @@ Durable facts that the code and the evidence folders do not state in one place. 
 ## Tools
 
 - **Python on the Mac mini:** `local-archive/workspace/.venv-upstream-jit/bin/python` for JiT, `local-archive/workspace/.venv-test/bin/python` for synthetic work and analysis.
-- **Orca:** ODEFFN is registered with `kind: folder`. `worker-start --worktree new-child` fails on it, and `orca repo add --kind git` leaves the record unchanged. Until that changes, isolate a worker as described in [handoffs/README.md](handoffs/README.md#workflow).
+- **Orca:** ODEFFN is registered with `kind: folder`. `worker-start --worktree new-child` fails on it, and `orca repo add --kind git` leaves the record unchanged. The user decided on 2 December to leave it as a folder project for now. Until that changes, isolate a worker as described in [handoffs/README.md](handoffs/README.md#workflow).
 - The Orca database is not edited by hand.
 
 Earlier notes: [2 December snapshot](docs/history/2026-12-02-before-compaction/notes.md).

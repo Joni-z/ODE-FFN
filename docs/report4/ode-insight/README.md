@@ -124,4 +124,4 @@ K1's FID10k goes from 29.174 to 358.237 with eight Euler steps. In bf16 W3 chang
 
 - One seed, one input set, descriptive statistics. The reviewers worked in the shared checkout, so their blindness was instructed and not enforced.
 - The float32 controls ran on other card types than the bf16 runs. The bf16 denominators were therefore checked to 1% instead of exactly (largest difference 0.504%).
-- `verify_export.py` passes: 61 checkpoint identities, 1,356 operator rows, 2,160 flow rows and 780 paired solver rows. One-step Euler equals the stored model elementwise in both precisions. The figures were not reviewed.
+- `verify_export.py` passes: 61 checkpoint identities, 1,356 operator rows, 2,160 flow rows and 780 paired solver rows. One-step Euler equals the stored model elementwise in both precisions. The three figures were compared with the tables on 2 December and agree: [operators](figures/operators.png), [update size](figures/flow.png) and [finer solve](figures/consistency.png), which shows bf16, so W3's 0.7% there is the rounding floor.
