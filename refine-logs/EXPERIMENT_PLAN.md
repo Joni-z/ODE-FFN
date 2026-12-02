@@ -347,6 +347,8 @@ Readings, fixed now, with the plan's rule (margin 1.0 FID):
 - **D a difference, N1 better:** the operator hurts. It is reported as such.
 - **Anything else:** inconclusive.
 
+**Launched 2 December** from `e420d62` as jobs 25419016 to 25419031 (8 training, 8 FID50k), account `torch_pr_637_tandon_advanced`. Projected 9.220 GPU-h by the timing model, which overestimated R1 by a factor of 1.9.
+
 ### N2: SwiGLU with a collapsible linear flow (conditional)
 
 Runs only if D is a difference with N1 worse. Not implemented before that.

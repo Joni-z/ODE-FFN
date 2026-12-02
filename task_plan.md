@@ -9,14 +9,15 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 | Task | Worker | Worktree under `~/Projects/ODEFFN-worktrees/` | State |
 |---|---|---|---|
 | Adversarial proof check | Antigravity | `20261201-late-checkpoints` | done, derivations corrected |
-| N1 implementation and preflight | Codex `ctx_fcf67848f4da` | `20261130-celeba-ablation-m0` | running |
+| N1 training to epoch 160 | Torch jobs 25419016 to 25419031 from `e420d62` | `operations/celeba-n1-20261202/` | submitted 2 December; read `python -B scripts/collect_celeba_ablation.py --study n1 status` |
 | E3, E4, E5 on checkpoints | Codex `ctx_8752a503c670` | `20261202-celeba-gate-m0` | running |
 | S1 solver ladder (Mac, up to 12 h) | Codex `ctx_c0d545a7941b` | `20261130-sharing-equivariance` | running |
 | E1, E2, E6 on checkpoints | Codex `ctx_5f8b0fdb046a` | `20261202-ode-insight-p1` | running |
 | Literature and novelty audit | Claude `ctx_baf1c7153e80` | `20261201-celeba-twin-m0` | done: P1 to P7 are known mathematics; see [literature.md](docs/report4/ode-properties/literature.md) |
 
 - [x] Correct `derivations.md` from the [proof check](handoffs/20261202-odeprop-proofcheck/REVIEW.md), including the composition lemma.
-- [ ] Review N1's code and preflight, then submit N1 to epoch 160 (no further approval needed).
+- [x] Review N1 ([review](handoffs/20261202-odeprop-n1-m0/REVIEW.md)) and submit it.
+- [ ] Apply the registered readings to N1 when epochs 120, 140 and 160 exist.
 - [ ] N2 only if N1 is worse than R1 by the plan's rule.
 - [ ] Apply the registered readings, then write the story into Report4.
 

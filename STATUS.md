@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** the [ODE properties study](docs/report4/ode-properties/protocol.md): six workers on 2 December (see [task_plan.md](task_plan.md)). No training yet. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** the [ODE properties study](docs/report4/ode-properties/protocol.md): six workers on 2 December (see [task_plan.md](task_plan.md)). N1 (Addendum 6) is training on Torch to epoch 160. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
