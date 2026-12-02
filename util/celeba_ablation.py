@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from ffn import WIDTHS
+from ffn import MLP_INIT_ARMS, WIDTHS
 from main_jit import get_args_parser
 
 ROOT = Path('/scratch/zz5070/ODE_FFN')
@@ -47,11 +47,16 @@ GATE = Study('gate', ROOT / 'operations/celeba-gate-20261202',
              {'swiglu_ode2': COUNTS['swiglu'], 'swiglu_exp': COUNTS['swiglu']}, run_date='20261202')
 N1 = Study('n1', ROOT / 'operations/celeba-n1-20261202',
            {'mlp': 'mlp-w1200'}, {'mlp': 95842560}, run_date='20261202')
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1)}
+OVERPARAM = Study('overparam', ROOT / 'operations/celeba-overparam-20261203',
+                  {**{a: a.replace('_', '-') + '-w1200' for a in MLP_INIT_ARMS},
+                   'swiglu_linear': 'swiglu-linear'},
+                  {**dict.fromkeys(MLP_INIT_ARMS, 95_842_560), 'swiglu_linear': 180_737_280},
+                  run_date='20261203')
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1, OVERPARAM)}
 
 
 def recipe(arm):
-    width = 1200 if arm in ('linear_shell', 'mlp', 'swiglu_narrow', 'isru_d') else WIDTHS.get(arm, 0)
+    width = 1200 if arm in ('linear_shell', 'mlp', 'swiglu_narrow', 'isru_d', *MLP_INIT_ARMS) else WIDTHS.get(arm, 0)
     return get_args_parser().parse_args([
         '--dataset', 'celeba', '--model', 'JiT-B/16', '--img_size', '128', '--class_num', '1',
         '--ffn', arm, '--ode_hidden_dim', str(width), '--seed', '0',

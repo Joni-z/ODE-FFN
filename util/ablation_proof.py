@@ -9,22 +9,39 @@ from pathlib import Path
 def source_hashes(root, study='ablation'):
     patterns = ('*.py', 'util/*.py', 'tests/check_celeba_ablation.py',
                 'scripts/celeba_ablation_stage.py', 'scripts/activate_torch.sh', 'slurm/celeba_ablation.slurm')
-    if study in ('width', 'twin', 'twin2', 'gate', 'n1'):
+    if study in ('width', 'twin', 'twin2', 'gate', 'n1', 'overparam'):
         patterns += ('tests/check_celeba_width.py', 'scripts/submit_celeba_ablation.py',
                      'scripts/collect_celeba_ablation.py', 'scripts/monitor_slurm.py', f'slurm/celeba_{study}.slurm')
-        if study in ('twin', 'twin2', 'gate', 'n1'):
+        if study in ('twin', 'twin2', 'gate', 'n1', 'overparam'):
             patterns += ('tests/check_celeba_twin.py', 'tests/check_celeba_twin_results.py',
                          'tests/check_celeba_width_results.py')
-        if study in ('twin2', 'gate', 'n1'):
+        if study in ('twin2', 'gate', 'n1', 'overparam'):
             patterns += ('tests/check_celeba_twin2.py', 'tests/check_celeba_twin2_results.py')
-        if study in ('gate', 'n1'):
+        if study in ('gate', 'n1', 'overparam'):
             patterns += ('tests/check_celeba_gate.py', 'tests/check_celeba_gate_results.py')
-        if study == 'n1':
+        if study in ('n1', 'overparam'):
             patterns += ('tests/check_celeba_n1.py', 'tests/check_celeba_n1_results.py')
+        if study == 'overparam':
+            patterns += ('tests/check_celeba_overparam.py', 'tests/check_celeba_overparam_results.py')
         if any(not Path(root, name).is_file() for name in patterns if '*' not in name):
             raise FileNotFoundError(f'Incomplete {study}-study source')
     return {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
             for pattern in patterns for p in sorted(Path(root).glob(pattern))}
+
+
+def validate_preflight_losses(row):
+    losses = row['losses']
+    if not 0 < len(losses) == row['optimizer_steps'] <= 50 or not all(math.isfinite(x) for x in losses):
+        raise ValueError(f"Incomplete or nonfinite preflight losses for {row['arm']}")
+
+
+def validate_screen_cost(timing, arms):
+    empirical = timing['empirical_screen']
+    costs = {arm: row['projected_gpu_hours'] for arm, row in empirical['arms'].items()}
+    if (costs.keys() != arms.keys() or not all(math.isfinite(v) and v > 0 for v in costs.values())
+            or not math.isclose(sum(costs.values()), empirical['total_gpu_hours'], abs_tol=1e-10)
+            or sum(costs.values()) > 15):
+        raise ValueError(f'PI stop: four-screen empirical projection {sum(costs.values()):.3f} GPU-h; limit 15')
 
 
 def validate_gate_probe(row):

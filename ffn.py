@@ -135,6 +135,9 @@ def lowrank_layer(width, *, linear=False):
     return LinearLayer(width, operator=factors) if linear else ISRU_DLayer(width, 1, operator=factors)
 
 
+MLP_INIT_ARMS = ('mlp_init', 'mlp_init_2x', 'mlp_init_4x')
+
+
 GATE_ARMS = ('swiglu_ode2', 'swiglu_exp')
 
 
@@ -158,21 +161,57 @@ class IntegratedGateFFN(nn.Module):
         return self.w3(self.ffn_dropout(gate * v))
 
 
+@torch.no_grad()
+def residual_matrix(layer):
+    weight = layer.proj.weight.double()
+    return torch.eye(weight.size(0), device=weight.device, dtype=weight.dtype) + weight
+
+
+class LinearGateFFN(nn.Module):
+    """Native SwiGLU projections with a collapsible hidden linear residual."""
+
+    def __init__(self, native):
+        super().__init__()
+        self.w12, self.w3, self.ffn_dropout = native.w12, native.w3, native.ffn_dropout
+        self.flow = LinearLayer(self.w3.in_features)
+        self.train(native.training)
+
+    def forward(self, x):
+        a, v = self.w12(x).chunk(2, dim=-1)
+        return self.w3(self.flow(self.ffn_dropout(F.silu(a) * v)))
+
+    @torch.no_grad()
+    def collapsed(self):
+        from model_jit import SwiGLUFFN
+
+        with torch.device('meta'):
+            native = SwiGLUFFN(self.w3.out_features, 3 * self.w3.in_features // 2,
+                               self.ffn_dropout.p, bias=self.w3.bias is not None)
+        native.to_empty(device=self.w3.weight.device).to(self.w3.weight.dtype)
+        native.w12.load_state_dict(self.w12.state_dict())
+        native.w3.load_state_dict(self.w3.state_dict())
+        native.w3.weight.copy_(self.w3.weight.double() @ residual_matrix(self.flow))
+        return native.train(self.training)
+
+
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
-    if name in ('linear_shell', 'mlp', 'swiglu_narrow') and hidden_dim != 1200:
+    if name in ('linear_shell', 'mlp', 'swiglu_narrow', *MLP_INIT_ARMS) and hidden_dim != 1200:
         raise ValueError(f'{name} requires internal width 1200')
     if name in WIDTHS and hidden_dim != WIDTHS[name]:
         raise ValueError(f'{name} requires internal width {WIDTHS[name]}')
-    if hidden_dim and name not in WIDTHS and name not in ('isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow'):
+    if hidden_dim and name not in WIDTHS and name not in ('isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow', *MLP_INIT_ARMS):
         raise ValueError('Internal ODE width requires an ODE FFN')
     if name == 'swiglu':
         return
-    if name not in WIDTHS and name not in GATE_ARMS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow'):
+    if name != 'swiglu_linear' and name not in WIDTHS and name not in GATE_ARMS and name not in ('isru', 'isru_d', 'midpoint', 'linear_shell', 'mlp', 'swiglu_narrow', *MLP_INIT_ARMS):
         raise ValueError(f'Unknown FFN: {name}')
     # Candidate initialization must not shift the training RNG stream.
     with torch.random.fork_rng(devices=[]):
         for block in model.blocks:
+            if name == 'swiglu_linear':
+                block.mlp = LinearGateFFN(block.mlp)
+                continue
             if name in GATE_ARMS:
                 block.mlp = IntegratedGateFFN(block.mlp, name)
                 continue
@@ -198,9 +237,14 @@ def replace_ffn(model, name, orders=8, hidden_dim=0):
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: ISRU_DLayer(w, 1, operator=DiagonalOperator(w)))
             elif name == 'diag_linear':
                 block.mlp = TwoFlowFFN(dim, hidden_dim, lambda w: LinearLayer(w, operator=DiagonalOperator(w)))
-            elif name in ('linear_shell', 'mlp'):
+            elif name in ('linear_shell', 'mlp', *MLP_INIT_ARMS):
                 block.mlp = TwoFlowFFN(dim, hidden_dim, LinearLayer)
-                if name == 'mlp':
+                if name in MLP_INIT_ARMS:
+                    with torch.no_grad():
+                        shell = block.mlp
+                        shell.input_proj.weight.copy_(residual_matrix(shell.ode1) @ shell.input_proj.weight.double())
+                        shell.output_proj.weight.copy_(shell.output_proj.weight.double() @ residual_matrix(shell.ode2))
+                if name != 'linear_shell':
                     # Draw the complete R1 initialization so every block keeps its paired projections.
                     block.mlp.ode1 = nn.Identity()
                     block.mlp.ode2 = nn.Identity()
