@@ -9,7 +9,7 @@ from pathlib import Path
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
-from util.ablation_proof import eval_hashes, source_hashes, validate_gate_probe
+from util.ablation_proof import eval_hashes, source_hashes, validate_gate_probe, validate_screen_cost, validate_preflight_losses
 from util.celeba_ablation import ABLATION, COUNTS, RUNS, STUDIES
 
 
@@ -44,8 +44,12 @@ def validate(study=ABLATION):
             raise ValueError(f'CUDA readiness mismatch for {arm}')
         if study.name == 'gate':
             validate_gate_probe(proof)
+        if study.name == 'overparam':
+            validate_preflight_losses(proof)
         if not 0 < times['arms'][arm]['projected_gpu_hours'] <= 15:
             raise ValueError(f'Timing outside budget for {arm}')
+    if study.name == 'overparam':
+        validate_screen_cost(times, study.arms)
     if e0['status'] != 'PASS':
         raise ValueError('E0 has not passed')
     for arm, ref in [('swiglu',24.304),('isru_d',27.789)]:
@@ -56,18 +60,22 @@ def validate(study=ABLATION):
     return git('rev-parse','HEAD'), times
 
 
-def schedule(study=ABLATION):
-    for arm in study.arms:
+def schedule(study=ABLATION, continue_arm=None):
+    if continue_arm is not None and (study.name != 'overparam' or continue_arm not in study.arms):
+        raise ValueError('Continuation requires one registered overparam arm')
+    start = 120 if continue_arm else 20
+    end = 100 if study.name == 'overparam' and not continue_arm else 160
+    for arm in ([continue_arm] if continue_arm else study.arms):
         run = RUNS / study.run_name(arm)
-        previous = None
-        for epoch in range(20,161,20):
+        previous = f'{arm}-train-100' if continue_arm else None
+        for epoch in range(start, end + 1, 20):
             train = f'{arm}-train-{epoch}'
             yield train, previous, arm, 'train', epoch, run
             yield f'{arm}-fid-{epoch}', train, arm, 'fid', epoch, run/'fid'/f'epoch-{epoch:04d}'
             previous = train
 
 
-def submit(study):
+def submit(study, continue_arm=None):
     commit, timing = validate(study)
     ops = study.ops / 'training'
     ops.mkdir(parents=True, exist_ok=True)
@@ -78,7 +86,17 @@ def submit(study):
         if record['source_commit'] != commit or record.get('pending_submission'):
             raise ValueError('Resolve outstanding submission or source mismatch before continuing')
         ids = {j['name']:j['job_id'] for j in record['jobs']}
-        for arm in study.arms:
+        jobs = list(schedule(study, continue_arm))
+        if continue_arm:
+            run = RUNS / study.run_name(continue_arm)
+            if not all(name in ids for name, *_ in schedule(study)):
+                raise ValueError('Continuation needs the original complete screen ledger')
+            for epoch in (80, 100):
+                receipt = read(run/'fid'/f'epoch-{epoch:04d}'/'fid.json')
+                if (receipt['arm'] != continue_arm or receipt['epoch'] != epoch or
+                        receipt['job_id'] != ids[f'{continue_arm}-fid-{epoch}'] or not math.isfinite(receipt['fid'])):
+                    raise ValueError(f'Invalid screen receipt for {continue_arm} epoch {epoch}')
+        for arm in dict.fromkeys(row[2] for row in jobs):
             run = RUNS / study.run_name(arm)
             stamp = run/'source-commit.txt'
             if run.exists():
@@ -87,7 +105,7 @@ def submit(study):
             else:
                 run.mkdir()
                 stamp.write_text(commit+'\n')
-        for name, dependency, arm, phase, epoch, output in schedule(study):
+        for name, dependency, arm, phase, epoch, output in jobs:
             if name in ids:
                 continue
             seconds = timing['arms'][arm][f'{phase}_stage_seconds']
@@ -129,12 +147,17 @@ if __name__ == '__main__':
     mode.add_argument('--submit', action='store_true')
     mode.add_argument('--dry-run', action='store_true')
     parser.add_argument('--study', choices=STUDIES, default='ablation')
+    parser.add_argument('--continue-arm', choices=STUDIES['overparam'].arms,
+                        help='Add epochs 120/140/160 for this screened overparam arm only')
     args = parser.parse_args()
     study = STUDIES[args.study]
+    if args.continue_arm and study.name != 'overparam':
+        parser.error('--continue-arm requires --study overparam')
     if args.submit:
-        submit(study)
+        submit(study, args.continue_arm)
     else:
-        for name, dependency, arm, phase, epoch, output in schedule(study):
+        jobs = list(schedule(study, args.continue_arm))
+        for name, dependency, arm, phase, epoch, output in jobs:
             print(f'{name}  afterok={dependency or "none"}  output={output}')
-        n = 8 * len(study.arms)
+        n = len(jobs) // 2
         print(f'{n} training allocations, {n} FID50k allocations; dry run')

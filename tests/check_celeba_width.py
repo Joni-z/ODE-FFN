@@ -23,12 +23,19 @@ CASES = [('swiglu', 8), ('isru_d', 1), ('isru_d', 8), ('midpoint', 8),
          ('linear_shell', 8), ('swiglu_narrow', 8)]
 
 
-def replay_one(arm, order):
+def replay_one(arm, order, *, groups=False):
     cfg = recipe(arm)
     cfg.ode_order = order
     torch.manual_seed(0)
     model = Denoiser(cfg)
     row = dict(state_sha256=fingerprint(model.state_dict().items()))
+    if groups:
+        from util import misc
+        group_list = (misc.ffn_param_groups(model, arm, cfg.weight_decay) if hasattr(misc, 'ffn_param_groups')
+                      else misc.add_weight_decay(model, cfg.weight_decay))
+        names = {id(p): n for n, p in model.named_parameters()}
+        row['optimizer_groups'] = [dict(names=[names[id(p)] for p in g['params']],
+                                        options={k: v for k, v in g.items() if k != 'params'}) for g in group_list]
     x = torch.randn(1, 3, 128, 128)
     labels = torch.zeros(1, dtype=torch.long)
     for phase in ('initial', 'active'):
@@ -50,7 +57,7 @@ def replay_one(arm, order):
     return row
 
 
-def replay(base=BASE, cases=CASES, probe=__file__):
+def replay(base=BASE, cases=CASES, probe=__file__, *, groups=False):
     with tempfile.TemporaryDirectory() as tmp:
         names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', base], text=True).splitlines()
         for name in names:
@@ -63,7 +70,7 @@ def replay(base=BASE, cases=CASES, probe=__file__):
     recorded = json.loads(out.splitlines()[-1])
     for arm, order in cases:
         key = f'{arm}-k{order}'
-        actual = replay_one(arm, order)
+        actual = replay_one(arm, order, groups=groups)
         assert actual == recorded[key], (key, actual, recorded[key])
         print('5 PASS', key, 'initial/active loss and gradient digests', flush=True)
     return recorded

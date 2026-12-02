@@ -313,6 +313,18 @@ def add_weight_decay(model, weight_decay=0, skip_list=()):
         {'params': decay, 'weight_decay': weight_decay}]
 
 
+def ffn_param_groups(model, arm, weight_decay):
+    groups = add_weight_decay(model, weight_decay)
+    scales = {'mlp_init_2x': 2, 'mlp_init_4x': 4}
+    if arm in scales:
+        projections = [p for block in model.net.blocks
+                       for p in (block.mlp.input_proj.weight, block.mlp.output_proj.weight)]
+        selected = {id(p) for p in projections}
+        groups[1]['params'] = [p for p in groups[1]['params'] if id(p) not in selected]
+        groups.append(dict(params=projections, weight_decay=weight_decay, lr_scale=scales[arm]))
+    return groups
+
+
 def save_model(args, model_without_ddp, optimizer, epoch, epoch_name=None):
     if epoch_name is None:
         epoch_name = str(epoch)

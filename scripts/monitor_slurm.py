@@ -12,12 +12,13 @@ def main() -> None:
     parser.add_argument('--interval', type=float, default=60)
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()
-    launch = json.loads(args.launch.read_text())
-    expected = {job['job_id']: job for job in launch['jobs']}
     previous = None
     terminal = {'COMPLETED', 'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY',
                 'NODE_FAIL', 'BOOT_FAIL', 'DEADLINE', 'PREEMPTED'}
     while True:
+        # The coordinator may extend one screened arm in this same ledger.
+        launch = json.loads(args.launch.read_text())
+        expected = {job['job_id']: job for job in launch['jobs']}
         query = subprocess.run(['squeue', '-h', '-u', 'zz5070', '-o', '%i|%T|%r|%N'],
                                text=True, capture_output=True, check=True)
         queued = {}

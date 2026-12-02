@@ -15,8 +15,8 @@ from pathlib import Path
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
-from util.ablation_proof import eval_hashes, launch_eval_hashes, source_hashes, validate_gate_probe
-from util.celeba_ablation import ABLATION, OPS, STUDIES, WIDTH
+from util.ablation_proof import eval_hashes, launch_eval_hashes, source_hashes, validate_gate_probe, validate_preflight_losses, validate_screen_cost
+from util.celeba_ablation import ABLATION, GATE, N1, OPS, STUDIES, WIDTH
 from scripts.submit_celeba_ablation import schedule
 from util.midpoint_eval import atomic_json
 
@@ -28,7 +28,7 @@ COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'width': 'b038c8a49cd5dd7fccc78cce223a9bf183181991',
            'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
            'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac',
-           'n1': 'e420d620653374869fa7c48f2cc025eda226f535'}
+           'n1': 'e420d620653374869fa7c48f2cc025eda226f535', 'overparam': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -69,6 +69,43 @@ def calibration():
     return rows
 
 
+def empirical_screen(cuda):
+    """Scale completed epoch-100 allocations by separate train/sampler preflight ratios."""
+    n1 = json.loads((N1.docs(CODE)/'results.json').read_text())
+    gate = json.loads((GATE.docs(CODE)/'results-g2.json').read_text())
+    controls = {}
+    for study, arm, jobs in [(N1, 'mlp', n1['arms']['mlp']['jobs']),
+                             (GATE, 'swiglu_ode2', gate['jobs'])]:
+        receipt = json.loads((study.docs(CODE)/'readiness.json').read_text())['cuda'][arm]
+        stages = {}
+        for phase in ('train', 'fid'):
+            by_name = {j['name']: j for j in jobs}
+            rows = [by_name[f'{arm}-{phase}-{e}'] for e in range(20, 101, 20)]
+            if any((j['state'], j['exit']) != ('COMPLETED', '0:0') or j['elapsed_seconds'] <= 0 for j in rows):
+                raise ValueError(f'Invalid calibration allocation for {arm}')
+            stages[phase] = dict(seconds=sum(j['elapsed_seconds'] for j in rows),
+                                 jobs=[dict(id=j['job_id'], seconds=j['elapsed_seconds'], node=j['node']) for j in rows])
+        controls[arm] = dict(study=study.name, gpu=receipt['gpu'], preflight_job=receipt['job_id'],
+                             train_speed=receipt['steady_step_seconds'], fid_speed=receipt['sampler']['median_batch_seconds'],
+                             allocations=stages)
+    arms = {}
+    for arm, row in cuda.items():
+        candidates = ['swiglu_ode2'] if arm == 'swiglu_linear' else ['mlp']
+        matched = [a for a in candidates if controls[a]['gpu'] == row['gpu']]
+        stages = {}
+        for phase, speed in [('train', row['steady_step_seconds']), ('fid', row['sampler']['median_batch_seconds'])]:
+            key = phase + '_speed'
+            source = max(matched or candidates, key=lambda a: controls[a][key])
+            control = controls[source]
+            ratio = speed / control[key]
+            stages[phase] = dict(control=source, matched_gpu=bool(matched), speed_ratio=ratio,
+                                 seconds=control['allocations'][phase]['seconds'] * ratio)
+        arms[arm] = dict(gpu=row['gpu'], stages=stages,
+                         projected_gpu_hours=sum(v['seconds'] for v in stages.values()) / 3600)
+    return dict(controls=controls, arms=arms, total_gpu_hours=sum(v['projected_gpu_hours'] for v in arms.values()),
+                gate_gpu_hours=15, allocation_cap_gpu_hours=18)
+
+
 def preflight(study=ABLATION):
     doc = study.docs(CODE)
     cpu = json.loads((doc/'cpu.json').read_text())
@@ -83,6 +120,8 @@ def preflight(study=ABLATION):
             raise ValueError(f'Preflight mismatch: {arm}')
         if study.name == 'gate':
             validate_gate_probe(row)
+        if study.name == 'overparam':
+            validate_preflight_losses(row)
         row['wall_seconds'] = elapsed(row['job_id'])
         cuda[arm] = row
     atomic_json(doc/'readiness.json',dict(status='PASS',cpu=cpu,cuda=cuda))
@@ -107,8 +146,15 @@ def preflight(study=ABLATION):
                          fid_overhead_seconds=overhead_s,train_stage_seconds=train_s,fid_stage_seconds=fid_s,
                          train_limit_minutes=math.ceil(train_s*1.5/60),fid_limit_minutes=math.ceil(fid_s*1.5/60),
                          projected_gpu_hours=hours)
-    atomic_json(doc/'timing.json',dict(arms=arms,updates_per_epoch=635,data_epoch_seconds=io_epoch,
-        io_calibration='docs/celeba128-20261112/local-io-probe-w4.json',fid_calibration=overhead))
+    timing = dict(arms=arms, updates_per_epoch=635, data_epoch_seconds=io_epoch,
+                  io_calibration='docs/celeba128-20261112/local-io-probe-w4.json', fid_calibration=overhead)
+    if study.name == 'overparam':
+        timing['inherited_estimate'] = dict(epochs=160, use='per-job limits and 15 GPU-h per-arm ceiling to 160',
+                                            screen_gpu_hours=sum(row['projected_gpu_hours'] * 5 / 8 for row in arms.values()))
+        timing['empirical_screen'] = empirical_screen(cuda)
+    atomic_json(doc/'timing.json', timing)
+    if study.name == 'overparam':
+        validate_screen_cost(timing, study.arms)
     print({a:round(t['projected_gpu_hours'],3) for a,t in arms.items()})
     if any(row['projected_gpu_hours']>15 for row in arms.values()):
         raise ValueError('PI stop: projected cost exceeds 15 GPU-h')
@@ -203,7 +249,12 @@ def ledger_jobs(study):
         raise ValueError(f'{study.name} launch commit is not registered; status and results are unavailable')
     ledger, accounting = json.loads(remote('python3', '-B', '-', study.ops/'training/launch.json', input=LEDGER_QUERY))
     jobs = ledger['jobs']
-    expected = {name: (arm, phase, epoch, str(path)) for name, _, arm, phase, epoch, path in schedule(study)}
+    planned = list(schedule(study))
+    if study.name == 'overparam':
+        for arm in study.arms:
+            if any(j['arm'] == arm and j['target'] > 100 for j in jobs):
+                planned.extend(schedule(study, arm))
+    expected = {name: (arm, phase, epoch, str(path)) for name, _, arm, phase, epoch, path in planned}
     if (ledger['source_commit'] != COMMITS[study.name] or len(jobs) != len(expected)
             or {j['name'] for j in jobs} != expected.keys()
             or len({j['job_id'] for j in jobs}) != len(jobs)):
@@ -233,7 +284,7 @@ def run_files(study, jobs, full):
         request[arm] = dict(run=train['output'], full=full, fid={
             j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
         if full and study.name != 'ablation':
-            request[arm]['operators'] = study.name not in ('gate', 'n1')
+            request[arm]['operators'] = study.name not in ('gate', 'n1', 'overparam')
             request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
     return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
 
@@ -288,6 +339,8 @@ def r1_reference():
 
 
 def labels(study):
+    if study.name == 'overparam':
+        return {'mlp_init': 'N1i', 'mlp_init_2x': 'N1i-2x', 'mlp_init_4x': 'N1i-4x', 'swiglu_linear': 'N2'}
     if study.name == 'n1':
         return {'mlp': 'N1'}
     if study.name in TWIN_CONTRASTS:
@@ -296,6 +349,14 @@ def labels(study):
     if study.name == 'gate':
         return {'swiglu_ode2': 'G2', 'swiglu_exp': 'Gexp'}
     return WIDTH_LABELS
+
+
+def screen_decision(arm, fids, ref):
+    required = (100,) if arm == 'swiglu_linear' else (80, 100)
+    if not all(e in fids for e in required):
+        return 'pending'
+    limit = -MARGIN if arm == 'swiglu_linear' else MARGIN
+    return 'continue' if all(fids[e]['fid'] - ref[e] <= limit for e in required) else 'stop'
 
 
 def status(study):
@@ -312,13 +373,26 @@ def status(study):
     if study.name == 'n1':
         term, control, comparator = 'N1', 'R1', r1_reference()
         secondary_name, secondary = 'K1', ref['K1']
+    if study.name == 'overparam':
+        n1 = {int(r['epoch']): float(r['N1']) for r in control_rows(N1)}
+        r1 = r1_reference()
+        seconds = sum(j.get('elapsed_seconds', 0) for j in ledger['jobs'] if j['state'] != 'PENDING')
+        missing = sum(j['state'] == 'UNKNOWN' for j in ledger['jobs'])
+        print(f'Slurm screen/continuation allocations so far: {seconds/3600:.3f} GPU-h; unknown jobs: {missing}')
     failed = []
     for arm, label in labels(study).items():
         jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
         counts = Counter(j['state'] for j in jobs)
         row = runs[arm]
         epoch = max([row['progress'].get('completed_epochs', 0), *(e['epoch'] for e in row['epochs'])])
-        print(f"{label} {arm}: {epoch}/160 epochs | " + ', '.join(f'{k}={v}' for k, v in sorted(counts.items())))
+        target = max(j['target'] for j in jobs)
+        if study.name == 'overparam':
+            if arm == 'swiglu_linear':
+                control, comparator, secondary = 'native', {100: ref['baseline'][100]}, {}
+            else:
+                control, comparator, secondary_name, secondary = 'R1', r1, 'N1', n1
+            term = label
+        print(f"{label} {arm}: {epoch}/{target} epochs | " + ', '.join(f'{k}={v}' for k, v in sorted(counts.items())))
         failed.extend(j for j in jobs if j['state'] in FAILURES)
         fids = checked_fids(arm, jobs, row['fid'], hashes)
         if not fids:
@@ -334,6 +408,8 @@ def status(study):
                 if study.name == 'gate' and e == 100:
                     line += ' (continue)' if value-ref['baseline'][e] <= -MARGIN else ' (stop)'
             print(line)
+        if study.name == 'overparam':
+            print('  Epoch-100 screen:', screen_decision(arm, fids, comparator))
     for job in failed:
         print(f"{job['state']}: {job['name']} (job {job['job_id']})")
     return 3 if failed else 0
@@ -353,9 +429,10 @@ def results(study=ABLATION):
         row = runs[arm]
         fid = checked_fids(arm, jobs, row['fid'], hashes)
         epochs, progress = row['epochs'], row['progress']
-        if (sorted(fid) != list(MILESTONES) or [e['epoch'] for e in epochs] != list(range(1, 161))
+        target = max(j['target'] for j in jobs)
+        if (sorted(fid) != list(range(20, target + 1, 20)) or [e['epoch'] for e in epochs] != list(range(1, target + 1))
                 or any(e['ffn'] != arm for e in epochs)
-                or progress.get('status') != 'complete' or progress.get('completed_epochs') != 160):
+                or progress.get('status') != 'complete' or progress.get('completed_epochs') != target):
             raise ValueError(f'Incomplete run or FID milestones: {arm}')
         run = next(j['output'] for j in jobs if j['phase'] == 'train')
         params = study.counts[arm]
@@ -365,12 +442,12 @@ def results(study=ABLATION):
             for r in fid.values():
                 r.pop('source_sha256')
         elif (row['trainable_params'] + FROZEN_POSITION_PARAMS != params
-              or (study.name not in ('gate', 'n1') and row['operators_0000']['size_bytes'] <= 0)):
+              or (study.name not in ('gate', 'n1', 'overparam') and row['operators_0000']['size_bytes'] <= 0)):
             raise ValueError(f'Parameter count or initial operator file mismatch: {arm}')
         arms[arm] = dict(run=run, params=params, fid=fid, jobs=jobs, final_epoch=epochs[-1], progress=progress)
         if study.name != 'ablation':
             arms[arm].update(trainable_params=row['trainable_params'], frozen_position_params=FROZEN_POSITION_PARAMS)
-            if study.name not in ('gate', 'n1'):
+            if study.name not in ('gate', 'n1', 'overparam'):
                 arms[arm]['operators_0000'] = row['operators_0000']
 
     ref = references()
@@ -411,6 +488,15 @@ def results(study=ABLATION):
             table = {e: dict(epoch=e, R1=r1[e], K1=k1.get(e, '')) for e in MILESTONES}
             decision.pop('screen_epoch')
             comparisons = [('D', 'R1', r1), ('N1_minus_K1', 'K1', k1)]
+        elif study.name == 'overparam':
+            r1 = r1_reference()
+            n1 = {int(r['epoch']): float(r['N1']) for r in control_rows(N1)}
+            report['references'] = dict(native_file=REF, native=base, R1=r1, N1=n1,
+                                        R1_file=str((ABLATION.docs(CODE)/'results.csv').relative_to(CODE)),
+                                        N1_file=str((N1.docs(CODE)/'results.csv').relative_to(CODE)))
+            all_epochs = sorted({e for row in arms.values() for e in row['fid']})
+            table = {e: dict(epoch=e, native=base.get(e, ''), R1=r1[e], N1=n1[e]) for e in all_epochs}
+            comparisons = []
         elif study.name == 'gate':
             report['references'] = dict(file=REF, baseline=base)
             table = {e: dict(epoch=e, baseline=base.get(e, '')) for e in MILESTONES}
@@ -421,11 +507,23 @@ def results(study=ABLATION):
             for r in control_rows(ABLATION):
                 table[int(r['epoch'])].update(R1=float(r['R1']), R4=float(r['R4']))
             comparisons = [('I', 'K1', k1)]
-        if study.name != 'n1':
+        if study.name not in ('n1', 'overparam'):
             comparisons.append((native_key, 'native', base))
         for arm, label in labels(study).items():
+            fid = arms[arm]['fid']
             for e in table:
-                table[e][label] = arms[arm]['fid'][e]['fid']
+                table[e][label] = fid[e]['fid'] if e in fid else ''
+            if study.name == 'overparam':
+                controls = {'native': base} if arm == 'swiglu_linear' else {'R1': r1, 'N1': n1}
+                primary = next(iter(controls.values()))
+                entry = dict(screen_at_100=screen_decision(arm, fid, primary))
+                for key, reference in controls.items():
+                    delta = {e: row['fid'] - reference[e] for e, row in fid.items() if e in reference}
+                    entry[key] = dict(delta=delta)
+                    if all(e in delta for e in JUDGED):
+                        entry[key]['verdict'] = verdict(delta)
+                decision[label] = entry
+                continue
             contrasts = {}
             for key, name, control in comparisons:
                 delta = {e: table[e][label] - c for e, c in control.items()}
@@ -456,7 +554,7 @@ def results(study=ABLATION):
     if study.name == 'ablation':
         print({q: decision[q]['verdict'] for q in ('Q1', 'Q2')}, 'A >= D/2 at 160:', decision['Q2']['half_gap_at_160'])
     else:
-        print(f"{study.name}: verified {len(ledger['jobs'])} jobs, {len(arms)*8} FIDs; {doc}/results.{{csv,json}}")
+        print(f"{study.name}: verified {len(ledger['jobs'])} jobs, {sum(len(r['fid']) for r in arms.values())} FIDs; {doc}/results.{{csv,json}}")
 
 
 if __name__ == '__main__':
@@ -467,7 +565,7 @@ if __name__ == '__main__':
     study = STUDIES[args.study]
     if args.phase == 'status':
         if study == ABLATION:
-            parser.error('status requires --study width, twin, twin2, gate or n1')
+            parser.error('status requires --study width, twin, twin2, gate, n1 or overparam')
         try:
             sys.exit(status(study))
         except ValueError as exc:
