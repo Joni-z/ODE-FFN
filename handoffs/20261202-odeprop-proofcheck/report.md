@@ -161,3 +161,115 @@ P7 WD err(2V-W)=2.13e-15 | inv_drift GF=9.093e-06 Adam=0.203 | Adam cos=0.890,0.
 10. **P5 Consequence (L64):** "Consistency from 4 to 16 midpoint steps is a property of the discretization and of the size of `P`, **not of training through the solver**." — P5 fixes `P` and `y`; training through the solver can change `‖P‖`, the structure of `P`, and the distribution of `y`, changing the 4-vs-16 error.
 11. **P6 (L68):** "at equal function class the second form is available, with width `B/(2d)`." — Width `⌊B/(2d)⌋ = 3075` has a strictly *larger* function class at budget `B`; equal function class to `w=1200` uses `2dw = 1,843,200 < B`.
 12. **P7 Statement (L72) & Scope (L80):** "P1, P3, P4 and P7 are exact for the stated maps." — P7 is exact only for **dense unconstrained** `P` (`R1`) under pure equal-LR GF without weight decay, not for the other stated linear maps `T` (diagonal) or `T2` (low-rank).
+
+
+## P8. Adversarial check of "Why one Euler step folds and one midpoint step does not"
+
+**Verdict:** **wrong** as written (sub-parts: Euler parity = *correct with an added hypothesis*; frozen midpoint & even-degree Taylor `T_{2k}` = *correct with clarifications*; K8 claim = *wrong*).
+
+### Findings
+
+1. **Euler statement (L91–93):**
+   - *Non-diagonalizable `PD` & multiplicity:* By Schur triangularization over `C`, `det(I + hPD) = ∏ (1 + hλ_i)` holds for every real matrix `PD` (including defective ones) when eigenvalues are counted with **algebraic** multiplicity. Geometric multiplicity fails (e.g. Jordan block `J = [[-2, 1], [0, -2]]` has geometric multiplicity 1 (odd), algebraic multiplicity 2 (even), and `det(I + J) = +1`).
+   - *Eigenvalues at `−1` (bug):* "`so its sign is (−1)^m`" is **false** when `−1 ∈ spec(hPD)`: then `det(I + hPD) = 0` (sign `0`), not `(−1)^m` (counterexample: `hPD = diag(−2, −1)` has `m = 1`, `(−1)^m = −1`, yet `det = 0`). Also non-real conjugate pairs contribute `|1 + hλ|² > 0` **strictly** (never `0`).
+   - *Fix:* State "provided `−1` is not an eigenvalue of `hPD` (otherwise `det = 0`)" and specify **algebraic** multiplicity; write `|1 + hλ|² > 0` for non-real pairs.
+
+2. **Midpoint with frozen response (`D′ = D`, L95–97):**
+   - *Nonnegativity & equality:* For any real matrix `A = hPD` (including non-diagonalizable ones, via Schur triangularization), `det(I + A + A²/2) = ∏ (1 + x_i + x_i²/2) ≥ 0` for every step size `h`: real eigenvalues give `((x+1)² + 1)/2 ≥ 1/2 > 0`, and non-real conjugate pairs give `|1 + x + x²/2|² ≥ 0`. Equality holds **if and only if** `A = hPD` (not `PD`) has `−1 ± i` as eigenvalues. **Correct** once `x_i` is specified as the algebraic-multiplicity eigenvalues of `A = hPD` and "frozen during the step, `D′ = D`" is clarified to mean freezing the Jacobian factor `D(u) = D(y)` (equivalently applying midpoint to the linearized ODE `y′ = (PD)y`), not merely freezing a state-dependent diagonal in the forward pass.
+
+3. **RK4, even-degree Taylor polynomials of `exp`, and K8 (`ISRU_DLayer`, L99):**
+   - *Even-degree `T_{2k}` & RK4:* Every `T_{2k}(x) = ∑_{j=0}^{2k} x^j / j!` (`k ≥ 1`, including RK4's stability polynomial `T_4`) is strictly positive on `R` (induction: `T_{2k}″ = T_{2k−2} > 0`, so the unique real minimizer satisfies `T_{2k−1}(x_*) = 0`, hence `x_* ≠ 0` and `T_{2k}(x_*) = x_*^{2k}/(2k)! > 0`). Thus `det T_{2k}(A) ≥ 0` for all real `A`, with equality iff `A` has an eigenvalue among the `2k` complex roots of `T_{2k}` (NOT `−1 ± i` for `k ≥ 2`, e.g. `T_4` roots are `−1.596 ± 1.096i`, `−0.404 ± 2.517i`). For nonlinear RK4 on `y′ = P q(y)`, `T_4(hPD)` again holds only in the frozen/linearized Jacobian, not for real stage-refreshed RK4.
+   - *K8 (`ISRU_DLayer` in `ffn.py`, L29–46) — **WRONG** as stated:* `ISRU_DLayer(orders=8)` computes `F_{K8}(x) = T_8(P Δ(x)) x` with `Δ(x) = diag((1 + c x_i²)^{−1/2})`, which (a) uses `Δ(x) ≠ D(x) = diag((1 + c x_i²)^{−3/2})`, and (b) still depends on `x`! Differentiating with respect to `x` gives `DF_{K8}(x) = T_8(P Δ(x)) + (D_x[T_8(P Δ(x))] ·) x`. In 1D (`u = p d(x)`, `s = cx²/(1+cx²) ∈ [0,1)`), `F′_{K8}(x) = T_8(u) − s u T_7(u) ∼ ((1 − 8s)/8!) u^8 < 0` whenever `s > 1/8` (`|x| > 1/√(7c) ≈ 0.345`) and `|u|` is large — **even for positive `p`** (`p = +3.0, x = 1.163` gives `F′_{K8} = −0.928 < 0` while `T_8(p d) = +6.374 > 0`; `p = −5.0` gives `−1.193 < 0`). Because `F_{K8}(x) − x` is bounded (`‖(PΔ(x))^k x‖₂ ≤ ‖P‖₂^k √(w/c)`), `F_{K8}` has degree `+1` and genuinely folds (`≥ 3` preimages; verified below in 1D and 4D).
+   - *Fix:* Remove "It applies to K8 in this frozen form" (or restrict it explicitly to the frozen linear factor `T_8(P Δ(x))`, noting that `T_8(P Δ(x)) ≠ DF_{K8}(x)` and that the actual `ISRU_DLayer` map K8 *can* have `det DF_{K8} < 0` and fold because of `D_x Δ(x)`). State explicitly that `T_{2k}` has its own complex roots (not `−1 ± i`) and that nonlinear RK4 also refreshes `D`.
+
+4. **Claims in P8 stronger than their proofs:**
+   - **Title (L87):** "Why one Euler step folds and one midpoint step does not" — real midpoint *does* fold (`D′ ≠ D`), frozen midpoint can still hit `det = 0` at `−1 ± i`, and Euler only folds when `m` is odd and `−1 ∉ spec(hPD)`.
+   - **Euler sign (L91):** "`so its sign is (−1)^m`" omits `−1 ∉ spec(hPD)` and "algebraic" multiplicity.
+   - **RK4 / K8 (L99):** "The same holds for RK4 ..." implies the same equality roots (`−1 ± i`) and omits that nonlinear RK4 refreshes `D`; "It applies to K8 in this frozen form" falsely equates the frozen linear matrix `T_8(P Δ(x))` with `DF_{K8}(x)`.
+   - **Consequence (L101):** "flip a direction (an eigenvalue of `hPD` below `−1`), which no ODE flow can do" — an ODE flow *can* flip directions in even pairs (e.g. 2D rotation `P = π[[0,−1],[1,0]]` has `DΦ₁(0) = exp(P) = −I₂`, eigenvalues `−1, −1`, `det = +1`); what no smooth ODE flow can do is reverse orientation (`det < 0`, odd number of flipped directions).
+
+### Numerical check for P8
+
+Script (`numpy 2.5.1`, `scipy 1.18.0`, local CPU, ~2 s):
+
+```python
+import numpy as np
+from scipy.optimize import brentq
+from scipy.linalg import expm
+
+rng = np.random.default_rng(0)
+c = 1.2
+d_fn = lambda x: (1.0 + c * x * x) ** (-0.5)
+
+def T_mat(A, deg):
+    out, term = np.eye(A.shape[0]), np.eye(A.shape[0])
+    for k in range(1, deg + 1):
+        term = (term @ A) / k; out = out + term
+    return out
+
+# 1. Euler: generic parity, eigenvalue at -1, defective Jordan block
+mismatches = sum(
+    np.sign(np.linalg.det(np.eye(6) + A)) != (-1) ** int(np.sum((np.abs(ev.imag) < 1e-10) & (ev.real < -1.0)))
+    for A in [rng.standard_normal((6, 6)) * 1.5 for _ in range(500)]
+    for ev in [np.linalg.eigvals(A)]
+)
+A_m1, J_def = np.diag([-2.0, -1.0]), np.array([[-2.0, 1.0], [0.0, -2.0]])
+print(f"Euler generic: mismatches={mismatches}/500 | eig=-1 (m=1): det={np.linalg.det(np.eye(2)+A_m1):.3f} | Jordan(-2): det={np.linalg.det(np.eye(2)+J_def):.3f}")
+
+# 2. Frozen midpoint (T2) & T4/T8 on random real matrices + complex roots
+neg = [0, 0, 0]
+for _ in range(500):
+    A = rng.standard_normal((6, 6)) * rng.uniform(0.5, 5.0)
+    for i, deg in enumerate((2, 4, 8)): neg[i] += int(np.linalg.det(T_mat(A, deg)) < -1e-12)
+A_r2 = np.array([[-1.0, -1.0], [1.0, -1.0]])
+r4 = np.roots([1/24, 1/6, 1/2, 1, 1])[0]
+A_r4 = np.array([[r4.real, -r4.imag], [r4.imag, r4.real]])
+print(f"Frozen det<0 (/500): T2={neg[0]}, T4={neg[1]}, T8={neg[2]} | det(T2 at -1+-i)={np.linalg.det(T_mat(A_r2,2)):.1e}, det(T4 at r4)={np.linalg.det(T_mat(A_r4,4)):.1e}, det(T4 at -1+-i)={np.linalg.det(T_mat(A_r2,4)):.3f}")
+
+# 3. K8 (ISRU_DLayer, orders=8): true Jacobian vs frozen T8(P Delta(x)) in 1D and 4D
+def k8_fwd(x, P):
+    diag, term, out = d_fn(x), x.copy(), x.copy()
+    for k in range(1, 9): term = (P @ (term * diag)) / k; out = out + term
+    return out
+def fd_jac(fn, x, eps=1e-7):
+    m = len(x); J = np.zeros((m, m))
+    for j in range(m): e = np.zeros(m); e[j] = eps; J[:, j] = (fn(x + e) - fn(x - e)) / (2 * eps)
+    return J
+
+for p, x0 in [(3.0, 1.163), (5.0, 0.845), (-5.0, 0.568)]:
+    P1 = np.array([[p]])
+    df_fd = float(fd_jac(lambda z: k8_fwd(z, P1), np.array([x0]))[0, 0])
+    frz = float(T_mat(P1 * d_fn(x0), 8)[0, 0])
+    print(f"K8 1D p={p:+.1f} x={x0:.3f}: true F'={df_fd:.3f} (<0), frozen T8(Pd)={frz:.3f} (>0)")
+
+z5 = float(k8_fwd(np.array([0.845]), np.array([[5.0]]))[0])
+xs = np.linspace(0.0, 50.0, 50000)
+vs = np.array([float(k8_fwd(np.array([xi]), np.array([[5.0]]))[0]) - z5 for xi in xs])
+idx = np.where(np.sign(vs[:-1]) * np.sign(vs[1:]) < 0)[0]
+r_k8 = [brentq(lambda xi: float(k8_fwd(np.array([xi]), np.array([[5.0]]))[0]) - z5, xs[i], xs[i+1]) for i in idx]
+s_k8 = [int(np.sign(fd_jac(lambda z: k8_fwd(z, np.array([[5.0]])), np.array([r]))[0, 0])) for r in r_k8]
+print(f"K8 1D p=+5 fold z={z5:.3f}: roots={[round(r,3) for r in r_k8]}, signs={s_k8}, sum={sum(s_k8)}")
+
+for _ in range(200):
+    P4 = rng.standard_normal((4, 4)); P4 = P4 / np.linalg.norm(P4, 2) * 4.0; x4 = rng.standard_normal(4)
+    dt_k8, df_k8 = float(np.linalg.det(fd_jac(lambda z: k8_fwd(z, P4), x4))), float(np.linalg.det(T_mat(P4 * d_fn(x4)[None, :], 8)))
+    if dt_k8 < 0 and df_k8 > 0:
+        print(f"K8 4D ||P||=4: true det(DF_K8)={dt_k8:.3f} (<0), frozen det(T8(P Delta))={df_k8:.3f} (>0)"); break
+
+# 4. ODE flow flipping directions in pairs
+Dphi = expm(np.pi * np.array([[0.0, -1.0], [1.0, 0.0]]))
+print(f"ODE 2D flip: diag(exp(pi J))={[round(float(v),3) for v in np.diag(Dphi)]}, det={np.linalg.det(Dphi):.3f}")
+```
+
+Output (exit code 0):
+
+```text
+Euler generic: mismatches=0/500 | eig=-1 (m=1): det=0.000 | Jordan(-2): det=1.000
+Frozen det<0 (/500): T2=0, T4=0, T8=0 | det(T2 at -1+-i)=0.0e+00, det(T4 at r4)=7.7e-30, det(T4 at -1+-i)=0.139
+K8 1D p=+3.0 x=1.163: true F'=-0.928 (<0), frozen T8(Pd)=6.374 (>0)
+K8 1D p=+5.0 x=0.845: true F'=-25.455 (<0), frozen T8(Pd)=38.713 (>0)
+K8 1D p=-5.0 x=0.568: true F'=-1.193 (<0), frozen T8(Pd)=0.873 (>0)
+K8 1D p=+5 fold z=32.712: roots=[0.298, 0.845, 27.754], signs=[1, -1, 1], sum=1
+K8 4D ||P||=4: true det(DF_K8)=-0.150 (<0), frozen det(T8(P Delta))=0.052 (>0)
+ODE 2D flip: diag(exp(pi J))=[-1.0, -1.0], det=1.000
+```
