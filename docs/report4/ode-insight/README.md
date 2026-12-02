@@ -49,14 +49,34 @@ Pooled relative change of the velocity prediction against the one-step model. Ea
 
 ## What this supports
 
-- **K1 is a one-step map.** It was trained as one, so the collapse under a finer solve is expected. It does not show that a block trained through a solver ignores its ODE. Amendment 1 tests that on the four-step midpoint model.
+- **K1 is a one-step map.** It was trained as one, so the collapse under a finer solve is expected. It says nothing about blocks trained through a solver. Those behave differently, as the next section shows.
 - **R1 and T2 are informative controls.** Their flows are active, so removing ISRU there removed something, and FID did not suffer measurably. R1's linear updates are larger than K1's. That is consistent with compensation during training, which this study does not prove.
+
+## Amendment 1: the model trained with four midpoint steps is solver-consistent
+
+Epoch 160, existing checkpoint (FID50k 27.681). Velocity change is pooled over the Part B inputs, in float32, relative to four steps. FID10k is uncompiled bf16, all four on H100s with the same noise. [Table](midpoint-consistency.csv)
+
+| Hidden solve at inference | Velocity change | FID10k |
+|---|---:|---:|
+| Midpoint, 2 steps | 3.588% | 34.836 |
+| Midpoint, 4 steps (as trained) | 0 | 28.788 |
+| Midpoint, 8 steps | 0.628% | 28.333 |
+| Midpoint, 16 steps | 0.781% | 28.233 |
+| RK4, 8 steps | 0.832% | not measured |
+
+- **Registered reading: solver-consistent.** The change from 4 to 16 steps is 0.781% (limit 5%), and FID10k at 16 steps differs by −0.555 (limit 1.0).
+- The velocity settles toward a limit as the solve is refined. The remaining distances to RK4 (0.832%, then about 0.204% and 0.051%) shrink by roughly four per halving of the step, the rate expected of a second-order method on a smooth ODE. This is an estimate: it subtracts norms as if the differences were aligned.
+- The FID10k change of −0.555 is inside the 1.0 limit. It is not evidence that more steps improve quality.
+- **What it shows.** Training through a solver gives a block whose output is close to the solution of its own ODE. K1 does not have this property. It is a property of the block, not a quality gain: this model is still 3.377 FID50k behind native SwiGLU (24.304).
+- **Not yet excluded.** A nearly inactive flow would also look consistent, as W3 does. The sensitivity at two steps (FID10k +6.048) argues against that, but the update size of this model has not been measured. Amendment 2 measures it.
 
 ## Corrections to earlier statements
 
 1. **The W3 twin is weak evidence about ISRU.** W3's flows change their input by about 1.5%, so removing the response could hardly matter. The earlier statement that the response contributes nothing at width 3071 is true, but it reflects inactive flows. The evidence rests on R1 (width 1200, to epoch 160) and T2 (width 2048, epoch-100 screen).
 2. **W3's result is a width result.** W3 behaves as an ungated SiLU MLP of width 3071. Its 71% of the K1 gap should not be credited to an ODE.
 3. **Why p stayed small is not established.** A small initialization and a small learning rate are possible reasons, as well as the loss having no use for p.
+
+4. **"The network does not use its ODE as dynamics" was too broad.** Claude said this to the user after the K1 result. It holds for K1, which was trained with one step, and not for the midpoint model.
 
 Report4 still carries the earlier wording for items 1 and 2.
 

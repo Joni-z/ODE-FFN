@@ -52,3 +52,36 @@ Part C covered K1 and W3 only. K1 was trained with a one-step map, so its sensit
 - *Solver-consistent:* the pooled velocity change from 4 to 16 steps is at most 5% and FID10k at 16 steps is within 1.0 of FID10k at 4 steps.
 - *Not solver-consistent:* FID10k at 16 steps is higher than at 4 steps by 5.0 or more.
 - Otherwise *partial*.
+
+## Amendment 2, 2 December: Part 2 made concrete, before any of it is measured
+
+Written after Part 1 and Amendment 1 were seen. The four-step midpoint model (called M4) joins Part 2, because it is the only CelebA block so far shown to be solver-consistent.
+
+### 2A. The hidden flow of M4
+
+On the Part B inputs at epoch 160, per block and flow:
+- operator statistics as in Part A, at every saved milestone;
+- displacement ‖F(y) − y‖/‖y‖, and displacement over path length inside the flow (1 means a straight path);
+- ISRU use as in Part B;
+- divergence along the path, trace(P diag(q′(y))), integrated over unit time: negative contracts volume, positive expands it;
+- round trip: integrate forward, then backward from the result, with 4, 16 and 64 midpoint steps in float64, on 256 tokens. Report the relative error.
+
+Readings:
+- *Active:* median displacement at least 0.1 in at least 20 of 24 flows. If M4 is not active, the solver consistency of Amendment 1 is trivial, as for W3.
+- *Numerically reversible:* median round-trip error at 64 steps below 1e−3, and decreasing from 4 to 16 to 64 steps.
+
+### 2B. The generative flow
+
+Models at epoch 160: native SwiGLU, K1, W3, the W3 twin, G2 and M4.
+- FID10k at 5, 10, 20 and 50 Heun steps, uncompiled bf16, same noise, seed and reference, one GPU type for all.
+- Let D(N) = FID10k(N) − FID10k(50) within a model. This removes differences in final quality.
+- Along 50-step trajectories of 512 samples: displacement over path length, mean turning of the velocity between steps, and a Hutchinson estimate of the Frobenius norm of the velocity Jacobian. Descriptive only.
+
+Readings, each model X against native:
+- *Easier to integrate:* D_X(10) ≤ D_native(10) − 1.0 and D_X(20) < D_native(20).
+- *Harder to integrate:* D_X(10) ≥ D_native(10) + 1.0 and D_X(20) > D_native(20).
+- Otherwise *no clear difference*.
+
+Five comparisons are made, with one seed, and FID10k is noisy. One positive reading among five is a lead to confirm with FID50k, not a result.
+
+The Ring8 trajectory metrics stay registered and are briefed separately.
