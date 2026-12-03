@@ -1,7 +1,7 @@
 \begin{table}[H]\centering\small
 \caption{Registered decision for the sharing question, Shared against each comparator. Q1 needs Shared lower at 13 or more of 16 checkpoints. $D_o$/$D_p$: comparator minus Shared pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}
 \label{tab:sharing}
-\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lcrrrrrr}
 \toprule
 Comparator & Q1 (of 16) & $D_o$ & $D_p$ & W25 & W50 & G30 & Combined \\
@@ -9,15 +9,14 @@ Comparator & Q1 (of 16) & $D_o$ & $D_p$ & W25 & W50 & G30 & Combined \\
 Independent stages & mixed (11) & +0.024 & $-$0.003 & $-$0.007 & +0.013 & +0.003 & not supported \\
 Zero-sum stages & mixed (9) & +0.013 & $-2.4\times10^{-5}$ & $-$0.008 & +0.008 & $-3.6\times10^{-4}$ & not supported \\
 Free ISRU & mixed (11) & +0.022 & $-$0.005 & $-$0.021 & +0.024 & +0.020 & not supported \\
-SwiGLU & supported (13) & +0.029 & $-$0.002 & $-$0.002 & +0.038 & +0.009 & W: one route; G: not covered \\
+SwiGLU & supported (13) & +0.029 & $-$0.002 & $-$0.002 & +0.038 & +0.009 & W: one route; G: open \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
-{\small For SwiGLU, Q1 is supported and the combined table reads ``equivariance
-is one route, not the whole explanation'' for mass breaking; placement
-breaking is not covered by the registered table. SwiGLU keeps its registered
-Muon optimizer, so its row mixes architecture and optimizer.}
+{\small W25 and W50 shift mode weights. G30 moves the modes. The zero-sum stages
+have independent offsets with fixed mean. SwiGLU used Muon, so its comparison
+also changes the optimizer. Its placement result falls outside the decision table. H is the symmetry hypothesis.}
 
 \begin{table}[H]\centering\small
 \caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared.}

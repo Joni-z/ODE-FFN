@@ -1,0 +1,44 @@
+\begin{table}[H]\centering\small
+\caption{S1. Median pooled SW2 by training solver and inference step count. Bold marks the trained depth. Euler-trained models use Euler throughout. The midpoint models use midpoint throughout.}\label{tab:ladder}
+\begin{tabular}{llrrrrrr}\toprule
+Task & Training & 1 & 2 & 4 & 8 & 16 & 32 \\
+\midrule
+Ring8 & Euler 1 & \textbf{0.109} & 0.230 & 0.280 & 0.303 & 0.314 & 0.319 \\
+ & Midpoint 1 & \textbf{0.098} & 0.133 & 0.142 & 0.144 & 0.144 & 0.144 \\
+ & Midpoint 2 & 0.111 & \textbf{0.115} & 0.124 & 0.127 & 0.127 & 0.127 \\
+ & Midpoint 4 & 0.114 & 0.090 & \textbf{0.090} & 0.091 & 0.091 & 0.091 \\
+ & Midpoint 8 & 0.120 & 0.091 & 0.089 & \textbf{0.089} & 0.089 & 0.089 \\
+\addlinespace
+Product16 & Euler 1 & \textbf{0.058} & 0.382 & 0.517 & 0.578 & 0.607 & 0.621 \\
+ & Midpoint 1 & \textbf{0.056} & 0.095 & 0.120 & 0.127 & 0.129 & 0.129 \\
+ & Midpoint 2 & 0.093 & \textbf{0.058} & 0.063 & 0.065 & 0.066 & 0.066 \\
+ & Midpoint 4 & 0.107 & 0.067 & \textbf{0.061} & 0.060 & 0.059 & 0.059 \\
+ & Midpoint 8 & 0.113 & 0.070 & 0.062 & \textbf{0.060} & 0.060 & 0.060 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering\small
+\caption{S2b. Confirmation SW2 at each learning-rate multiplier. Bold marks the rate chosen on the selection stream for each model. Both tables take the median over the 16k, 18k and 20k checkpoints.}\label{tab:grid}
+\begin{tabular}{llrrrrrrrr}\toprule
+Task & Model & 0.0625 & 0.125 & 0.25 & 0.5 & 1 & 2 & 4 & 8 \\
+\midrule
+Ring8 & S-N1 & 0.203 & 0.110 & 0.081 & \textbf{0.079} & 0.117 & 0.137 & 0.139 & 0.143 \\
+ & S-R1 & 0.149 & 0.083 & \textbf{0.092} & 0.108 & 0.148 & 0.167 & 0.167 & 0.183 \\
+ & Midpoint 4 & 0.224 & 0.114 & \textbf{0.064} & 0.093 & 0.090 & 0.112 & 0.105 & 0.100 \\
+ & Euler 1 & 0.215 & 0.094 & \textbf{0.076} & 0.091 & 0.109 & 0.098 & 0.097 & 0.111 \\
+ & Linear & 0.210 & 0.090 & \textbf{0.083} & 0.087 & 0.109 & 0.148 & 0.166 & 0.148 \\
+ & Plain & 0.183 & \textbf{0.076} & 0.078 & 0.081 & 0.130 & 0.153 & 0.145 & 0.138 \\
+ & SwiGLU & \textbf{0.077} & 0.076 & 0.076 & 0.088 & 0.097 & 0.116 & 0.124 & 0.130 \\
+\addlinespace
+Product16 & S-N1 & 0.058 & \textbf{0.055} & 0.057 & 0.060 & 0.071 & 0.072 & 0.063 & 0.064 \\
+ & S-R1 & 0.114 & \textbf{0.050} & 0.062 & 0.063 & 0.070 & 0.062 & 0.067 & 0.086 \\
+ & Midpoint 4 & 0.117 & 0.093 & 0.047 & \textbf{0.045} & 0.061 & 0.063 & 0.058 & 0.060 \\
+ & Euler 1 & 0.124 & 0.076 & 0.047 & \textbf{0.045} & 0.058 & 0.063 & 0.061 & 0.053 \\
+ & Linear & 0.119 & 0.069 & \textbf{0.053} & 0.067 & 0.058 & 0.087 & 0.076 & 0.067 \\
+ & Plain & 0.055 & 0.052 & \textbf{0.051} & 0.064 & 0.067 & 0.070 & 0.057 & 0.062 \\
+ & SwiGLU & 0.046 & 0.039 & \textbf{0.038} & 0.042 & 0.049 & 0.051 & 0.048 & 0.054 \\
+\bottomrule\end{tabular}\end{table}
+
+{\small Plain and Linear are the ordinary MLP and its residual-linear version. The separate
+synthetic shell controls S-N1 and S-R1 add free input and output projections, with
+extra linear factors only in S-R1. They do not enter the best-model ratios.
+Ring8 SwiGLU selected the lower edge of the extended grid.}
