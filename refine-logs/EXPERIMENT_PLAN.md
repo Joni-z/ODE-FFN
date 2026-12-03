@@ -16,6 +16,7 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 8, 3 December**: the learning-rate factor on native SwiGLU and on R1. [Below](#addendum-8-3-december-the-same-learning-rate-factor-on-the-gated-baseline-and-on-r1).
 **Addendum 7, 3 December**: controls for the N1 result (initialization, learning rate) and the arm N2. [Below](#addendum-7-3-december-why-does-the-linear-operator-help-controls-for-n1-and-n2).
 **Addendum 6, 2 December**: the width-1200 shell without its operator (N1), and a conditional arm (N2). [Below](#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2).
 **Addendum 5, 2 December**: SwiGLU's gate integrated as an ODE, two arms (Euler 2 steps and exact), epoch-100 screen. [Below](#addendum-5-2-december-swiglus-gate-integrated-as-an-ode-epoch-100-screen).
@@ -391,6 +392,30 @@ Registered after N1's epoch-160 result and before any code or run. It tests whet
 **Budget, clarified before any preflight was read (3 December).** The inherited timing model gives a lower bound of 19.336 GPU-h for the four screens, and it overestimated N1 to epoch 100 (5.763 projected, 3.233 used). The cap of 18 GPU-h is unchanged and applies to the GPU-hours that Slurm actually allocates. For the launch gate, a projection calibrated on completed runs and on each arm's preflight speed is used, and it must be at most 15 GPU-h for the four screens together. The inherited estimate is kept beside it and still sets the per-job time limits. Remaining stages are cancelled before the actual use reaches 18 GPU-h.
 
 **Launched 3 December** from `4be8ddf`: 40 jobs (20 training, 20 FID50k, first 25441170, last 25441272), account `torch_pr_637_tandon_advanced`, epoch-100 screens only. The empirical projection was 14.225 GPU-h.
+
+**Screen outcome, 3 December:** N1i, N1i-2x and N2 stopped, N1i-4x continues to 160. [Table](../docs/celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december). Actual use to epoch 100: 12.184 GPU-h.
+
+## Addendum 8, 3 December: the same learning-rate factor on the gated baseline and on R1
+
+Registered after the epoch-100 screen of Addendum 7 and before N1i-4x's epoch 120. It carries out the ordinary control rule of Addendum 7 early, because N1i-4x was already ahead of R1 and of native SwiGLU at epoch 100 (35.624 against 37.119 and 35.918).
+
+**Why.** Every CelebA comparison in this plan uses one learning rate, 5e-5, for all blocks. If FFN learning rate alone moves the ungated MLP by 9.6 FID at epoch 100, differences between blocks may partly be differences in how well 5e-5 suits them. The factor must be tried on the baseline and on R1 before any of those differences is read as architecture.
+
+| Arm | Change |
+|---|---|
+| S4 | native SwiGLU, `lr_scale` 4 on all FFN parameters of every block (`w12` and `w3`, weights and biases) |
+| R1-4x | R1, `lr_scale` 4 on all four FFN matrices of every block (`W_in`, `W_out`, `P₁`, `P₂`) |
+
+Everything else is the existing recipe, seed 0, with the existing initialization of each arm.
+
+- **Screen at epoch 100.** S4 continues to 160 only if S4 − native ≤ −1.0 (native 35.918). R1-4x continues only if R1-4x − (N1i-4x) ≤ −1.0 (N1i-4x 35.624). Otherwise the arm stops.
+- **Readings.**
+  - S4 better by the plan's rule at 160: the fixed baseline was under-tuned, and every earlier contrast against native is stated as "at learning rate 5e-5".
+  - S4 stopped: this factor does not help the gated baseline by the margin. Other factors remain untested.
+  - R1-4x stopped: at this factor the linear operator gives no gain of 1.0 over the same MLP without it. Together with N1i-4x this would mean that R1's advantage at 5e-5 was an effective learning rate, for the factors tested.
+  - R1-4x better: the operator helps beyond the learning rate.
+- **Limit.** One factor on one parameter group. It is a control, not a learning-rate search. A fair comparison of tuned baselines would need a search on every arm, which is not registered.
+- **Budget.** Two screens, at most 10 GPU-h of actual allocation. Seed 0.
 
 ## Cut from revision 2
 

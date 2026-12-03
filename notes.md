@@ -20,6 +20,9 @@ Durable facts that the code and the evidence folders do not state in one place. 
 - `ssh torch`; everything lives under `/scratch/zz5070/ODE_FFN/`. The clock is US Eastern and the Mac mini's is China Standard Time.
 - Submit with `SBATCH_ACCOUNT=torch_pr_637_tandon_advanced`, which overrides the account in the script.
 - Account, partition and features of a pending job cannot be changed. Cancel and resubmit.
+- Torch needs an interactive login by the user. All later commands share that SSH session. Check it with `ssh -O check torch`, which tries no login, and do not poll with new logins when it is gone.
+- `sacct -S` takes Torch time. A Mac mini date can lie in the future there and make the query fail.
+- Slurm refuses `afterok` on a job that finished a few hours ago, because it has been purged.
 - The launcher checks source hashes. Resubmit a failed stage from the frozen checkout it started from.
 
 ## Tools

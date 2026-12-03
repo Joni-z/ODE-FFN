@@ -90,3 +90,29 @@ All 32 batch-256 updates had finite losses. For each arm, the projection multipl
 | Dense K1 | 25438872 | L40S | 27.789 | −1.862e-6 | 1,336 |
 
 Both E0 checks passed the 0.300 tolerance with matching historical checkpoint hashes and evaluation settings. All six M0 allocations completed with exit `0:0` and used **2,315 GPU-seconds (0.643 GPU-h)**. Training remains at the pre-submission review stage. [E0 receipts](E0.json)
+
+## Screen at epoch 100 (3 December)
+
+All 40 jobs completed with no failure, 12.184 GPU-h. FID50k, read with the collector's `status` phase.
+
+| Epoch | native | R1 | N1 | N1i | N1i-2x | N1i-4x | N2 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 20 | | 358.063 | 362.117 | 364.012 | 342.293 | 370.958 | 347.451 |
+| 40 | | 229.584 | 284.204 | 281.099 | 213.739 | 210.093 | 248.612 |
+| 60 | | 84.843 | 84.037 | 111.213 | 88.570 | 77.967 | 82.581 |
+| 80 | | 51.322 | 56.288 | 61.800 | 52.353 | 49.251 | 51.041 |
+| 100 | 35.918 | 37.119 | 41.852 | 45.266 | 36.841 | **35.624** | 35.365 |
+
+| Arm | Registered screen | Decision |
+|---|---|---|
+| N1i | +10.478 at 80, +8.146 at 100 against R1 | stop |
+| N1i-2x | +1.031 at 80, −0.278 at 100 | stop. It misses the limit of +1.0 at epoch 80 by 0.031, and the rule is applied as registered |
+| N1i-4x | −2.071 at 80, −1.495 at 100 | continue to 160 |
+| N2 | −0.553 against native at 100 | stop (the limit is −1.0) |
+
+- **Initialization does not explain R1's advantage.** N1i starts from R1's exact initial function and is worse than N1.
+- **The learning rate can.** With the same start and a 4 times larger FFN learning rate, the plain MLP is ahead of R1 at 80 and 100. The registered reading waits for epoch 160.
+- N2 is not worse than native SwiGLU and does not reach the screen limit.
+
+**Continuation of N1i-4x.** Submitted on 3 December as jobs 25480854, 25480901 to 25480904 and 25480906, from the frozen checkout at `4be8ddf`. The first stage was submitted without its dependency on 25441214: that job had completed (0:0) and Slurm had already purged it, so the dependency was refused. The command is otherwise the recorded one. The ledger before the change is `training/launch.before-continuation.json`.
+

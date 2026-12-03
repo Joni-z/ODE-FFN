@@ -2,11 +2,11 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** four epoch-100 screens on Torch (Addendum 7: N1i, N1i-2x, N1i-4x, N2), 40 jobs launched on 3 December. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** N1i-4x to epoch 160 on Torch (jobs 25480854 to 25480906). Addendum 8 (S4 and R1-4x) is being implemented by a Codex worker. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
-On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. New on 3 December: the dense operator P adds no function to the block, yet training the same MLP without it is 3.814 FID worse ([N1](docs/celeba128-n1-20261202/README.md#results-at-epoch-160)). Initialization and learning-rate controls are registered, and the cause is open.
+On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. **Caution, 3 December:** every comparison below uses one learning rate (5e-5). At epoch 100 the plain MLP of width 1200 with a 4 times larger FFN learning rate reaches 35.624, ahead of R1 (37.119) and native SwiGLU (35.918) ([screen](docs/celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december)). Differences between blocks may therefore partly be differences in how well 5e-5 suits them, and the readings on width, gate and operator hold at that learning rate only.
 
 ## CelebA128, epoch 160
 
@@ -36,7 +36,7 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 | Does the ISRU response help? | Not measurably at width 1200 (to epoch 160) or 2048 (epoch-100 screen). Uninformative at 3071, where W3's flows are near the identity | [R1](docs/celeba128-ablation-20261130/README.md), [W2 twin](docs/celeba128-twin2-20261201/README.md), [W3 twin](docs/celeba128-twin-20261201/README.md) |
 | Does width close the gap? | Partly. W2 and W3 beat K1 and still trail SwiGLU | [W1 to W3](docs/celeba128-width-20261130/README.md) |
 | Does integrating SwiGLU's gate as an ODE help? | No. G2 is negligible against native at 120, 140 and 160 | [Gate](docs/celeba128-gate-20261202/README.md) |
-| What does a hidden ODE add to an FFN? | Linear flows are absorbed exactly, yet help training (R1 is 3.814 below N1). Trained one-step blocks can fold, four-step ones did not. Contraction is a by-product. Training through enough steps gives a true ODE on synthetic data | [ODE properties](docs/report4/ode-properties/README.md) |
+| What does a hidden ODE add to an FFN? | Linear flows are absorbed exactly. R1 is 3.814 below N1 at epoch 160, and the controls at epoch 100 point to the learning rate. Trained one-step blocks can fold, four-step ones did not. Contraction is a by-product. Training through enough steps gives a true ODE on synthetic data | [ODE properties](docs/report4/ode-properties/README.md) |
 | What do the trained ODE blocks do? | Dense and low-rank flows are active. K1 works only as a one-step map, and at least 12 of its 24 trained maps are not the flow of any ODE. M4 is consistent under a finer solve, which is generic. Contraction grows with training in every dense model measured. No ODE block makes the generative flow clearly easier to integrate | [ODE insight](docs/report4/ode-insight/README.md) |
 | Does sharing bias the FFN toward C8-equivariance (professor)? | Not supported against the independent-stage model | [Sharing](docs/report4/sharing-equivariance/README.md), [follow-up](docs/report4/sharing-late/README.md) |
 | Are the shared ODE model's Ring8 trajectories straighter or smoother? | No clear advantage: mixed against all four comparators | [Ring8 trajectories](docs/report4/ring8-trajectories/README.md) |
@@ -44,6 +44,6 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 
 ## Waiting for the user
 
-**Log in to Torch once** (`ssh torch` in a terminal). The shared SSH session ended on 3 December between 04:16 and 06:02, and a new login needs the user. The four Addendum 7 screens keep running on Slurm without it. Their results cannot be read, and the 18 GPU-hour cap cannot be enforced, until the session is back. Last reading at 04:15: 7.196 GPU-hours, no failed job.
+Nothing. Torch needs a new login by the user whenever the shared SSH session ends.
 
 Earlier status text: [2 December snapshot](docs/history/2026-12-02-before-compaction/STATUS.md).
