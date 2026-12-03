@@ -108,12 +108,12 @@ def submit(study, continue_arm=None):
             run = RUNS / study.run_name(continue_arm)
             if not all(name in ids for name, *_ in schedule(study)):
                 raise ValueError('Continuation needs the original complete screen ledger')
-            for epoch in ((100,) if study.name == 'lrcontrols' else (80, 100)):
+            for epoch in ((100,) if study.name in ('lrcontrols', 'k14x') else (80, 100)):
                 receipt = read(run/'fid'/f'epoch-{epoch:04d}'/'fid.json')
                 if (receipt['arm'] != continue_arm or receipt['epoch'] != epoch or
                         receipt['job_id'] != ids[f'{continue_arm}-fid-{epoch}'] or not math.isfinite(receipt['fid'])):
                     raise ValueError(f'Invalid screen receipt for {continue_arm} epoch {epoch}')
-            if study.name == 'lrcontrols':
+            if study.name in ('lrcontrols', 'k14x'):
                 target = lr_screen_targets(CODE)[continue_arm]
                 if lr_screen_decision(receipt['fid'], target) != 'continue':
                     raise ValueError(f'{continue_arm} did not pass the epoch-100 screen')

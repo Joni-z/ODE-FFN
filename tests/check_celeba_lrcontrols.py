@@ -19,13 +19,18 @@ CASES = [*LEGACY, ('isru', 8), ('mlp_init', 8), ('mlp_init_2x', 8),
 
 def fixed_updates(arm):
     """Use the production FFN classes and a small non-FFN layer in float64."""
-    from ffn import LinearLayer, TwoFlowFFN
+    from ffn import ISRU_D, LinearLayer, TwoFlowFFN
     from model_jit import SwiGLUFFN
     from util import lr_sched, misc
     from util.celeba_ablation import recipe
     torch.manual_seed(0)
     block = nn.Module()
-    block.mlp = SwiGLUFFN(4, 9) if arm.startswith('swiglu') else TwoFlowFFN(4, 6, LinearLayer)
+    if arm.startswith('swiglu'):
+        block.mlp = SwiGLUFFN(4, 9)
+    elif arm in ('isru_d', 'isru_d_4x'):
+        block.mlp = ISRU_D(4, orders=1, hidden_dim=6)
+    else:
+        block.mlp = TwoFlowFFN(4, 6, LinearLayer)
     block.other = nn.Linear(4, 4)
     model = nn.Module()
     model.net = nn.Module()
@@ -45,7 +50,7 @@ def fixed_updates(arm):
     return rows
 
 
-def paired_check(arm, parent):
+def paired_check(arm, parent, study):
     from main_jit import check_resume_ffn
     from util.celeba_ablation import LRCONTROLS, recipe
     baseline, rng = initial_model(parent)
@@ -56,7 +61,7 @@ def paired_check(arm, parent):
     assert all(torch.equal(t, original[k]) for k, t in states.items())
     assert all(type(b.mlp) is type(p.mlp) for b, p in zip(model.net.blocks, baseline.net.blocks, strict=True))
     params = sum(p.numel() for p in model.parameters())
-    assert params == LRCONTROLS.counts[arm]
+    assert params == study.counts[arm]
     groups = group_summary(model, arm)
     expected = (('w12.weight', 'w3.weight', 'w12.bias', 'w3.bias') if parent == 'swiglu'
                 else ('input_proj.weight', 'output_proj.weight', 'ode1.proj.weight', 'ode2.proj.weight'))
@@ -77,7 +82,7 @@ def paired_check(arm, parent):
             else:
                 assert torch.equal(update, delta)
         errors.append(peak)
-    for other in {a for a, _ in CASES} | LRCONTROLS.arms.keys():
+    for other in {a for a, _ in CASES} | LRCONTROLS.arms.keys() | study.arms.keys():
         if arm == other:
             check_resume_ffn({'args': recipe(arm)}, recipe(arm))
         else:
@@ -89,6 +94,15 @@ def paired_check(arm, parent):
                 state_sha256=fingerprint(states.items()), rng_sha256=hashlib.sha256(rng.numpy().tobytes()).hexdigest(),
                 scaled_tensors=len(scaled), groups_after_warmup=groups, two_step_max_abs_ffn_scale_error=errors,
                 non_ffn_updates_bitwise_equal=True, mismatched_resume_refused=True)
+
+
+def legacy_groups(base, cases, probe):
+    legacy = replay(base, cases, probe, groups=True)
+    for row in legacy.values():
+        for g in row['optimizer_groups']:
+            names = g.pop('names')
+            g.update(count=len(names), ordered_names_sha256=hashlib.sha256(json.dumps(names).encode()).hexdigest())
+    return legacy
 
 
 def main():
@@ -110,13 +124,10 @@ def main():
         result = cuda(args.arm, args.data, 'lrcontrols')
     else:
         from ffn import LR_CONTROL_PARENTS
+        from util.celeba_ablation import LRCONTROLS
         from util.ablation_proof import source_hashes
-        arms = {a: paired_check(a, parent) for a, parent in LR_CONTROL_PARENTS.items()}
-        legacy = replay(BASE, CASES, __file__, groups=True)
-        for row in legacy.values():
-            for g in row['optimizer_groups']:
-                names = g.pop('names')
-                g.update(count=len(names), ordered_names_sha256=hashlib.sha256(json.dumps(names).encode()).hexdigest())
+        arms = {a: paired_check(a, LR_CONTROL_PARENTS[a], LRCONTROLS) for a in LRCONTROLS.arms}
+        legacy = legacy_groups(BASE, CASES, __file__)
         result = dict(status='PASS', reference_commit=BASE, arms=arms, legacy=legacy,
                       source_sha256=source_hashes(ROOT, 'lrcontrols'))
     if args.output:

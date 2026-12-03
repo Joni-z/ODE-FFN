@@ -247,7 +247,7 @@ def save_operators(args, model, completed_epochs):
         if completed_epochs == 0 and is_main_process():
             save_width_operators(args, model)
         return
-    if not is_main_process() or getattr(args, 'ffn', 'swiglu') not in ('isru_d', 'midpoint'):
+    if not is_main_process() or getattr(args, 'ffn', 'swiglu') not in ('isru_d', 'isru_d_4x', 'midpoint'):
         return
     folder = Path(args.output_dir) / 'operators'
     folder.mkdir(parents=True, exist_ok=True)

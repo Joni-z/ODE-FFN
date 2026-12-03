@@ -27,7 +27,7 @@ class Study:
     counts: dict
 
     run_date: str = '20261201'
-    screen_gate_gpu_hours: int = 0
+    screen_gate_gpu_hours: float = 0
     screen_cap_gpu_hours: int = 0
 
     def run_name(self, arm):
@@ -58,9 +58,12 @@ OVERPARAM = Study('overparam', ROOT / 'operations/celeba-overparam-20261203',
                   run_date='20261203', screen_gate_gpu_hours=15, screen_cap_gpu_hours=18)
 LRCONTROLS = Study('lrcontrols', ROOT / 'operations/celeba-lr-controls-20261203',
                    {'swiglu_4x': 'swiglu-4x', 'linear_shell_4x': 'linear-4x-w1200'},
-                   {arm: COUNTS[parent] for arm, parent in LR_CONTROL_PARENTS.items()},
+                   {'swiglu_4x': COUNTS['swiglu'], 'linear_shell_4x': COUNTS['linear_shell']},
                    run_date='20261203', screen_gate_gpu_hours=9, screen_cap_gpu_hours=10)
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1, OVERPARAM, LRCONTROLS)}
+K14X = Study('k14x', ROOT / 'operations/celeba-k1-4x-20261203',
+             {'isru_d_4x': 'isrud-4x-w1200-k1'}, {'isru_d_4x': 130_402_560},
+             run_date='20261203', screen_gate_gpu_hours=4.5, screen_cap_gpu_hours=5)
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1, OVERPARAM, LRCONTROLS, K14X)}
 
 
 NATIVE_FID_CSV = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
@@ -73,7 +76,7 @@ def lr_screen_targets(code):
     receipt = json.loads((code / N1I_4X_REF).read_text())
     if (receipt['arm'], receipt['epoch']) != ('mlp_init_4x', 100):
         raise ValueError('Unexpected N1i-4x reference')
-    return {'swiglu_4x': native, 'linear_shell_4x': receipt['fid']}
+    return {'swiglu_4x': native, 'linear_shell_4x': receipt['fid'], 'isru_d_4x': receipt['fid']}
 
 
 def lr_screen_decision(fid, target):
@@ -91,5 +94,5 @@ def recipe(arm):
         '--blr', '0.00005', '--lr_schedule', 'constant', '--weight_decay', '0',
         '--ema_decay1', '0.9999', '--ema_decay2', '0.9996', '--save_last_freq', '1',
         '--eval_freq', '20', '--num_images', '50000', '--gen_bsz', '256', '--sampling_method', 'heun',
-        '--ode_order', '1' if arm == 'isru_d' or arm in WIDTHS else '8',
+        '--ode_order', '1' if parent == 'isru_d' or arm in WIDTHS else '8',
     ])
