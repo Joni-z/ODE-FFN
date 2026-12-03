@@ -135,6 +135,9 @@ def lowrank_layer(width, *, linear=False):
     return LinearLayer(width, operator=factors) if linear else ISRU_DLayer(width, 1, operator=factors)
 
 
+LR_CONTROL_PARENTS = {'swiglu_4x': 'swiglu', 'linear_shell_4x': 'linear_shell'}
+
+
 MLP_INIT_ARMS = ('mlp_init', 'mlp_init_2x', 'mlp_init_4x')
 
 
@@ -196,6 +199,7 @@ class LinearGateFFN(nn.Module):
 
 def replace_ffn(model, name, orders=8, hidden_dim=0):
     """Leave SwiGLU exactly native; replace only block.mlp for the candidate."""
+    name = LR_CONTROL_PARENTS.get(name, name)
     if name in ('linear_shell', 'mlp', 'swiglu_narrow', *MLP_INIT_ARMS) and hidden_dim != 1200:
         raise ValueError(f'{name} requires internal width 1200')
     if name in WIDTHS and hidden_dim != WIDTHS[name]:

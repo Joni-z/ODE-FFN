@@ -146,7 +146,7 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
     model.ema_params1 = copy.deepcopy(list(model.parameters()))
     model.ema_params2 = copy.deepcopy(list(model.parameters()))
     optimizer = torch.optim.AdamW(misc.ffn_param_groups(model, arm, 0), lr=5e-5, betas=(.9,.95))
-    if study_name == 'overparam':
+    if study_name in ('overparam', 'lrcontrols'):
         from util.lr_sched import adjust_learning_rate
         cfg.lr = cfg.blr * cfg.batch_size / 256
         adjust_learning_rate(optimizer, cfg.warmup_epochs, cfg)
@@ -161,7 +161,7 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast('cuda', dtype=torch.bfloat16):
             loss = model(images, labels)
-        if study_name in ('n1', 'overparam'):
+        if study_name in ('n1', 'overparam', 'lrcontrols'):
             if not torch.isfinite(loss):
                 raise FloatingPointError(f'Nonfinite {arm} preflight loss at update {i + 1}')
             losses.append(loss.item())
@@ -177,7 +177,7 @@ def cuda(arm, data, study_name='ablation', hidden_probe=None):
     assert all(torch.isfinite(p).all() for p in model.parameters())
     del optimizer
     diagnostics = hidden_probe.finish() if hidden_probe is not None else {}
-    if study_name in ('n1', 'overparam'):
+    if study_name in ('n1', 'overparam', 'lrcontrols'):
         diagnostics['losses'] = losses
     model.eval()
     measured = speed(model, 256, 0, torch.device('cuda'))

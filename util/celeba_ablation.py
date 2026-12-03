@@ -1,8 +1,10 @@
 """Shared model identities and the fixed CelebA128 recipe."""
+import csv
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from ffn import MLP_INIT_ARMS, WIDTHS
+from ffn import LR_CONTROL_PARENTS, MLP_INIT_ARMS, WIDTHS
 from main_jit import get_args_parser
 
 ROOT = Path('/scratch/zz5070/ODE_FFN')
@@ -25,6 +27,8 @@ class Study:
     counts: dict
 
     run_date: str = '20261201'
+    screen_gate_gpu_hours: int = 0
+    screen_cap_gpu_hours: int = 0
 
     def run_name(self, arm):
         return f'{self.run_date}-{self.arms[arm]}-s0'
@@ -51,12 +55,34 @@ OVERPARAM = Study('overparam', ROOT / 'operations/celeba-overparam-20261203',
                   {**{a: a.replace('_', '-') + '-w1200' for a in MLP_INIT_ARMS},
                    'swiglu_linear': 'swiglu-linear'},
                   {**dict.fromkeys(MLP_INIT_ARMS, 95_842_560), 'swiglu_linear': 180_737_280},
-                  run_date='20261203')
-STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1, OVERPARAM)}
+                  run_date='20261203', screen_gate_gpu_hours=15, screen_cap_gpu_hours=18)
+LRCONTROLS = Study('lrcontrols', ROOT / 'operations/celeba-lr-controls-20261203',
+                   {'swiglu_4x': 'swiglu-4x', 'linear_shell_4x': 'linear-4x-w1200'},
+                   {arm: COUNTS[parent] for arm, parent in LR_CONTROL_PARENTS.items()},
+                   run_date='20261203', screen_gate_gpu_hours=9, screen_cap_gpu_hours=10)
+STUDIES = {s.name: s for s in (ABLATION, WIDTH, TWIN, TWIN2, GATE, N1, OVERPARAM, LRCONTROLS)}
+
+
+NATIVE_FID_CSV = 'docs/celeba128-wide-20261114/continuation-160/matched-FID.csv'
+N1I_4X_REF = LRCONTROLS.docs(Path('.')) / 'n1i-4x-reference.json'
+
+
+def lr_screen_targets(code):
+    with (code / NATIVE_FID_CSV).open() as stream:
+        native, = [float(r['baseline']) for r in csv.DictReader(stream) if int(r['epoch']) == 100]
+    receipt = json.loads((code / N1I_4X_REF).read_text())
+    if (receipt['arm'], receipt['epoch']) != ('mlp_init_4x', 100):
+        raise ValueError('Unexpected N1i-4x reference')
+    return {'swiglu_4x': native, 'linear_shell_4x': receipt['fid']}
+
+
+def lr_screen_decision(fid, target):
+    return 'continue' if fid - target <= -1.0 else 'stop'
 
 
 def recipe(arm):
-    width = 1200 if arm in ('linear_shell', 'mlp', 'swiglu_narrow', 'isru_d', *MLP_INIT_ARMS) else WIDTHS.get(arm, 0)
+    parent = LR_CONTROL_PARENTS.get(arm, arm)
+    width = 1200 if parent in ('linear_shell', 'mlp', 'swiglu_narrow', 'isru_d', *MLP_INIT_ARMS) else WIDTHS.get(arm, 0)
     return get_args_parser().parse_args([
         '--dataset', 'celeba', '--model', 'JiT-B/16', '--img_size', '128', '--class_num', '1',
         '--ffn', arm, '--ode_hidden_dim', str(width), '--seed', '0',
