@@ -1,5 +1,5 @@
 \begin{table}[H]\centering\small
-\caption{S1. Median pooled SW2 by training solver and inference step count. Bold marks the trained depth. Euler-trained models use Euler throughout. The midpoint models use midpoint throughout.}\label{tab:ladder}
+\caption{S1. Median pooled SW2 at the \ev{ladder-first}{16k}, \ev{ladder-middle}{18k} and \ev{ladder-last}{20k} checkpoints, by training solver and inference step count. Bold marks the trained depth. Euler-trained models use Euler throughout. The midpoint models use midpoint throughout.}\label{tab:ladder}
 \begin{tabular}{llrrrrrr}\toprule
 Task & Training & 1 & 2 & 4 & 8 & 16 & 32 \\
 \midrule
@@ -17,7 +17,7 @@ Product16 & Euler 1 & \textbf{0.058} & 0.382 & 0.517 & 0.578 & 0.607 & 0.621 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[H]\centering\small
-\caption{S2b. Confirmation SW2 at each learning-rate multiplier. Bold marks the rate chosen on the selection stream for each model. Both tables take the median over the 16k, 18k and 20k checkpoints.}\label{tab:grid}
+\caption{S2b. Confirmation SW2 at each learning-rate multiplier. Bold marks the rate chosen on the selection stream for each model. Scores use the same checkpoints as the solver table.}\label{tab:grid}
 \begin{tabular}{llrrrrrrrr}\toprule
 Task & Model & 0.0625 & 0.125 & 0.25 & 0.5 & 1 & 2 & 4 & 8 \\
 \midrule

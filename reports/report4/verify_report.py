@@ -8,6 +8,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from decimal import Decimal
 from pathlib import Path
@@ -21,16 +22,13 @@ from report_data import (
 SH = 'docs/report4/sharing-equivariance/'
 SH_LATE = 'docs/report4/sharing-late/'
 EC = 'docs/report4/equal-compute/results.json'
-TR = 'docs/report4/tied-residual/trained-results.json'
-RED = 'docs/report4/reduced-state/results.json'
-CTRL = 'docs/report4/midpoint-refresh/'
 LATE = 'docs/report4/late-checkpoints/'
 LATE_MODELS = ('state_midpoint4', 'free_isru', 'swiglu64')
 SHARED = 'state_midpoint4'
 RING = 'gmm_ring8_2d'
 PROD = 'rotated_product_bimodal_16d'
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
-WORDS = dict(zero=0, one=1, two=2, twice=2, three=3, four=4, seven=7, eight=8)
+WORDS = dict(zero=0, one=1, two=2, twice=2, three=3, four=4, five=5, seven=7, eight=8)
 
 
 def source(path, *keys):
@@ -73,6 +71,9 @@ def printed_value(text):
     if token in WORDS:
         return Decimal(WORDS[token])
     token = re.sub(r'\\times10\^\{(-?\d+)\}', r'e\1', token)
+    power = re.fullmatch(r'10\^\{(-?\d+)\}', token)
+    if power:
+        return Decimal(10) ** int(power[1])
     return Decimal(token[:-1])*1000 if token.endswith('k') else Decimal(token)
 
 
@@ -235,21 +236,6 @@ def audit_compute_table():
     return rows
 
 
-def audit_control_table():
-    tied_steps = source('studies/muon_pd_20261102/tied_residual_20261121/grid.json','cells',0,'substeps')['value']
-    mid2 = field(RED,'rows','family',family='state_midpoint2',dataset=PROD)['value']
-    mid4 = ec(SHARED,PROD,'family')['value']
-    rows = [['Task',f'Euler ({tied_steps})',f'Midpoint ({mid4.removeprefix("state_midpoint")})',
-             f'Midpoint ({mid2.removeprefix("state_midpoint")})','Midpoint + readout','SwiGLU + readout']]
-    for ds,label in ((RING,'Ring8'),(PROD,'Product16')):
-        rows.append([label,field(TR,'models','pooled_sw2',family='tied_euler8',dataset=ds)['value'],
-                     ec(SHARED,ds)['value'],
-                     source(RED,*selected(RED,'rows',dataset=ds,family=mid2),'scores','confirmation','matched','pooled_sw2')['value'],
-                     field(CTRL+'archived-confirmation.json',None,'pooled_sw2',family='bounded_odd_state_midpoint4',dataset=ds)['value'],
-                     field(CTRL+'same-readout-swiglu.json',None,'confirmation_sw2',dataset=ds)['value']])
-    return rows
-
-
 def audit_late_table():
     _, _, _, verdicts = late_evidence()
     raw = data(LATE+'results.json')
@@ -350,14 +336,15 @@ def main_values():
     for name, history in fid.items():
         if 160 in history:
             add(image_sources[name], f"{name}, measured FID50k", {f"{name}-160": history[160]})
-        if name in ["N1", "N1i", "K1-4x"]:
+        if name in ["native", "N1", "N1i", "K1-4x"]:
             add(image_sources[name], f"{name}, measured FID50k", {f"{name}-100": history[100]})
     for key, a, b, e, paths in [
         ("gain", "R1", "N1i-4x", 160, [ABLATION, INIT]),
         ("linear-gap", "R1-4x", "N1i-4x", 100, [LR, INIT]),
         ("gate-gap", "S4", "native", 100, [LR, WIDE]),
         ("screen-gain", "N1i-4x", "K1-4x", 100, [INIT, K4]),
-        ("posthoc-gain", "R1-4x", "K1-4x", 100, [LR, K4])]:
+        ("posthoc-gain", "R1-4x", "K1-4x", 100, [LR, K4]),
+        ("twin-gap", "T", "native", 160, [TWIN, WIDE])]:
         add([p + "results.json" if p != WIDE else M4 for p in paths],
             f"{a} minus {b} at {e}", {key: fid[a][e] - fid[b][e]})
     plan = data(K4 + "results.json")["decision"]
@@ -368,7 +355,60 @@ def main_values():
     require(min((m for m in fid if 160 in fid[m]), key=lambda m: fid[m][160]) == "native", "Lowest FID at 160")
     require(0 < values["screen-gain"]["value"] < plan["margin"] and plan["K1-4x"]["screen_at_100"] == "stop",
             "Registered K1-4x stopping rule")
-    require(data(LR + "results.json")["decision"]["S4"]["screen_at_100"] == "stop", "S4 stopping rule")
+    for arm in ["S4", "R1-4x"]:
+        require(data(LR + "results.json")["decision"][arm]["screen_at_100"] == "stop" and max(fid[arm]) == 100,
+                arm + " stopped at its screen")
+    margin = plan["margin"]
+    for a, b in [("R1", "K1"), ("T", "W3")]:
+        require(all(abs(fid[a][e] - fid[b][e]) < margin for e in plan["judged_epochs"]), f"{a} - {b} negligible")
+    require(all(fid["T"][e] > fid["native"][e] for e in plan["judged_epochs"]) and
+            fid["T"][160] - fid["native"][160] >= margin, "T - native is a registered difference")
+    twin_rule = (ROOT / "refine-logs/EXPERIMENT_PLAN.md").read_text()
+    twin_screen = re.search(r"Let J₈₀ and J₁₀₀ be T − W3 at epochs (\d+) and (\d+)", twin_rule)
+    require("Registered before any FID after epoch 100 exists" in twin_rule and max(fid["T"]) == 160
+            and all(abs(fid["T"][int(e)] - fid["W3"][int(e)]) < margin for e in twin_screen.groups()),
+            "T stopped at its screen and continued under Addendum 3")
+    add("refine-logs/EXPERIMENT_PLAN.md", "First epoch of the T and N1i-2x screens", {"ep80": int(twin_screen[1])})
+    g2_screen = data(GATE + "screen.json")["arms"]["swiglu_ode2"]
+    g2_record = data(GATE + "results-g2.json")
+    require(g2_screen["screen"] == "stop" and "continued to 160" in g2_screen["action"]
+            and "before any later FID" in g2_record["note"] and max(fid["G2"]) == 160, "G2 screen exception")
+    add([GATE + "screen.json", GATE + "results-g2.json", M4], "Shortfall against the G2 minus native FID ceiling",
+        {"g2-miss": fid["G2"][100] - fid["native"][100] + g2_record["decision"]["margin"]})
+    init = data(INIT + "results.json")
+    require(init["decision"]["N1i-2x"]["screen_at_100"] == "stop" and max(fid["N1i-2x"]) == 100
+            and max(fid["K1-4x"]) == 100, "Higher-rate screens stopped")
+    add([INIT + "results.json", ABLATION + "results.json"], "Worse of the two required N1i-2x gaps minus its ceiling",
+        {"n1i2-miss": max(fid["N1i-2x"][e] - fid["R1"][e] for e in [80, 100]) - init["decision"]["margin"]})
+    add([K4 + "results.json", INIT + "results.json"], "K1-4x required improvement minus observed improvement",
+        {"k14-miss": margin - (fid["N1i-4x"][100] - fid["K1-4x"][100])})
+    fast_params = data(K4 + "results.json")["arms"]["isru_d_4x"]["params"]
+    plain_params = init["arms"]["mlp_init_4x"]["params"]
+    require(plain_params == data(N1 + "results.json")["arms"]["mlp"]["params"], "N1 and N1i-4x parameter counts")
+    # The grouped caption is approximate. W1 and W2 vary slightly from the dense parameter count.
+    parameter_sources = [K4 + "results.json", ABLATION + "regression-wide.json", ABLATION + "results.json",
+                         WIDTH + "results.json", GATE + "cpu.json", TWIN + "results.json",
+                         "docs/report4/celeba128-midpoint/README.md"]
+    counts = [m["parameters"] for m in data(parameter_sources[1])["models"].values()]
+    counts.extend(m["params"] for m in data(WIDTH + "results.json")["arms"].values())
+    counts.extend([data(ABLATION + "results.json")["arms"]["linear_shell"]["params"],
+                   data(GATE + "cpu.json")["arms"]["swiglu_ode2"]["params"],
+                   data(TWIN + "results.json")["arms"]["diag_linear"]["params"]])
+    midpoint_summary = (ROOT / parameter_sources[-1]).read_text()
+    counts.append(float(re.search(r"The midpoint has ([\d.]+)M parameters", midpoint_summary)[1]) * 1e6)
+    require(all(abs(count / 1e6 - fast_params / 1e6) < 0.1 for count in counts), "Approximate parameter band in Table 1")
+    add(parameter_sources, "K1-4x inference parameters in millions; all grouped models within one displayed tenth",
+        {"params-common": fast_params / 1e6})
+    add([INIT + "results.json", N1 + "results.json"], "N1 and N1i-4x inference parameter counts in millions",
+        {"params-mlp": plain_params / 1e6})
+    add(ABLATION + "results.json", "R4 total parameter count in millions",
+        {"params-narrow": data(ABLATION + "results.json")["arms"]["swiglu_narrow"]["params"] / 1e6})
+    replay_paths = [ABLATION + "E0.json", WIDTH + "E0.json"]
+    replays = [data(path)["arms"]["isru_d"] for path in replay_paths]
+    require(replays[0]["checkpoint_sha256"] == replays[1]["checkpoint_sha256"] and replays[0]["gpu"] != replays[1]["gpu"],
+            "Evaluator spread is measured on the same K1 checkpoint across GPU types")
+    add(replay_paths, "Absolute FID50k spread in the same-checkpoint E0 evaluations",
+        {"gpu-spread": abs(replays[0]["fid"] - replays[1]["fid"])})
     for a, b in [("N1", "R1"), ("R1", "N1i-4x")]:
         require(all(fid[a][e] > fid[b][e] for e in plan["judged_epochs"]) and
                 fid[a][160] - fid[b][160] >= plan["margin"], "Registered difference " + a + " / " + b)
@@ -381,6 +421,11 @@ def main_values():
     rate_groups = paired["arms"]["mlp_init_4x"]["groups"]
     add(INIT + "cpu.json", "Optimizer groups after warmup",
         {"scale": max(g["scale"] for g in rate_groups), "base-rate": min(g["lr"] for g in rate_groups)})
+    rate_factors = sorted({g["scale"] for arm in ["mlp_init", "mlp_init_2x", "mlp_init_4x"]
+                           for g in paired["arms"][arm]["groups"]})
+    require(len(rate_factors) == 3 and rate_factors[-1] == values["scale"]["value"], "Tested FFN rate factors")
+    add(INIT + "cpu.json", "Distinct optimizer-group scales for the image MLP rate controls",
+        {"rate-one": rate_factors[0], "rate-two": rate_factors[1]})
     training_seed_sources = [PROP + "ladder.json", PROP + "lrgrid-extended.json", EC,
                              WIDE + "launch.json", N1 + "cpu.json", SH + "results.json"]
     seeds = {data(p)["seed"] for p in training_seed_sources[:4]}
@@ -417,6 +462,15 @@ def main_values():
             "Registered sharing verdict")
     add([sharing_protocol, SH + "results.csv"], "Minimum checkpoint count in the registered Q1 rule",
         {"sharing-threshold": int(lower_rule[1])})
+    ring = data(SH + "results.json")["inputs"]["laws"]["Ring8"]["distribution"]
+    means = ring["distribution"]["means"]
+    require(ring["family"] == "gaussian_mixture" and all(len(m) == ring["dim"] for m in means), "Ring8 Gaussian law")
+    add(SH + "results.json", "Coordinates per Gaussian center and number of Gaussian components",
+        {"ring-dim": ring["dim"], "ring-modes": len(means)})
+    ring_control, = matches(data(EC)["rows"], dataset=RING, optimizer="muon")
+    width = int(ring_control["family"].removeprefix("swiglu"))
+    require(f"width-{width}, depth-" in (ROOT / sharing_protocol).read_text(), "Width of the Ring8 velocity models")
+    add([EC, sharing_protocol], "Ring8 control width and the shared width in the sharing protocol", {"syn-width": width})
     func_path = PROP + "function.csv"
     func = data(func_path)
     def field_value(**where):
@@ -435,6 +489,16 @@ def main_values():
         blocks = matches(func, experiment="E6", model=arm, metric="FID10k")
         add(func_path, f"{arm}, sample standard deviation across disjoint FID10k blocks",
             {"noise-" + arm: statistics.stdev(float(r["value"]) for r in blocks)})
+        intervals = sorted((int(r["first"]), int(r["stop"])) for r in blocks)
+        require(intervals[0][0] == 0 and intervals[-1][1] == values["fid-count"]["value"]
+                and all(a[1] == b[0] for a, b in zip(intervals, intervals[1:])), "Contiguous E6 sampling blocks")
+    native_blocks = matches(func, experiment="E6", model="native", metric="FID10k")
+    require(len(blocks) == len(native_blocks), "E6 block counts")
+    add(func_path, "Count of disjoint E6 FID10k blocks for each model", {"noise-blocks": len(blocks)})
+    execution = PROP + "function-execution.md"
+    require("five blocks of a single noise stream" in (ROOT / execution).read_text(), "E6 noise stream provenance")
+    add([func_path, execution], "Count of continuous index ranges covering the E6 noise stream for each model",
+        {"noise-streams": sum(int(r["first"]) == 0 for r in blocks)})
     add(func_path, "Sample size of a disjoint E6 block", {"fid-mini": int(blocks[0]["n"])})
 
     geo_path = PROP + "geometry.csv"
@@ -447,11 +511,31 @@ def main_values():
             require(count == 0, f"Unexpected fold for {model} at {e}")
         elif model == "K1":
             add(geo_path, f"Count K1 maps with any negative step, epoch {e}", {"fold" + epoch: count})
+        elif model == "W2" and e == 160:
+            add(geo_path, "W2 epoch-160 maps with a negative step determinant", {"w2-folds": count})
+    w1 = groups(matches(flow_rows, model="W1", epoch="160"), "block")
+    maps_per_block, = {len(rows) for rows in w1.values()}
+    require(len(w1) == data(WIDTH + "cpu.json")["arms"]["shared_flow"]["snapshot_tensors"],
+            "Single W1 operator for each block")
+    add([geo_path, WIDTH + "cpu.json"], "Distinct hidden maps in each block sharing a W1 operator",
+        {"w1-maps": maps_per_block})
+    w2run = data(WIDTH + "results.json")["arms"]["lowrank_flow"]["run"]
+    add(WIDTH + "results.json", "Low-rank operator rank in the W2 run record",
+        {"w2-rank": int(re.search(r"-r(\d+)-s", w2run)[1])})
     derivations = PROP + "derivations.md"
     bound = re.search(r"Corollary \(sufficient step size\).*?`h‖P‖ < (\d+)`", (ROOT / derivations).read_text())
     require(bound, "P3 sufficient step-size condition")
     add(derivations, "Sufficient strict upper bound in the residual-map invertibility corollary",
         {"invertibility-bound": int(bound[1])})
+    unit = re.search(r"κ can be below (\d+)", (ROOT / derivations).read_text())
+    add(derivations, "Comparison with the unit gain of a direct sign step in P9", {"kappa-unit": int(unit[1])})
+    definitions = (ROOT / derivations).read_text()
+    entry_norm = re.search(r"‖·‖(.)` is the sum of absolute entries", definitions)[1]
+    norm_path = PROP + "ladder-execution.md"
+    spectral_norm = re.search(r"Max ‖P‖(.)", (ROOT / norm_path).read_text())[1]
+    add(derivations, "Entrywise norm subscript in the P9 definition", {"entry-norm": unicodedata.digit(entry_norm)})
+    add([derivations, norm_path], "Spectral norm subscript in the solver diagnostics",
+        {"spectral-norm": unicodedata.digit(spectral_norm)})
     pair_path = PROP + "geometry-k14x.json"
     checkpoints = groups(data(pair_path)["checkpoints"], "model")
     require(set(checkpoints) == {("K1",), ("K1-4x",)}, "E3b model pair")
@@ -467,6 +551,8 @@ def main_values():
         {"fast-flows": fast["flows"], "flows": fast["total"], "fast-tokens": fast["folded"], "tokens": fast["tokens"]})
     for r in matches(geo, experiment="E4", scope="fid", intervention="remove"):
         require(float(r["fid10k"]) - float(r["original_fid10k"]) <= plan["margin"], "E4 FID ceiling")
+        add(geo_path, "E4 removal of diag(P) minus original FID10k",
+            {"volume-" + r["model"]: float(r["fid10k"]) - float(r["original_fid10k"])})
     orders = groups(matches(geo, experiment="E5", scope="order"), "method", "model", "epoch")
     med_orders = {k: statistics.median(float(r["fitted_order"]) for r in rows) for k, rows in orders.items()}
     for method, key in [("euler", "euler-order"), ("midpoint", "mid-order"), ("rk4", "rk-order")]:
@@ -481,13 +567,23 @@ def main_values():
     require(worst_error <= tolerance, "E5 observed order outside tolerance")
     add([geo_path, protocol_path], f"Upper bound on measured maximum order error {worst_error}", {"order-tolerance": tolerance})
 
+    for method, order_key, key in [("midpoint", "mid-order", "out-mid"), ("rk4", "rk-order", "out-rk")]:
+        rows = orders[method, "M4", "160"]
+        require(len(rows) == fast["total"], "E5 flow denominator")
+        add([geo_path, protocol_path], f"M4 epoch-160 {method} flows outside the registered order tolerance",
+            {key: sum(abs(float(r["fitted_order"]) - values[order_key]["value"]) > tolerance for r in rows)})
     sweep = ladder()
+    within = int(re.search(r"median SW2 at N = 32 is within (\d+)%", protocol)[1])
+    worse = int(re.search(r"SW2 at N = 32 is at least (\d+)% worse", protocol)[1])
+    add(protocol_path, "Registered S1 tolerances for solver consistency and worsening",
+        {"ladder-within": within, "ladder-worse": worse})
     preds = []
     for (task, train, n), (native, folds) in sweep.items():
         if n != int(train[-1]) or train == "midpoint2":
             continue
         ratio = sweep[task, train, 32][0] / native
-        preds.append(ratio >= 1.25 if n == 1 else abs(ratio - 1) <= .1 and folds == 0)
+        refined_folds = sweep[task, train, 32][1]
+        preds.append(100 * (ratio - 1) > worse if n == 1 else 100 * abs(ratio - 1) <= within and refined_folds == folds == 0)
     require(all(preds), "S1 prediction failed")
     depths = {r["train"]: int(r["inference_n"]) for r in data(PROP + "ladder.csv") if r["native"] == "True"}
     add(PROP + "ladder.csv", "Native depths and predictions satisfied at the refined depth",
@@ -496,7 +592,19 @@ def main_values():
     add(PROP + "ladder.csv", "Ring8 Euler SW2 medians at native and maximum inference depth",
         {"refined": most_steps, "ring-euler-native": sweep["Ring8", "euler1", depths["euler1"]][0],
          "ring-euler-fine": sweep["Ring8", "euler1", most_steps][0]})
-    ratios = tuned_ratios(rate_grid())
+    updates = data(PROP + "ladder.json")["updates"]
+    add(PROP + "ladder.json", "Checkpoints contributing to each S1 median", dict(zip(
+        ["ladder-first", "ladder-middle", "ladder-last"], updates, strict=True)))
+    grid = rate_grid()
+    ratios = tuned_ratios(grid)
+    cutoffs = re.search(r"O ≤ ([\d.]+) C.*?O > ([\d.]+) C", protocol)
+    add(protocol_path, "Registered S2/S2b ODE-to-ordinary ratio thresholds",
+        {"grid-low": float(cutoffs[1]), "grid-high": float(cutoffs[2])})
+    for task, key in [("Ring8", "shell-ring"), ("Product16", "shell-product")]:
+        add(PROP + "lrgrid-extended.csv", f"Base-rate S-R1/S-N1 confirmation median SW2 on {task}",
+            {key: grid[task, "S-R1", 1]["confirmation"] / grid[task, "S-N1", 1]["confirmation"]})
+    ring_swiglu = {f: v["selection"] for (t, m, f), v in grid.items() if (t, m) == ("Ring8", "swiglu64")}
+    require(min(ring_swiglu, key=ring_swiglu.get) == min(ring_swiglu), "Ring8 SwiGLU at the lower rate boundary")
     add(PROP + "lrgrid-extended.csv", "Select each rate by selection median; choose models with indicated stream; compare confirmation medians",
         {label + "-" + key: ratios[task, stream] for task, label in [("Ring8", "ring"), ("Product16", "product")]
          for stream, key in [("confirmation", "confirm"), ("selection", "select")]})
@@ -533,13 +641,18 @@ def main_values():
         low, high, factor = (d1, d2, 1) if f <= d2 else (d2, d4, 2)
         multipliers.append(factor * 2 ** (math.log(f / low) / math.log(high / low)))
     b = norms("E7b", probe)
-    dense = [v / b[e, "native"] for (e, m), v in b.items() if m in ["K1", "M4", "R1", "K8"] and (e, "native") in b]
+    dense = [v / b[e, "native"] for (e, m), v in b.items() if m in ["K1", "M4", "R1", "K8", "W1"] and (e, "native") in b]
+    diagonal = [v / b[e, "native"] for (e, m), v in b.items() if m in ["W3", "T"] and (e, "native") in b]
+    require(max(abs(x - 1) for x in diagonal) < min(abs(x - 1) for x in dense), "Diagonal versus dense E7b updates")
     add(step_path, "Median blockwise relative-output change, paired ratios and log-log rate interpolation",
         {"probe-step": probe, "amp-low": min(ratios), "amp-high": max(ratios), "equivalent": statistics.median(multipliers),
-         "restart": c_steps[-1], "dense-step": round(statistics.median(dense))})
+         "restart": c_steps[-1], "dense-low": min(dense), "dense-high": max(dense)})
     for r in data(PROP + "stepsize.json")["c"]:
         loss = {m: v["before"] - v["after"] for m, v in r["held"].items()}
         require(loss["F"] < loss["D1"], f"Held-out loss after restart from {r['epoch']}")
+    changes = [abs(v["after"] - v["before"]) for r in data(PROP + "stepsize.json")["c"] for v in r["held"].values()]
+    add(PROP + "stepsize.json", "Nearest power of ten to the median absolute post-reset held-out loss change",
+        {"reset-order": 10 ** round(math.log10(statistics.median(changes)))})
     return values
 
 
@@ -551,25 +664,38 @@ NUMBER = re.compile(r"(?<![\w])(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seve
 
 
 def verify_text(values):
-    main = (HERE / "report4.tex").read_text().split(r"\end{center}", 1)[1].split(r"\supporttitle", 1)[0]
-    main = main.replace(r"\input{data/k1-4x.tex}", (HERE / "data/k1-4x.tex").read_text())
+    manuscript = (HERE / "report4.tex").read_text().split(r"\end{center}", 1)[1]
+    main, support = manuscript.split(r"\supporttitle", 1)
+    def expand(match):
+        return (HERE / match[1]).read_text()
+    main = re.sub(r"\\input\{([^}]+)\}", expand, main)
+    support = re.sub(r"\\input\{([^}]+)\}", expand, support)
     entries = []
+    supporting_entries = []
     score_keys = {k for k in values if re.fullmatch(r".+-(?:100|160)", k)}
     three_places = score_keys | set("gain linear-gap gate-gap screen-gain posthoc-gain margin collapse-delta "
                                     "K1-fit M4-fit noise-native noise-M4 ring-confirm ring-select product-confirm "
-                                    "product-select kappa kappa-measured kappa-gaussian equivalent ring-euler-native ring-euler-fine".split())
-    for m in CLAIM.finditer(main):
-        key, token = m.groups()
-        require(key in values, f"Unknown numeric claim {key}")
-        if key in {"jit-patch", "image-size", "batch", "ema-decay", "model-seed", "weight-decay", "heun-steps",
-                   "fid-interval", "sharing-threshold", "proof-reviewers", "invertibility-bound", "fold-pairs"}:
-            require(printed_value(token) == Decimal(str(values[key]["value"])), f"Exact protocol or count: {key}")
-        if key in three_places:
-            require(re.fullmatch(r"-?\d+\.\d{3}", token), f"Print {key} to three decimals")
-        require(equal_at_precision(token, values[key]["value"]), f"{key}: printed {token}, measured {values[key]['value']}")
-        entries.append({"claim": key, "printed": token})
-    require(set(values) == {e["claim"] for e in entries}, "Claim inventory differs from the manuscript")
-    # Formula constants and subscripts are definitions in P1/P3/P8. Metadata,
+                                    "product-select kappa kappa-measured kappa-gaussian equivalent ring-euler-native "
+                                    "ring-euler-fine shell-ring shell-product g2-miss n1i2-miss k14-miss amp-low "
+                                    "amp-high volume-K1 volume-M4 twin-gap".split())
+    for area, bucket in [(main, entries), (support, supporting_entries)]:
+        for key, token in CLAIM.findall(area):
+            if key in {"behrmann-year", "rousseau-year", "shazeer-year"} and bucket is supporting_entries:
+                continue  # Bibliographic years are checked against the literature in main().
+            require(key in values, f"Unknown numeric claim {key}")
+            if key in {"jit-patch", "image-size", "batch", "ema-decay", "model-seed", "weight-decay", "heun-steps",
+                       "fid-interval", "sharing-threshold", "proof-reviewers", "invertibility-bound", "fold-pairs"}:
+                require(printed_value(token) == Decimal(str(values[key]["value"])), f"Exact protocol or count: {key}")
+            if key in three_places:
+                require(re.fullmatch(r"-?\d+\.\d{3}", token), f"Print {key} to three decimals")
+            require(equal_at_precision(token, values[key]["value"]), f"{key}: printed {token}, measured {values[key]['value']}")
+            bucket.append({"claim": key, "printed": token})
+    cited = set(re.findall(r"\\ref\{((?:tab|fig):[^}]+)\}", main + support))
+    objects = re.findall(r"\\label\{((?:tab|fig):[^}]+)\}", main + support)
+    require(len(objects) == len(set(objects)) and cited == set(objects), "Uncited or unresolved table or figure")
+    printed_keys = {e["claim"] for e in entries + supporting_entries}
+    require(set(values) == printed_keys, "Claim inventory differs from the manuscript: " + str(set(values) ^ printed_keys))
+    # Formula constants and subscripts are definitions in P1/P3/P8/P9. Metadata,
     # report/experiment/model names, labels and layout do not express measurements.
     scan = CLAIM.sub("", main)
     scan = re.sub(r"\\includegraphics(?:\[[^\]]+\])?\{[^}]+\}", "", scan)
@@ -578,6 +704,7 @@ def verify_text(values):
         r"P_i=0", r"h>0", r"q(u)=u/\sqrt{1+cu^2}", r"c>0", r"[0,1]", r"\det DF_h>0", "-1",
     }
     scan = re.sub(r"\$([^$]*)\$", lambda m: "" if m[1] in formulae else m[0], scan)
+    scan = re.sub(r"\bRK4\b", "", scan)
     scan = IDENTIFIERS.sub("", scan).replace("time-one map", "").replace("tabular}{llr@{", "")
     stray = NUMBER.findall(scan)
     require(not stray, f"Unbound main-text number(s): {stray}")
@@ -588,14 +715,13 @@ def verify_text(values):
     order = sorted(image_scores()[160], key=image_scores()[160].get)
     require([(n.lower() if n == "Native" else n, k) for n, k in left + right]
             == [(n, n + "-160") for n in order], "Main rank table rows do not match the sorted FIDs")
-    return entries
+    return entries, supporting_entries
 
 
 def verify_tables():
     """Check old registered decisions from individual rows; check new tables by cell."""
     expected = {"sharing-table.tex": [audit_sharing_table(), sharing_followup()[2]],
-                "compute-table.tex": [audit_compute_table(), audit_late_table()],
-                "solver-controls.tex": [audit_control_table()]}
+                "compute-table.tex": [audit_compute_table(), audit_late_table()]}
     receipt = receipt_scores()
     all_images = [["Model", "FFN", "Epoch 100", "Epoch 160"]]
     for model, description in MODELS.items():
@@ -692,7 +818,7 @@ def clean_build():
     """Rerun the normal build with fresh report outputs and compare all rendered pages."""
     proc = {"REPORT_PYTHON": sys.executable, "PYTHONDONTWRITEBYTECODE": "1"}
     generated = [*(Path("data") / name for name in ["celeba-tables.tex", "synthetic-tables.tex", "sharing-table.tex",
-                                                    "compute-table.tex", "solver-controls.tex", "evidence.json"]),
+                                                    "compute-table.tex", "evidence.json"]),
                  *(Path("figures") / name for name in ["celeba-fid.png", "celeba-fid.pdf", "folded-flows.pdf"])]
     with tempfile.TemporaryDirectory(prefix=".verify-", dir=HERE) as temp:
         root = Path(temp)
@@ -747,20 +873,22 @@ def main():
         require(url in literature.split("## Not verified")[0], "Reference outside checked literature: " + url)
     require("Textbook sources, unverified" in bibliography, "Textbook verification labels")
     values = main_values()
-    occurrences = verify_text(values)
+    occurrences, supporting = verify_text(values)
     cells = verify_tables()
     pdf = check_pdf(HERE / "report4.pdf")
     rebuild = clean_build()
     sources = sorted({PROP + "literature.md", "UPSTREAM.md"} | USED | {p for claim in values.values() for p in claim["sources"]})
-    claims = {"scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Symbols in definitions and identifiers are excluded.",
-              "values": values, "occurrences": occurrences, "checked_reference_years": years}
+    claims = {"scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Additional marked quantities in supporting prose and captions are verified separately. Formula constants and identifiers are excluded.",
+              "values": values, "occurrences": occurrences, "supporting_occurrences": supporting, "checked_reference_years": years}
     (HERE / "data/claims.json").write_text(json.dumps(claims, indent=2) + "\n")
     report = {"status": "passed", "main_numeric_occurrences": len(occurrences), "distinct_claim_keys": len(values),
+              "supporting_numeric_occurrences": len(supporting),
               "table_cells": cells, "pdf": pdf, "clean_build": rebuild, "pdf_sha256": sha(HERE / "report4.pdf"),
               "sources": {p: sha(ROOT / p) for p in sources}}
     (HERE / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{pdf['main_pages']} main + {pdf['supporting_pages']} supporting pages; {pdf['embedded_fonts']} embedded fonts")
     print("Main-page vertical fill: " + ", ".join(f"{p:.1f}%" for p in pdf["main_page_fill_percent"]))
+    print(f"{len(supporting)} supporting prose and caption numbers match")
     print(f"{sum(cells.values())} supporting table cells match; {rebuild['matching_rendered_pages']} clean-build page renders match")
     print(f"{len(occurrences)} of {len(occurrences)} main-text numbers match.")
 

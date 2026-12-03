@@ -1,5 +1,5 @@
 {
-  "scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Symbols in definitions and identifiers are excluded.",
+  "scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Additional marked quantities in supporting prose and captions are verified separately. Formula constants and identifiers are excluded.",
   "values": {
     "jit-patch": {
       "value": 16,
@@ -148,6 +148,13 @@
       ],
       "method": "native, measured FID50k"
     },
+    "native-100": {
+      "value": 35.91785430908203,
+      "sources": [
+        "docs/report4/celeba128-midpoint/paired-results.json"
+      ],
+      "method": "native, measured FID50k"
+    },
     "M4-160": {
       "value": 27.68147890288469,
       "sources": [
@@ -216,6 +223,14 @@
       ],
       "method": "R1-4x minus K1-4x at 100"
     },
+    "twin-gap": {
+      "value": 1.1988987384661414,
+      "sources": [
+        "docs/celeba128-twin-20261201/results.json",
+        "docs/report4/celeba128-midpoint/paired-results.json"
+      ],
+      "method": "T minus native at 160"
+    },
     "ep120": {
       "value": 120,
       "sources": [
@@ -251,6 +266,74 @@
       ],
       "method": "Registered decision fields"
     },
+    "ep80": {
+      "value": 80,
+      "sources": [
+        "refine-logs/EXPERIMENT_PLAN.md"
+      ],
+      "method": "First epoch of the T and N1i-2x screens"
+    },
+    "g2-miss": {
+      "value": 0.04601757393157868,
+      "sources": [
+        "docs/celeba128-gate-20261202/screen.json",
+        "docs/celeba128-gate-20261202/results-g2.json",
+        "docs/report4/celeba128-midpoint/paired-results.json"
+      ],
+      "method": "Shortfall against the G2 minus native FID ceiling"
+    },
+    "n1i2-miss": {
+      "value": 0.030771472713581716,
+      "sources": [
+        "docs/celeba128-overparam-20261203/results.json",
+        "docs/celeba128-ablation-20261130/results.json"
+      ],
+      "method": "Worse of the two required N1i-2x gaps minus its ceiling"
+    },
+    "k14-miss": {
+      "value": 0.06381451064569887,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "K1-4x required improvement minus observed improvement"
+    },
+    "params-common": {
+      "value": 130.40256,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-ablation-20261130/regression-wide.json",
+        "docs/celeba128-ablation-20261130/results.json",
+        "docs/celeba128-width-20261130/results.json",
+        "docs/celeba128-gate-20261202/cpu.json",
+        "docs/celeba128-twin-20261201/results.json",
+        "docs/report4/celeba128-midpoint/README.md"
+      ],
+      "method": "K1-4x inference parameters in millions; all grouped models within one displayed tenth"
+    },
+    "params-mlp": {
+      "value": 95.84256,
+      "sources": [
+        "docs/celeba128-overparam-20261203/results.json",
+        "docs/celeba128-n1-20261202/results.json"
+      ],
+      "method": "N1 and N1i-4x inference parameter counts in millions"
+    },
+    "params-narrow": {
+      "value": 106.939776,
+      "sources": [
+        "docs/celeba128-ablation-20261130/results.json"
+      ],
+      "method": "R4 total parameter count in millions"
+    },
+    "gpu-spread": {
+      "value": 0.04856297027322398,
+      "sources": [
+        "docs/celeba128-ablation-20261130/E0.json",
+        "docs/celeba128-width-20261130/E0.json"
+      ],
+      "method": "Absolute FID50k spread in the same-checkpoint E0 evaluations"
+    },
     "arms": {
       "value": 7,
       "sources": [
@@ -273,6 +356,20 @@
         "docs/celeba128-overparam-20261203/cpu.json"
       ],
       "method": "Optimizer groups after warmup"
+    },
+    "rate-one": {
+      "value": 1,
+      "sources": [
+        "docs/celeba128-overparam-20261203/cpu.json"
+      ],
+      "method": "Distinct optimizer-group scales for the image MLP rate controls"
+    },
+    "rate-two": {
+      "value": 2,
+      "sources": [
+        "docs/celeba128-overparam-20261203/cpu.json"
+      ],
+      "method": "Distinct optimizer-group scales for the image MLP rate controls"
     },
     "seed-count": {
       "value": 1,
@@ -336,6 +433,28 @@
       ],
       "method": "Minimum checkpoint count in the registered Q1 rule"
     },
+    "ring-dim": {
+      "value": 2,
+      "sources": [
+        "docs/report4/sharing-equivariance/results.json"
+      ],
+      "method": "Coordinates per Gaussian center and number of Gaussian components"
+    },
+    "ring-modes": {
+      "value": 8,
+      "sources": [
+        "docs/report4/sharing-equivariance/results.json"
+      ],
+      "method": "Coordinates per Gaussian center and number of Gaussian components"
+    },
+    "syn-width": {
+      "value": 64,
+      "sources": [
+        "docs/report4/equal-compute/results.json",
+        "docs/report4/sharing-equivariance/protocol.md"
+      ],
+      "method": "Ring8 control width and the shared width in the sharing protocol"
+    },
     "original-params": {
       "value": 4723200.0,
       "sources": [
@@ -392,6 +511,21 @@
       ],
       "method": "M4, sample standard deviation across disjoint FID10k blocks"
     },
+    "noise-blocks": {
+      "value": 5,
+      "sources": [
+        "docs/report4/ode-properties/function.csv"
+      ],
+      "method": "Count of disjoint E6 FID10k blocks for each model"
+    },
+    "noise-streams": {
+      "value": 1,
+      "sources": [
+        "docs/report4/ode-properties/function.csv",
+        "docs/report4/ode-properties/function-execution.md"
+      ],
+      "method": "Count of continuous index ranges covering the E6 noise stream for each model"
+    },
     "fid-mini": {
       "value": 10000,
       "sources": [
@@ -427,12 +561,56 @@
       ],
       "method": "Count K1 maps with any negative step, epoch 160"
     },
+    "w2-folds": {
+      "value": 1,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv"
+      ],
+      "method": "W2 epoch-160 maps with a negative step determinant"
+    },
+    "w1-maps": {
+      "value": 2,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv",
+        "docs/celeba128-width-20261130/cpu.json"
+      ],
+      "method": "Distinct hidden maps in each block sharing a W1 operator"
+    },
+    "w2-rank": {
+      "value": 192,
+      "sources": [
+        "docs/celeba128-width-20261130/results.json"
+      ],
+      "method": "Low-rank operator rank in the W2 run record"
+    },
     "invertibility-bound": {
       "value": 1,
       "sources": [
         "docs/report4/ode-properties/derivations.md"
       ],
       "method": "Sufficient strict upper bound in the residual-map invertibility corollary"
+    },
+    "kappa-unit": {
+      "value": 1,
+      "sources": [
+        "docs/report4/ode-properties/derivations.md"
+      ],
+      "method": "Comparison with the unit gain of a direct sign step in P9"
+    },
+    "entry-norm": {
+      "value": 1,
+      "sources": [
+        "docs/report4/ode-properties/derivations.md"
+      ],
+      "method": "Entrywise norm subscript in the P9 definition"
+    },
+    "spectral-norm": {
+      "value": 2,
+      "sources": [
+        "docs/report4/ode-properties/derivations.md",
+        "docs/report4/ode-properties/ladder-execution.md"
+      ],
+      "method": "Spectral norm subscript in the solver diagnostics"
     },
     "fold-pairs": {
       "value": 1,
@@ -469,6 +647,20 @@
       ],
       "method": "Epoch 100 per-flow counts and token totals for K1-4x"
     },
+    "volume-K1": {
+      "value": -1.2082226632488755,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv"
+      ],
+      "method": "E4 removal of diag(P) minus original FID10k"
+    },
+    "volume-M4": {
+      "value": -0.36617739383709136,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv"
+      ],
+      "method": "E4 removal of diag(P) minus original FID10k"
+    },
     "euler-order": {
       "value": 1,
       "sources": [
@@ -497,6 +689,36 @@
         "docs/report4/ode-properties/protocol.md"
       ],
       "method": "Upper bound on measured maximum order error 0.06974742789539246"
+    },
+    "out-mid": {
+      "value": 3,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv",
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "M4 epoch-160 midpoint flows outside the registered order tolerance"
+    },
+    "out-rk": {
+      "value": 10,
+      "sources": [
+        "docs/report4/ode-properties/geometry.csv",
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "M4 epoch-160 rk4 flows outside the registered order tolerance"
+    },
+    "ladder-within": {
+      "value": 10,
+      "sources": [
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "Registered S1 tolerances for solver consistency and worsening"
+    },
+    "ladder-worse": {
+      "value": 25,
+      "sources": [
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "Registered S1 tolerances for solver consistency and worsening"
     },
     "euler": {
       "value": 1,
@@ -546,6 +768,55 @@
         "docs/report4/ode-properties/ladder.csv"
       ],
       "method": "Ring8 Euler SW2 medians at native and maximum inference depth"
+    },
+    "ladder-first": {
+      "value": 16000,
+      "sources": [
+        "docs/report4/ode-properties/ladder.json"
+      ],
+      "method": "Checkpoints contributing to each S1 median"
+    },
+    "ladder-middle": {
+      "value": 18000,
+      "sources": [
+        "docs/report4/ode-properties/ladder.json"
+      ],
+      "method": "Checkpoints contributing to each S1 median"
+    },
+    "ladder-last": {
+      "value": 20000,
+      "sources": [
+        "docs/report4/ode-properties/ladder.json"
+      ],
+      "method": "Checkpoints contributing to each S1 median"
+    },
+    "grid-low": {
+      "value": 0.9,
+      "sources": [
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "Registered S2/S2b ODE-to-ordinary ratio thresholds"
+    },
+    "grid-high": {
+      "value": 1.1,
+      "sources": [
+        "docs/report4/ode-properties/protocol.md"
+      ],
+      "method": "Registered S2/S2b ODE-to-ordinary ratio thresholds"
+    },
+    "shell-ring": {
+      "value": 1.2716534565145023,
+      "sources": [
+        "docs/report4/ode-properties/lrgrid-extended.csv"
+      ],
+      "method": "Base-rate S-R1/S-N1 confirmation median SW2 on Ring8"
+    },
+    "shell-product": {
+      "value": 0.991393646038075,
+      "sources": [
+        "docs/report4/ode-properties/lrgrid-extended.csv"
+      ],
+      "method": "Base-rate S-R1/S-N1 confirmation median SW2 on Product16"
     },
     "ring-confirm": {
       "value": 0.8477449829600565,
@@ -631,12 +902,26 @@
       ],
       "method": "Median blockwise relative-output change, paired ratios and log-log rate interpolation"
     },
-    "dense-step": {
-      "value": 2,
+    "dense-low": {
+      "value": 1.5233572249616723,
       "sources": [
         "docs/report4/ode-properties/stepsize.csv"
       ],
       "method": "Median blockwise relative-output change, paired ratios and log-log rate interpolation"
+    },
+    "dense-high": {
+      "value": 2.4779969932376638,
+      "sources": [
+        "docs/report4/ode-properties/stepsize.csv"
+      ],
+      "method": "Median blockwise relative-output change, paired ratios and log-log rate interpolation"
+    },
+    "reset-order": {
+      "value": 0.0001,
+      "sources": [
+        "docs/report4/ode-properties/stepsize.json"
+      ],
+      "method": "Nearest power of ten to the median absolute post-reset held-out loss change"
     }
   },
   "occurrences": [
@@ -651,10 +936,6 @@
     {
       "claim": "batch",
       "printed": "256"
-    },
-    {
-      "claim": "base-rate",
-      "printed": "5\\times10^{-5}"
     },
     {
       "claim": "weight-decay",
@@ -697,8 +978,8 @@
       "printed": "140"
     },
     {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "base-rate",
+      "printed": "5\\times10^{-5}"
     },
     {
       "claim": "native-160",
@@ -709,12 +990,68 @@
       "printed": "160"
     },
     {
-      "claim": "euler",
-      "printed": "one"
+      "claim": "screen",
+      "printed": "100"
     },
     {
-      "claim": "midpoint",
-      "printed": "four"
+      "claim": "K1-4x-100",
+      "printed": "34.688"
+    },
+    {
+      "claim": "native-100",
+      "printed": "35.918"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "g2-miss",
+      "printed": "0.046"
+    },
+    {
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "ep80",
+      "printed": "80"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "n1i2-miss",
+      "printed": "0.031"
+    },
+    {
+      "claim": "ep80",
+      "printed": "80"
+    },
+    {
+      "claim": "k14-miss",
+      "printed": "0.064"
+    },
+    {
+      "claim": "ring-dim",
+      "printed": "2"
+    },
+    {
+      "claim": "ring-modes",
+      "printed": "eight"
+    },
+    {
+      "claim": "syn-width",
+      "printed": "64"
     },
     {
       "claim": "sharing-threshold",
@@ -729,6 +1066,10 @@
       "printed": "11"
     },
     {
+      "claim": "ring-modes",
+      "printed": "8"
+    },
+    {
       "claim": "original-params",
       "printed": "4,723,200"
     },
@@ -738,7 +1079,7 @@
     },
     {
       "claim": "max-velocity",
-      "printed": "2.6\\times10^{-6}"
+      "printed": "2.605\\times10^{-6}"
     },
     {
       "claim": "fid-mini",
@@ -749,10 +1090,6 @@
       "printed": "-0.044"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
       "claim": "N1-160",
       "printed": "30.852"
     },
@@ -761,12 +1098,16 @@
       "printed": "27.038"
     },
     {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "final",
+      "printed": "160"
     },
     {
       "claim": "N1i-100",
       "printed": "45.266"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
     },
     {
       "claim": "N1-100",
@@ -777,28 +1118,40 @@
       "printed": "four"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
       "claim": "N1i-4x-160",
       "printed": "25.721"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
     },
     {
       "claim": "gain",
       "printed": "1.317"
     },
     {
-      "claim": "linear-gap",
-      "printed": "0.070"
-    },
-    {
       "claim": "screen",
       "printed": "100"
     },
     {
+      "claim": "linear-gap",
+      "printed": "0.070"
+    },
+    {
       "claim": "gate-gap",
       "printed": "0.559"
+    },
+    {
+      "claim": "entry-norm",
+      "printed": "1"
+    },
+    {
+      "claim": "entry-norm",
+      "printed": "1"
+    },
+    {
+      "claim": "entry-norm",
+      "printed": "1"
     },
     {
       "claim": "kappa-measured",
@@ -813,16 +1166,20 @@
       "printed": "1.027"
     },
     {
-      "claim": "amp-low",
-      "printed": "2.7"
-    },
-    {
-      "claim": "amp-high",
-      "printed": "3.2"
+      "claim": "kappa-unit",
+      "printed": "1"
     },
     {
       "claim": "probe-step",
       "printed": "eight"
+    },
+    {
+      "claim": "amp-low",
+      "printed": "2.662"
+    },
+    {
+      "claim": "amp-high",
+      "printed": "3.155"
     },
     {
       "claim": "equivalent",
@@ -831,6 +1188,22 @@
     {
       "claim": "restart",
       "printed": "50"
+    },
+    {
+      "claim": "reset-order",
+      "printed": "10^{-4}"
+    },
+    {
+      "claim": "shell-ring",
+      "printed": "1.272"
+    },
+    {
+      "claim": "shell-product",
+      "printed": "0.991"
+    },
+    {
+      "claim": "spectral-norm",
+      "printed": "2"
     },
     {
       "claim": "invertibility-bound",
@@ -901,6 +1274,30 @@
       "printed": "four"
     },
     {
+      "claim": "w1-maps",
+      "printed": "two"
+    },
+    {
+      "claim": "w2-rank",
+      "printed": "192"
+    },
+    {
+      "claim": "euler",
+      "printed": "one"
+    },
+    {
+      "claim": "w2-folds",
+      "printed": "1"
+    },
+    {
+      "claim": "flows",
+      "printed": "24"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
       "claim": "screen",
       "printed": "100"
     },
@@ -909,8 +1306,12 @@
       "printed": "one"
     },
     {
-      "claim": "refined",
-      "printed": "32"
+      "claim": "euler",
+      "printed": "one"
+    },
+    {
+      "claim": "ladder-worse",
+      "printed": "25"
     },
     {
       "claim": "ring-euler-native",
@@ -921,6 +1322,10 @@
       "printed": "0.319"
     },
     {
+      "claim": "refined",
+      "printed": "32"
+    },
+    {
       "claim": "midpoint",
       "printed": "four"
     },
@@ -929,16 +1334,16 @@
       "printed": "eight"
     },
     {
+      "claim": "ladder-within",
+      "printed": "10"
+    },
+    {
       "claim": "predictions",
       "printed": "eight"
     },
     {
       "claim": "mid-two",
       "printed": "two"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
     },
     {
       "claim": "order-tolerance",
@@ -957,12 +1362,24 @@
       "printed": "4"
     },
     {
-      "claim": "K1-fit",
-      "printed": "54.693"
+      "claim": "final",
+      "printed": "160"
     },
     {
-      "claim": "M4-fit",
-      "printed": "81.346"
+      "claim": "out-mid",
+      "printed": "3"
+    },
+    {
+      "claim": "flows",
+      "printed": "24"
+    },
+    {
+      "claim": "out-rk",
+      "printed": "10"
+    },
+    {
+      "claim": "flows",
+      "printed": "24"
     },
     {
       "claim": "final",
@@ -971,6 +1388,18 @@
     {
       "claim": "gate-steps",
       "printed": "two"
+    },
+    {
+      "claim": "params-common",
+      "printed": "130.4"
+    },
+    {
+      "claim": "params-narrow",
+      "printed": "106.9"
+    },
+    {
+      "claim": "params-mlp",
+      "printed": "95.8"
     },
     {
       "claim": "native-160",
@@ -1025,32 +1454,60 @@
       "printed": "27.038"
     },
     {
-      "claim": "base-rate",
-      "printed": "5\\times10^{-5}"
+      "claim": "margin",
+      "printed": "1.000"
     },
     {
-      "claim": "dense-step",
-      "printed": "twice"
+      "claim": "ep120",
+      "printed": "120"
     },
     {
-      "claim": "K1-4x-100",
-      "printed": "34.688"
+      "claim": "ep140",
+      "printed": "140"
     },
     {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "twin-gap",
+      "printed": "1.199"
+    },
+    {
+      "claim": "dense-low",
+      "printed": "1.5"
+    },
+    {
+      "claim": "dense-high",
+      "printed": "2.5"
     },
     {
       "claim": "screen-gain",
       "printed": "0.936"
     },
     {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
       "claim": "margin",
       "printed": "1.000"
     },
     {
+      "claim": "params-common",
+      "printed": "130.4"
+    },
+    {
+      "claim": "params-mlp",
+      "printed": "95.8"
+    },
+    {
       "claim": "posthoc-gain",
       "printed": "1.006"
+    },
+    {
+      "claim": "arms",
+      "printed": "seven"
     },
     {
       "claim": "seed-count",
@@ -1061,8 +1518,12 @@
       "printed": "100"
     },
     {
-      "claim": "arms",
-      "printed": "seven"
+      "claim": "grid-low",
+      "printed": "0.9"
+    },
+    {
+      "claim": "grid-high",
+      "printed": "1.1"
     },
     {
       "claim": "ring-confirm",
@@ -1085,6 +1546,22 @@
       "printed": "one"
     },
     {
+      "claim": "rate-one",
+      "printed": "1"
+    },
+    {
+      "claim": "rate-two",
+      "printed": "2"
+    },
+    {
+      "claim": "scale",
+      "printed": "4"
+    },
+    {
+      "claim": "gpu-spread",
+      "printed": "0.05"
+    },
+    {
       "claim": "noise-native",
       "printed": "0.080"
     },
@@ -1093,8 +1570,58 @@
       "printed": "0.195"
     },
     {
+      "claim": "noise-blocks",
+      "printed": "five"
+    },
+    {
+      "claim": "noise-streams",
+      "printed": "one"
+    },
+    {
       "claim": "proof-reviewers",
       "printed": "One"
+    }
+  ],
+  "supporting_occurrences": [
+    {
+      "claim": "volume-K1",
+      "printed": "-1.208"
+    },
+    {
+      "claim": "volume-M4",
+      "printed": "-0.366"
+    },
+    {
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "K1-fit",
+      "printed": "54.693"
+    },
+    {
+      "claim": "M4-fit",
+      "printed": "81.346"
+    },
+    {
+      "claim": "ladder-first",
+      "printed": "16k"
+    },
+    {
+      "claim": "ladder-middle",
+      "printed": "18k"
+    },
+    {
+      "claim": "ladder-last",
+      "printed": "20k"
+    },
+    {
+      "claim": "sharing-threshold",
+      "printed": "13"
+    },
+    {
+      "claim": "checkpoints",
+      "printed": "16"
     }
   ],
   "checked_reference_years": {
