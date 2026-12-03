@@ -7,7 +7,7 @@
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
 | E1, E2, E6 (collapse, linear replacement, noise) | done ([execution](function-execution.md), [table](function.csv), [review](../../../handoffs/20261202-odeprop-function/REVIEW.md)) | E1: absorbed. E2: both models use their nonlinearity. E6: FID10k noise 0.080 to 0.195 |
 | E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
-| N1 (the shell without its operator) | done ([result](../../celeba128-n1-20261202/README.md#results-at-epoch-160)) | **N1 is worse than R1 by 3.814** at epoch 160. The [controls](../../celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december) point to the learning rate, not to the operator |
+| N1 (the shell without its operator) | done ([result](../../celeba128-n1-20261202/README.md#results-at-epoch-160)) | **N1 is worse than R1 by 3.814** at epoch 160. The [controls](../../celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december) show it was the learning rate: N1i-4x reaches **25.721** and beats R1 by 1.317 at 160 |
 
 ## S1: training through enough solver steps gives a block that solves its own ODE
 
@@ -98,7 +98,7 @@ Registered reading: **absorbed** for all three (limits 1e−4 and 0.1). At infer
 | R4, SwiGLU at width 1200 | 106,939,776 | 28.001 |
 | native SwiGLU | 130,405,632 | 24.304 |
 
-The FID50k of collapsed R1 was not measured. Its FID10k differs from R1's by 0.044, below the noise. **What the controls show so far (epoch 100).** From R1's exact initial function the MLP is worse still (45.266 against 41.852 for N1), so initialization is not the cause. With a 4 times larger FFN learning rate it reaches 35.624, ahead of R1 (37.119) and of native SwiGLU (35.918). The likely reading is that P raised the effective learning rate. It is final only at epoch 160 and after [Addendum 8](../../../refine-logs/EXPERIMENT_PLAN.md), which tries the same factor on native SwiGLU and on R1.
+The FID50k of collapsed R1 was not measured. Its FID10k differs from R1's by 0.044, below the noise. **What the controls show so far (epoch 100).** From R1's exact initial function the MLP is worse still (45.266 against 41.852 for N1), so initialization is not the cause. With a 4 times larger FFN learning rate it reaches 35.624, ahead of R1 (37.119) and of native SwiGLU (35.918). **At epoch 160** it reaches 25.721: 1.317 better than R1, 5.131 better than N1 and 1.417 worse than native SwiGLU ([result](../../celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december)). By the registered reading R1's advantage over N1 was an effective learning rate, for the factors tested. [Addendum 8](../../../refine-logs/EXPERIMENT_PLAN.md) tries the same factor on native SwiGLU and on R1.
 
 ## E2: the nonlinear models use their nonlinearity
 

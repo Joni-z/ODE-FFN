@@ -396,6 +396,8 @@ Registered after N1's epoch-160 result and before any code or run. It tests whet
 
 **Screen outcome, 3 December:** N1i, N1i-2x and N2 stopped, N1i-4x continues to 160. [Table](../docs/celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december). Actual use to epoch 100: 12.184 GPU-h.
 
+**Outcome at 160, 3 December:** N1i-4x 25.721. Against R1 a difference, better (−1.530, −1.373, −1.317 at 120, 140 and 160). By the registered reading R1's advantage over N1 was an effective learning rate, for the factors tested. 13.431 GPU-h in total. [Result](../docs/celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december)
+
 ## Addendum 8, 3 December: the same learning-rate factor on the gated baseline and on R1
 
 Registered after the epoch-100 screen of Addendum 7 and before N1i-4x's epoch 120. It carries out the ordinary control rule of Addendum 7 early, because N1i-4x was already ahead of R1 and of native SwiGLU at epoch 100 (35.624 against 37.119 and 35.918).

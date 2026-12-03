@@ -116,3 +116,19 @@ All 40 jobs completed with no failure, 12.184 GPU-h. FID50k, read with the colle
 
 **Continuation of N1i-4x.** Submitted on 3 December as jobs 25480854, 25480901 to 25480904 and 25480906, from the frozen checkout at `4be8ddf`. The first stage was submitted without its dependency on 25441214: that job had completed (0:0) and Slurm had already purged it, so the dependency was refused. The command is otherwise the recorded one. The ledger before the change is `training/launch.before-continuation.json`.
 
+## N1i-4x at epoch 160 (3 December)
+
+All 46 jobs completed, 13.431 GPU-h in total (cap 18). [Full precision](results.json) · [table](results.csv)
+
+| Epoch | native | R1 | N1 | **N1i-4x** | N1i-4x − R1 | N1i-4x − N1 | N1i-4x − native |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 35.918 | 37.119 | 41.852 | 35.624 | −1.495 | −6.228 | −0.294 |
+| 120 | 29.476 | 31.806 | 36.452 | 30.275 | −1.530 | −6.177 | +0.799 |
+| 140 | 25.986 | 29.029 | 32.664 | 27.657 | −1.373 | −5.007 | +1.671 |
+| 160 | 24.304 | 27.038 | 30.852 | **25.721** | −1.317 | −5.131 | +1.417 |
+
+- **Registered verdict against R1: a difference, N1i-4x better.** The plain MLP without the operator does not only close R1's advantage, it reverses it when its FFN learning rate is 4 times larger.
+- **Reading of Addendum 7.** R1's advantage over N1 was an effective learning rate, for the factors tested. Initialization is excluded: N1i, with R1's exact initial function and the recipe's rate, was worse than N1 at epoch 100.
+- **Against native SwiGLU** (130,405,632 parameters, rate 5e-5) N1i-4x (95,842,560 parameters) is a difference, worse by 1.417 at 160. Native was not given the larger rate. Addendum 8 (S4) tests that.
+- One seed, and one factor grid (1, 2, 4) on the two FFN projections.
+

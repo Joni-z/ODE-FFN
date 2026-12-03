@@ -2,11 +2,11 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** N1i-4x to epoch 160 on Torch (jobs 25480854 to 25480906). S4 and R1-4x (Addendum 8) to epoch 100, 20 jobs launched on 3 December from `9f51f9d`. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** S4 and R1-4x (Addendum 8) to epoch 100 on Torch. Codex workers: E7 (effective step size), S2 (synthetic learning-rate grid) and the K1-4x M0. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
-On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. **Caution, 3 December:** every comparison below uses one learning rate (5e-5). At epoch 100 the plain MLP of width 1200 with a 4 times larger FFN learning rate reaches 35.624, ahead of R1 (37.119) and native SwiGLU (35.918) ([screen](docs/celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december)). Differences between blocks may therefore partly be differences in how well 5e-5 suits them, and the readings on width, gate and operator hold at that learning rate only.
+On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. **Caution, 3 December:** every comparison below uses one learning rate (5e-5). The plain MLP of width 1200 with a 4 times larger FFN learning rate (N1i-4x) reaches 25.721 at epoch 160: better than every block trained at 5e-5 except native SwiGLU, G2, W3 and the W3 twin, with 27% fewer parameters than native ([result](docs/celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december)). Differences between blocks may therefore partly be differences in how well 5e-5 suits them, and the readings on width, gate and operator hold at that learning rate only. S4 and R1-4x test the same factor on the baseline and on R1.
 
 ## CelebA128, epoch 160
 
@@ -18,6 +18,7 @@ JiT-B/16, seed 0, EMA 0.9999, FID50k. A difference needs at least 1.0 FID at epo
 | [G2](docs/celeba128-gate-20261202/README.md) | SwiGLU's gate as an ODE, two Euler steps | 24.953 |
 | [W3](docs/celeba128-width-20261130/README.md) | diagonal P, width 3071 | 25.323 |
 | [W3 twin](docs/celeba128-twin-20261201/README.md) | W3 without ISRU | 25.502 |
+| [N1i-4x](docs/celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december) | plain MLP, width 1200, **FFN learning rate 4x** | 25.721 |
 | [W2](docs/celeba128-width-20261130/README.md) | rank-192 P, width 2048 | 26.253 |
 | [R1](docs/celeba128-ablation-20261130/README.md) | K1 without ISRU | 27.038 |
 | [M4](docs/report4/celeba128-midpoint/README.md) | trained with four midpoint steps | 27.681 |
@@ -36,7 +37,7 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 | Does the ISRU response help? | Not measurably at width 1200 (to epoch 160) or 2048 (epoch-100 screen). Uninformative at 3071, where W3's flows are near the identity | [R1](docs/celeba128-ablation-20261130/README.md), [W2 twin](docs/celeba128-twin2-20261201/README.md), [W3 twin](docs/celeba128-twin-20261201/README.md) |
 | Does width close the gap? | Partly. W2 and W3 beat K1 and still trail SwiGLU | [W1 to W3](docs/celeba128-width-20261130/README.md) |
 | Does integrating SwiGLU's gate as an ODE help? | No. G2 is negligible against native at 120, 140 and 160 | [Gate](docs/celeba128-gate-20261202/README.md) |
-| What does a hidden ODE add to an FFN? | Linear flows are absorbed exactly. R1 is 3.814 below N1 at epoch 160, and the controls at epoch 100 point to the learning rate. Trained one-step blocks can fold, four-step ones did not. Contraction is a by-product. Training through enough steps gives a true ODE on synthetic data | [ODE properties](docs/report4/ode-properties/README.md) |
+| What does a hidden ODE add to an FFN? | Linear flows are absorbed exactly. R1 is 3.814 below N1 at epoch 160, and a larger FFN learning rate explains it: the MLP without P then beats R1 by 1.317. Trained one-step blocks can fold, four-step ones did not. Contraction is a by-product. Training through enough steps gives a true ODE on synthetic data | [ODE properties](docs/report4/ode-properties/README.md) |
 | What do the trained ODE blocks do? | Dense and low-rank flows are active. K1 works only as a one-step map, and at least 12 of its 24 trained maps are not the flow of any ODE. M4 is consistent under a finer solve, which is generic. Contraction grows with training in every dense model measured. No ODE block makes the generative flow clearly easier to integrate | [ODE insight](docs/report4/ode-insight/README.md) |
 | Does sharing bias the FFN toward C8-equivariance (professor)? | Not supported against the independent-stage model | [Sharing](docs/report4/sharing-equivariance/README.md), [follow-up](docs/report4/sharing-late/README.md) |
 | Are the shared ODE model's Ring8 trajectories straighter or smoother? | No clear advantage: mixed against all four comparators | [Ring8 trajectories](docs/report4/ring8-trajectories/README.md) |
