@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** N1i-4x to epoch 160 on Torch (jobs 25480854 to 25480906). Addendum 8 (S4 and R1-4x) is being implemented by a Codex worker. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** N1i-4x to epoch 160 on Torch (jobs 25480854 to 25480906). S4 and R1-4x (Addendum 8) to epoch 100, 20 jobs launched on 3 December from `9f51f9d`. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 

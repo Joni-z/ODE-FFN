@@ -417,6 +417,8 @@ Everything else is the existing recipe, seed 0, with the existing initialization
 - **Limit.** One factor on one parameter group. It is a control, not a learning-rate search. A fair comparison of tuned baselines would need a search on every arm, which is not registered.
 - **Budget.** Two screens, at most 10 GPU-h of actual allocation. Seed 0.
 
+**Launched 3 December** from `9f51f9d`: 20 jobs (10 training, 10 FID50k, first 25485110, last 25485157), epoch-100 screens only. Empirical projection 7.656 GPU-h.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
