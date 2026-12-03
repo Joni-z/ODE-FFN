@@ -29,7 +29,7 @@ COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
            'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac',
            'n1': 'e420d620653374869fa7c48f2cc025eda226f535', 'overparam': '4be8ddf3286446b92dd75baca0fcf13297d082c6',
-           'lrcontrols': '9f51f9d8e83e84644740e63045dae06b0111efe2'}
+           'lrcontrols': '9f51f9d8e83e84644740e63045dae06b0111efe2', 'k14x': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -233,7 +233,7 @@ for arm, spec in request.items():
             else:
                 raise ValueError(f'Missing parameter count in {log}')
     if spec.get('operators'):
-        operators = run / 'operators-0000.pt'
+        operators = run / spec['operators']
         digest = hashlib.sha256()
         with operators.open('rb') as stream:
             for block in iter(lambda: stream.read(8 << 20), b''):
@@ -285,7 +285,8 @@ def run_files(study, jobs, full):
         request[arm] = dict(run=train['output'], full=full, fid={
             j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
         if full and study.name != 'ablation':
-            request[arm]['operators'] = study.name not in ('gate', 'n1', 'overparam', 'lrcontrols')
+            if study.name not in ('gate', 'n1', 'overparam', 'lrcontrols'):
+                request[arm]['operators'] = 'operators/epoch-0000.pth' if study.name == 'k14x' else 'operators-0000.pt'
             request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
     return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
 
@@ -339,7 +340,20 @@ def r1_reference():
     return {int(row['epoch']): float(row['R1']) for row in control_rows(ABLATION)}
 
 
+K1_SCREEN_CSV = 'docs/celeba128-wide-20261114/FID-curve.csv'
+
+
+def k1_reference(late):
+    with (CODE / K1_SCREEN_CSV).open() as stream:
+        early = {int(r['epoch']): float(r['FID50k']) for r in csv.DictReader(stream) if r['order'] == '1'}
+    if set(early) != set(range(20, 101, 20)) or early[100] != late[100]:
+        raise ValueError('Incomplete or inconsistent K1 reference')
+    return {**early, **late}
+
+
 def labels(study):
+    if study.name == 'k14x':
+        return {'isru_d_4x': 'K1-4x'}
     if study.name == 'lrcontrols':
         return {'swiglu_4x': 'S4', 'linear_shell_4x': 'R1-4x'}
     if study.name == 'overparam':
@@ -379,7 +393,7 @@ def status(study):
     if study.name == 'overparam':
         n1 = {int(r['epoch']): float(r['N1']) for r in control_rows(N1)}
         r1 = r1_reference()
-    if study.name == 'lrcontrols':
+    if study.name in ('lrcontrols', 'k14x'):
         r1 = r1_reference()
         targets = lr_screen_targets(CODE)
     if study.screen_gate_gpu_hours:
@@ -399,6 +413,9 @@ def status(study):
             else:
                 control, comparator, secondary_name, secondary = 'R1', r1, 'N1', n1
             term = label
+        if study.name == 'k14x':
+            term, control, comparator = label, 'K1', k1_reference(ref['K1'])
+            secondary_name, secondary = 'R1', r1
         if study.name == 'lrcontrols':
             term = label
             if arm == 'swiglu_4x':
@@ -421,10 +438,12 @@ def status(study):
                 line += f"{separator}{term} - {secondary_name} {value-secondary[e]:+.3f}"
                 if study.name == 'gate' and e == 100:
                     line += ' (continue)' if value-ref['baseline'][e] <= -MARGIN else ' (stop)'
+            if study.name == 'k14x' and e == 100:
+                line += f", {label} - N1i-4x {value - targets[arm]:+.3f}"
             print(line)
         if study.name == 'overparam':
             print('  Epoch-100 screen:', screen_decision(arm, fids, comparator))
-        if study.name == 'lrcontrols':
+        if study.name in ('lrcontrols', 'k14x'):
             decision = lr_screen_decision(fids[100]['fid'], targets[arm]) if 100 in fids else 'pending'
             print('  Epoch-100 screen:', decision)
     for job in failed:
@@ -505,15 +524,20 @@ def results(study=ABLATION):
             table = {e: dict(epoch=e, R1=r1[e], K1=k1.get(e, '')) for e in MILESTONES}
             decision.pop('screen_epoch')
             comparisons = [('D', 'R1', r1), ('N1_minus_K1', 'K1', k1)]
-        elif study.name == 'lrcontrols':
+        elif study.name in ('lrcontrols', 'k14x'):
             r1 = r1_reference()
             targets = lr_screen_targets(CODE)
-            n1i = {100: targets['linear_shell_4x']}
-            report['references'] = dict(native_file=REF, native=base, R1=r1, N1i_4x=n1i,
-                                        R1_file=str((ABLATION.docs(CODE)/'results.csv').relative_to(CODE)),
-                                        N1i_4x_file=str(N1I_4X_REF))
+            n1i = {100: targets['isru_d_4x' if study.name == 'k14x' else 'linear_shell_4x']}
             epochs = sorted({e for row in arms.values() for e in row['fid']})
-            table = {e: dict(epoch=e, native=base.get(e, ''), R1=r1[e], N1i_4x=n1i.get(e, '')) for e in epochs}
+            report['references'] = dict(R1=r1, R1_file=str((ABLATION.docs(CODE)/'results.csv').relative_to(CODE)),
+                                        N1i_4x=n1i, N1i_4x_file=str(N1I_4X_REF))
+            if study.name == 'k14x':
+                k1 = k1_reference(k1)
+                report['references'].update(K1=k1, K1_screen_file=K1_SCREEN_CSV, K1_late_file=REF)
+                table = {e: dict(epoch=e, K1=k1[e], R1=r1[e], N1i_4x=n1i.get(e, '')) for e in epochs}
+            else:
+                report['references'].update(native=base, native_file=REF)
+                table = {e: dict(epoch=e, native=base.get(e, ''), R1=r1[e], N1i_4x=n1i.get(e, '')) for e in epochs}
             comparisons = []
         elif study.name == 'overparam':
             r1 = r1_reference()
@@ -534,15 +558,18 @@ def results(study=ABLATION):
             for r in control_rows(ABLATION):
                 table[int(r['epoch'])].update(R1=float(r['R1']), R4=float(r['R4']))
             comparisons = [('I', 'K1', k1)]
-        if study.name not in ('n1', 'overparam', 'lrcontrols'):
+        if study.name not in ('n1', 'overparam', 'lrcontrols', 'k14x'):
             comparisons.append((native_key, 'native', base))
         for arm, label in labels(study).items():
             fid = arms[arm]['fid']
             for e in table:
                 table[e][label] = fid[e]['fid'] if e in fid else ''
             if study.screen_gate_gpu_hours:
-                if study.name == 'lrcontrols':
-                    controls = {'native': base} if arm == 'swiglu_4x' else {'R1': r1, 'N1i-4x': n1i}
+                if study.name in ('lrcontrols', 'k14x'):
+                    if study.name == 'k14x':
+                        controls = {'K1': k1, 'R1': r1, 'N1i-4x': n1i}
+                    else:
+                        controls = {'native': base} if arm == 'swiglu_4x' else {'R1': r1, 'N1i-4x': n1i}
                     screen = lr_screen_decision(fid[100]['fid'], targets[arm])
                 else:
                     controls = {'native': base} if arm == 'swiglu_linear' else {'R1': r1, 'N1': n1}

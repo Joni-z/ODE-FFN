@@ -133,7 +133,7 @@ def get_args_parser():
 def check_resume_ffn(checkpoint, args):
     if getattr(checkpoint.get('args'), 'ffn', 'swiglu') != args.ffn:
         raise ValueError('Resume with the FFN used to create this checkpoint')
-    if args.ffn == 'isru_d' and getattr(checkpoint['args'], 'ode_order', None) != args.ode_order:
+    if args.ffn in ('isru_d', 'isru_d_4x') and getattr(checkpoint['args'], 'ode_order', None) != args.ode_order:
         raise ValueError('Resume with the original ISRU-D Taylor order')
     if getattr(checkpoint['args'], 'ode_hidden_dim', 0) != args.ode_hidden_dim:
         raise ValueError('Resume with the original ODE internal width')

@@ -77,8 +77,10 @@ print(rows, end='')
                 (folder/'epochs.jsonl').write_text(''.join(json.dumps(dict(epoch=i, ffn=arm))+'\n' for i in range(1, end + 1)))
                 (folder/'progress.json').write_text(json.dumps(dict(status='complete', completed_epochs=end)))
                 if self.study.name not in ('gate', 'n1', 'overparam', 'lrcontrols'):
-                    (folder/'operators-0000.pt').write_bytes(arm.encode())
-                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384, 'diag_linear': 130353384, 'lowrank_linear': 130298112, 'swiglu_ode2': 130356480, 'swiglu_exp': 130356480, 'mlp': 95793408, 'mlp_init': 95793408, 'mlp_init_2x': 95793408, 'mlp_init_4x': 95793408, 'swiglu_linear': 180688128, 'swiglu_4x': 130356480, 'linear_shell_4x': 130353408}[arm]
+                    snapshot = folder / ('operators/epoch-0000.pth' if self.study.name == 'k14x' else 'operators-0000.pt')
+                    snapshot.parent.mkdir(exist_ok=True)
+                    snapshot.write_bytes(arm.encode())
+                count = {'shared_flow': 130298112, 'lowrank_flow': 130298112, 'diag_flow': 130353384, 'diag_linear': 130353384, 'lowrank_linear': 130298112, 'swiglu_ode2': 130356480, 'swiglu_exp': 130356480, 'mlp': 95793408, 'mlp_init': 95793408, 'mlp_init_2x': 95793408, 'mlp_init_4x': 95793408, 'swiglu_linear': 180688128, 'swiglu_4x': 130356480, 'linear_shell_4x': 130353408, 'isru_d_4x': 130353408}[arm]
                 log = self.study.ops/f'{name}-{n}.out'
                 log.parent.mkdir(exist_ok=True)
                 log.write_text(f'Number of trainable parameters: {count/1e6:.6f}M\n')

@@ -1,0 +1,225 @@
+{
+  "arms": {
+    "isru_d_4x": {
+      "gpu": "NVIDIA H200",
+      "steady_step_seconds": 0.051988359773531556,
+      "peak_training_bytes": 14037228032,
+      "peak_bytes": 14037228032,
+      "heun50_batch_seconds": 1.607189118862152,
+      "setup_seconds": 144.81451412499882,
+      "fid_overhead_seconds": 901.5638330786023,
+      "train_stage_seconds": 3004.231233048602,
+      "fid_stage_seconds": 1216.5729003755841,
+      "train_limit_minutes": 76,
+      "fid_limit_minutes": 31,
+      "projected_gpu_hours": 9.379564740942635
+    }
+  },
+  "updates_per_epoch": 635,
+  "data_epoch_seconds": 142.97083594618016,
+  "io_calibration": "docs/celeba128-20261112/local-io-probe-w4.json",
+  "fid_calibration": [
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 100,
+      "job_id": "24093449",
+      "wall_seconds": 4833,
+      "paired_batch_seconds": 17.974839193979278,
+      "overhead_per_fid_seconds": 654.9657589900307
+    },
+    {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "epoch": 120,
+      "job_id": "24093451",
+      "wall_seconds": 2820,
+      "paired_batch_seconds": 8.049515004851855,
+      "overhead_per_fid_seconds": 621.1475295245182
+    },
+    {
+      "gpu": "NVIDIA L40S",
+      "epoch": 140,
+      "job_id": "24093454",
+      "wall_seconds": 7319,
+      "paired_batch_seconds": 28.14220578491222,
+      "overhead_per_fid_seconds": 901.5638330786023
+    },
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 160,
+      "job_id": "24093456",
+      "wall_seconds": 4948,
+      "paired_batch_seconds": 17.936049260897562,
+      "overhead_per_fid_seconds": 716.2671724320389
+    }
+  ],
+  "inherited_estimate": {
+    "epochs": 160,
+    "use": "per-job limits and 15 GPU-h per-arm ceiling to 160",
+    "screen_gpu_hours": 5.862227963089147
+  },
+  "empirical_screen": {
+    "controls": {
+      "mlp": {
+        "study": "n1",
+        "gpu": "NVIDIA H200",
+        "preflight_job": "25415483",
+        "train_speed": 0.04046116303652525,
+        "fid_speed": 1.2715628899168223,
+        "allocations": {
+          "train": {
+            "seconds": 7824,
+            "jobs": [
+              {
+                "id": "25419016",
+                "seconds": 1860,
+                "node": "gl065"
+              },
+              {
+                "id": "25419018",
+                "seconds": 977,
+                "node": "gh117"
+              },
+              {
+                "id": "25419020",
+                "seconds": 1809,
+                "node": "gl017"
+              },
+              {
+                "id": "25419022",
+                "seconds": 1809,
+                "node": "gl027"
+              },
+              {
+                "id": "25419024",
+                "seconds": 1369,
+                "node": "ga014"
+              }
+            ]
+          },
+          "fid": {
+            "seconds": 3814,
+            "jobs": [
+              {
+                "id": "25419017",
+                "seconds": 475,
+                "node": "gh117"
+              },
+              {
+                "id": "25419019",
+                "seconds": 1012,
+                "node": "gl047"
+              },
+              {
+                "id": "25419021",
+                "seconds": 1025,
+                "node": "gl057"
+              },
+              {
+                "id": "25419023",
+                "seconds": 467,
+                "node": "gh129"
+              },
+              {
+                "id": "25419025",
+                "seconds": 835,
+                "node": "ga014"
+              }
+            ]
+          }
+        }
+      },
+      "swiglu_ode2": {
+        "study": "gate",
+        "gpu": "NVIDIA H200",
+        "preflight_job": "25334247",
+        "train_speed": 0.050352904945611954,
+        "fid_speed": 1.5467232028022408,
+        "allocations": {
+          "train": {
+            "seconds": 8330,
+            "jobs": [
+              {
+                "id": "25335815",
+                "seconds": 1679,
+                "node": "ga026"
+              },
+              {
+                "id": "25335817",
+                "seconds": 1632,
+                "node": "ga005"
+              },
+              {
+                "id": "25335819",
+                "seconds": 1701,
+                "node": "ga013"
+              },
+              {
+                "id": "25335821",
+                "seconds": 1664,
+                "node": "ga013"
+              },
+              {
+                "id": "25335823",
+                "seconds": 1654,
+                "node": "ga013"
+              }
+            ]
+          },
+          "fid": {
+            "seconds": 4861,
+            "jobs": [
+              {
+                "id": "25335816",
+                "seconds": 982,
+                "node": "ga003"
+              },
+              {
+                "id": "25335818",
+                "seconds": 954,
+                "node": "ga005"
+              },
+              {
+                "id": "25335820",
+                "seconds": 962,
+                "node": "ga008"
+              },
+              {
+                "id": "25335822",
+                "seconds": 990,
+                "node": "ga009"
+              },
+              {
+                "id": "25335824",
+                "seconds": 973,
+                "node": "ga001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "arms": {
+      "isru_d_4x": {
+        "gpu": "NVIDIA H200",
+        "stages": {
+          "train": {
+            "control": "mlp",
+            "matched_gpu": true,
+            "speed_ratio": 1.2848953384409745,
+            "seconds": 10053.021127962184
+          },
+          "fid": {
+            "control": "mlp",
+            "matched_gpu": true,
+            "speed_ratio": 1.2639478012505416,
+            "seconds": 4820.696913969566
+          }
+        },
+        "projected_gpu_hours": 4.131588344981041
+      }
+    },
+    "total_gpu_hours": 4.131588344981041,
+    "gate_gpu_hours": 4.5,
+    "allocation_cap_gpu_hours": 5
+  }
+}
