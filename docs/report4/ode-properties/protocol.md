@@ -157,3 +157,26 @@ Readings per task for the pair, on the confirmation stream, fixed now:
 - *The operator helps beyond the learning rate:* at their own chosen factors S-R1 ≤ 0.9 S-N1.
 - Otherwise *unclear*. The pair does not enter O or C of the first S2 reading.
 
+## E7 revised, 3 December, before any E7 measurement
+
+The adversarial check of P9 showed that two readings above would come out positive for trivial reasons. They are replaced. Nothing was measured. The conventions for the readout bank, the update stream and the precision stay.
+
+**Reason.** κ of untrained random weights with a white-noise gradient is 2.38 to 2.53, inside the registered range 1.5 to 3.0. The correlation of E7b was driven by the learning-rate sweep in four of its six arms, whose FID order had been seen. R1 against N1 also differs in initialization.
+
+**E7a (replaces the range).** Report κ and, with the same weights, κ₀ for a Gaussian random G of the same shape (median over 20 draws). Reading: *the gradient adds to the geometry* if the median of κ/κ₀ over blocks, sides, batches and milestones is at least 1.25 or at most 0.8. Otherwise *κ is not distinguishable from geometry*, and it is reported as such.
+
+**E7b (description only).** The table of u stays as registered. R1 is compared with N1i (same initial function) and with N1. There is no correlation reading.
+
+**E7c, paired same-checkpoint control.** From R1's live weights at epochs 20, 60, 100 and 160:
+- *F:* keep the factors `P₁`, `P₂` and continue with fresh AdamW state (zero moments, bias correction restarted) at the recipe rate.
+- *D1, D2, D4:* collapse R1 exactly into the plain MLP, with fresh AdamW state, and with the FFN learning rate multiplied by 1, 2 and 4.
+- All four start at the same function and see the same fixed stream of 50 updates. The optimizer state is fresh in all of them, and the other parameters of the model are treated the same way.
+- Measure u after 1, 8 and 50 updates on the readout bank (median over blocks), and the recipe loss on a fixed held-out set of 1,024 images with fixed times and noise before and after the 50 updates.
+
+Readings:
+- *The factors enlarge the step:* the ratio `u(F)/u(D1)` after 8 updates is at least 1.5 at each of the four epochs. The geometry alone suggests about 2.3 for a random first step. The check also shows that noisy AdamW can bring it close to 1, so this can fail.
+- *Equivalent rate:* the multiplier m at which the plain MLP has the same u as F, by interpolating log u against log m between D1, D2 and D4. If F lies outside the range, say so. Report the median over epochs.
+- *The larger step is a faster descent:* the held-out loss decrease of F is at least 1.25 times that of D1 at three or four of the four epochs. *The extra step does not help:* below 1.0 at three or four epochs. Otherwise *unclear*.
+
+A result in which the factors enlarge the step but D2 or D4 gives the same or a larger loss decrease supports the reading "R1's gain is a learning-rate effect". E7c restarts the optimizer, so it describes these paired restarts and not the original training run.
+

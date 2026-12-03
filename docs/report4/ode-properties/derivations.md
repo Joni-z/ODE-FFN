@@ -104,21 +104,23 @@ The same argument covers every even-degree Taylor polynomial of exp, such as the
 
 **Consequence.** One Euler step can reverse orientation, and no ODE flow on the same space can. An ODE flow can flip directions in pairs (the flow of a rotation by π is `−I₂`), so a single flipped direction, not flipping itself, is what excludes it. In the saved S1 states the sign matches the parity without exception (36,864 states, 5,512 negative). That confirms the code, not the theorem.
 
-## P9. An absorbed linear factor amplifies the step of a sign-like optimizer
+## P9. First-order effect of an absorbed factor under a sign-like optimizer
 
-*Status: derived on 3 December after the epoch-100 screens of Addendum 7 were seen, as an explanation of why R1 beats N1 and why a larger learning rate closes the gap. Not yet checked independently. No measurement of E7 exists.*
+*Status: derived on 3 December after the epoch-100 screens of Addendum 7 were seen. Corrected after an [adversarial check](../../../handoffs/20261202-odeprop-proofcheck/report.md) the same day: the first title and consequence were too strong.*
 
-**Setting.** The loss L depends on `V = A W` with `A = I + P`, and `G = ∂L/∂V`. `‖·‖₁` is the sum of absolute entries. An idealized sign optimizer moves every parameter by `−η` times the sign of its gradient.
+**Setting.** L depends on `V = A W` with `A = I + P`. P is dense, unconstrained and not shared, both factors have the same learning rate η, there is no weight decay, `∇L` is locally Lipschitz and `G = ∂L/∂V ≠ 0`. `‖·‖₁` is the sum of absolute entries. An idealized sign optimizer moves every parameter by `−η` times the sign of its gradient.
 
-**Statement.** To first order in η, one step with the factor changes L by `−η (‖AᵀG‖₁ + ‖G Wᵀ‖₁)`. One step on V directly changes it by `−η ‖G‖₁`. The ratio is
+**Statement.** To first order in η, one step with the factor changes L by `−η (‖AᵀG‖₁ + ‖G Wᵀ‖₁)`, and one step on V directly by `−η ‖G‖₁`. Their ratio is `κ = (‖AᵀG‖₁ + ‖G Wᵀ‖₁) / ‖G‖₁`. At `P = 0`, `κ = 1 + ‖G Wᵀ‖₁ / ‖G‖₁`, which exceeds 1 exactly when `G Wᵀ ≠ 0`. The output side `V = W A` is the same with transposes.
 
-`κ = (‖AᵀG‖₁ + ‖G Wᵀ‖₁) / ‖G‖₁`.
+**Proof.** `∂L/∂W = AᵀG` and `∂L/∂P = G Wᵀ`, so `ΔW = −η sign(AᵀG)`, `ΔP = −η sign(G Wᵀ)` and `ΔV = A ΔW + ΔP W + ΔP ΔW`. Then `⟨G, A ΔW⟩ = −η ‖AᵀG‖₁` and `⟨G, ΔP W⟩ = −η ‖G Wᵀ‖₁`. The omitted terms are `⟨G, ΔP ΔW⟩` and the second-order term of L, both of order η². ∎
 
-At `P = 0`, `κ = 1 + ‖G Wᵀ‖₁ / ‖G‖₁`, which is larger than 1 whenever `G Wᵀ ≠ 0`.
+**What it does not say.**
+- For `P ≠ 0`, κ can be below 1. Examples: `A = 0.1`, `W = 0.1` gives 0.2, and a 45 degree rotation A (which is orthogonal) gives 0.907.
+- The extra factor is **not** a scalar learning rate. At `P = 0` the step is `−η (sign(G) + sign(G Wᵀ) W)`. For the project's shapes its cosine with the direct step is 0.825, because it adds a component in the row space of W.
+- **Most of κ is geometry.** With untrained weights of the project's shapes (1200 × 768) and a white-noise G, κ is 2.381 at `P = 0` and about 2.53 at R1's initialization. A measured κ near 2.5 carries no information about the gradient by itself.
+- AdamW equals the sign step only on its first update. Later, κ of a noisy minibatch can differ from the amplification of the true loss in both directions (4.339 against 2.236 when the signal is aligned with the large singular directions of W, 1.067 against 2.202 when it is anti-aligned).
 
-**Proof.** `∂L/∂W = AᵀG` and `∂L/∂P = G Wᵀ`, so `ΔW = −η sign(AᵀG)` and `ΔP = −η sign(G Wᵀ)`. The change of V is `A ΔW + ΔP W` up to `ΔP ΔW`, which is of order η². Then `⟨G, A ΔW⟩ = ⟨AᵀG, ΔW⟩ = −η ‖AᵀG‖₁` and `⟨G, ΔP W⟩ = ⟨G Wᵀ, ΔP⟩ = −η ‖G Wᵀ‖₁`. For the direct step, `⟨G, −η sign(G)⟩ = −η ‖G‖₁`. ∎
-
-**Consequence.** Under a sign-like optimizer the extra factor acts like a larger learning rate on the effective weights. The output side, `V = W A`, is the same with transposes. AdamW is only approximately sign-like: it has momentum and a per-entry scale. κ is a first-order statement about one minibatch, and it says nothing about FID. It can be measured on checkpoints (E7).
+**Consequence.** An absorbed factor gives the optimizer a larger first-order step in many cases, including the plain random one, and it changes the direction. Whether that is what separates R1 from N1 is an empirical question, and the paired control E7c tests it.
 
 ## What is known
 
