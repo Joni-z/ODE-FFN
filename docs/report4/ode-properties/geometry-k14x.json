@@ -1,0 +1,195 @@
+{
+  "base_commit": "3ac2128476b95624290f26511405bf7eeb4944ab",
+  "raw_directory": "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x",
+  "raw_sha256": {
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261202/geometry/e3-K1-20.json": "2ea6290f875e1440ed10ce526b68d09d88457fe9044056f9e93e96cf06b206d3",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/K1-4x-20.json": "d63895e58add392874355320c4351aff385a6b2530f4e53659b1e35ececc5c20",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261202/geometry/e3-K1-40.json": "baa57d71c90a5740e58466d27a123394d6ed8cdac263d8947fc846c86ac282de",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/K1-4x-40.json": "186f824b628dea45d77fc911923efcadda04a89b643a4b3124b1ad0891997742",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261202/geometry/e3-K1-60.json": "109cac9ecf84264487b6a017249c40ffe0202145df1585055af024023f441191",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/K1-4x-60.json": "b0b9db8dd6cebcc7f0f04f7a45d36f7a64eeda28880cf6af8c8ea491a6ad4f7d",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261202/geometry/e3-K1-80.json": "9591a2f415821134800f84f0834a52690977ee1b2c70fb8e101a4b9f558557cb",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/K1-4x-80.json": "f15b2f94a678c966299f9efb839b1a3463766bf4601debaa5af3f66d049d5e40",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261202/geometry/e3-K1-100.json": "858640440a80faf81567e7463764e5e90d682f2ccf3e29f40af5b72fd55152c9",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/K1-4x-100.json": "33b456c6fbd201c8dc088d7c4eed1cf7788abf24879e06bddeb3044243062bf7",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/probe.json": "3b0d2a9158a08e2b0da200e0395b17b7b5dc2560662e737a1a3f56bcace5ba2d",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/reproduction.json": "702a0edacf7d4b7fa51bb6c6dc2ac99c333e3d6a04650c54f5c26e9d09b4762a",
+    "/scratch/zz5070/ODE_FFN/operations/ode-properties-20261203/geometry4x/replay-K1-100.json": "7e967f7d6819188aa7345f59ae47d5872a25c30bc0cbe9ef5edc06c02735c38f"
+  },
+  "source_sha256": {
+    "studies/ode_properties_20261202/geometry4x/evidence.py": "e3b29e8c8ee7ce344708cb59c56d33bcd8dee29de94b94fb7144c668569024ad",
+    "studies/ode_properties_20261202/geometry4x/export.py": "2c034547fd184ff872f0da4046aadfbae88e0bea4e1304dade1996f777916520",
+    "studies/ode_properties_20261202/geometry4x/measure.py": "a437ceba5287e5a0dc8e052ffe3d3e37dd916f0d6009d8b10fee54f95c1ba318",
+    "studies/ode_properties_20261202/geometry4x/verify.py": "05e444ef12e0c229880fa33178cbd70bf8c9bad8aef4a6a132ae564865dae9f7",
+    "studies/ode_properties_20261202/geometry4x/job.sh": "ebdc770147b45b5fd63929742687b6267205a12a8487a76db328641bc8263b04"
+  },
+  "input_sha256": {
+    "docs/report4/ode-properties/geometry.json": "54ef6f07ce0fed6f40c782d778671f3e48b8d576ec9104d491954c0d2f616e8a",
+    "docs/report4/ode-properties/geometry.csv": "cb65f2b3f83132b4293eeb03015bc66661629ceebd0e6d65efdc9f0bd8698213",
+    "docs/celeba128-k1-4x-20261203/results.json": "8da626e7201c3e8855a8dac0ad8352aa26ca099a07d46439c8879520bb74923d"
+  },
+  "bank_sha256": "bd460a3a19f83947b1a26d1997a2977999558a1322ea2a9938d16a93129c3fed",
+  "token_seed": 20261202,
+  "h": 1,
+  "sampling": {
+    "bank_images": 2048,
+    "times": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "tokens_per_flow": 256,
+    "bank_forward": "fp32_no_tf32",
+    "jacobians": "float64"
+  },
+  "operator_weights": "model_ema1",
+  "ema_decay": 0.9999,
+  "norm_method": "FP64 dense SVD (gesvd)",
+  "csv_sha256": "07b77cd8c8f66085d9e9d0781297af284ef32d145889f392f0e6c9813101a5bb",
+  "rows": 125,
+  "checkpoints": [
+    {
+      "model": "K1",
+      "epoch": 20,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0020.pth",
+      "sha256": "9923df76d668b6596212e0839704912a97fb5e5e34926c3db2344a9013ba6807",
+      "seed": 0,
+      "weights": "model_ema1"
+    },
+    {
+      "model": "K1-4x",
+      "epoch": 20,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0020.pth",
+      "sha256": "0130a41524cb75b2a3485281dca7777343e937a8992dde7131074144b8529d5e",
+      "seed": 0,
+      "weights": "model_ema1",
+      "ema": 0.9999,
+      "ffn": "isru_d_4x",
+      "ode_order": 1
+    },
+    {
+      "model": "K1",
+      "epoch": 40,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0040.pth",
+      "sha256": "53ba764ddc9d0d7da097d0e50c7e5c52fd1b264a0420aeaae910772362ceee5b",
+      "seed": 0,
+      "weights": "model_ema1"
+    },
+    {
+      "model": "K1-4x",
+      "epoch": 40,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0040.pth",
+      "sha256": "afb8493d97a1be266220d93fee8d71f64191e22619ea7fb1d20aa1b47f873277",
+      "seed": 0,
+      "weights": "model_ema1",
+      "ema": 0.9999,
+      "ffn": "isru_d_4x",
+      "ode_order": 1
+    },
+    {
+      "model": "K1",
+      "epoch": 60,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0060.pth",
+      "sha256": "9eb5fec62a93fde046e264cd21c0b362ed9b3eda9b5630bb9ebcde0a99ba499a",
+      "seed": 0,
+      "weights": "model_ema1"
+    },
+    {
+      "model": "K1-4x",
+      "epoch": 60,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0060.pth",
+      "sha256": "b3c9dcf47ff311a665744e822905dcd2133bcb0f38315278da131fd55ebea8ad",
+      "seed": 0,
+      "weights": "model_ema1",
+      "ema": 0.9999,
+      "ffn": "isru_d_4x",
+      "ode_order": 1
+    },
+    {
+      "model": "K1",
+      "epoch": 80,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0080.pth",
+      "sha256": "f036785773c2124bade9b37536f05713578bb4d0a6df12e913c329cd698ebd50",
+      "seed": 0,
+      "weights": "model_ema1"
+    },
+    {
+      "model": "K1-4x",
+      "epoch": 80,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0080.pth",
+      "sha256": "c3c9a3489dea66900b0186822d72e4a2c81c6128041a9a39ae4e095ae962646f",
+      "seed": 0,
+      "weights": "model_ema1",
+      "ema": 0.9999,
+      "ffn": "isru_d_4x",
+      "ode_order": 1
+    },
+    {
+      "model": "K1",
+      "epoch": 100,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-isrud-w1200-k1-s0/checkpoint-0100.pth",
+      "sha256": "8de88808838290d2b7894c0fb67a487d112d7ba9c804b6e251996589934628d8",
+      "seed": 0,
+      "weights": "model_ema1"
+    },
+    {
+      "model": "K1-4x",
+      "epoch": 100,
+      "path": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0100.pth",
+      "sha256": "bbdce1a95e1078ce9d039f83984c60e0bd5f27f68ddd7bfb1a7880a75fc0dc27",
+      "seed": 0,
+      "weights": "model_ema1",
+      "ema": 0.9999,
+      "ffn": "isru_d_4x",
+      "ode_order": 1
+    }
+  ],
+  "probe": {
+    "job": "25510606",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "timings_s": {
+      "forward32": [
+        0.019417928997427225,
+        0.01935810805298388,
+        0.019394169095903635
+      ],
+      "determinant8": [
+        0.018171121831983328,
+        0.018012506887316704,
+        0.01796921482309699
+      ],
+      "svd": [
+        0.07144011999480426,
+        0.07139255804941058,
+        0.07141655893065035
+      ]
+    },
+    "load_s": 4.644307803129777,
+    "elapsed_s": 25.257480144500732,
+    "cell_estimate_s": 54.85029808070976,
+    "projected_gpu_hours": 0.09843313017465537,
+    "cap_gpu_hours": 1
+  },
+  "reproduction": {
+    "tokens": 6144,
+    "folded_flows": 3,
+    "folded_tokens": 228,
+    "sign_mismatches": 0,
+    "max_abs_logdet_error": 0.0,
+    "full_cell_s": 26.935114198131487,
+    "elapsed_s": 47.56502175331116,
+    "projected_gpu_hours": 0.09016066062202703
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "slurm": {
+    "job_id": "25510606",
+    "account": "torch_pr_637_tandon_advanced",
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed_seconds": 181,
+    "allocated": "billing=6,cpu=6,gres/gpu=1,mem=48G,node=1"
+  },
+  "gpu_hours": 0.050277777777777775
+}
