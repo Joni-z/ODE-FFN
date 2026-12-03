@@ -80,6 +80,6 @@ All 10 jobs completed, 2.113 GPU-h (cap 5). [Full precision](results.json) · [t
 
 - **Registered screen:** K1-4x − (N1i-4x) is −0.936 and the limit is −1.0, so the arm **stops**. It misses the limit by 0.064. The rule is applied as registered, as it was for N1i-2x (a miss of 0.031).
 - **What the screen shows as description.** K1-4x has the lowest epoch-100 FID of every CelebA model run so far. It is 1.230 below native SwiGLU (35.918) and 3.237 below K1 at the recipe rate. It beat N1i-4x at 40, 60, 80 and 100.
-- **What it does not show.** One seed and epoch 100 only. Eight arms were screened at epoch 100 under Addenda 7 to 9, so the best of them is expected to look good by chance. The screen decides cost and not the claim, which the plan judges at 120, 140 and 160.
+- **What it does not show.** One seed and epoch 100 only. Seven arms were screened at epoch 100 under Addenda 7 to 9, so the best of them is expected to look good by chance. The screen decides cost and not the claim, which the plan judges at 120, 140 and 160.
 - K1-4x has 130,402,560 parameters at inference, N1i-4x 95,842,560.
 
