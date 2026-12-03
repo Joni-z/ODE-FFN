@@ -422,6 +422,8 @@ Everything else is the existing recipe, seed 0, with the existing initialization
 
 **Launched 3 December** from `9f51f9d`: 20 jobs (10 training, 10 FID50k, first 25485110, last 25485157), epoch-100 screens only. Empirical projection 7.656 GPU-h.
 
+**Outcome, 3 December:** both stopped at the epoch-100 screen. S4 − native +0.559, so the factor does not help the gated baseline by the margin. R1-4x − (N1i-4x) +0.070, so the linear operator gives no gain at this rate. 4.111 GPU-h. [Result](../docs/celeba128-lr-controls-20261203/README.md#screen-at-epoch-100-3-december)
+
 ## Addendum 9, 3 December: K1 at the larger FFN learning rate (epoch-100 screen)
 
 Registered before any code or run, after N1i-4x's epoch-140 FID was seen (27.657, against 29.029 for R1 and 25.986 for native).

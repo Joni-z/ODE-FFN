@@ -2,11 +2,11 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** S4 and R1-4x (Addendum 8) to epoch 100 on Torch. K1-4x (Addendum 9) to epoch 100 on Torch. Codex workers: E7 (effective step size) and S2 (synthetic learning-rate grid). **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** K1-4x (Addendum 9) to epoch 100 on Torch. No worker is running. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
-On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. **Caution, 3 December:** every comparison below uses one learning rate (5e-5). The plain MLP of width 1200 with a 4 times larger FFN learning rate (N1i-4x) reaches 25.721 at epoch 160: better than every block trained at 5e-5 except native SwiGLU, G2, W3 and the W3 twin, with 27% fewer parameters than native ([result](docs/celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december)). Differences between blocks may therefore partly be differences in how well 5e-5 suits them, and the readings on width, gate and operator hold at that learning rate only. S4 and R1-4x test the same factor on the baseline and on R1.
+On CelebA128 no ODE variant tested beats native SwiGLU at matched parameters. The measured gap to SwiGLU comes from the width of the block and, by the registered reading, from SwiGLU's gate. On synthetic data the ODE's Ring8 lead at matched compute does not hold across late checkpoints. **Caution, 3 December:** every comparison below uses one learning rate (5e-5). The plain MLP of width 1200 with a 4 times larger FFN learning rate (N1i-4x) reaches 25.721 at epoch 160: better than every block trained at 5e-5 except native SwiGLU, G2, W3 and the W3 twin, with 27% fewer parameters than native ([result](docs/celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december)). Differences between blocks may therefore partly be differences in how well 5e-5 suits them, and the readings on width, gate and operator hold at that learning rate only. The same factor does not help native SwiGLU (S4, 36.476 against 35.918 at epoch 100) and removes R1's advantage over the plain MLP (R1-4x 35.694, N1i-4x 35.624) ([controls](docs/celeba128-lr-controls-20261203/README.md#screen-at-epoch-100-3-december)).
 
 ## CelebA128, epoch 160
 

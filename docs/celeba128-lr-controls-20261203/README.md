@@ -79,3 +79,26 @@ Return to the frozen launch checkout for a qualifying arm. Set `arm` to the name
 python -B scripts/submit_celeba_ablation.py --study lrcontrols --continue-arm "$arm" --dry-run
 python -B scripts/submit_celeba_ablation.py --study lrcontrols --continue-arm "$arm" --submit
 ~~~
+
+## Screen at epoch 100 (3 December)
+
+All 20 jobs completed, 4.111 GPU-h (cap 10). [Full precision](results.json) · [table](results.csv)
+
+| Epoch | native | S4 | R1 | R1-4x | N1i-4x |
+|---:|---:|---:|---:|---:|---:|
+| 20 | | 383.465 | 358.063 | 363.968 | 370.958 |
+| 40 | | 238.985 | 229.584 | 177.757 | 210.093 |
+| 60 | | 87.657 | 84.843 | 86.167 | 77.967 |
+| 80 | | 56.611 | 51.322 | 52.014 | 49.251 |
+| 100 | **35.918** | 36.476 | 37.119 | 35.694 | 35.624 |
+
+| Arm | Registered screen | Decision |
+|---|---|---|
+| S4 | S4 − native +0.559 (limit −1.0) | stop |
+| R1-4x | R1-4x − N1i-4x +0.070 (limit −1.0) | stop |
+
+- **Reading of S4:** a 4 times larger FFN learning rate does not help native SwiGLU by the margin. Other factors were not tested.
+- **Reading of R1-4x:** at this rate the linear operator gives no gain over the same MLP without it. The two are 0.070 apart. R1 itself gains 1.425 from the larger rate (37.119 to 35.694).
+- **Together with [N1i-4x](../celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december):** R1's advantage over N1 at 5e-5 was an effective learning rate, for the factors tested. It is gone when the MLP gets the larger rate.
+- **What this does not show.** These are epoch-100 screens of one factor. A tuned comparison needs a search over rates for every block, which is not registered. SwiGLU's best known rate stays 5e-5.
+
