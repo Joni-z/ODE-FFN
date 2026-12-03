@@ -23,3 +23,7 @@
 - "which no ODE flow can do" now says reverse orientation, not flip a direction. An ODE flow can flip directions in pairs.
 
 The data check on the Euler states (36,864 states, zero mismatches) is unaffected, because none of them has an eigenvalue at exactly −1.
+
+## P9 and E7 (follow-up `ctx_7d9c2cf6f635`, 3 December)
+
+**Accepted.** The reviewer's script was rerun with the same output. The identity of P9 is right and its title and consequence were too strong. The E7 readings were worse: E7a would have passed on untrained random weights with a white-noise gradient (κ about 2.53 inside the registered range 1.5 to 3.0), and E7b's correlation was driven by the learning-rate sweep. Both were replaced in `protocol.md` before any E7 measurement, and a paired same-checkpoint control (E7c) was added. `derivations.md` was corrected.
