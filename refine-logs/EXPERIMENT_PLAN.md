@@ -16,6 +16,7 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 9, 3 December**: K1 at the larger FFN learning rate. [Below](#addendum-9-3-december-k1-at-the-larger-ffn-learning-rate-epoch-100-screen).
 **Addendum 8, 3 December**: the learning-rate factor on native SwiGLU and on R1. [Below](#addendum-8-3-december-the-same-learning-rate-factor-on-the-gated-baseline-and-on-r1).
 **Addendum 7, 3 December**: controls for the N1 result (initialization, learning rate) and the arm N2. [Below](#addendum-7-3-december-why-does-the-linear-operator-help-controls-for-n1-and-n2).
 **Addendum 6, 2 December**: the width-1200 shell without its operator (N1), and a conditional arm (N2). [Below](#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2).
@@ -418,6 +419,16 @@ Everything else is the existing recipe, seed 0, with the existing initialization
 - **Budget.** Two screens, at most 10 GPU-h of actual allocation. Seed 0.
 
 **Launched 3 December** from `9f51f9d`: 20 jobs (10 training, 10 FID50k, first 25485110, last 25485157), epoch-100 screens only. Empirical projection 7.656 GPU-h.
+
+## Addendum 9, 3 December: K1 at the larger FFN learning rate (epoch-100 screen)
+
+Registered before any code or run, after N1i-4x's epoch-140 FID was seen (27.657, against 29.029 for R1 and 25.986 for native).
+
+- **Why.** Every ODE block was compared at a learning rate of 5e-5, and the plain MLP gains 9.6 FID at epoch 100 from a larger FFN rate. The fair test of the ISRU response is at a rate where the MLP of the same width is strong.
+- **Arm.** K1-4x: K1 (one Euler step, dense P, width 1200, order 1) with `lr_scale` 4 on all four FFN matrices of every block. Initialization, recipe and seed 0 as K1.
+- **Screen at epoch 100.** Continue to 160 only if K1-4x − N1i-4x ≤ −1.0 (N1i-4x 35.624). Otherwise stop.
+- **Readings.** Stopped: at this rate the ISRU response gives no gain of 1.0 over the MLP without operators. Better: the ODE response helps beyond the learning rate, which no earlier result shows. In both cases the operator norms and the folds (E3) are measured on the saved checkpoints.
+- **Budget.** At most 5 GPU-h of actual allocation to epoch 100. Seed 0. M4 at this rate is not registered.
 
 ## Cut from revision 2
 

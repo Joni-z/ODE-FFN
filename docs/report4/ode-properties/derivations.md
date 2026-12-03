@@ -104,6 +104,22 @@ The same argument covers every even-degree Taylor polynomial of exp, such as the
 
 **Consequence.** One Euler step can reverse orientation, and no ODE flow on the same space can. An ODE flow can flip directions in pairs (the flow of a rotation by π is `−I₂`), so a single flipped direction, not flipping itself, is what excludes it. In the saved S1 states the sign matches the parity without exception (36,864 states, 5,512 negative). That confirms the code, not the theorem.
 
+## P9. An absorbed linear factor amplifies the step of a sign-like optimizer
+
+*Status: derived on 3 December after the epoch-100 screens of Addendum 7 were seen, as an explanation of why R1 beats N1 and why a larger learning rate closes the gap. Not yet checked independently. No measurement of E7 exists.*
+
+**Setting.** The loss L depends on `V = A W` with `A = I + P`, and `G = ∂L/∂V`. `‖·‖₁` is the sum of absolute entries. An idealized sign optimizer moves every parameter by `−η` times the sign of its gradient.
+
+**Statement.** To first order in η, one step with the factor changes L by `−η (‖AᵀG‖₁ + ‖G Wᵀ‖₁)`. One step on V directly changes it by `−η ‖G‖₁`. The ratio is
+
+`κ = (‖AᵀG‖₁ + ‖G Wᵀ‖₁) / ‖G‖₁`.
+
+At `P = 0`, `κ = 1 + ‖G Wᵀ‖₁ / ‖G‖₁`, which is larger than 1 whenever `G Wᵀ ≠ 0`.
+
+**Proof.** `∂L/∂W = AᵀG` and `∂L/∂P = G Wᵀ`, so `ΔW = −η sign(AᵀG)` and `ΔP = −η sign(G Wᵀ)`. The change of V is `A ΔW + ΔP W` up to `ΔP ΔW`, which is of order η². Then `⟨G, A ΔW⟩ = ⟨AᵀG, ΔW⟩ = −η ‖AᵀG‖₁` and `⟨G, ΔP W⟩ = ⟨G Wᵀ, ΔP⟩ = −η ‖G Wᵀ‖₁`. For the direct step, `⟨G, −η sign(G)⟩ = −η ‖G‖₁`. ∎
+
+**Consequence.** Under a sign-like optimizer the extra factor acts like a larger learning rate on the effective weights. The output side, `V = W A`, is the same with transposes. AdamW is only approximately sign-like: it has momentum and a per-entry scale. κ is a first-order statement about one minibatch, and it says nothing about FID. It can be measured on checkpoints (E7).
+
 ## What is known
 
 None of P1 to P7 is claimed as new theory. The [audit](literature.md) found that each is a published result or an elementary consequence of textbook mathematics: the collapse identity of P1 and P7 (Arora et al., ExpandNets, Zhang et al. 2024), the `h‖P‖ < 1` condition (Behrmann et al.), negative Jacobian determinants in residual networks (Rousseau and Fablet), the trace formula and the zero diagonal of P4 (FFJORD, Chen and Duvenaud), and solver dependence of trained models (Ott et al.). Not found in its searches, with medium confidence: an ODE flow inside an FFN hidden layer, SwiGLU read as an ODE step, the per-step determinant rule, and removing `diag(P)` from a trained block. The textbook sources of P3 (Hadamard, degree, isotopy) and P5 are not verified.

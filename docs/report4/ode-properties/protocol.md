@@ -105,3 +105,29 @@ P8 in [derivations.md](derivations.md) explains the S1 folds and makes two predi
 - M4 has few or no negative steps at any epoch, because the midpoint polynomial has no real root when the response is frozen. Its refreshed response could still produce some.
 - In K1, W1 and W2 the folded tokens have an odd number of real eigenvalues of `PD(y)` below −1. This is an identity (if −1 is not an eigenvalue), so it tests the code and not the theory. If it is evaluated, it uses a sample of 32 tokens per flow.
 
+## E7 and S2, 3 December: is the hidden operator a learning-rate amplifier?
+
+Registered after the epoch-100 screens of Addendum 7 and N1i-4x's FIDs to epoch 140 were seen, and before any measurement below. What was seen: at epoch 100 the MLP with a 2 times larger FFN learning rate matches R1 (36.841 against 37.119).
+
+### E7. Effective step size (existing checkpoints with optimizer state, no training kept)
+
+**E7a, κ of P9.** R1 at every saved milestone. G is the gradient with respect to the effective weights `V_in = (I + P₁) W_in` and `V_out = W_out (I + P₂)`, from the collapsed model, on 8 fixed training batches of 256. Report κ per block, side and batch.
+
+- Reading. *Amplification of the predicted kind:* the median κ over blocks, sides, batches and milestones is between 1.5 and 3.0. The range was chosen knowing that a factor of 2 matches R1 at epoch 100, so it is a consistency check and not a blind prediction. *Larger* or *smaller* otherwise.
+
+**E7b, function-space step.** For every model with a full checkpoint (native, K1, K8, R1, R4, W1, W2, W3, T, T2, M4, N1, N1i, N1i-2x, N1i-4x) at epochs 20, 60, 100 and 160 where it exists: restore model and optimizer, run 8 recipe updates on one fixed stream of batches, times and noise that is the same for all models, and discard them. For every block measure `u = ‖FFN_after(x) − FFN_before(x)‖ / ‖FFN_before(x)‖` on fixed inputs x, taken from the model before the updates, after 1 and after 8 updates. This does not depend on how the block is parameterized.
+
+- Reading 1. *R1 moves faster than N1:* the median u (8 updates, over blocks) of R1 is at least 1.5 times that of N1 at epochs 20, 60 and 100 each.
+- Reading 2. *The step size orders the ungated width-1200 arms:* over N1, N1i, N1i-2x, N1i-4x, R1 and K1 the Spearman correlation between the median u at epoch 60 and FID50k at epoch 100 is at most −0.7. Six points, one seed. This is a description of these arms and not a law.
+
+### S2. Does the synthetic ranking survive a learning-rate grid?
+
+Ring8 and Product16, width 64, batch 512, 20,000 updates, seed 0, AdamW with base 3e-4 times 0.5, 1, 2, 4 and 8. Cells: plain MLP (the block without operators), linear flow `(I + P) y`, ISRU with one Euler step, ISRU with four midpoint steps, and SwiGLU at width 64. All five use AdamW here, also SwiGLU, whose registered configuration uses Muon. That is 50 trainings.
+
+- Evaluation: median pooled SW2 over the 16k, 18k and 20k checkpoints at the trained solver. The learning rate of each cell is chosen on the selection stream and every reported comparison uses the confirmation stream.
+- Let O be the better of the two ISRU cells and C the best of the plain MLP, the linear flow and SwiGLU, each at its own chosen learning rate.
+- Reading per task. *The ODE lead survives tuning:* O ≤ 0.9 C. *No clear lead:* within 10% of C. *Ordinary models lead:* O > 1.1 C. The same comparison at the base rate is reported next to it.
+- Also reported: whether a larger learning rate produces folds, for the Euler cells.
+
+Limits: one seed per cell. Choosing the rate on 5 values is a coarse grid. The earlier equal-compute and ladder results stay valid as results at their own learning rate.
+
