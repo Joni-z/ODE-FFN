@@ -1,0 +1,1281 @@
+{
+  "status": "PASS",
+  "cpu": {
+    "status": "PASS",
+    "reference_commit": "c27555bc68d4dd18232a13b0e58849ac402e9ab6",
+    "arms": {
+      "swiglu_4x": {
+        "parent": "swiglu",
+        "params": 130405632,
+        "matching_state_tensors": 183,
+        "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+        "rng_sha256": "80abe763c95cacbc48181bf1a3a268ec15b12eefee40af4927733c8dd87a5273",
+        "scaled_tensors": 48,
+        "groups_after_warmup": [
+          {
+            "lr": 5e-05,
+            "scale": 1,
+            "decay": 0.0,
+            "names": [
+              "net.t_embedder.mlp.0.bias",
+              "net.t_embedder.mlp.2.bias",
+              "net.x_embedder.proj2.bias",
+              "net.blocks.0.norm1.weight",
+              "net.blocks.0.attn.q_norm.weight",
+              "net.blocks.0.attn.k_norm.weight",
+              "net.blocks.0.attn.qkv.bias",
+              "net.blocks.0.attn.proj.bias",
+              "net.blocks.0.norm2.weight",
+              "net.blocks.0.adaLN_modulation.1.bias",
+              "net.blocks.1.norm1.weight",
+              "net.blocks.1.attn.q_norm.weight",
+              "net.blocks.1.attn.k_norm.weight",
+              "net.blocks.1.attn.qkv.bias",
+              "net.blocks.1.attn.proj.bias",
+              "net.blocks.1.norm2.weight",
+              "net.blocks.1.adaLN_modulation.1.bias",
+              "net.blocks.2.norm1.weight",
+              "net.blocks.2.attn.q_norm.weight",
+              "net.blocks.2.attn.k_norm.weight",
+              "net.blocks.2.attn.qkv.bias",
+              "net.blocks.2.attn.proj.bias",
+              "net.blocks.2.norm2.weight",
+              "net.blocks.2.adaLN_modulation.1.bias",
+              "net.blocks.3.norm1.weight",
+              "net.blocks.3.attn.q_norm.weight",
+              "net.blocks.3.attn.k_norm.weight",
+              "net.blocks.3.attn.qkv.bias",
+              "net.blocks.3.attn.proj.bias",
+              "net.blocks.3.norm2.weight",
+              "net.blocks.3.adaLN_modulation.1.bias",
+              "net.blocks.4.norm1.weight",
+              "net.blocks.4.attn.q_norm.weight",
+              "net.blocks.4.attn.k_norm.weight",
+              "net.blocks.4.attn.qkv.bias",
+              "net.blocks.4.attn.proj.bias",
+              "net.blocks.4.norm2.weight",
+              "net.blocks.4.adaLN_modulation.1.bias",
+              "net.blocks.5.norm1.weight",
+              "net.blocks.5.attn.q_norm.weight",
+              "net.blocks.5.attn.k_norm.weight",
+              "net.blocks.5.attn.qkv.bias",
+              "net.blocks.5.attn.proj.bias",
+              "net.blocks.5.norm2.weight",
+              "net.blocks.5.adaLN_modulation.1.bias",
+              "net.blocks.6.norm1.weight",
+              "net.blocks.6.attn.q_norm.weight",
+              "net.blocks.6.attn.k_norm.weight",
+              "net.blocks.6.attn.qkv.bias",
+              "net.blocks.6.attn.proj.bias",
+              "net.blocks.6.norm2.weight",
+              "net.blocks.6.adaLN_modulation.1.bias",
+              "net.blocks.7.norm1.weight",
+              "net.blocks.7.attn.q_norm.weight",
+              "net.blocks.7.attn.k_norm.weight",
+              "net.blocks.7.attn.qkv.bias",
+              "net.blocks.7.attn.proj.bias",
+              "net.blocks.7.norm2.weight",
+              "net.blocks.7.adaLN_modulation.1.bias",
+              "net.blocks.8.norm1.weight",
+              "net.blocks.8.attn.q_norm.weight",
+              "net.blocks.8.attn.k_norm.weight",
+              "net.blocks.8.attn.qkv.bias",
+              "net.blocks.8.attn.proj.bias",
+              "net.blocks.8.norm2.weight",
+              "net.blocks.8.adaLN_modulation.1.bias",
+              "net.blocks.9.norm1.weight",
+              "net.blocks.9.attn.q_norm.weight",
+              "net.blocks.9.attn.k_norm.weight",
+              "net.blocks.9.attn.qkv.bias",
+              "net.blocks.9.attn.proj.bias",
+              "net.blocks.9.norm2.weight",
+              "net.blocks.9.adaLN_modulation.1.bias",
+              "net.blocks.10.norm1.weight",
+              "net.blocks.10.attn.q_norm.weight",
+              "net.blocks.10.attn.k_norm.weight",
+              "net.blocks.10.attn.qkv.bias",
+              "net.blocks.10.attn.proj.bias",
+              "net.blocks.10.norm2.weight",
+              "net.blocks.10.adaLN_modulation.1.bias",
+              "net.blocks.11.norm1.weight",
+              "net.blocks.11.attn.q_norm.weight",
+              "net.blocks.11.attn.k_norm.weight",
+              "net.blocks.11.attn.qkv.bias",
+              "net.blocks.11.attn.proj.bias",
+              "net.blocks.11.norm2.weight",
+              "net.blocks.11.adaLN_modulation.1.bias",
+              "net.final_layer.norm_final.weight",
+              "net.final_layer.linear.bias",
+              "net.final_layer.adaLN_modulation.1.bias"
+            ],
+            "count": 90
+          },
+          {
+            "lr": 5e-05,
+            "scale": 1,
+            "decay": 0.0,
+            "names": [
+              "net.in_context_posemb",
+              "net.t_embedder.mlp.0.weight",
+              "net.t_embedder.mlp.2.weight",
+              "net.y_embedder.embedding_table.weight",
+              "net.x_embedder.proj1.weight",
+              "net.x_embedder.proj2.weight",
+              "net.blocks.0.attn.qkv.weight",
+              "net.blocks.0.attn.proj.weight",
+              "net.blocks.0.adaLN_modulation.1.weight",
+              "net.blocks.1.attn.qkv.weight",
+              "net.blocks.1.attn.proj.weight",
+              "net.blocks.1.adaLN_modulation.1.weight",
+              "net.blocks.2.attn.qkv.weight",
+              "net.blocks.2.attn.proj.weight",
+              "net.blocks.2.adaLN_modulation.1.weight",
+              "net.blocks.3.attn.qkv.weight",
+              "net.blocks.3.attn.proj.weight",
+              "net.blocks.3.adaLN_modulation.1.weight",
+              "net.blocks.4.attn.qkv.weight",
+              "net.blocks.4.attn.proj.weight",
+              "net.blocks.4.adaLN_modulation.1.weight",
+              "net.blocks.5.attn.qkv.weight",
+              "net.blocks.5.attn.proj.weight",
+              "net.blocks.5.adaLN_modulation.1.weight",
+              "net.blocks.6.attn.qkv.weight",
+              "net.blocks.6.attn.proj.weight",
+              "net.blocks.6.adaLN_modulation.1.weight",
+              "net.blocks.7.attn.qkv.weight",
+              "net.blocks.7.attn.proj.weight",
+              "net.blocks.7.adaLN_modulation.1.weight",
+              "net.blocks.8.attn.qkv.weight",
+              "net.blocks.8.attn.proj.weight",
+              "net.blocks.8.adaLN_modulation.1.weight",
+              "net.blocks.9.attn.qkv.weight",
+              "net.blocks.9.attn.proj.weight",
+              "net.blocks.9.adaLN_modulation.1.weight",
+              "net.blocks.10.attn.qkv.weight",
+              "net.blocks.10.attn.proj.weight",
+              "net.blocks.10.adaLN_modulation.1.weight",
+              "net.blocks.11.attn.qkv.weight",
+              "net.blocks.11.attn.proj.weight",
+              "net.blocks.11.adaLN_modulation.1.weight",
+              "net.final_layer.linear.weight",
+              "net.final_layer.adaLN_modulation.1.weight"
+            ],
+            "count": 44
+          },
+          {
+            "lr": 0.0002,
+            "scale": 4,
+            "decay": 0.0,
+            "names": [
+              "net.blocks.0.mlp.w12.bias",
+              "net.blocks.0.mlp.w3.bias",
+              "net.blocks.1.mlp.w12.bias",
+              "net.blocks.1.mlp.w3.bias",
+              "net.blocks.2.mlp.w12.bias",
+              "net.blocks.2.mlp.w3.bias",
+              "net.blocks.3.mlp.w12.bias",
+              "net.blocks.3.mlp.w3.bias",
+              "net.blocks.4.mlp.w12.bias",
+              "net.blocks.4.mlp.w3.bias",
+              "net.blocks.5.mlp.w12.bias",
+              "net.blocks.5.mlp.w3.bias",
+              "net.blocks.6.mlp.w12.bias",
+              "net.blocks.6.mlp.w3.bias",
+              "net.blocks.7.mlp.w12.bias",
+              "net.blocks.7.mlp.w3.bias",
+              "net.blocks.8.mlp.w12.bias",
+              "net.blocks.8.mlp.w3.bias",
+              "net.blocks.9.mlp.w12.bias",
+              "net.blocks.9.mlp.w3.bias",
+              "net.blocks.10.mlp.w12.bias",
+              "net.blocks.10.mlp.w3.bias",
+              "net.blocks.11.mlp.w12.bias",
+              "net.blocks.11.mlp.w3.bias"
+            ],
+            "count": 24
+          },
+          {
+            "lr": 0.0002,
+            "scale": 4,
+            "decay": 0.0,
+            "names": [
+              "net.blocks.0.mlp.w12.weight",
+              "net.blocks.0.mlp.w3.weight",
+              "net.blocks.1.mlp.w12.weight",
+              "net.blocks.1.mlp.w3.weight",
+              "net.blocks.2.mlp.w12.weight",
+              "net.blocks.2.mlp.w3.weight",
+              "net.blocks.3.mlp.w12.weight",
+              "net.blocks.3.mlp.w3.weight",
+              "net.blocks.4.mlp.w12.weight",
+              "net.blocks.4.mlp.w3.weight",
+              "net.blocks.5.mlp.w12.weight",
+              "net.blocks.5.mlp.w3.weight",
+              "net.blocks.6.mlp.w12.weight",
+              "net.blocks.6.mlp.w3.weight",
+              "net.blocks.7.mlp.w12.weight",
+              "net.blocks.7.mlp.w3.weight",
+              "net.blocks.8.mlp.w12.weight",
+              "net.blocks.8.mlp.w3.weight",
+              "net.blocks.9.mlp.w12.weight",
+              "net.blocks.9.mlp.w3.weight",
+              "net.blocks.10.mlp.w12.weight",
+              "net.blocks.10.mlp.w3.weight",
+              "net.blocks.11.mlp.w12.weight",
+              "net.blocks.11.mlp.w3.weight"
+            ],
+            "count": 24
+          }
+        ],
+        "two_step_max_abs_ffn_scale_error": [
+          2.7755575615628914e-17,
+          5.551115123125783e-17
+        ],
+        "non_ffn_updates_bitwise_equal": true,
+        "mismatched_resume_refused": true
+      },
+      "linear_shell_4x": {
+        "parent": "linear_shell",
+        "params": 130402560,
+        "matching_state_tensors": 183,
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "rng_sha256": "80abe763c95cacbc48181bf1a3a268ec15b12eefee40af4927733c8dd87a5273",
+        "scaled_tensors": 48,
+        "groups_after_warmup": [
+          {
+            "lr": 5e-05,
+            "scale": 1,
+            "decay": 0.0,
+            "names": [
+              "net.t_embedder.mlp.0.bias",
+              "net.t_embedder.mlp.2.bias",
+              "net.x_embedder.proj2.bias",
+              "net.blocks.0.norm1.weight",
+              "net.blocks.0.attn.q_norm.weight",
+              "net.blocks.0.attn.k_norm.weight",
+              "net.blocks.0.attn.qkv.bias",
+              "net.blocks.0.attn.proj.bias",
+              "net.blocks.0.norm2.weight",
+              "net.blocks.0.adaLN_modulation.1.bias",
+              "net.blocks.1.norm1.weight",
+              "net.blocks.1.attn.q_norm.weight",
+              "net.blocks.1.attn.k_norm.weight",
+              "net.blocks.1.attn.qkv.bias",
+              "net.blocks.1.attn.proj.bias",
+              "net.blocks.1.norm2.weight",
+              "net.blocks.1.adaLN_modulation.1.bias",
+              "net.blocks.2.norm1.weight",
+              "net.blocks.2.attn.q_norm.weight",
+              "net.blocks.2.attn.k_norm.weight",
+              "net.blocks.2.attn.qkv.bias",
+              "net.blocks.2.attn.proj.bias",
+              "net.blocks.2.norm2.weight",
+              "net.blocks.2.adaLN_modulation.1.bias",
+              "net.blocks.3.norm1.weight",
+              "net.blocks.3.attn.q_norm.weight",
+              "net.blocks.3.attn.k_norm.weight",
+              "net.blocks.3.attn.qkv.bias",
+              "net.blocks.3.attn.proj.bias",
+              "net.blocks.3.norm2.weight",
+              "net.blocks.3.adaLN_modulation.1.bias",
+              "net.blocks.4.norm1.weight",
+              "net.blocks.4.attn.q_norm.weight",
+              "net.blocks.4.attn.k_norm.weight",
+              "net.blocks.4.attn.qkv.bias",
+              "net.blocks.4.attn.proj.bias",
+              "net.blocks.4.norm2.weight",
+              "net.blocks.4.adaLN_modulation.1.bias",
+              "net.blocks.5.norm1.weight",
+              "net.blocks.5.attn.q_norm.weight",
+              "net.blocks.5.attn.k_norm.weight",
+              "net.blocks.5.attn.qkv.bias",
+              "net.blocks.5.attn.proj.bias",
+              "net.blocks.5.norm2.weight",
+              "net.blocks.5.adaLN_modulation.1.bias",
+              "net.blocks.6.norm1.weight",
+              "net.blocks.6.attn.q_norm.weight",
+              "net.blocks.6.attn.k_norm.weight",
+              "net.blocks.6.attn.qkv.bias",
+              "net.blocks.6.attn.proj.bias",
+              "net.blocks.6.norm2.weight",
+              "net.blocks.6.adaLN_modulation.1.bias",
+              "net.blocks.7.norm1.weight",
+              "net.blocks.7.attn.q_norm.weight",
+              "net.blocks.7.attn.k_norm.weight",
+              "net.blocks.7.attn.qkv.bias",
+              "net.blocks.7.attn.proj.bias",
+              "net.blocks.7.norm2.weight",
+              "net.blocks.7.adaLN_modulation.1.bias",
+              "net.blocks.8.norm1.weight",
+              "net.blocks.8.attn.q_norm.weight",
+              "net.blocks.8.attn.k_norm.weight",
+              "net.blocks.8.attn.qkv.bias",
+              "net.blocks.8.attn.proj.bias",
+              "net.blocks.8.norm2.weight",
+              "net.blocks.8.adaLN_modulation.1.bias",
+              "net.blocks.9.norm1.weight",
+              "net.blocks.9.attn.q_norm.weight",
+              "net.blocks.9.attn.k_norm.weight",
+              "net.blocks.9.attn.qkv.bias",
+              "net.blocks.9.attn.proj.bias",
+              "net.blocks.9.norm2.weight",
+              "net.blocks.9.adaLN_modulation.1.bias",
+              "net.blocks.10.norm1.weight",
+              "net.blocks.10.attn.q_norm.weight",
+              "net.blocks.10.attn.k_norm.weight",
+              "net.blocks.10.attn.qkv.bias",
+              "net.blocks.10.attn.proj.bias",
+              "net.blocks.10.norm2.weight",
+              "net.blocks.10.adaLN_modulation.1.bias",
+              "net.blocks.11.norm1.weight",
+              "net.blocks.11.attn.q_norm.weight",
+              "net.blocks.11.attn.k_norm.weight",
+              "net.blocks.11.attn.qkv.bias",
+              "net.blocks.11.attn.proj.bias",
+              "net.blocks.11.norm2.weight",
+              "net.blocks.11.adaLN_modulation.1.bias",
+              "net.final_layer.norm_final.weight",
+              "net.final_layer.linear.bias",
+              "net.final_layer.adaLN_modulation.1.bias"
+            ],
+            "count": 90
+          },
+          {
+            "lr": 5e-05,
+            "scale": 1,
+            "decay": 0.0,
+            "names": [
+              "net.in_context_posemb",
+              "net.t_embedder.mlp.0.weight",
+              "net.t_embedder.mlp.2.weight",
+              "net.y_embedder.embedding_table.weight",
+              "net.x_embedder.proj1.weight",
+              "net.x_embedder.proj2.weight",
+              "net.blocks.0.attn.qkv.weight",
+              "net.blocks.0.attn.proj.weight",
+              "net.blocks.0.adaLN_modulation.1.weight",
+              "net.blocks.1.attn.qkv.weight",
+              "net.blocks.1.attn.proj.weight",
+              "net.blocks.1.adaLN_modulation.1.weight",
+              "net.blocks.2.attn.qkv.weight",
+              "net.blocks.2.attn.proj.weight",
+              "net.blocks.2.adaLN_modulation.1.weight",
+              "net.blocks.3.attn.qkv.weight",
+              "net.blocks.3.attn.proj.weight",
+              "net.blocks.3.adaLN_modulation.1.weight",
+              "net.blocks.4.attn.qkv.weight",
+              "net.blocks.4.attn.proj.weight",
+              "net.blocks.4.adaLN_modulation.1.weight",
+              "net.blocks.5.attn.qkv.weight",
+              "net.blocks.5.attn.proj.weight",
+              "net.blocks.5.adaLN_modulation.1.weight",
+              "net.blocks.6.attn.qkv.weight",
+              "net.blocks.6.attn.proj.weight",
+              "net.blocks.6.adaLN_modulation.1.weight",
+              "net.blocks.7.attn.qkv.weight",
+              "net.blocks.7.attn.proj.weight",
+              "net.blocks.7.adaLN_modulation.1.weight",
+              "net.blocks.8.attn.qkv.weight",
+              "net.blocks.8.attn.proj.weight",
+              "net.blocks.8.adaLN_modulation.1.weight",
+              "net.blocks.9.attn.qkv.weight",
+              "net.blocks.9.attn.proj.weight",
+              "net.blocks.9.adaLN_modulation.1.weight",
+              "net.blocks.10.attn.qkv.weight",
+              "net.blocks.10.attn.proj.weight",
+              "net.blocks.10.adaLN_modulation.1.weight",
+              "net.blocks.11.attn.qkv.weight",
+              "net.blocks.11.attn.proj.weight",
+              "net.blocks.11.adaLN_modulation.1.weight",
+              "net.final_layer.linear.weight",
+              "net.final_layer.adaLN_modulation.1.weight"
+            ],
+            "count": 44
+          },
+          {
+            "lr": 0.0002,
+            "scale": 4,
+            "decay": 0.0,
+            "names": [
+              "net.blocks.0.mlp.input_proj.weight",
+              "net.blocks.0.mlp.ode1.proj.weight",
+              "net.blocks.0.mlp.ode2.proj.weight",
+              "net.blocks.0.mlp.output_proj.weight",
+              "net.blocks.1.mlp.input_proj.weight",
+              "net.blocks.1.mlp.ode1.proj.weight",
+              "net.blocks.1.mlp.ode2.proj.weight",
+              "net.blocks.1.mlp.output_proj.weight",
+              "net.blocks.2.mlp.input_proj.weight",
+              "net.blocks.2.mlp.ode1.proj.weight",
+              "net.blocks.2.mlp.ode2.proj.weight",
+              "net.blocks.2.mlp.output_proj.weight",
+              "net.blocks.3.mlp.input_proj.weight",
+              "net.blocks.3.mlp.ode1.proj.weight",
+              "net.blocks.3.mlp.ode2.proj.weight",
+              "net.blocks.3.mlp.output_proj.weight",
+              "net.blocks.4.mlp.input_proj.weight",
+              "net.blocks.4.mlp.ode1.proj.weight",
+              "net.blocks.4.mlp.ode2.proj.weight",
+              "net.blocks.4.mlp.output_proj.weight",
+              "net.blocks.5.mlp.input_proj.weight",
+              "net.blocks.5.mlp.ode1.proj.weight",
+              "net.blocks.5.mlp.ode2.proj.weight",
+              "net.blocks.5.mlp.output_proj.weight",
+              "net.blocks.6.mlp.input_proj.weight",
+              "net.blocks.6.mlp.ode1.proj.weight",
+              "net.blocks.6.mlp.ode2.proj.weight",
+              "net.blocks.6.mlp.output_proj.weight",
+              "net.blocks.7.mlp.input_proj.weight",
+              "net.blocks.7.mlp.ode1.proj.weight",
+              "net.blocks.7.mlp.ode2.proj.weight",
+              "net.blocks.7.mlp.output_proj.weight",
+              "net.blocks.8.mlp.input_proj.weight",
+              "net.blocks.8.mlp.ode1.proj.weight",
+              "net.blocks.8.mlp.ode2.proj.weight",
+              "net.blocks.8.mlp.output_proj.weight",
+              "net.blocks.9.mlp.input_proj.weight",
+              "net.blocks.9.mlp.ode1.proj.weight",
+              "net.blocks.9.mlp.ode2.proj.weight",
+              "net.blocks.9.mlp.output_proj.weight",
+              "net.blocks.10.mlp.input_proj.weight",
+              "net.blocks.10.mlp.ode1.proj.weight",
+              "net.blocks.10.mlp.ode2.proj.weight",
+              "net.blocks.10.mlp.output_proj.weight",
+              "net.blocks.11.mlp.input_proj.weight",
+              "net.blocks.11.mlp.ode1.proj.weight",
+              "net.blocks.11.mlp.ode2.proj.weight",
+              "net.blocks.11.mlp.output_proj.weight"
+            ],
+            "count": 48
+          }
+        ],
+        "two_step_max_abs_ffn_scale_error": [
+          2.220446049250313e-16,
+          1.1102230246251565e-16
+        ],
+        "non_ffn_updates_bitwise_equal": true,
+        "mismatched_resume_refused": true
+      }
+    },
+    "legacy": {
+      "swiglu-k8": {
+        "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "94ae5449a7686538aa07eea742c3328c0a98d2a01cce05789633ead2c6bf9366"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "2b80eb0b9581ff7ef7e27cd4181ec2f928eaac576ca650aee6130777191ad481"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "7327182f25fa5855c580ccb0cdde90abbcf770190eac04103dc9ccdc9cb11c77",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.341996908187866,
+          "gradients_sha256": "0d164b15cc573de2d48572085ab5bec4e03362010724e4fa0719405841d1927c",
+          "count": 182
+        }
+      },
+      "isru_d-k1": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 92,
+            "ordered_names_sha256": "7ab50750de8fdf72bb4100f0304c655ca62d1c9cc1d09821a7cb6a857bcfd02b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "e611c8d4d2d279a9f0efd5788733831b4494eae37bc066ee79dd29d6d0f0fe3b",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.340857744216919,
+          "gradients_sha256": "0dbdd51a5a48d1fce3587131adbcb1a2646b0546bcfa9fb70a093920b178a27c",
+          "count": 182
+        }
+      },
+      "isru_d-k8": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 92,
+            "ordered_names_sha256": "7ab50750de8fdf72bb4100f0304c655ca62d1c9cc1d09821a7cb6a857bcfd02b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "08a4c56ff83d3ad3bcbb514d975b3f7ce2c135dc3fb601f7c9087c8de9412e3f",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.341442823410034,
+          "gradients_sha256": "6415acd3be2568286f7f1eb5a9a622fc75d2dce0d976e43f47139f910968e71f",
+          "count": 182
+        }
+      },
+      "midpoint-k8": {
+        "state_sha256": "a3cc6527e7988a38001551f8d3260bb5de6b0b0f60cdb3584bea02f48041f749",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "2f4b3c3adf9dac46674870f010c92ba6f544c35abc3a74b404a3027ea3b2d895"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "ac9c939e7419835ae5175510cd87d142d1b7b6288a371dae9c198256af7c9470",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.356497049331665,
+          "gradients_sha256": "6685283f9443f8c6bfa4ac544c59dd8958e99f4b558c3db8f4763d0ae55a0ec3",
+          "count": 158
+        }
+      },
+      "linear_shell-k8": {
+        "state_sha256": "b34460689d114feda328c1403e238c0c1798f1852ef30ae96c1a296990337db3",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 92,
+            "ordered_names_sha256": "7ab50750de8fdf72bb4100f0304c655ca62d1c9cc1d09821a7cb6a857bcfd02b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "049cec0f421f4258a6835be0e021ab32de4924a0ffa8dc5a4562310ec6fec0cb",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3378002643585205,
+          "gradients_sha256": "04becdd25508f5613b118778a346bce1d69b194e75f6af31a0e7ef380cdaf5da",
+          "count": 182
+        }
+      },
+      "swiglu_narrow-k8": {
+        "state_sha256": "df103e51fdc8273703ebe3699eb5d37f19b604a693b890dac54d599dfa3a7d8d",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "94ae5449a7686538aa07eea742c3328c0a98d2a01cce05789633ead2c6bf9366"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "2b80eb0b9581ff7ef7e27cd4181ec2f928eaac576ca650aee6130777191ad481"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "ec334d786914d439e2e845ed7221b56d3cd120cd4c8c1acafea26dc1d0492383",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3408920764923096,
+          "gradients_sha256": "9e2937b4f69b6cf695193187ffe29be492b4508fa178a5e2901150486095d7d2",
+          "count": 182
+        }
+      },
+      "shared_flow-k1": {
+        "state_sha256": "674a324016fa9246e2c8f489d0795e84df6c99c45c673244029f0900d809379d",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 80,
+            "ordered_names_sha256": "129dfd134a6e8eee6d889b66925cc9211ddeafc8002ff54b5cffd923839f3ab1"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "516b2e1d83a0a404f63f869deb4dce17e1a4cd2f104269fb2c3be2cd6217b78c",
+          "count": 170
+        },
+        "active": {
+          "loss": 3.3450753688812256,
+          "gradients_sha256": "40872ef23306b1261d4d35c8425cca4d7fbafc3889cc21141f7de506787145a6",
+          "count": 170
+        }
+      },
+      "lowrank_flow-k1": {
+        "state_sha256": "ff1d9a3b3a3da8c18697a4944b5c9d48973a9d18c57efa40da337bf7828d1684",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 116,
+            "ordered_names_sha256": "1f4d891d80c748d507cca19a7b2d6a1ed905ba6d26f6b3e5fc02efc10ca96cb5"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "147b02e938607d822f9c24c9e12bfbfcbf4b8960e983e013ed7ae3879d8aa70a",
+          "count": 206
+        },
+        "active": {
+          "loss": 3.3462562561035156,
+          "gradients_sha256": "aacc95950339c827a3cf986ee5eb51fcba230fd68c35ae7cbfb64e1c394ab215",
+          "count": 206
+        }
+      },
+      "diag_flow-k1": {
+        "state_sha256": "352d095366a86dfe28703d5053897f91e13d105456f45de358b8fc9298f556bb",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "2292f771b45d53908f73c60dc1a54b2ead4df77f5656be4f360bdcf17036b040"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "532707e41112195f314d5430bf28095ead6b8e031e78b29aace932b3286fb11b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "e8fdc339b7d4573eb8a819d18e97b2d3812555c52a5506133db3f6d40377e9cd",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.343730926513672,
+          "gradients_sha256": "a83d4694347d552811fe41f88c69123cab137779ebfeb3a0caac4119aaa3789c",
+          "count": 182
+        }
+      },
+      "diag_linear-k1": {
+        "state_sha256": "352d095366a86dfe28703d5053897f91e13d105456f45de358b8fc9298f556bb",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "2292f771b45d53908f73c60dc1a54b2ead4df77f5656be4f360bdcf17036b040"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "532707e41112195f314d5430bf28095ead6b8e031e78b29aace932b3286fb11b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "94fc30b4a38fb0cfb6d42e07d4af70c50270c6ce7ba155cb6c8c44f8a5a33d7d",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.34370493888855,
+          "gradients_sha256": "b643cbacb578ef4034f9bc612b51d128a66bdd9164547a579fd730e7f61dfeaa",
+          "count": 182
+        }
+      },
+      "isru-k8": {
+        "state_sha256": "c30490199bf97f22e8e9e9e659b8b2d55c6a02cd04634bdebdb42cc22ec01871",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "bc71e7e9ed0aa5eed34b2312d4ff373237f6fed0ce83b95d1744729e213520b0"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "145c99bb1f346c3572e533c7b04c8cae5aad97fd859222d8ce11a52a7a6f3049",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.3511345386505127,
+          "gradients_sha256": "f0d8f5ba8f175b655bb4ec5c456f682f08ad3daf4fe9ccc5732a30cd7a095dd6",
+          "count": 158
+        }
+      },
+      "lowrank_linear-k1": {
+        "state_sha256": "ff1d9a3b3a3da8c18697a4944b5c9d48973a9d18c57efa40da337bf7828d1684",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 116,
+            "ordered_names_sha256": "1f4d891d80c748d507cca19a7b2d6a1ed905ba6d26f6b3e5fc02efc10ca96cb5"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "e597339c99b895098ddb46b315649309d0a4a82e55429e1553caf6815c24cdcd",
+          "count": 206
+        },
+        "active": {
+          "loss": 3.3471968173980713,
+          "gradients_sha256": "beabc3808d53d81c2b05d8ee8f299065f5246cbf6f47ad5e23bcd1472f7a3868",
+          "count": 206
+        }
+      },
+      "swiglu_ode2-k8": {
+        "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "94ae5449a7686538aa07eea742c3328c0a98d2a01cce05789633ead2c6bf9366"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "2b80eb0b9581ff7ef7e27cd4181ec2f928eaac576ca650aee6130777191ad481"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "06d05433516b65400d07f7154f857a8c199a9756da5934566a0c14a045bee3c9",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3411076068878174,
+          "gradients_sha256": "31444771aa7b5bd5e8c01f9b7e2a8bd6b586dd9d3508930a62e213f7099d7f78",
+          "count": 182
+        }
+      },
+      "swiglu_exp-k8": {
+        "state_sha256": "e2700cc6e666b97ec1644085045f198b4254fbabcd18e97752fa397d922acd47",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "94ae5449a7686538aa07eea742c3328c0a98d2a01cce05789633ead2c6bf9366"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "2b80eb0b9581ff7ef7e27cd4181ec2f928eaac576ca650aee6130777191ad481"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "06d05433516b65400d07f7154f857a8c199a9756da5934566a0c14a045bee3c9",
+          "count": 182
+        },
+        "active": {
+          "loss": 3.3407161235809326,
+          "gradients_sha256": "80cc624215e531f37101a49ece0d9059bd427b8a63d01d4a0e099035a8c1abd6",
+          "count": 182
+        }
+      },
+      "mlp-k8": {
+        "state_sha256": "c4f2001b9c13e81be4f5e4e8b47cdb655b78ffdf1a2e198f1a4f6de73a26011a",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "532707e41112195f314d5430bf28095ead6b8e031e78b29aace932b3286fb11b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "5944d7e318f58a7864b4fafc3f4b593c262b5493ee35526977617e2f8b5d2bca",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.345759391784668,
+          "gradients_sha256": "df9131b4dbe0d717f176a12ce4952082080207ec5529385c50bcbda7b1b368ae",
+          "count": 158
+        }
+      },
+      "mlp_init-k8": {
+        "state_sha256": "41eddc156288e4ef9eaafe0846dc41b92e3494f7482c133d8b39386dd40d48c1",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 68,
+            "ordered_names_sha256": "532707e41112195f314d5430bf28095ead6b8e031e78b29aace932b3286fb11b"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "bf257aba3004fcb9a6e5d62f1898fb36d6f0a8977ae79f0ff0f06ddc92d5e9df",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.3378002643585205,
+          "gradients_sha256": "0a433b8579bcdb67a69927b9453146cfc6cb454319cd75db91c9ebeec8bebc81",
+          "count": 158
+        }
+      },
+      "mlp_init_2x-k8": {
+        "state_sha256": "41eddc156288e4ef9eaafe0846dc41b92e3494f7482c133d8b39386dd40d48c1",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 44,
+            "ordered_names_sha256": "8f5450ede4ca575d5869a8f789dd07fbe9f26d3ef588f1f24257d34f95f50777"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0,
+              "lr_scale": 2
+            },
+            "count": 24,
+            "ordered_names_sha256": "03461679b95fd82b1804a183ec676f7b89450ee81139c5b10735409dc1e90f59"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "bf257aba3004fcb9a6e5d62f1898fb36d6f0a8977ae79f0ff0f06ddc92d5e9df",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.3378002643585205,
+          "gradients_sha256": "0a433b8579bcdb67a69927b9453146cfc6cb454319cd75db91c9ebeec8bebc81",
+          "count": 158
+        }
+      },
+      "mlp_init_4x-k8": {
+        "state_sha256": "41eddc156288e4ef9eaafe0846dc41b92e3494f7482c133d8b39386dd40d48c1",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 90,
+            "ordered_names_sha256": "d5792dd474ef3e98d2d9296ac7cb08d52f9df5a650307b9bd4c53d4c9a76a6a7"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 44,
+            "ordered_names_sha256": "8f5450ede4ca575d5869a8f789dd07fbe9f26d3ef588f1f24257d34f95f50777"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0,
+              "lr_scale": 4
+            },
+            "count": 24,
+            "ordered_names_sha256": "03461679b95fd82b1804a183ec676f7b89450ee81139c5b10735409dc1e90f59"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "bf257aba3004fcb9a6e5d62f1898fb36d6f0a8977ae79f0ff0f06ddc92d5e9df",
+          "count": 158
+        },
+        "active": {
+          "loss": 3.3378002643585205,
+          "gradients_sha256": "0a433b8579bcdb67a69927b9453146cfc6cb454319cd75db91c9ebeec8bebc81",
+          "count": 158
+        }
+      },
+      "swiglu_linear-k8": {
+        "state_sha256": "4ae333f889e785ce0f0be2e567169c7a9722b420488ef1100c75d6224501576d",
+        "optimizer_groups": [
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 114,
+            "ordered_names_sha256": "94ae5449a7686538aa07eea742c3328c0a98d2a01cce05789633ead2c6bf9366"
+          },
+          {
+            "options": {
+              "weight_decay": 0.0
+            },
+            "count": 80,
+            "ordered_names_sha256": "87078af9f680370922c62595fdca6e9930d933ee128e83f8933f52fc61600a98"
+          }
+        ],
+        "initial": {
+          "loss": 2.5194308757781982,
+          "gradients_sha256": "b4395259d35f138a9f9bef626e5ebb27fce63b2abc9c158b752ea7860f5e44a4",
+          "count": 194
+        },
+        "active": {
+          "loss": 3.3425521850585938,
+          "gradients_sha256": "e3967e56a37dbf5376369da5a7c8b719bdffabe791df8de15b433f311b81905d",
+          "count": 194
+        }
+      }
+    },
+    "source_sha256": {
+      "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+      "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+      "ffn.py": "0bdbe9070bbf418fcf28e1a46dd63c8ec4e48bf5dbbabb99af925ac71d909582",
+      "main_jit.py": "7a537b56f2487046b81f420d778afd3a2ab56bb22d5e116d5eadc81eb601bee7",
+      "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+      "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+      "util/ablation_proof.py": "9ac81074738aef1848bbdf4ceef8e0713f1c804ce5f927d872ea8ef7bb09c8e4",
+      "util/celeba_ablation.py": "51b41a7b7ee7eed8bed3bf67880752c9caaa3c91f8e970f646069189efdca3c7",
+      "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+      "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+      "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+      "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+      "util/misc.py": "bb7a3b8c05a1d9d06cd15a98f84180d43141109922697dbce2ab5bd6039c28b7",
+      "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+      "tests/check_celeba_ablation.py": "824787a7810d09dda336e9ed389f1c638e34c119743063cb1c3f0addf18fd9ae",
+      "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+      "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+      "slurm/celeba_ablation.slurm": "217e7b3522f7cf541d4e4f46095633c7ac21e258cb83a771d32fc4bdd97e0c13",
+      "tests/check_celeba_width.py": "586f63bc3ad7329aa55536a01352126fa0cc081edff7379857edf2fded25044b",
+      "scripts/submit_celeba_ablation.py": "f44e33e7ea124482eece53f4eca299f4f85b12d7c20dfd91dfb02f434a69e66d",
+      "scripts/collect_celeba_ablation.py": "4880fd5c41dc97518f5e0f4500b38f5d4b945a6edd91c8d1876db6692420f856",
+      "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+      "slurm/celeba_lrcontrols.slurm": "1be403a39d206eb013b9bfc6f4f7cd131011201e8ab87f2a3069614e6f33a16c",
+      "tests/check_celeba_twin.py": "691ebbf86e3f098a7c58f6c95aa0fe547646eb7d76c5c04c510d73755e993252",
+      "tests/check_celeba_twin_results.py": "15329674c2994347dd25d06767d72a6c1f995443b30c179a8ceedc9f042f378a",
+      "tests/check_celeba_width_results.py": "f38e9b8bf00cfe65ea633dfba2af3b33e3762c6ed846ecda6c1de3f56be054f1",
+      "tests/check_celeba_twin2.py": "f1c9f62fdccbf0940181bb6c31bae9474367bbdbff626ddbc34ca4e0886afb87",
+      "tests/check_celeba_twin2_results.py": "bb33d90789f76f95d207bbe0ee067f9957e113855953309899ac8e538b4d2370",
+      "tests/check_celeba_gate.py": "c1ce304b1b5697d3f3bf3d4bb193d9bf6c1011a2ab69331240b0dbed833572c7",
+      "tests/check_celeba_gate_results.py": "5c3002bc73d262e06758c9496ba952692e56f6c5011d55244f6a111c14d54284",
+      "tests/check_celeba_n1.py": "e678afa6ba4d2db032c85510fab17a1d5f7b03cf83d1cc05adbff5e5f3037b74",
+      "tests/check_celeba_n1_results.py": "1f2504b9e228ffbd3a2afd96227d1106d0d59fc26a53a2db7afc2492d3746c2c",
+      "tests/check_celeba_overparam.py": "963f5bef5d924ee1b5d4de2bf4c70893f62c657fd161bea33e9de58d94098895",
+      "tests/check_celeba_overparam_results.py": "821dd7bc2943f2daf2a1096d42680454dc59c499e36bd5af0228a2d98164f79a",
+      "tests/check_celeba_lrcontrols.py": "e5d0402dff1143a90c1c5e00f406948c0b76cf474872ebb3200c544146a0c45a",
+      "tests/check_celeba_lrcontrols_results.py": "5aa984e392ec30c3f4cfa485137f8ec96c533cc4fc90733115ecd8ccea56e2a2"
+    },
+    "checks": {
+      "check_celeba_ablation": 0,
+      "check_celeba_ablation_schedule": 0,
+      "check_celeba_gate": 0,
+      "check_celeba_gate_results": 0,
+      "check_celeba_lrcontrols": 0,
+      "check_celeba_lrcontrols_results": 0,
+      "check_celeba_n1": 0,
+      "check_celeba_n1_results": 0,
+      "check_celeba_overparam": 0,
+      "check_celeba_overparam_results": 0,
+      "check_celeba_twin": 0,
+      "check_celeba_twin2": 0,
+      "check_celeba_twin2_results": 0,
+      "check_celeba_twin_results": 0,
+      "check_celeba_width": 0,
+      "check_celeba_width_results": 0,
+      "check_midpoint_transfer": 0,
+      "check_periodic_eval": 0,
+      "check_unconditional_sampler": 0,
+      "check_upstream": 0,
+      "check_wide_ffn": 0
+    },
+    "checks_with_simulated_registration": {
+      "check_celeba_ablation": 0,
+      "check_celeba_ablation_schedule": 0,
+      "check_celeba_gate": 0,
+      "check_celeba_gate_results": 0,
+      "check_celeba_lrcontrols": 0,
+      "check_celeba_lrcontrols_results": 0,
+      "check_celeba_n1": 0,
+      "check_celeba_n1_results": 0,
+      "check_celeba_overparam": 0,
+      "check_celeba_overparam_results": 0,
+      "check_celeba_twin": 0,
+      "check_celeba_twin2": 0,
+      "check_celeba_twin2_results": 0,
+      "check_celeba_twin_results": 0,
+      "check_celeba_width": 0,
+      "check_celeba_width_results": 0,
+      "check_midpoint_transfer": 0,
+      "check_periodic_eval": 0,
+      "check_unconditional_sampler": 0,
+      "check_upstream": 0,
+      "check_wide_ffn": 0
+    },
+    "simulated_registration": "Copied source, lrcontrols entry set to existing base commit as a placeholder; no training launch"
+  },
+  "cuda": {
+    "swiglu_4x": {
+      "losses": [
+        1.11993408203125,
+        0.9787458777427673,
+        1.064788818359375,
+        1.0711514949798584,
+        0.851512610912323,
+        1.006042242050171,
+        0.9291490912437439,
+        0.8663431406021118
+      ],
+      "status": "PASS",
+      "arm": "swiglu_4x",
+      "job_id": "25481369",
+      "gpu": "NVIDIA H200",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 130405632,
+      "step_seconds": [
+        62.0056457859464,
+        0.07556246500462294,
+        0.050053729908540845,
+        0.0497382590547204,
+        0.049596823984757066,
+        0.0495640579611063,
+        0.04961649305187166,
+        0.04957831185311079
+      ],
+      "steady_step_seconds": 0.049596823984757066,
+      "peak_training_bytes": 14007897600,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          1.5592479449696839,
+          1.5677572269923985,
+          1.5647256169468164
+        ],
+        "median_batch_seconds": 1.5647256169468164,
+        "images_per_second": 163.6069590907076
+      },
+      "peak_bytes": 14007897600,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "0bdbe9070bbf418fcf28e1a46dd63c8ec4e48bf5dbbabb99af925ac71d909582",
+        "main_jit.py": "7a537b56f2487046b81f420d778afd3a2ab56bb22d5e116d5eadc81eb601bee7",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "9ac81074738aef1848bbdf4ceef8e0713f1c804ce5f927d872ea8ef7bb09c8e4",
+        "util/celeba_ablation.py": "51b41a7b7ee7eed8bed3bf67880752c9caaa3c91f8e970f646069189efdca3c7",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "bb7a3b8c05a1d9d06cd15a98f84180d43141109922697dbce2ab5bd6039c28b7",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "824787a7810d09dda336e9ed389f1c638e34c119743063cb1c3f0addf18fd9ae",
+        "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "217e7b3522f7cf541d4e4f46095633c7ac21e258cb83a771d32fc4bdd97e0c13",
+        "tests/check_celeba_width.py": "586f63bc3ad7329aa55536a01352126fa0cc081edff7379857edf2fded25044b",
+        "scripts/submit_celeba_ablation.py": "f44e33e7ea124482eece53f4eca299f4f85b12d7c20dfd91dfb02f434a69e66d",
+        "scripts/collect_celeba_ablation.py": "4880fd5c41dc97518f5e0f4500b38f5d4b945a6edd91c8d1876db6692420f856",
+        "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+        "slurm/celeba_lrcontrols.slurm": "1be403a39d206eb013b9bfc6f4f7cd131011201e8ab87f2a3069614e6f33a16c",
+        "tests/check_celeba_twin.py": "691ebbf86e3f098a7c58f6c95aa0fe547646eb7d76c5c04c510d73755e993252",
+        "tests/check_celeba_twin_results.py": "15329674c2994347dd25d06767d72a6c1f995443b30c179a8ceedc9f042f378a",
+        "tests/check_celeba_width_results.py": "f38e9b8bf00cfe65ea633dfba2af3b33e3762c6ed846ecda6c1de3f56be054f1",
+        "tests/check_celeba_twin2.py": "f1c9f62fdccbf0940181bb6c31bae9474367bbdbff626ddbc34ca4e0886afb87",
+        "tests/check_celeba_twin2_results.py": "bb33d90789f76f95d207bbe0ee067f9957e113855953309899ac8e538b4d2370",
+        "tests/check_celeba_gate.py": "c1ce304b1b5697d3f3bf3d4bb193d9bf6c1011a2ab69331240b0dbed833572c7",
+        "tests/check_celeba_gate_results.py": "5c3002bc73d262e06758c9496ba952692e56f6c5011d55244f6a111c14d54284",
+        "tests/check_celeba_n1.py": "e678afa6ba4d2db032c85510fab17a1d5f7b03cf83d1cc05adbff5e5f3037b74",
+        "tests/check_celeba_n1_results.py": "1f2504b9e228ffbd3a2afd96227d1106d0d59fc26a53a2db7afc2492d3746c2c",
+        "tests/check_celeba_overparam.py": "963f5bef5d924ee1b5d4de2bf4c70893f62c657fd161bea33e9de58d94098895",
+        "tests/check_celeba_overparam_results.py": "821dd7bc2943f2daf2a1096d42680454dc59c499e36bd5af0228a2d98164f79a",
+        "tests/check_celeba_lrcontrols.py": "e5d0402dff1143a90c1c5e00f406948c0b76cf474872ebb3200c544146a0c45a",
+        "tests/check_celeba_lrcontrols_results.py": "5aa984e392ec30c3f4cfa485137f8ec96c533cc4fc90733115ecd8ccea56e2a2"
+      },
+      "wall_seconds": 139
+    },
+    "linear_shell_4x": {
+      "losses": [
+        1.11993408203125,
+        0.9787458777427673,
+        1.064649224281311,
+        1.0703377723693848,
+        0.8496648073196411,
+        0.9998558759689331,
+        0.9167979955673218,
+        0.8421409130096436
+      ],
+      "status": "PASS",
+      "arm": "linear_shell_4x",
+      "job_id": "25481370",
+      "gpu": "NVIDIA H200",
+      "torch": "2.7.1+cu128",
+      "optimizer_steps": 8,
+      "batch": 256,
+      "params": 130402560,
+      "step_seconds": [
+        35.8325579399243,
+        0.07368834898807108,
+        0.050719633931294084,
+        0.050355339888483286,
+        0.05056088604032993,
+        0.05061662895604968,
+        0.050476216012611985,
+        0.050389237934723496
+      ],
+      "steady_step_seconds": 0.050476216012611985,
+      "peak_training_bytes": 13391861248,
+      "sampler": {
+        "batch": 256,
+        "batch_seconds": [
+          1.559356743004173,
+          1.5626931400038302,
+          1.5569024961441755
+        ],
+        "median_batch_seconds": 1.559356743004173,
+        "images_per_second": 164.17025876118902
+      },
+      "peak_bytes": 13391861248,
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+        "ffn.py": "0bdbe9070bbf418fcf28e1a46dd63c8ec4e48bf5dbbabb99af925ac71d909582",
+        "main_jit.py": "7a537b56f2487046b81f420d778afd3a2ab56bb22d5e116d5eadc81eb601bee7",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+        "util/ablation_proof.py": "9ac81074738aef1848bbdf4ceef8e0713f1c804ce5f927d872ea8ef7bb09c8e4",
+        "util/celeba_ablation.py": "51b41a7b7ee7eed8bed3bf67880752c9caaa3c91f8e970f646069189efdca3c7",
+        "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+        "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+        "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+        "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+        "util/misc.py": "bb7a3b8c05a1d9d06cd15a98f84180d43141109922697dbce2ab5bd6039c28b7",
+        "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+        "tests/check_celeba_ablation.py": "824787a7810d09dda336e9ed389f1c638e34c119743063cb1c3f0addf18fd9ae",
+        "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+        "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+        "slurm/celeba_ablation.slurm": "217e7b3522f7cf541d4e4f46095633c7ac21e258cb83a771d32fc4bdd97e0c13",
+        "tests/check_celeba_width.py": "586f63bc3ad7329aa55536a01352126fa0cc081edff7379857edf2fded25044b",
+        "scripts/submit_celeba_ablation.py": "f44e33e7ea124482eece53f4eca299f4f85b12d7c20dfd91dfb02f434a69e66d",
+        "scripts/collect_celeba_ablation.py": "4880fd5c41dc97518f5e0f4500b38f5d4b945a6edd91c8d1876db6692420f856",
+        "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+        "slurm/celeba_lrcontrols.slurm": "1be403a39d206eb013b9bfc6f4f7cd131011201e8ab87f2a3069614e6f33a16c",
+        "tests/check_celeba_twin.py": "691ebbf86e3f098a7c58f6c95aa0fe547646eb7d76c5c04c510d73755e993252",
+        "tests/check_celeba_twin_results.py": "15329674c2994347dd25d06767d72a6c1f995443b30c179a8ceedc9f042f378a",
+        "tests/check_celeba_width_results.py": "f38e9b8bf00cfe65ea633dfba2af3b33e3762c6ed846ecda6c1de3f56be054f1",
+        "tests/check_celeba_twin2.py": "f1c9f62fdccbf0940181bb6c31bae9474367bbdbff626ddbc34ca4e0886afb87",
+        "tests/check_celeba_twin2_results.py": "bb33d90789f76f95d207bbe0ee067f9957e113855953309899ac8e538b4d2370",
+        "tests/check_celeba_gate.py": "c1ce304b1b5697d3f3bf3d4bb193d9bf6c1011a2ab69331240b0dbed833572c7",
+        "tests/check_celeba_gate_results.py": "5c3002bc73d262e06758c9496ba952692e56f6c5011d55244f6a111c14d54284",
+        "tests/check_celeba_n1.py": "e678afa6ba4d2db032c85510fab17a1d5f7b03cf83d1cc05adbff5e5f3037b74",
+        "tests/check_celeba_n1_results.py": "1f2504b9e228ffbd3a2afd96227d1106d0d59fc26a53a2db7afc2492d3746c2c",
+        "tests/check_celeba_overparam.py": "963f5bef5d924ee1b5d4de2bf4c70893f62c657fd161bea33e9de58d94098895",
+        "tests/check_celeba_overparam_results.py": "821dd7bc2943f2daf2a1096d42680454dc59c499e36bd5af0228a2d98164f79a",
+        "tests/check_celeba_lrcontrols.py": "e5d0402dff1143a90c1c5e00f406948c0b76cf474872ebb3200c544146a0c45a",
+        "tests/check_celeba_lrcontrols_results.py": "5aa984e392ec30c3f4cfa485137f8ec96c533cc4fc90733115ecd8ccea56e2a2"
+      },
+      "wall_seconds": 105
+    }
+  }
+}

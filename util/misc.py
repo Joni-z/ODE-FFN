@@ -314,7 +314,18 @@ def add_weight_decay(model, weight_decay=0, skip_list=()):
 
 
 def ffn_param_groups(model, arm, weight_decay):
+    from ffn import LR_CONTROL_PARENTS
     groups = add_weight_decay(model, weight_decay)
+    if arm in LR_CONTROL_PARENTS:
+        selected = {id(p) for block in model.net.blocks for p in block.mlp.parameters()}
+        scaled = []
+        for group in groups:
+            params = group['params']
+            ffn = [p for p in params if id(p) in selected]
+            if ffn:
+                group['params'] = [p for p in params if id(p) not in selected]
+                scaled.append(dict(params=ffn, weight_decay=group['weight_decay'], lr_scale=4))
+        return groups + scaled
     scales = {'mlp_init_2x': 2, 'mlp_init_4x': 4}
     if arm in scales:
         projections = [p for block in model.net.blocks

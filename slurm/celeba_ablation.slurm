@@ -16,6 +16,7 @@ ops=/scratch/zz5070/ODE_FFN/operations/celeba-ablation-20261130
 study=ablation
 case "$1" in
     width) study=width; ops=/scratch/zz5070/ODE_FFN/operations/celeba-width-20261130; shift ;;
+    lrcontrols) study=lrcontrols; ops=/scratch/zz5070/ODE_FFN/operations/celeba-lr-controls-20261203; shift ;;
     overparam) study=overparam; ops=/scratch/zz5070/ODE_FFN/operations/celeba-overparam-20261203; shift ;;
     n1)    study=n1;    ops=/scratch/zz5070/ODE_FFN/operations/celeba-n1-20261202; shift ;;
     gate)  study=gate;  ops=/scratch/zz5070/ODE_FFN/operations/celeba-gate-20261202; shift ;;
