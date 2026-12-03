@@ -131,3 +131,12 @@ Ring8 and Product16, width 64, batch 512, 20,000 updates, seed 0, AdamW with bas
 
 Limits: one seed per cell. Choosing the rate on 5 values is a coarse grid. The earlier equal-compute and ladder results stay valid as results at their own learning rate.
 
+## E7 conventions, 3 December, before any E7 measurement
+
+The worker for E7 asked which inputs and which precision to use. No reading or threshold changes.
+
+- **Readout bank (E7b).** The first 256 images of the Part B bank at all five times, with the bank's noise. They are not used in the updates, because the change on just-trained samples would be larger. Each block's inputs are captured once, before any update. Strict float32, squared norms pooled in float64 over tokens and times; u is also reported per time.
+- **Update stream (E7a and E7b).** Eight fixed batches of 256 training images with the recipe's times and noise, the same for every model, excluding the readout images. Indices and hashes are recorded.
+- **E7a.** Live R1 weights, not EMA, at the eight saved milestones. Effective weights are formed in float64 and stored in float32. Strict float32 gradients of the recipe's loss, float64 sums.
+- **E7b.** The updates use the recipe's bf16 autocast with each model's restored AdamW state and parameter groups. The live model is measured.
+
