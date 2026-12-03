@@ -1,5 +1,5 @@
 \begin{table}[H]\centering\small
-\caption{Report~3's proposal: pooled confirmation SW2 at matched cumulative training FLOPs (32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}
+\caption{Pooled confirmation SW2 at matched cumulative training FLOPs (32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}
 \label{tab:compute}
 \begin{tabular}{lrrrr}
 \toprule
@@ -29,18 +29,6 @@ Update & Pooled SW2 & Update & Pooled SW2 & Update & Pooled SW2 \\
 20,000 & 0.071 &  &  &  &  \\
 \midrule
 \multicolumn{2}{c}{Verdict} & \multicolumn{2}{c}{Mixed} & \multicolumn{2}{c}{Reverses} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]\centering\small
-\caption{Confirmation SW2 for the solver and readout controls. The tied Euler and four-step midpoint models use the same number of matrix calls. The last two columns use the same bounded readout.}
-\label{tab:controls}
-\begin{tabular}{lrrrrr}\toprule
-Task & Euler (8) & Midpoint (4) & Midpoint (2) & Midpoint + readout & SwiGLU + readout \\
-\midrule
-Ring8 & 0.077 & 0.071 & 0.138 & 0.065 & 0.054 \\
-Product16 & 0.055 & 0.052 & 0.042 & 0.027 & 0.021 \\
 \bottomrule
 \end{tabular}
 \end{table}

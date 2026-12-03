@@ -1,40 +1,42 @@
 \begin{table}[H]\centering\small
-\caption{CelebA128 FID50k (lower is better). Internal widths: native 2048, K1/R1/R4 1200, W1 1536, W2 and T2 2048, W3 and its twin 3071. Both twins stopped at epoch 100. Only W3's twin resumed from its epoch-120 checkpoint. Gexp stopped at its epoch-100 screen. G2 missed the $-1.0$ threshold by 0.046 and continued to 160 under a deviation recorded in the plan before any later FID. Dashes mark scores outside the matched comparison.}
-\label{tab:celeba-fid}
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lrrrrrrrr}
-\toprule
-Model / epoch & 20 & 40 & 60 & 80 & 100 & 120 & 140 & 160 \\
+\caption{FID50k for every trained image model at the screen and final comparison. A dash means no measured FID at that epoch.}\label{tab:all-images}
+\begin{tabular}{llrr}\toprule
+Model & FFN & Epoch 100 & Epoch 160 \\
 \midrule
-Native & -- & -- & -- & -- & 35.918 & 29.476 & 25.986 & 24.304 \\
-K1 & -- & -- & -- & -- & 37.925 & 32.502 & 29.629 & 27.789 \\
-R1 & 358.063 & 229.584 & 84.843 & 51.322 & 37.119 & 31.806 & 29.029 & 27.038 \\
-R4 & 363.505 & 250.086 & 88.153 & 57.532 & 39.840 & 32.911 & 29.869 & 28.001 \\
-W1 & 373.678 & 243.917 & 79.756 & 52.163 & 39.733 & 35.000 & 31.771 & 28.800 \\
-W2 & 373.878 & 312.271 & 79.247 & 50.689 & 37.107 & 31.759 & 28.481 & 26.253 \\
-W3 & 383.029 & 311.577 & 77.893 & 50.535 & 36.538 & 30.430 & 27.193 & 25.323 \\
-W3 twin & 410.316 & 304.628 & 80.909 & 50.561 & 35.783 & 30.301 & 27.583 & 25.502 \\
-T2 (W2 twin) & 357.119 & 261.155 & 82.549 & 50.597 & 36.761 & -- & -- & -- \\
-G2 & 378.836 & 269.728 & 76.731 & 47.019 & 34.964 & 29.398 & 26.826 & 24.953 \\
-Gexp & 350.207 & 261.188 & 72.290 & 48.903 & 36.701 & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
+native & Native SwiGLU & 35.918 & 24.304 \\
+G2 & SwiGLU gate integrated by two Euler steps & 34.964 & 24.953 \\
+W3 & Diagonal ISRU operators, width 3071 & 36.538 & 25.323 \\
+T & W3 with linear diagonal operators & 35.783 & 25.502 \\
+N1i-4x & R1 collapsed at initialization, FFN rate multiplied by four & 35.624 & 25.721 \\
+W2 & Rank-192 ISRU operators, width 2048 & 37.107 & 26.253 \\
+R1 & Dense linear operators, width 1200 & 37.119 & 27.038 \\
+M4 & Dense ISRU operators, four midpoint steps & 37.289 & 27.681 \\
+K1 & Dense ISRU operators, one Euler step & 37.925 & 27.789 \\
+R4 & SwiGLU narrowed to width 1200 & 39.840 & 28.001 \\
+K8 & Frozen response, eighth-order Taylor update & 38.136 & 28.083 \\
+W1 & One dense ISRU operator shared across both maps & 39.733 & 28.800 \\
+N1 & Plain ungated MLP, width 1200 & 41.852 & 30.852 \\
+K1-4x & K1 with four times its FFN learning rate & 34.688 & --- \\
+N1i & N1 initialized to R1's exact function & 45.266 & --- \\
+N1i-2x & N1i with twice its FFN learning rate & 36.841 & --- \\
+N2 & Native SwiGLU with a linear factor on its output side & 35.365 & --- \\
+S4 & Native SwiGLU with four times its FFN learning rate & 36.476 & --- \\
+R1-4x & R1 with four times its FFN learning rate & 35.694 & --- \\
+T2 & W2 with linear low-rank operators & 36.761 & --- \\
+Gexp & SwiGLU gate integrated by the exact exponential & 36.701 & --- \\
+\bottomrule\end{tabular}\end{table}
 
 \begin{table}[H]\centering\small
-\caption{Registered contrasts for W1--W3: $I = X - \mathrm{K1}$ and $G = X - \mathrm{native}$. Margin 1.0 FID, judged on epochs 120, 140 and 160 together.}
-\label{tab:celeba-contrasts}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{rrrrrrr}
-\toprule
-Epoch & W1$-$K1 & W2$-$K1 & W3$-$K1 & W1$-$native & W2$-$native & W3$-$native \\
+\caption{Training controls. Each entry is the arm's FID50k minus its reference at the same epoch. Negative values favor the arm.}\label{tab:lr}
+\begin{tabular}{llrrrrr}\toprule
+Arm & Reference & 80 & 100 & 120 & 140 & 160 \\
 \midrule
-100 & +1.808 & $-$0.818 & $-$1.387 & +3.815 & +1.189 & +0.620 \\
-120 & +2.498 & $-$0.743 & $-$2.073 & +5.524 & +2.283 & +0.954 \\
-140 & +2.142 & $-$1.148 & $-$2.436 & +5.786 & +2.496 & +1.207 \\
-160 & +1.012 & $-$1.536 & $-$2.465 & +4.497 & +1.949 & +1.020 \\
-\midrule
-Verdict & difference, worse & difference, better & difference, better & difference, gap & difference, gap & difference, gap \\
-\bottomrule
-\end{tabular}}
-\end{table}
+N1 & R1 & +4.966 & +4.732 & +4.646 & +3.635 & +3.814 \\
+N1i & R1 & +10.478 & +8.146 & --- & --- & --- \\
+N1i-2x & R1 & +1.031 & $-$0.278 & --- & --- & --- \\
+N1i-4x & R1 & $-$2.071 & $-$1.495 & $-$1.530 & $-$1.373 & $-$1.317 \\
+S4 & native & --- & +0.559 & --- & --- & --- \\
+R1-4x & N1i-4x & +2.762 & +0.070 & --- & --- & --- \\
+N2 & native & --- & $-$0.553 & --- & --- & --- \\
+K1-4x & N1i-4x & $-$2.221 & $-$0.936 & --- & --- & --- \\
+\bottomrule\end{tabular}\end{table}
