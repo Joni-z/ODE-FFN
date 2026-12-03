@@ -28,7 +28,8 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 **Insight push, 3 December (user: "继续推insight 发力").** Question: is the hidden operator a learning-rate amplifier? [P9](docs/report4/ode-properties/derivations.md), [E7 and S2](docs/report4/ode-properties/protocol.md), [Addendum 9](refine-logs/EXPERIMENT_PLAN.md#addendum-9-3-december-k1-at-the-larger-ffn-learning-rate-epoch-100-screen).
 
 - [x] E7, effective step size: κ is geometry, the factors enlarge the step about 3 times, the extra step does not help in restarts ([result](docs/report4/ode-properties/README.md#e7-the-operator-is-a-step-size-amplifier-and-the-amplification-is-geometry)).
-- [ ] S2, synthetic learning-rate grid ([brief](handoffs/20261203-synthetic-lr-grid/BRIEF.md)): Codex `ctx_0a31813af8d0`, worktree `20261130-sharing-equivariance`, running.
+- [x] S2, synthetic learning-rate grid: no ODE lead after tuning, CelebA pattern of R1 against N1 not replicated ([result](docs/report4/ode-properties/README.md#s2-the-synthetic-ranking-does-not-survive-a-learning-rate-grid)).
+- [ ] S2b, lower learning-rate factors ([registered](docs/report4/ode-properties/protocol.md)): Codex follow-up, 42 trainings on the Mac mini.
 - [ ] K1-4x ([review](handoffs/20261203-k1-4x-m0/REVIEW.md)): launched from `edbbb63`, epoch-100 screen. Read `python -B scripts/collect_celeba_ablation.py --study k14x status` (cap 5 GPU-h), then continue or stop by the rule.
 - [x] Adversarial check of P9: accepted. P9 corrected, E7a and E7b readings replaced and the paired control E7c added before any measurement ([review](handoffs/20261202-odeprop-proofcheck/REVIEW.md)).
 

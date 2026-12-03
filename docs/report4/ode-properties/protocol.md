@@ -180,3 +180,11 @@ Readings:
 
 A result in which the factors enlarge the step but D2 or D4 gives the same or a larger loss decrease supports the reading "R1's gain is a learning-rate effect". E7c restarts the optimizer, so it describes these paired restarts and not the original training run.
 
+## S2b, 3 December: lower factors, registered after S2
+
+Nine of the 14 chosen factors of S2 are the lowest one, so the grid is extended downwards: factors 0.0625, 0.125 and 0.25 for all seven cells and both tasks, 42 trainings. Everything else is as in S2, and the choices are made again on the selection stream over all eight factors.
+
+- The O/C reading and its thresholds are applied again to the full grid.
+- **Prediction of the amplifier view.** The factors enlarge the step, so S-R1 reaches its best result at a lower learning rate than S-N1. *Supported:* on both tasks the factor chosen for S-R1 is at most half of that chosen for S-N1. *Contradicted:* it is larger on either task. Otherwise *unclear*. What was seen before this registration: on Product16 S2 chose ×2 for S-R1 and ×4 for S-N1, which fits, and on Ring8 both chose the edge 0.5, which says nothing.
+- If the best factor of any cell is still the lowest one (0.0625), the grid is reported as still truncated and is not extended again.
+

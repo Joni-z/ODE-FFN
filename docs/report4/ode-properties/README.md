@@ -7,6 +7,7 @@
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
 | E1, E2, E6 (collapse, linear replacement, noise) | done ([execution](function-execution.md), [table](function.csv), [review](../../../handoffs/20261202-odeprop-function/REVIEW.md)) | E1: absorbed. E2: both models use their nonlinearity. E6: FID10k noise 0.080 to 0.195 |
 | E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
+| S2 (synthetic learning-rate grid, 70 trainings) | done ([execution](lrgrid-execution.md), [table](lrgrid.csv), [review](../../../handoffs/20261203-synthetic-lr-grid/REVIEW.md)) | with tuned rates the ODE cells do not lead, and the CelebA pattern of R1 against N1 is not replicated. The grid is truncated, S2b extends it |
 | E7 (effective step size) | done ([execution](stepsize-execution.md), [table](stepsize.csv), [review](../../../handoffs/20261203-effective-lr/REVIEW.md)) | κ is geometry. The factors enlarge the step by about 3. The extra step does not lower the held-out loss faster |
 | N1 (the shell without its operator) | done ([result](../../celeba128-n1-20261202/README.md#results-at-epoch-160)) | **N1 is worse than R1 by 3.814** at epoch 160. The [controls](../../celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december) show it was the learning rate: N1i-4x reaches **25.721** and beats R1 by 1.317 at 160 |
 
@@ -157,4 +158,29 @@ R1 (an MLP of width 1200 with two dense linear factors) against the same functio
 - R1 moves 1.9 to 2.6 times as far as N1, and 2.5 to 2.8 times as far as N1i, per 8 updates.
 - **Every block with a dense or low-rank operator moves about twice as far as SwiGLU and as the plain MLP.** The diagonal blocks W3 and T move like the plain ones. Every CelebA comparison at 5e−5 therefore compares blocks at different effective step sizes.
 - The step size does not order the models by FID: W3 (0.014 at 100) has a better FID than K1 (0.020).
+
+## S2: the synthetic ranking does not survive a learning-rate grid
+
+Ring8 and Product16, width 64, seed 0, base rate 3e-4 times 0.5, 1, 2, 4 and 8, 20,000 updates. Scores are median pooled SW2 over the 16k, 18k and 20k checkpoints. Each cell's rate is chosen on the selection stream, and the scores below are confirmation scores. O is the better ISRU cell (one Euler step, four midpoint steps). C is the best of plain MLP, linear flow and SwiGLU at width 64.
+
+| Task | Rate | O | C | O / C | Registered reading |
+|---|---|---:|---:|---:|---|
+| Ring8 | base (×1) | 0.090 | 0.097 | 0.935 | no clear lead |
+| Ring8 | tuned | 0.093 | 0.081 | 1.147 | ordinary models lead |
+| Product16 | base (×1) | 0.058 | 0.049 | 1.184 | ordinary models lead |
+| Product16 | tuned | 0.045 | 0.042 | 1.081 | no clear lead |
+
+- **Registered reading: the ODE lead does not survive tuning** on either task: the ordinary models lead on Ring8 and there is no clear lead on Product16.
+- **The grid is truncated.** Nine of the 14 chosen factors are the lowest one, 0.5. Lower rates could change the ranking, so this is provisional until S2b.
+
+**The pair that tests P9** (`S-N1` = `W_out SiLU(W_in x)`, `S-R1` the same with two dense linear factors, width 64):
+
+| Task | S-R1 / S-N1 at ×1 | S-R1 / S-N1 tuned | Registered reading |
+|---|---:|---:|---|
+| Ring8 | 1.272 | 1.368 | not replicated |
+| Product16 | 0.991 | 0.991 | not replicated |
+
+- **The CelebA pattern is not replicated.** At the base rate the factors make the synthetic model worse on Ring8 and equal on Product16.
+- **One hypothesis fits both results.** The factors enlarge the step (E7). At 5e-5 the CelebA recipe is below the best FFN rate of the MLP, so a larger step helps. At 3e-4 the synthetic recipe is at or above its best rate, where most cells prefer the lowest factor, so a larger step does not help. This was formed after seeing S2, and S2b tests one consequence.
+- Folds: the one-step cells fold more at high rates (Ring8 Euler 797, 1,914, 4,061, 3,668 and 6,011 of 18,432 from factor 0.5 to 8), but not in a monotone way.
 
