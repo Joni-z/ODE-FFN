@@ -1,11 +1,11 @@
 {
   "status": "passed",
-  "main_numeric_occurrences": 114,
-  "distinct_claim_keys": 88,
+  "main_numeric_occurrences": 164,
+  "distinct_claim_keys": 126,
+  "supporting_numeric_occurrences": 10,
   "table_cells": {
     "sharing-table.tex": 75,
     "compute-table.tex": 67,
-    "solver-controls.tex": 18,
     "celeba-tables.tex": 151,
     "synthetic-tables.tex": 238
   },
@@ -14,20 +14,23 @@
     "supporting_pages": 4,
     "embedded_fonts": 22,
     "main_page_fill_percent": [
-      97.7,
-      99.7,
-      97.8
+      100.0,
+      97.2,
+      96.4
     ]
   },
   "clean_build": {
-    "matching_generated_files": 9,
+    "matching_generated_files": 8,
     "matching_rendered_pages": 7
   },
-  "pdf_sha256": "274d9e70ac58366c8fa2d64058848efd6ca1d772699aa933a116764903a4ce81",
+  "pdf_sha256": "232a2067a1deb711fe9c3e85ee4ad6aa73331927c30be32c09d71c89c517c61e",
   "sources": {
     "UPSTREAM.json": "564668f5761939e95ffe987030dd7ab0c9c7699a1f13cd203ad865ddeaf6b113",
     "UPSTREAM.md": "7bc4bba4f1f57911fcaa0783ff79b5733588bbe709f9ee4f1ec17f424cb0134c",
+    "docs/celeba128-ablation-20261130/E0.json": "4e433b167f645161f1ca20d219a3da4451a440b3db3e216eed00a67071e7a6ec",
+    "docs/celeba128-ablation-20261130/regression-wide.json": "ab0f44fb6ddf79aba4e6cf761701d9128c6da2cc4c97164e322dacb0571642ce",
     "docs/celeba128-ablation-20261130/results.json": "279ad981f5657ead8c33c48715a77745b923ce90c9d769e913a5ca2d0acc8a1f",
+    "docs/celeba128-gate-20261202/cpu.json": "94ac699255b1d3ebbd61160047b4945155befb02e3614e6300fb1d96920fbce4",
     "docs/celeba128-gate-20261202/results-g2.json": "f997db1ec77c7df5d3616dd90b101c066ff6bf364d1aafd31c89d60c4fcda9c7",
     "docs/celeba128-gate-20261202/screen.json": "f9c96d00d8a1af27a665ac92ab9e6df8fbe58dbc1769c3d621cb45278b9077f1",
     "docs/celeba128-k1-4x-20261203/results.csv": "f08eb37de62cf02b7ae0fc8aca300a60afd59f0bf8d09acdab1ecad35ae13fc8",
@@ -47,22 +50,25 @@
     "docs/celeba128-wide-20261114/configuration.json": "c166ca54119983a606e54aa1edf3f41d1f763e5393d2bb4724d3a26f4532c1f9",
     "docs/celeba128-wide-20261114/continuation-160/matched-FID.csv": "72a509db4614f18fa8debce1636defb83d419fb162e99ff516fc2dcc85c97a2d",
     "docs/celeba128-wide-20261114/launch.json": "d6f41b7bf35251d55e06cb68dcc59ee348a6f7fa88250a9c6ce45feb376f1aef",
+    "docs/celeba128-width-20261130/E0.json": "e7f320c890f4721f8512f7a2d5d6443d0a053b18c19704f323cc99b7e968be65",
+    "docs/celeba128-width-20261130/cpu.json": "e33becb0dc3c9061dd48bb1687cd9f5672112c8aa4868f7fc9693434558b4968",
     "docs/celeba128-width-20261130/results.csv": "1eb903cd14d459cbfb29ccf7ab7b8dc12f18040df456a4ac1b4655842fa74807",
     "docs/celeba128-width-20261130/results.json": "d89a0761b4fcd662726a4594823f5d12b12bf5ce4dc9cd6cc32a3e1609eaef55",
+    "docs/report4/celeba128-midpoint/README.md": "363a379f5d859e8dc7c357071b30e1773569915c032cab068380decb1af62f00",
     "docs/report4/celeba128-midpoint/paired-results.json": "cbee39170963bca8198f76b31a68b9b720bfb6ac0a2d0fa299f62eb850f87c61",
     "docs/report4/equal-compute/results.json": "678c291eec4cbb26ce0fa3f05541a8ba5f3656d7317737fc1789c24bd530de9a",
     "docs/report4/late-checkpoints/decision.json": "51f274f5bd253ae55b34bb27d3601ca1404516c305b2d014e39d57b9d9156ca0",
     "docs/report4/late-checkpoints/results.csv": "a92cad690b20a5262c57ced52982a7a3968053a8fbcd9e364d77d23fd1b7f5fb",
     "docs/report4/late-checkpoints/results.json": "ecae6c0807b8806666b5f550c21d08ea06b57582623dc0aa4b31bebaec51defe",
-    "docs/report4/midpoint-refresh/archived-confirmation.json": "43e64e69625786d4d848e35a1dabe427c06843c93a816895a0271330edcb9d9a",
-    "docs/report4/midpoint-refresh/same-readout-swiglu.json": "be2d5ef3ab7f0fbd23d0451fa530bee3c9fcfa2c40aae4ed85c57525454a266a",
     "docs/report4/ode-properties/derivations.md": "f37b9da417698daa677074e27259725f2054511c0e4ccc0719de1425fd9810dc",
+    "docs/report4/ode-properties/function-execution.md": "e2d302b22a384aa48d9bb996fe92c82651f2a850797e5b501ca76894965f4fef",
     "docs/report4/ode-properties/function.csv": "04a4c8130d753299196fc96c1558c0fd6b639d09c3d6c0d92823c7f084eda4e9",
     "docs/report4/ode-properties/function.json": "9ace72057a6b8ade30a663cb2b1c4937e0fff0acaea9741de5eae71b5ee43558",
     "docs/report4/ode-properties/geometry-k14x.csv": "07b77cd8c8f66085d9e9d0781297af284ef32d145889f392f0e6c9813101a5bb",
     "docs/report4/ode-properties/geometry-k14x.json": "c9c1d2599ef68307f7ed9d4f5049f8218044f0a2a6caa14b982c1b11d1d85650",
     "docs/report4/ode-properties/geometry.csv": "cb65f2b3f83132b4293eeb03015bc66661629ceebd0e6d65efdc9f0bd8698213",
     "docs/report4/ode-properties/geometry.json": "54ef6f07ce0fed6f40c782d778671f3e48b8d576ec9104d491954c0d2f616e8a",
+    "docs/report4/ode-properties/ladder-execution.md": "681f3b66dc4d49f9eda3f650b3a0285d8ce027b7ba64bbfac321bc72f573bff3",
     "docs/report4/ode-properties/ladder.csv": "5aa02d2c3e24901d486cdabde561fdcc3aaa1da9cf459e91b38e400b469bed04",
     "docs/report4/ode-properties/ladder.json": "96fc5b114628eeb97dc765f5b4e6419fee15d8f04ea88e526da7b03d6c5570f8",
     "docs/report4/ode-properties/literature.md": "5fde96431b126c23ec7b0f7f3dead607cbbd7d460aef000b0f0534ba119ed4e1",
@@ -71,15 +77,13 @@
     "docs/report4/ode-properties/protocol.md": "2ab03eae8882fca5bca9ec231427c3d618fb855be20ef1dcfdce35bb1f725f97",
     "docs/report4/ode-properties/stepsize.csv": "4738cba8d7b68c087d99d6ce97f74d4cc4b0e05dd2c72b3875455b17bfcdb3ae",
     "docs/report4/ode-properties/stepsize.json": "3a79c58d1319a0b9f080a098d04fc4d2d70904aa54187c4744b6bc727c56c8de",
-    "docs/report4/reduced-state/results.json": "84d6df0492c82ae9699da1822339c4609c1a803ad4116354d98217c406ada0ce",
     "docs/report4/sharing-equivariance/decision.json": "56ea61e0cc7efdf95a18ccb38ad32d5925379ddbe0799ce99448b21056c05b85",
     "docs/report4/sharing-equivariance/protocol.md": "5a67d3a9093a210a836b80203b5e90c837af4a53ce29755a18ace2c910460822",
     "docs/report4/sharing-equivariance/results.csv": "48b108d21acc1889a23cee5a4b2ce3345e218dd24c87c557e1c946a930a4d8b8",
     "docs/report4/sharing-equivariance/results.json": "f96349b67af4bed4e91e279729fa6a36d0168bfb48e4a7744cc69ad4a0361c6a",
     "docs/report4/sharing-late/decision.json": "f36091f5e02e18fec328ce2fad25567d067e14c2e169fd3ac879826b336d2437",
     "docs/report4/sharing-late/results.csv": "50f967eeeb7d2f6597b72d499adafa53fa51cea52a3596b1edc8bd4a3be10c8b",
-    "docs/report4/tied-residual/trained-results.json": "5869341765d9135bed66ff33ef567866126dc61530ff9edeefeb8e4d7c0d4b11",
     "handoffs/20261202-odeprop-proofcheck/REVIEW.md": "e52795450e5aea99ba91742c4b3d549be4cb149a966bd02998a8d71e810503db",
-    "studies/muon_pd_20261102/tied_residual_20261121/grid.json": "517984fa139d48a2e4a01cfe40ad8b8679d5190bae6f62060ea170e2a2298523"
+    "refine-logs/EXPERIMENT_PLAN.md": "13fb2785879cc8f589c6f7bbd0129902561c1cdc41bc0d831fe69efe8d0c6e05"
   }
 }

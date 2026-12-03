@@ -23,10 +23,6 @@ DATA = HERE / "data"
 FIGS = HERE / "figures"
 
 SOURCES = {
-    "tied": "docs/report4/tied-residual/trained-results.json",
-    "reduced": "docs/report4/reduced-state/results.json",
-    "bounded": "docs/report4/midpoint-refresh/archived-confirmation.json",
-    "readout": "docs/report4/midpoint-refresh/same-readout-swiglu.json",
     "late_scores": "docs/report4/late-checkpoints/results.csv",
     "late_decision": "docs/report4/late-checkpoints/decision.json",
     "sharing_decision": "docs/report4/sharing-equivariance/decision.json",
@@ -48,7 +44,7 @@ def sharing_table(dec: dict, followup: dict) -> str:
     lines = [
         r"\begin{table}[H]\centering\small",
         r"\caption{Registered decision for the sharing question, Shared against each comparator. "
-        r"Q1 needs Shared lower at 13 or more of 16 checkpoints. $D_o$/$D_p$: comparator minus Shared "
+        r"Q1 needs Shared lower on average and at \ev{sharing-threshold}{13} or more of \ev{checkpoints}{16} checkpoints. $D_o$/$D_p$: comparator minus Shared "
         r"pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}",
         r"\label{tab:sharing}",
         r"\setlength{\tabcolsep}{2.5pt}",
@@ -72,11 +68,11 @@ def sharing_table(dec: dict, followup: dict) -> str:
     lines += [
         r"{\small W25 and W50 shift mode weights. G30 moves the modes. The zero-sum stages",
         r"have independent offsets with fixed mean. SwiGLU used Muon, so its comparison",
-        r"also changes the optimizer. Its placement result falls outside the decision table. H is the symmetry hypothesis.}",
+        r"also changes the optimizer. Its placement result falls outside the decision table.}",
         "",
         r"\begin{table}[H]\centering\small",
         r"\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median "
-        r"original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared.}",
+        r"original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared. H is the symmetry hypothesis.}",
         r"\label{tab:sharing-late}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular}{lrrrrll}",
@@ -149,30 +145,6 @@ def late_table() -> str:
     return "\n".join(lines)
 
 
-def control_table() -> str:
-    def load(key):
-        return read(SOURCES[key])
-
-    tied = load("tied")["models"]
-    reduced = load("reduced")["rows"]
-    bounded, readout = load("bounded"), load("readout")
-    lines = [r"\begin{table}[H]\centering\small",
-             r"\caption{Confirmation SW2 for the solver and readout controls. The tied Euler and four-step midpoint models use the same number of matrix calls. The last two columns use the same bounded readout.}",
-             r"\label{tab:controls}",
-             r"\begin{tabular}{lrrrrr}\toprule",
-             r"Task & Euler (8) & Midpoint (4) & Midpoint (2) & Midpoint + readout & SwiGLU + readout \\",
-             r"\midrule"]
-    for ds, label in (("gmm_ring8_2d", "Ring8"), ("rotated_product_bimodal_16d", "Product16")):
-        def score(rows, family):
-            return next(r for r in rows if r["dataset"] == ds and r["family"] == family)
-        values = [score(tied, family)["pooled_sw2"] for family in ("tied_euler8", "state_midpoint4")]
-        values += [score(reduced, "state_midpoint2")["scores"]["confirmation"]["matched"]["pooled_sw2"],
-                   score(bounded, "bounded_odd_state_midpoint4")["pooled_sw2"],
-                   next(r["confirmation_sw2"] for r in readout if r["dataset"] == ds)]
-        lines.append(" & ".join([label, *map(fmt, values)]) + r" \\")
-    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
-
-
 def table(label, caption, header, rows, columns):
     lines = [r"\begin{table}[H]\centering\small",
              rf"\caption{{{caption}}}\label{{tab:{label}}}",
@@ -230,13 +202,13 @@ def synthetic_tables():
             values = [fmt(grid[task, name, m]["confirmation"]) for m in factors]
             values[factors.index(best)] = r"\textbf{" + values[factors.index(best)] + "}"
             rate_rows.append([task if i == 0 else "", label, *values])
-    sol = table("ladder", "S1. Median pooled SW2 by training solver and inference step count. "
+    sol = table("ladder", r"S1. Median pooled SW2 at the \ev{ladder-first}{16k}, \ev{ladder-middle}{18k} and \ev{ladder-last}{20k} checkpoints, by training solver and inference step count. "
                 "Bold marks the trained depth. Euler-trained models use Euler throughout. "
                 "The midpoint models use midpoint throughout.", ["Task", "Training", *map(str, depths)],
                 solver_rows, "llrrrrrr")
     grid_table = table("grid", "S2b. Confirmation SW2 at each learning-rate multiplier. "
                        "Bold marks the rate chosen on the selection stream for each model. "
-                       "Both tables take the median over the 16k, 18k and 20k checkpoints.",
+                       "Scores use the same checkpoints as the solver table.",
                        ["Task", "Model", *[f"{m:g}" for m in factors]], rate_rows, "llrrrrrrrr")
     return sol + "\n" + grid_table + r"""
 {\small Plain and Linear are the ordinary MLP and its residual-linear version. The separate
@@ -325,7 +297,6 @@ def main():
     (DATA / "sharing-table.tex").write_text(sharing_table(read(SOURCES["sharing_decision"]),
                                                           read(SOURCES["sharing_late_decision"])))
     (DATA / "compute-table.tex").write_text(compute_table(read(SOURCES["equal_compute"])) + "\n" + late_table())
-    (DATA / "solver-controls.tex").write_text(control_table())
     figures(scores, FIGS)
     evidence = {"sources": {path: sha(ROOT / path) for path in sorted(USED)}, "celeba_fid": scores}
     (DATA / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
