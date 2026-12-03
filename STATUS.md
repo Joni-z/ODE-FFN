@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** one Codex worker (E3b, folds and norms of K1-4x). Nothing is training. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** nothing. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 

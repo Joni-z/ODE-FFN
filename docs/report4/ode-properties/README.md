@@ -6,6 +6,7 @@
 |---|---|---|
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
 | E1, E2, E6 (collapse, linear replacement, noise) | done ([execution](function-execution.md), [table](function.csv), [review](../../../handoffs/20261202-odeprop-function/REVIEW.md)) | E1: absorbed. E2: both models use their nonlinearity. E6: FID10k noise 0.080 to 0.195 |
+| E3b (folds and norms of K1-4x) | done ([table](geometry-k14x.csv), [review](../../../handoffs/20261203-k14x-geometry/REVIEW.md)) | prediction supported: 22 of 24 flows fold at epoch 100, K1 3 of 24 |
 | E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
 | S2 and S2b (synthetic learning-rate grid, 112 cells) | done ([execution](lrgrid-extended-execution.md), [table](lrgrid-extended.csv), [review](../../../handoffs/20261203-synthetic-lr-grid/REVIEW.md)) | no robust ODE lead: Ring8 depends on how the best cells are chosen, ordinary models lead on Product16. The CelebA pattern of R1 against N1 is not replicated |
 | E7 (effective step size) | done ([execution](stepsize-execution.md), [table](stepsize.csv), [review](../../../handoffs/20261203-effective-lr/REVIEW.md)) | κ is geometry. The factors enlarge the step by about 3. The extra step does not lower the held-out loss faster |
@@ -46,6 +47,21 @@ CelebA128, existing checkpoints, 256 tokens for each of the 24 flows. A cell giv
 - **The norm alone does not decide it.** K1 folds only at `h‖P‖` of 1.783 or more, but some K1 flows with 4.265 do not fold, and W1 reaches 4.160 without a fold.
 - **P3 corollary not tested.** Every Euler flow has `h‖P‖` above 1. For M4, 187 of 216 rows satisfy the sufficient bound, and the other 29 have no fold either.
 - **P8 prediction held:** M4 has no negative step. The eigenvalue parity in K1 was not evaluated.
+
+### E3b: K1-4x folds far more, and has the best epoch-100 FID
+
+K1 with a 4 times larger FFN learning rate ([screen](../../celeba128-k1-4x-20261203/README.md#screen-at-epoch-100-3-december): 34.688 at epoch 100, K1 37.925). Same scan as E3, K1 / K1-4x. [Execution](geometry-k14x-execution.md) · [table](geometry-k14x.csv) · [review](../../../handoffs/20261203-k14x-geometry/REVIEW.md)
+
+| Epoch | Folded flows of 24 | Folded tokens of 6,144 | Median ‖P‖ | Largest ‖P‖ |
+|---:|---:|---:|---:|---:|
+| 20 | 0 / 0 | 0 / 0 | 1.160 / 2.107 | 1.579 / 3.206 |
+| 40 | 0 / 9 | 0 / 1,389 | 1.530 / 4.222 | 2.208 / 5.508 |
+| 60 | 0 / 14 | 0 / 1,469 | 1.964 / 5.317 | 2.555 / 7.360 |
+| 80 | 0 / 20 | 0 / 1,920 | 2.463 / 5.951 | 3.022 / 8.767 |
+| 100 | 3 / 22 | 228 / 2,094 | 2.737 / 6.304 | 3.422 / 9.899 |
+
+- **Registered prediction supported:** at epoch 100 both the median ‖P‖ and the folded tokens of K1-4x are larger than K1's.
+- **The block with the best epoch-100 FID is the one furthest from an ODE.** At least 22 of its 24 trained maps are not the flow of any ODE ([P3](derivations.md)), against 3 for K1 at the same epoch. This is one pair of runs. It shows that being an ODE flow is not needed for a good FID here, and not that folding helps.
 
 ## E4: removing diag(P) does not cost quality
 
