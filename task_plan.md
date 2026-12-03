@@ -27,10 +27,10 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 **Insight push, 3 December (user: "继续推insight 发力").** Question: is the hidden operator a learning-rate amplifier? [P9](docs/report4/ode-properties/derivations.md), [E7 and S2](docs/report4/ode-properties/protocol.md), [Addendum 9](refine-logs/EXPERIMENT_PLAN.md#addendum-9-3-december-k1-at-the-larger-ffn-learning-rate-epoch-100-screen).
 
-- [ ] E7, effective step size on checkpoints ([brief](handoffs/20261203-effective-lr/BRIEF.md)): Codex, worktree `20261202-ode-insight-p1`.
-- [ ] S2, synthetic learning-rate grid ([brief](handoffs/20261203-synthetic-lr-grid/BRIEF.md)): Codex, worktree `20261130-sharing-equivariance`.
-- [ ] K1-4x M0 ([brief](handoffs/20261203-k1-4x-m0/BRIEF.md)): Codex, worktree `20261130-celeba-ablation-m0`.
-- [ ] Adversarial check of P9: Antigravity, worktree `20261201-late-checkpoints`.
+- [ ] E7, effective step size on checkpoints ([brief](handoffs/20261203-effective-lr/BRIEF.md)): Codex `ctx_8921fe09bfab`, worktree `20261202-ode-insight-p1`, running.
+- [ ] S2, synthetic learning-rate grid ([brief](handoffs/20261203-synthetic-lr-grid/BRIEF.md)): Codex `ctx_0a31813af8d0`, worktree `20261130-sharing-equivariance`, running.
+- [ ] K1-4x M0 ([brief](handoffs/20261203-k1-4x-m0/BRIEF.md)): Codex `ctx_f1aeb7857e0c`, worktree `20261130-celeba-ablation-m0`, running.
+- [ ] Adversarial check of P9: Antigravity `ctx_7d9c2cf6f635`, worktree `20261201-late-checkpoints`, running. No reading uses P9 before it.
 
 ## Deferred or open
 
