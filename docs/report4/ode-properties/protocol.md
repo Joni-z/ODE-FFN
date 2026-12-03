@@ -140,3 +140,20 @@ The worker for E7 asked which inputs and which precision to use. No reading or t
 - **E7a.** Live R1 weights, not EMA, at the eight saved milestones. Effective weights are formed in float64 and stored in float32. Strict float32 gradients of the recipe's loss, float64 sums.
 - **E7b.** The updates use the recipe's bf16 autocast with each model's restored AdamW state and parameter groups. The live model is measured.
 
+## S2 conventions, 3 December, before any S2 training
+
+The worker for S2 pointed out that the synthetic block has no `W_in` and `W_out`: it is `F₂(SiLU(F₁(x)))` with 64 × 64 operators only. This changes what two cells mean and shows a gap.
+
+- **Plain MLP.** `W₂ SiLU(W₁ x)`, both 64 × 64, trainable, no biases, initialized by copying the seed-0 draws of `P₁` and `P₂` (the default `nn.Linear` initialization).
+- **Linear flow.** `(I + P₂) SiLU((I + P₁) x)` with the same draws. With `V = I + P`, the gradients of P and V are equal and the recipe has no weight decay, so this cell follows the same trajectory as a plain MLP initialized at `I + P` (up to rounding). It differs from the plain MLP by initialization only. There is no extra factor, so **P9 does not apply to these cells**, nor to the ISRU cells of S1 and S2.
+- **The learning-rate factor multiplies every parameter group**, including the auxiliary group of the pinned optimizer, which has its own fixed 3e-4.
+- **Folds** are counted for both one-step cells, linear and ISRU. The linear map has one constant sign per flow.
+
+**Added pair, which does test P9 on synthetic data.** The shell of the CelebA blocks at width 64: `S-N1 = W_out SiLU(W_in x)` and `S-R1 = W_out (I + P₂) SiLU((I + P₁) W_in x)`, no biases, all matrices 64 × 64, `W_in` and `W_out` Xavier-uniform and shared between the two cells, P with the default initialization. Same five factors, tasks, recipe, evaluation and selection rule: 20 more trainings, 70 in total.
+
+Readings per task for the pair, on the confirmation stream, fixed now:
+- *Replicates the CelebA pattern:* at factor 1, S-R1 ≤ 0.9 S-N1.
+- *Learning rate explains it:* at factor 1 it replicates, and at each cell's own chosen factor S-N1 is at most 1.1 times S-R1.
+- *The operator helps beyond the learning rate:* at their own chosen factors S-R1 ≤ 0.9 S-N1.
+- Otherwise *unclear*. The pair does not enter O or C of the first S2 reading.
+
