@@ -1,13 +1,14 @@
 # Task plan
 
-Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
+Updated 3 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
 
 ## Now
 
 **Final report due 4 December (user, 3 December: "这是最后一个report 都要结了").** No new experimental line is opened. Report4 is rewritten as the final report ([brief](handoffs/20261203-report4-final/BRIEF.md)), then audited independently, then the user finalizes it.
 
-- [ ] Report4 rewrite: Codex, worktree `20261202-report4-gate`.
-- [ ] Independent claim audit of the draft against the evidence.
+- [x] Report4 rewrite and audit corrections ([review](handoffs/20261203-report4-final/REVIEW.md)).
+- [x] Independent claim audit of the draft ([report](handoffs/20261203-report4-audit/report.md)).
+- [ ] User: finalize. Then freeze Report4 like Reports 1 to 3 (`finalization.json`, note in AGENTS.md).
 - [ ] User: continue K1-4x to epoch 160 or not (about 1.3 GPU-h, R1-4x as the matched control would double it).
 
 
@@ -30,7 +31,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 - [x] **Addendum 8**: S4 and R1-4x stopped at the epoch-100 screen ([result](docs/celeba128-lr-controls-20261203/README.md#screen-at-epoch-100-3-december)).
   - M0 accepted ([review](handoffs/20261203-overparam-m0/REVIEW.md)). Launched 3 December from `4be8ddf`, 40 jobs to epoch 100. Read `python -B scripts/collect_celeba_ablation.py --study overparam status`, which also prints the GPU-hours used (cap 18).
 - [x] Condition for N2 met: N1 is worse than R1 by the plan's rule.
-- [ ] Apply the registered readings, then write the story into Report4.
+- [x] Apply the registered readings, then write the story into Report4.
 
 **Insight push, 3 December (user: "继续推insight 发力").** Question: is the hidden operator a learning-rate amplifier? [P9](docs/report4/ode-properties/derivations.md), [E7 and S2](docs/report4/ode-properties/protocol.md), [Addendum 9](refine-logs/EXPERIMENT_PLAN.md#addendum-9-3-december-k1-at-the-larger-ffn-learning-rate-epoch-100-screen).
 
