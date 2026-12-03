@@ -30,7 +30,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 - [ ] E7, effective step size on checkpoints ([brief](handoffs/20261203-effective-lr/BRIEF.md)): Codex `ctx_8921fe09bfab`, worktree `20261202-ode-insight-p1`, running.
 - [ ] S2, synthetic learning-rate grid ([brief](handoffs/20261203-synthetic-lr-grid/BRIEF.md)): Codex `ctx_0a31813af8d0`, worktree `20261130-sharing-equivariance`, running.
 - [ ] K1-4x M0 ([brief](handoffs/20261203-k1-4x-m0/BRIEF.md)): Codex `ctx_f1aeb7857e0c`, worktree `20261130-celeba-ablation-m0`, running.
-- [ ] Adversarial check of P9: Antigravity `ctx_7d9c2cf6f635`, worktree `20261201-late-checkpoints`, running. No reading uses P9 before it.
+- [x] Adversarial check of P9: accepted. P9 corrected, E7a and E7b readings replaced and the paired control E7c added before any measurement ([review](handoffs/20261202-odeprop-proofcheck/REVIEW.md)).
 
 ## Deferred or open
 
