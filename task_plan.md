@@ -4,6 +4,13 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 ## Now
 
+**Final report due 4 December (user, 3 December: "这是最后一个report 都要结了").** No new experimental line is opened. Report4 is rewritten as the final report ([brief](handoffs/20261203-report4-final/BRIEF.md)), then audited independently, then the user finalizes it.
+
+- [ ] Report4 rewrite: Codex, worktree `20261202-report4-gate`.
+- [ ] Independent claim audit of the draft against the evidence.
+- [ ] User: continue K1-4x to epoch 160 or not (about 1.3 GPU-h, R1-4x as the matched control would double it).
+
+
 **Main line (user, 2 December): a rigorous story.** Every step has a derivation and an experiment that can fail. [Derivations](docs/report4/ode-properties/derivations.md) P1 to P7, [registered experiments](docs/report4/ode-properties/protocol.md) E1 to E6 and S1, [Addendum 6](refine-logs/EXPERIMENT_PLAN.md#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2) for the training runs N1 and N2.
 
 | Task | Worker | Worktree under `~/Projects/ODEFFN-worktrees/` | State |
