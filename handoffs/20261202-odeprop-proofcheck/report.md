@@ -273,3 +273,121 @@ K8 1D p=+5 fold z=32.712: roots=[0.298, 0.845, 27.754], signs=[1, -1, 1], sum=1
 K8 4D ||P||=4: true det(DF_K8)=-0.150 (<0), frozen det(T8(P Delta))=0.052 (>0)
 ODE 2D flip: diag(exp(pi J))=[-1.0, -1.0], det=1.000
 ```
+
+
+## P9. Adversarial check of "An absorbed linear factor amplifies the step of a sign-like optimizer" (and E7)
+
+**Verdict:** **correct with an added hypothesis** for the first-order sign-step identity itself (requires `P` dense/unconstrained and unshared, equal learning rate `η > 0`, zero weight decay, differentiable `L` with locally Lipschitz `∇L` for the `O(η²)` remainder, and `G ≠ 0`), **with overclaims** in the Title, Consequence, and E7 readings (both E7a and E7b have trivial-reading traps and confounders).
+
+### Findings
+
+1. **First-order identity, output side `V = W A`, and zero-gradient entries:**
+   - *Input side (`V = A W`, `A = I + P`):* With `P ∈ R^{w×w}` unconstrained and unshared, equal `η > 0`, zero weight decay, and `G ≠ 0`, `∂L/∂W = AᵀG`, `∂L/∂P = GWᵀ`, and `ΔV = A ΔW + ΔP W + ΔP ΔW`, giving `ΔL^{(1)} = ⟨G, A ΔW + ΔP W⟩ = −η(‖AᵀG‖₁ + ‖GWᵀ‖₁)` and `κ = (‖AᵀG‖₁ + ‖GWᵀ‖₁) / ‖G‖₁`. Fails for structured `P` (`T` diagonal replaces `‖GWᵀ‖₁` with `∑_i |(GWᵀ)_{ii}|`; `T2` low-rank `P = BC` replaces it with `‖GWᵀCᵀ‖₁ + ‖BᵀGWᵀ‖₁`).
+   - *Output side (`V = W A`):* `∂L/∂W = GAᵀ` and `∂L/∂P = WᵀG`, giving `ΔL^{(1)} = −η(‖GAᵀ‖₁ + ‖WᵀG‖₁)` and `κ_out = (‖GAᵀ‖₁ + ‖WᵀG‖₁) / ‖G‖₁` — identical to the input formula via `Vᵀ = AᵀWᵀ` since `‖Mᵀ‖₁ = ‖M‖₁`. **Exact.**
+   - *Zero-gradient entries:* At any entry where a gradient component is `0`, `0 · sign(0) = 0 = |0|` holds for any bounded convention `sign(0) ∈ [−1, 1]`, so the first-order inner product is unaffected; under the standard convention `sign(0) = 0` (matching Adam's `0/(0 + ε) = 0`), zero entries also leave `ΔP ΔW` unchanged. However, when the *entire* matrix `G = 0`, `κ = 0/0` is undefined, so `G ≠ 0` must be stated.
+
+2. **`κ > 1` at `P = 0`, and `κ < 1` when `P ≠ 0`:**
+   - At `P = 0` (given `G ≠ 0`), `A = I` gives `κ = 1 + ‖GWᵀ‖₁ / ‖G‖₁ > 1` iff `GWᵀ ≠ 0`. **Correct.**
+   - When `P ≠ 0`, **`κ < 1` is easy**: (a) shrinking `A` — 1D `P = −0.9` (`A = 0.1`), `W = 0.1`, `G = 1` gives `κ = 0.200 < 1` (and `P = −I, W = 0, G ≠ 0` gives `κ = 0`); (b) even for **orthogonal** `A` (`‖A‖₂ = 1`, zero Euclidean contraction!), 2D 45° rotation `A = [[1, −1], [1, 1]]/√2`, `G = [1, 1]ᵀ`, `W = [0.1, 0.1]ᵀ` gives `κ = (√2 + 0.4)/2 = 0.907 < 1`, because `‖·‖₁` is not rotationally invariant.
+
+3. **How well the sign step stands for AdamW (`β = (0.9, 0.95)`, `wd = 0`), and what does not survive:**
+   - *Step `t = 1`:* `m̂₁ = g₁` and `√v̂₁ = |g₁|`, so `Δθ₁ = −η g₁/(|g₁| + ε) ≈ −η sign(g₁)` whenever `|g₁| ≫ ε = 10⁻⁸` — exact SignGD match.
+   - *Later steps (`t ≫ 20`):* Matches SignGD only if gradients are nearly constant (high SNR `|μ| ≫ σ`). Under noisy minibatches (`|μ| ≪ σ`), `|m̂_t|/√v̂_t` shrinks to `~√((1−β₁)/(1+β₁)) ≈ 0.229` (`mean|u| ≈ 0.217`) and lags via 10-step momentum. If `G` and `GWᵀ` had identical isotropic SNR, the shrinkage would mostly cancel in the ratio; when the signal is **anisotropic** relative to `W`, `P` and `W` have different SNRs and actual AdamW amplification on the true loss diverges sharply from single-batch `κ` (below: `4.339` vs `k_batch = 2.236` when aligned with top singular directions of `W`, and `1.067` vs `k_batch = 2.202` when anti-aligned).
+   - *What does NOT survive in Consequence:* "`the extra factor acts like a larger learning rate on the effective weights`." Even for exact SignGD at `P = 0`, `ΔV_factor = −η(sign(G) + sign(GWᵀ)W)` is **not** a scalar multiple of `ΔV_direct = −η sign(G)` (`cos = 0.825`, `‖ΔV_factor‖_F / ‖ΔV_direct‖_F = 2.278 ≠ κ = 2.381`): it adds an anisotropic row-space-of-`W` component, and under noisy AdamW it selectively amplifies directions aligned with `W` while leaving unaligned directions near `1×`.
+
+4. **Size of `ΔP ΔW` at project scales (`w = 1200, d = 768, η = 5×10⁻⁵`, Xavier `W`):**
+   - For generic (full-rank) `G`: `‖ΔP ΔW‖_F / ‖ΔV^{(1)}‖_F ∼ O(η√w) = 7.600×10⁻⁴` (`< 0.1%`), negligible.
+   - For worst-case coherent rank-1 `G = uvᵀ` with `sign(u) = sign(Wv)`: `‖ΔP ΔW‖_F / ‖A ΔW‖_F = w η = 0.060` (`6.0%`; `2.7%` of `‖ΔV^{(1)}‖_F`), still small for one step at `5×10⁻⁵` (though `24%` of `‖A ΔW‖_F` at `4×` LR `2×10⁻⁴`, and shrunk by `~0.22² ≈ 0.05×` under noisy AdamW).
+   - First order is therefore adequate for **one step** of `ΔV` at `η = 5×10⁻⁵`, but P9's `ΔL` expansion also omits the **loss Hessian term** `(1/2) ΔVᵀ (∇²_V L) ΔV = O(η²)`, which — not `ΔP ΔW` — typically governs one-step `ΔL` accuracy.
+
+5. **Can E7a and E7b test P9? Confounders and trivial-reading traps:**
+   - **E7a trivial-reading trap:** On *untrained* Xavier `W (1200×768)` + Kaiming `P` with pure white-noise `G` (zero training, zero signal), dimensional geometry `(w/√d)√(2/(w+d)) ≈ 1.380` ALREADY yields `κ_in = 2.535`, `κ_out = 2.532` (`2.381` at `P = 0`) — **dead center in E7a's `[1.5, 3.0]` reading**! When minibatch noise dominates `G`, single-batch `κ` stays at `~2.2` whether actual AdamW amplification on the true loss is `4.34×` or `1.07×`. E7a also ignores saved AdamW `(m_t, v_t)`, is sensitive to `A ↔ W` norm rescaling (`V = (αA)(α⁻¹W)`), and does not specify live vs EMA weights (must be live).
+   - **E7b confounders & trivial-reading trap:**
+     - *Reading 1 (`R1` vs `N1`):* `N1` does not match `R1`'s initialization (`N1i` does — `ffn.py` L246–254). Comparing separate checkpoints at epochs 20/60/100 confounds `P` with different denominators `‖FFN_before(x)‖`, different inputs `x` (each model's own activations), different loss/gradient scales, non-FFN updates during steps 2–8, and different AdamW histories; also relative output step `u` is not P9's directional loss ratio `κ`.
+     - *Reading 2 (Spearman over 6 arms):* **Trivial-reading trap.** Four of the six arms (`N1, N1i, N1i-2x, N1i-4x`) explicitly sweep LR `1×/2×/4×` whose FID ordering was already seen before registration (`protocol.md` L110). Scaling LR mechanically orders `u`, nearly guaranteeing `ρ ≤ −0.7` (which at `n = 6` has two-sided `p ≈ 0.11`, not significant at 5%) regardless of `R1` or nonlinear `K1` (outside P9).
+   - *Fix for E7:* Add a random-`G` null baseline and actual AdamW `(m_t, v_t)` first-order loss-drop ratio to E7a (explicitly on live weights). For E7b, compare `R1` against `N1i` (not only `N1`), and add a **paired same-checkpoint control**: collapse a live `R1` checkpoint to its exact-function MLP (`V = AW`) and measure 1-step `ΔL` and `u` on identical `(x, batch)` with matched optimizer states.
+
+6. **Claims in P9 (and E7) stronger than their proofs:**
+   - **Title (L107):** "amplifies" holds unconditionally only at `P = 0` (`GWᵀ ≠ 0, G ≠ 0`); for `P ≠ 0`, `κ < 1` occurs even for orthogonal `A`.
+   - **Setting/Statement/Proof (L111–119):** Omits dense/unconstrained/unshared `P`, equal `η > 0`, zero weight decay, `G ≠ 0`, `C²`/Lipschitz `∇L`, and the `O(η²)` loss Hessian term in `ΔL`.
+   - **Consequence (L121):** "acts like a larger learning rate on the effective weights" overclaims a scalar LR; even SignGD is anisotropic (`cos = 0.825`), and noisy AdamW's amplification is SNR- and direction-dependent.
+   - **E7 (`protocol.md` L114–121):** E7a's `[1.5, 3.0]` passes trivially on untrained random matrices + noise (`~2.53`); E7b Reading 1 is confounded by init/checkpoint norms/inputs (`N1` vs `N1i`), and Reading 2's Spearman is mechanically driven by the `1×/2×/4×` LR sweep in 4 of 6 arms.
+
+### Numerical check for P9
+
+Script (`numpy 2.5.1`, local CPU, ~1 s):
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+
+# 1. Exact first-order identity (input V=AW, output V=WA) with zero-gradient entries
+w, d, eta = 8, 6, 1e-6
+A = np.eye(w) + rng.standard_normal((w, w)) * 0.3
+Win, Wout = rng.standard_normal((w, d)) * 0.5, rng.standard_normal((d, w)) * 0.5
+Gin, Gout = rng.standard_normal((w, d)), rng.standard_normal((d, w))
+Gin[0, :] = 0.0; Gout[:, 0] = 0.0
+lhs_in = float(np.sum(Gin * (A @ (-eta * np.sign(A.T @ Gin)) + (-eta * np.sign(Gin @ Win.T)) @ Win)))
+rhs_in = -eta * float(np.sum(np.abs(A.T @ Gin)) + np.sum(np.abs(Gin @ Win.T)))
+lhs_out = float(np.sum(Gout * ((-eta * np.sign(Gout @ A.T)) @ A + Wout @ (-eta * np.sign(Wout.T @ Gout)))))
+rhs_out = -eta * float(np.sum(np.abs(Gout @ A.T)) + np.sum(np.abs(Wout.T @ Gout)))
+print(f"Identity rel_err: in={abs(lhs_in-rhs_in)/abs(rhs_in):.2e}, out={abs(lhs_out-rhs_out)/abs(rhs_out):.2e}")
+
+# 2. kappa < 1 examples when P != 0 (shrinking A and orthogonal 45-deg A)
+A_rot = np.array([[1.0, -1.0], [1.0, 1.0]]) / np.sqrt(2.0)
+G_rot, W_rot = np.array([[1.0], [1.0]]), np.array([[0.1], [0.1]])
+k_rot = float(np.sum(np.abs(A_rot.T @ G_rot)) + np.sum(np.abs(G_rot @ W_rot.T))) / float(np.sum(np.abs(G_rot)))
+print(f"kappa<1 (P!=0): shrink(A=0.1,W=0.1)={(0.1+0.1):.3f} | orthogonal(45deg,||A||2=1)={k_rot:.3f}")
+
+# 3. Project scale (w=1200, d=768, lr=5e-5, Xavier W, Kaiming P): null E7a, direction, dP dW
+wL, dL, lr = 1200, 768, 5e-5
+WL = rng.uniform(-np.sqrt(6/(wL+dL)), np.sqrt(6/(wL+dL)), (wL, dL))
+WL_out = rng.uniform(-np.sqrt(6/(wL+dL)), np.sqrt(6/(wL+dL)), (dL, wL))
+AL = np.eye(wL) + rng.uniform(-1/np.sqrt(wL), 1/np.sqrt(wL), (wL, wL))
+GL, GL_out = rng.standard_normal((wL, dL)), rng.standard_normal((dL, wL))
+k_p0 = 1.0 + float(np.sum(np.abs(GL @ WL.T))) / float(np.sum(np.abs(GL)))
+k_in = float(np.sum(np.abs(AL.T @ GL)) + np.sum(np.abs(GL @ WL.T))) / float(np.sum(np.abs(GL)))
+k_out = float(np.sum(np.abs(GL_out @ AL.T)) + np.sum(np.abs(WL_out.T @ GL_out))) / float(np.sum(np.abs(GL_out)))
+dWL, dPL = -lr * np.sign(GL), -lr * np.sign(GL @ WL.T)
+dV1, dV2 = dWL + dPL @ WL, dPL @ dWL
+cos_dir = float(np.sum(dV1 * dWL) / (np.linalg.norm(dV1) * np.linalg.norm(dWL)))
+v1 = rng.standard_normal(dL); G1 = np.outer(np.sign(WL @ v1), v1)
+dW1, dP1 = -lr * np.sign(G1), -lr * np.sign(G1 @ WL.T)
+print(f"Null E7a (1200x768, random G): kappa(P=0)={k_p0:.3f}, R1-init in/out={k_in:.3f}/{k_out:.3f} (all in [1.5,3.0])")
+print(f"P=0 step vs direct: kappa={k_p0:.3f}, ||dV1||/||dV_dir||={np.linalg.norm(dV1)/np.linalg.norm(dWL):.3f}, cos={cos_dir:.3f}")
+print(f"dP dW / dV1 (lr=5e-5): generic={np.linalg.norm(dV2)/np.linalg.norm(dV1):.3e} | coherent rk1 vs dW={np.linalg.norm(dP1@dW1)/np.linalg.norm(dW1):.3f}, vs dV1={np.linalg.norm(dP1@dW1)/np.linalg.norm(dW1+dP1@WL):.3f}")
+
+# 4. AdamW (beta=(0.9,0.95), wd=0) at t=1 vs t=25..50 with aligned vs anti-aligned signal
+wA, dA, b1, b2, eps = 64, 48, 0.9, 0.95, 1e-8
+WA = rng.uniform(-np.sqrt(6/(wA+dA)), np.sqrt(6/(wA+dA)), (wA, dA))
+U, _, Vt = np.linalg.svd(WA, full_matrices=False)
+def adam(m, v, g, t):
+    m = b1 * m + (1 - b1) * g; v = b2 * v + (1 - b2) * g * g
+    return m, v, (m / (1 - b1**t)) / (np.sqrt(v / (1 - b2**t)) + eps)
+for name, Gt0 in [("aligned", 0.08 * (U[:, :4] @ Vt[:4, :])), ("anti-aligned", 0.08 * (U[:, -4:] @ Vt[-4:, :]))]:
+    mW = vW = mV = vV = np.zeros_like(WA); mP = vP = np.zeros((wA, wA))
+    kb, rb, rt, um = [], [], [], []
+    for t in range(1, 51):
+        Gt = Gt0 + rng.standard_normal((wA, dA)) * 0.02
+        mW, vW, uW = adam(mW, vW, Gt, t); mP, vP, uP = adam(mP, vP, Gt @ WA.T, t); mV, vV, uV = adam(mV, vV, Gt, t)
+        dVf, dVd = -(uW + uP @ WA), -uV
+        kb.append(1.0 + float(np.sum(np.abs(Gt @ WA.T))) / float(np.sum(np.abs(Gt))))
+        rb.append(float(np.sum(Gt * dVf) / np.sum(Gt * dVd)))
+        rt.append(float(np.sum(Gt0 * dVf) / np.sum(Gt0 * dVd)))
+        um.append(float(np.mean(np.abs(uV))))
+    kt = 1.0 + float(np.sum(np.abs(Gt0 @ WA.T))) / float(np.sum(np.abs(Gt0)))
+    print(f"AdamW {name:12s}: t=1 k={kb[0]:.3f}/adam={rb[0]:.3f} | t=25..50 med k_true={kt:.3f}, k_batch={np.median(kb[24:]):.3f}, adam_true={np.median(rt[24:]):.3f}, |u|={np.median(um[24:]):.3f}")
+```
+
+Output (exit code 0):
+
+```text
+Identity rel_err: in=0.00e+00, out=0.00e+00
+kappa<1 (P!=0): shrink(A=0.1,W=0.1)=0.200 | orthogonal(45deg,||A||2=1)=0.907
+Null E7a (1200x768, random G): kappa(P=0)=2.381, R1-init in/out=2.535/2.532 (all in [1.5,3.0])
+P=0 step vs direct: kappa=2.381, ||dV1||/||dV_dir||=2.278, cos=0.825
+dP dW / dV1 (lr=5e-5): generic=7.600e-04 | coherent rk1 vs dW=0.060, vs dV1=0.027
+AdamW aligned     : t=1 k=2.219/adam=2.219 | t=25..50 med k_true=3.018, k_batch=2.236, adam_true=4.339, |u|=0.217
+AdamW anti-aligned: t=1 k=2.170/adam=2.170 | t=25..50 med k_true=1.278, k_batch=2.202, adam_true=1.067, |u|=0.217
+```
