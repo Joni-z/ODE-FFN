@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** S4 and R1-4x (Addendum 8) to epoch 100 on Torch. Codex workers: E7 (effective step size), S2 (synthetic learning-rate grid) and the K1-4x M0. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** S4 and R1-4x (Addendum 8) to epoch 100 on Torch. K1-4x (Addendum 9) to epoch 100 on Torch. Codex workers: E7 (effective step size) and S2 (synthetic learning-rate grid). **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 

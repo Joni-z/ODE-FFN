@@ -29,7 +29,7 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 - [ ] E7, effective step size on checkpoints ([brief](handoffs/20261203-effective-lr/BRIEF.md)): Codex `ctx_8921fe09bfab`, worktree `20261202-ode-insight-p1`, running.
 - [ ] S2, synthetic learning-rate grid ([brief](handoffs/20261203-synthetic-lr-grid/BRIEF.md)): Codex `ctx_0a31813af8d0`, worktree `20261130-sharing-equivariance`, running.
-- [ ] K1-4x M0 ([brief](handoffs/20261203-k1-4x-m0/BRIEF.md)): Codex `ctx_f1aeb7857e0c`, worktree `20261130-celeba-ablation-m0`, running.
+- [ ] K1-4x ([review](handoffs/20261203-k1-4x-m0/REVIEW.md)): launched from `edbbb63`, epoch-100 screen. Read `python -B scripts/collect_celeba_ablation.py --study k14x status` (cap 5 GPU-h), then continue or stop by the rule.
 - [x] Adversarial check of P9: accepted. P9 corrected, E7a and E7b readings replaced and the paired control E7c added before any measurement ([review](handoffs/20261202-odeprop-proofcheck/REVIEW.md)).
 
 ## Deferred or open

@@ -432,6 +432,8 @@ Registered before any code or run, after N1i-4x's epoch-140 FID was seen (27.657
 - **Readings.** Stopped: at this rate the ISRU response gives no gain of 1.0 over the MLP without operators. Better: the ODE response helps beyond the learning rate, which no earlier result shows. In both cases the operator norms and the folds (E3) are measured on the saved checkpoints.
 - **Budget.** At most 5 GPU-h of actual allocation to epoch 100. Seed 0. M4 at this rate is not registered.
 
+**Launched 3 December** from `edbbb63`: 10 jobs (5 training, 5 FID50k, first 25491611, last 25491627), epoch-100 screen only. Empirical projection 4.132 GPU-h.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
