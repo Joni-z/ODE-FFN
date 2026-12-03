@@ -2,7 +2,7 @@
 
 Updated 2 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** K1-4x (Addendum 9) to epoch 100 on Torch. No worker is running. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
+**Running:** one Codex worker (E3b, folds and norms of K1-4x). Nothing is training. **Report4:** draft, not final. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
@@ -45,6 +45,6 @@ Stopped at the epoch-100 screen: [W2 twin](docs/celeba128-twin2-20261201/README.
 
 ## Waiting for the user
 
-Nothing. Torch needs a new login by the user whenever the shared SSH session ends.
+**Continue K1-4x to epoch 160?** It has the best epoch-100 FID so far (34.688, native 35.918) but missed the registered limit by 0.064 and stopped ([result](docs/celeba128-k1-4x-20261203/README.md#screen-at-epoch-100-3-december)). Continuing is a deviation from the rule and costs about 1.3 GPU-hours.
 
 Earlier status text: [2 December snapshot](docs/history/2026-12-02-before-compaction/STATUS.md).

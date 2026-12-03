@@ -30,7 +30,8 @@ Updated 2 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 - [x] E7, effective step size: κ is geometry, the factors enlarge the step about 3 times, the extra step does not help in restarts ([result](docs/report4/ode-properties/README.md#e7-the-operator-is-a-step-size-amplifier-and-the-amplification-is-geometry)).
 - [x] S2, synthetic learning-rate grid: CelebA pattern of R1 against N1 not replicated ([result with S2b](docs/report4/ode-properties/README.md#s2-and-s2b-no-robust-ode-lead-once-the-learning-rate-is-tuned)).
 - [x] S2b, lower learning-rate factors: Ring8 depends on how the best cells are chosen (0.848 or 1.008), ordinary models lead on Product16, pair prediction unclear.
-- [ ] K1-4x ([review](handoffs/20261203-k1-4x-m0/REVIEW.md)): launched from `edbbb63`, epoch-100 screen. Read `python -B scripts/collect_celeba_ablation.py --study k14x status` (cap 5 GPU-h), then continue or stop by the rule.
+- [x] K1-4x: 34.688 at epoch 100, −0.936 against N1i-4x, misses the limit of −1.0 by 0.064 and stops ([result](docs/celeba128-k1-4x-20261203/README.md#screen-at-epoch-100-3-december)). Whether to continue is the user's decision.
+- [ ] E3b, folds and norms of K1-4x ([brief](handoffs/20261203-k14x-geometry/BRIEF.md)): Codex worker.
 - [x] Adversarial check of P9: accepted. P9 corrected, E7a and E7b readings replaced and the paired control E7c added before any measurement ([review](handoffs/20261202-odeprop-proofcheck/REVIEW.md)).
 
 ## Deferred or open

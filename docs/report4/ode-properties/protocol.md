@@ -188,3 +188,10 @@ Nine of the 14 chosen factors of S2 are the lowest one, so the grid is extended 
 - **Prediction of the amplifier view.** The factors enlarge the step, so S-R1 reaches its best result at a lower learning rate than S-N1. *Supported:* on both tasks the factor chosen for S-R1 is at most half of that chosen for S-N1. *Contradicted:* it is larger on either task. Otherwise *unclear*. What was seen before this registration: on Product16 S2 chose ×2 for S-R1 and ×4 for S-N1, which fits, and on Ring8 both chose the edge 0.5, which says nothing.
 - If the best factor of any cell is still the lowest one (0.0625), the grid is reported as still truncated and is not extended again.
 
+## E3b, 3 December: folds and norms of K1-4x
+
+Registered after K1-4x's epoch-100 FID was seen and before its operators were measured. It is the measurement that Addendum 9 announces.
+
+- Fold scan of E3 (256 tokens for each of the 24 flows, same positions, per-step sign) and operator norms for K1-4x at epochs 20, 40, 60, 80 and 100, with K1's existing rows as the reference.
+- **Prediction:** a larger FFN learning rate makes the operators larger and the maps fold earlier and more. *Supported:* the median ‖P‖ and the number of folded tokens of K1-4x are both larger than K1's at epoch 100 (K1: 228 tokens in 3 flows). *Contradicted:* either is smaller. Otherwise *unclear*. This describes K1-4x and does not enter any FID reading.
+

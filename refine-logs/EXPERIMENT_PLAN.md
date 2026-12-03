@@ -436,6 +436,8 @@ Registered before any code or run, after N1i-4x's epoch-140 FID was seen (27.657
 
 **Launched 3 December** from `edbbb63`: 10 jobs (5 training, 5 FID50k, first 25491611, last 25491627), epoch-100 screen only. Empirical projection 4.132 GPU-h.
 
+**Outcome, 3 December:** K1-4x reaches 34.688 at epoch 100, −0.936 against N1i-4x. The limit is −1.0, so the arm stops. 2.113 GPU-h. [Result](../docs/celeba128-k1-4x-20261203/README.md#screen-at-epoch-100-3-december). Continuing it to 160 would be a deviation from the registered stop rule, so it is **not** done unless the user decides so.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
