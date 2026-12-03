@@ -7,7 +7,7 @@
 - **Rerun by the reviewer:** `verify_grid.py` (112 s): 420 scores, 140 medians, 14 choices, 368,640 fold signs and the 96 reused S1 banks pass. The readings were recomputed from `lrgrid.csv` by a separate script and agree. The trainings were not rerun.
 - **Grid edge.** Nine of the 14 chosen factors are the lowest one (0.5). The optimum of those cells may be lower, so the S2 comparisons are made on a truncated grid. An extension is registered as S2b.
 - **One small choice.** The table picks the better ISRU cell, and the better ordinary cell, by confirmation score. Picking by the selection median gives the same cells.
-- **Readings** are on [the results page](../../docs/report4/ode-properties/README.md#s2-the-synthetic-ranking-does-not-survive-a-learning-rate-grid).
+- **Readings** are on [the results page](../../docs/report4/ode-properties/README.md#s2-and-s2b-no-robust-ode-lead-once-the-learning-rate-is-tuned).
 
 ## Round 2, S2b (Orca `ctx_a0fd8e10ade4`) · **Accepted**
 
