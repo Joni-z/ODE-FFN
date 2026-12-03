@@ -7,6 +7,7 @@
 | S1 solver ladder | done ([execution](ladder-execution.md), [table](ladder.csv), [review](../../../handoffs/20261202-odeprop-ladder/REVIEW.md)) | prediction held in all eight cells it covers |
 | E1, E2, E6 (collapse, linear replacement, noise) | done ([execution](function-execution.md), [table](function.csv), [review](../../../handoffs/20261202-odeprop-function/REVIEW.md)) | E1: absorbed. E2: both models use their nonlinearity. E6: FID10k noise 0.080 to 0.195 |
 | E3, E4, E5 (folds, diagonal, solver order) | done ([execution](geometry-execution.md), [table](geometry.csv), [review](../../../handoffs/20261202-odeprop-geometry/REVIEW.md)) | E3: folds grow in K1 only, none in M4. E4: volume change does not matter. E5: classical |
+| E7 (effective step size) | done ([execution](stepsize-execution.md), [table](stepsize.csv), [review](../../../handoffs/20261203-effective-lr/REVIEW.md)) | κ is geometry. The factors enlarge the step by about 3. The extra step does not lower the held-out loss faster |
 | N1 (the shell without its operator) | done ([result](../../celeba128-n1-20261202/README.md#results-at-epoch-160)) | **N1 is worse than R1 by 3.814** at epoch 160. The [controls](../../celeba128-overparam-20261203/README.md#screen-at-epoch-100-3-december) show it was the learning rate: N1i-4x reaches **25.721** and beats R1 by 1.317 at 160 |
 
 ## S1: training through enough solver steps gives a block that solves its own ODE
@@ -119,4 +120,41 @@ Five disjoint blocks of 10,000 samples from one 50,000-sample seed-0 stream: nat
 
 - **Use.** A FID10k difference below these values is not resolved. E4's M4 change of −0.366 is not resolved. K1's −1.208 exceeds both values, but K1's own noise was not measured.
 - The blocks share one noise stream, so they do not measure the variation between seeds.
+
+## E7: the operator is a step-size amplifier, and the amplification is geometry
+
+R1 (an MLP of width 1200 with two dense linear factors) against the same function without them. Live weights of existing checkpoints, seed 0.
+
+**E7a, κ of P9.** Measured κ is 2.648 (median over blocks, sides, batches and the eight milestones). A random Gaussian gradient with the same weights gives κ₀ = 2.622. The median κ/κ₀ is 1.027, between 0.982 and 1.075 at each milestone.
+
+- **Registered reading: κ is not distinguishable from geometry** (the limit is 1.25 or 0.8). The factor enlarges the first-order step of a sign optimizer by about 2.6 whatever the gradient is. The learned gradient adds nothing measurable to it.
+
+**E7c, paired restarts.** From R1's live weights at epochs 20, 60, 100 and 160, fresh AdamW state, 50 updates on one fixed stream. F keeps the factors. D1, D2 and D4 are the exactly collapsed MLP with the FFN learning rate multiplied by 1, 2 and 4. All start from the same function (differences below 3e−6).
+
+| Epoch | u₈(F) / u₈(D1) | Multiplier m with u₈(m) = u₈(F) | Held-out loss decrease F, D1 |
+|---:|---:|---:|---:|
+| 20 | 2.662 | 2.702 | −8.397e−4, −2.236e−4 (both increase) |
+| 60 | 2.917 | 3.003 | 1.041e−5, 1.882e−4 |
+| 100 | 3.102 | 3.034 | 8.161e−5, 1.185e−4 |
+| 160 | 3.155 | 3.382 | 7.929e−6, 9.750e−5 |
+
+- **Registered reading: the factors enlarge the step**, at all four epochs (limit 1.5). The equivalent learning-rate multiplier is 3.018 in the median, inside the range 2.702 to 3.382. N1i-2x matches R1 at epoch 100 and N1i-4x beats it, which brackets the same number.
+- **Registered reading: the extra step does not help** in these restarts. F lowers the held-out loss less than D1 at 60, 100 and 160, and raises it more at 20. D2, the MLP at twice the rate, does as well as or better than F at all four epochs. By the closing sentence of the protocol this supports the reading that **R1's gain is a learning-rate effect**.
+- **What this does not show.** These are 50 updates after an optimizer reset, near a noisy optimum, and the loss changes are of order 1e−4 on a loss of 0.03. They do not predict FID. A larger rate raised the loss here and still lowered FID over 160 epochs.
+
+**E7b, restored AdamW.** Median function-space change u of each block's FFN after 8 real updates from the saved state (description, no reading):
+
+| Model | Epoch 20 | 60 | 100 | 160 |
+|---|---:|---:|---:|---:|
+| native SwiGLU | — | — | 0.013 | 0.012 |
+| R4 (SwiGLU, width 1200) | 0.013 | 0.012 | 0.011 | 0.011 |
+| N1 | 0.008 | 0.010 | 0.010 | 0.010 |
+| N1i-4x | 0.025 | 0.024 | 0.020 | 0.019 |
+| R1 | 0.019 | 0.023 | 0.023 | 0.020 |
+| K1 / K8 / M4 | 0.016 / 0.017 / 0.017 | 0.018 / 0.025 / 0.022 | 0.020 / 0.029 / 0.028 | 0.021 / 0.029 / 0.026 |
+| W1 / W2 / W3 / W3 twin | 0.017 / 0.017 / 0.015 / 0.014 | 0.024 / 0.021 / 0.015 / 0.016 | 0.025 / 0.024 / 0.014 / 0.015 | 0.026 / 0.024 / 0.013 / 0.015 |
+
+- R1 moves 1.9 to 2.6 times as far as N1, and 2.5 to 2.8 times as far as N1i, per 8 updates.
+- **Every block with a dense or low-rank operator moves about twice as far as SwiGLU and as the plain MLP.** The diagonal blocks W3 and T move like the plain ones. Every CelebA comparison at 5e−5 therefore compares blocks at different effective step sizes.
+- The step size does not order the models by FID: W3 (0.014 at 100) has a better FID than K1 (0.020).
 

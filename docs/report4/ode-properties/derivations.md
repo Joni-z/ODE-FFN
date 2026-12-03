@@ -120,7 +120,7 @@ The same argument covers every even-degree Taylor polynomial of exp, such as the
 - **Most of κ is geometry.** With untrained weights of the project's shapes (1200 × 768) and a white-noise G, κ is 2.381 at `P = 0` and about 2.53 at R1's initialization. A measured κ near 2.5 carries no information about the gradient by itself.
 - AdamW equals the sign step only on its first update. Later, κ of a noisy minibatch can differ from the amplification of the true loss in both directions (4.339 against 2.236 when the signal is aligned with the large singular directions of W, 1.067 against 2.202 when it is anti-aligned).
 
-**Consequence.** An absorbed factor gives the optimizer a larger first-order step in many cases, including the plain random one, and it changes the direction. Whether that is what separates R1 from N1 is an empirical question, and the paired control E7c tests it.
+**Consequence.** An absorbed factor gives the optimizer a larger first-order step in many cases, including the plain random one, and it changes the direction. E7 ([results](README.md)) measured κ equal to its value for random gradients, and a function-space step about three times as large as that of the collapsed MLP.
 
 ## What is known
 
