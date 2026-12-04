@@ -159,6 +159,8 @@ def image_tables(scores):
     rows = []
     for model, description in MODELS.items():
         cells = [fmt(scores[e][model]) if model in scores[e] else "---" for e in [100, 160]]
+        if model in ("K1-4x", "R1-4x"):
+            cells[1] = rf"\ev{{{model}-160}}{{{cells[1]}}}"
         rows.append([model, description, *cells])
     image = table("all-images", "FID50k for every trained image model at the screen and final comparison. "
                   "A dash means no measured FID at that epoch.", ["Model", "FFN", "Epoch 100", "Epoch 160"],
@@ -166,9 +168,14 @@ def image_tables(scores):
     controls = []
     for model, reference in [("N1", "R1"), ("N1i", "R1"), ("N1i-2x", "R1"),
                              ("N1i-4x", "R1"), ("S4", "native"), ("R1-4x", "N1i-4x"),
-                             ("N2", "native"), ("K1-4x", "N1i-4x")]:
+                             ("N2", "native"), ("K1-4x", "N1i-4x"), ("K1-4x", "R1-4x")]:
         deltas = [fmt(scores[e][model] - scores[e][reference], True) if model in scores[e]
                   and reference in scores[e] else "---" for e in [80, 100, 120, 140, 160]]
+        if model in ("K1-4x", "R1-4x"):
+            for i, e in enumerate((80, 100, 120, 140, 160)):
+                if e > 100 or reference == "R1-4x":
+                    value = scores[e][model] - scores[e][reference]
+                    deltas[i] = rf"$\ev{{{model}-minus-{reference}-{e}}}{{{value:+.3f}}}$"
         controls.append([model, reference, *deltas])
     return image + "\n" + table("lr", "Training controls. Each entry is the arm's FID50k minus its "
                                 "reference at the same epoch. Negative values favor the arm.",

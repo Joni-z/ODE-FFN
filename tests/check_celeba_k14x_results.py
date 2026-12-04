@@ -15,6 +15,13 @@ ARM = 'isru_d_4x'
 class K1Screen(ResultsFixture):
     registered = K14X
 
+    def setUp(self):
+        super().setUp()
+        ledger = json.loads((self.study.ops / 'training/launch.json').read_text())
+        patcher = patch.dict(collector.ADDENDUM10_LEDGERS, {self.study.name: (collector.ledger_digest(ledger),)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def launch_identity(self):
         hashes = eval_hashes(ROOT, 'k14x')
         commit = 'a' * 40
@@ -58,6 +65,69 @@ class K1Screen(ResultsFixture):
             collector.status(self.study)
         self.assertIn('Epoch-100 screen: stop', buf.getvalue())
         self.assertIn('Epoch-100 screen: pending', buf.getvalue())
+
+    def test_reject_edited_ledger(self):
+        path = self.study.ops / 'training/launch.json'
+        ledger = json.loads(path.read_text())
+        ledger['jobs'][0]['command'].append('--requeue')
+        path.write_text(json.dumps(ledger))
+        for phase in (collector.status, collector.results):
+            with self.assertRaisesRegex(ValueError, 'frozen screen and Addendum 10'):
+                phase(self.study)
+        self.assertFalse(list(self.docs.iterdir()))
+
+    def test_published_continuation(self):
+        result = json.loads((K14X.docs(ROOT) / 'results.json').read_text())
+        peer = json.loads((collector.STUDIES['lrcontrols'].docs(ROOT) / 'results.json').read_text())
+        own = result['arms'][ARM]
+        other = peer['arms']['linear_shell_4x']
+        late = [j for j in own['jobs'] if j['target'] in collector.JUDGED]
+        self.assertEqual([int(j['job_id']) for j in late], [25683200, 25683203, 25683205, 25683207, 25683209, 25683211])
+        self.assertEqual(result['decision']['K1-4x']['screen_at_100'], 'stop')
+        info = result['addendum10']
+        self.assertEqual(info, peer['addendum10'])
+        self.assertEqual(info['budget']['gpu_hours'], sum(j['elapsed_seconds'] for arm in (own, other)
+                                                          for j in arm['jobs'] if j['target'] > 100) / 3600)
+        self.assertEqual(round(info['budget']['gpu_hours'], 3), 4.480)
+        scores = {'K1-4x': {e: r['fid'] for e, r in own['fid'].items()},
+                  'R1-4x': {e: r['fid'] for e, r in other['fid'].items()},
+                  'native': {str(e): v for e, v in collector.references()['baseline'].items()},
+                  'N1i-4x': {r['epoch']: float(r['N1i-4x']) for r in collector.control_rows(collector.OVERPARAM)}}
+        expected = {'K1-4x - R1-4x': None, 'K1-4x - N1i-4x': 'K1-4x', 'K1-4x - native': None,
+                    'R1-4x - N1i-4x': 'R1-4x', 'R1-4x - native': None}
+        self.assertEqual(info['contrasts'].keys(), expected.keys())
+        for name, winner in expected.items():
+            a, b = name.split(' - ')
+            entry = info['contrasts'][name]
+            self.assertEqual(entry['delta'], {str(e): scores[a][str(e)] - scores[b][str(e)]
+                                              for e in (100, *collector.JUDGED)})
+            self.assertEqual(entry['better'], winner)
+            self.assertEqual(entry['verdict'], 'difference' if winner else 'negligible')
+
+    def test_joint_collection_from_receipts(self):
+        result = json.loads((K14X.docs(ROOT) / 'results.json').read_text())
+        peer = json.loads((collector.STUDIES['lrcontrols'].docs(ROOT) / 'results.json').read_text())
+        own, other = result['arms'][ARM], peer['arms']['linear_shell_4x']
+        own['fid'] = {int(e): r for e, r in own['fid'].items()}
+        raw = {'linear_shell_4x': {'fid': other['fid']}}
+        allocations = ''.join(f"{j['job_id']}|a100_tandon|gres/gpu=1\n" for a in (own, other)
+                              for j in a['jobs'] if j['target'] > 100)
+        ref = {int(r['epoch']): float(r['N1i-4x']) for r in collector.control_rows(collector.OVERPARAM)}
+        args = K14X, {ARM: own}, self.ref['baseline'], ref
+        with patch.object(collector, 'ledger_jobs', return_value={'jobs': other['jobs'], 'source_commit': peer['source_commit']}), \
+                patch.object(collector, 'run_files', return_value=raw), \
+                patch.object(collector, 'launch_eval_hashes', return_value=other['fid']['100']['source_sha256']), \
+                patch.object(collector, 'remote', return_value=allocations) as read:
+            replayed = json.loads(json.dumps(collector.addendum10_evidence(*args)))
+            self.assertEqual(replayed, result['addendum10'])
+            # A changed measurement must flow through the rule; a missing device allocation must fail.
+            for epoch in collector.JUDGED:
+                own['fid'][epoch]['fid'] = other['fid'][str(epoch)]['fid'] - 2
+            compared = collector.addendum10_evidence(*args)['contrasts']['K1-4x - R1-4x']
+            self.assertEqual((compared['verdict'], compared['better']), ('difference', 'K1-4x'))
+            read.return_value = allocations.split('\n', 1)[1]
+            with self.assertRaisesRegex(ValueError, 'allocation IDs'):
+                collector.addendum10_evidence(*args)
 
     def test_budget_and_registration(self):
         for cost in (4.5, 4.50001):

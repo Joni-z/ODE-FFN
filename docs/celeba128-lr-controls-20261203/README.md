@@ -98,7 +98,22 @@ All 20 jobs completed, 4.111 GPU-h (cap 10). [Full precision](results.json) · [
 | R1-4x | R1-4x − N1i-4x +0.070 (limit −1.0) | stop |
 
 - **Reading of S4:** a 4 times larger FFN learning rate does not help native SwiGLU by the margin. Other factors were not tested.
-- **Reading of R1-4x:** at this rate the linear operator gives no gain over the same MLP without it. The two are 0.070 apart. R1 itself gains 1.425 from the larger rate (37.119 to 35.694).
-- **Together with [N1i-4x](../celeba128-overparam-20261203/README.md#n1i-4x-at-epoch-160-3-december):** R1's advantage over N1 at 5e-5 was an effective learning rate, for the factors tested. It is gone when the MLP gets the larger rate.
+- **Reading of R1-4x:** at epoch 100 the linear operator gave no gain over the same MLP without it. The two are 0.070 apart. R1 itself gains 1.425 from the larger rate (37.119 to 35.694).
+- At the screen, increasing the MLP rate appeared to explain R1’s advantage. Addendum 10 below tests that reading at the later milestones.
 - **What this does not show.** These are epoch-100 screens of one factor. A tuned comparison needs a search over rates for every block, which is not registered. SwiGLU's best known rate stays 5e-5.
 
+## Continuation to epoch 160 (Addendum 10, 5 December)
+
+Both arms resumed from their epoch-100 checkpoints after missing their screens. The hypothesis was formed after screening seven arms. The continuation and its contrasts were recorded before later FIDs existed. When seven jobs had finished and allocation had reached 3.518 GPU-h, the coordinator raised the joint cap from 3.5 to 5.0 GPU-h before reading any later FID. All 12 allocations completed, using 4.480 GPU-h (K1-4x 2.258, R1-4x 2.221). Both arms’ epoch-100 FIDs ran on H100 and their later FIDs on A100. [Addendum 10](../../refine-logs/EXPERIMENT_PLAN.md#addendum-10-5-december-continue-k1-4x-and-r1-4x-to-epoch-160-deviation) · [Job and checkpoint receipts](results.json) · [Full-precision table](results.csv)
+
+| FID50k or contrast | 100 (screen) | 120 | 140 | 160 | Registered late verdict |
+|---|---:|---:|---:|---:|---|
+| K1-4x | 34.688 | 28.953 | 26.526 | 24.586 |  |
+| R1-4x | 35.694 | 29.070 | 26.209 | 24.234 |  |
+| K1-4x − R1-4x | −1.006 | −0.117 | +0.317 | +0.352 | negligible |
+| K1-4x − N1i-4x | −0.936 | −1.322 | −1.131 | −1.135 | difference, K1-4x better |
+| K1-4x − native | −1.230 | −0.523 | +0.540 | +0.282 | negligible |
+| R1-4x − N1i-4x | +0.070 | −1.205 | −1.448 | −1.487 | difference, R1-4x better |
+| R1-4x − native | −0.224 | −0.406 | +0.223 | −0.070 | negligible |
+
+At the same fourfold FFN rate, R1-4x finished 1.487 below N1i-4x. Their screen had favored N1i-4x by 0.070. The ranking of N1, R1, N1i-4x and R1-4x is consistent with the roughly threefold effective-step increase measured in E7c. No MLP was trained at R1-4x’s effective rate. After collapse, R1-4x has 95.8M inference parameters and was negligible against native SwiGLU (130.4M).

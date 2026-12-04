@@ -14,9 +14,13 @@
     },
     "R1_file": "docs/celeba128-ablation-20261130/results.csv",
     "N1i_4x": {
-      "100": 35.624235569124835
+      "100": 35.624235569124835,
+      "120": 30.275368152299677,
+      "140": 27.656707614215975,
+      "160": 25.72090116118696
     },
     "N1i_4x_file": "docs/celeba128-lr-controls-20261203/n1i-4x-reference.json",
+    "N1i_4x_late_file": "docs/celeba128-overparam-20261203/results.csv",
     "K1": {
       "20": 350.4965515136719,
       "40": 245.96788024902344,
@@ -229,6 +233,123 @@
           "job_id": "25491627",
           "gpu": "NVIDIA H100 80GB HBM3",
           "seconds": 489.0524441781454
+        },
+        "120": {
+          "source_sha256": {
+            "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+            "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+            "ffn.py": "0928b012d62513a6841814cde5e13b0c231012dde2f26bdfcc7bad6e2a25613e",
+            "main_jit.py": "cedaf45f3a01677d7b853b2ea74581c1314c37598b67652f0ba0e9ad7197e037",
+            "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+            "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+            "util/ablation_proof.py": "c356c91bf68fa3285142d46e31cd2bfb95576b791fbe48b16621a68615b0ec02",
+            "util/celeba_ablation.py": "a78f8ddc6c880902ea5cb1385498397850cd3e52cd869b944dd4dc29c8b257eb",
+            "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+            "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+            "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+            "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+            "util/misc.py": "056b4e1474d9e9d7639ae65f6c3b147d34e2280b5ea99b4e965c0e396ecff5b1",
+            "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+            "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+            "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+            "slurm/celeba_ablation.slurm": "e25e943186377f00b52dda1b64bdbd51158a95b0ff5521564595731d8a0ecfbb",
+            "scripts/submit_celeba_ablation.py": "0cc5b7368a8d36f18e1e217b9acf6a0d48d91b860381cd6009119ccddb04b21f",
+            "scripts/collect_celeba_ablation.py": "87ea70d1140b6734bbd1c62a4d79e4604b226f0fc461111aa3bbb16407683c8a",
+            "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+            "slurm/celeba_k14x.slurm": "be76960a3fdaf4a369d92b0565ee9b7616ab295ecd79e9327e9adcadf6bf040d"
+          },
+          "fid": 28.95329919315057,
+          "epoch": 120,
+          "arm": "isru_d_4x",
+          "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0120.pth",
+          "checkpoint_sha256": "d123647480ec8faaeb2bf69e858a5a43b62f880f4e9960a6e64668111a92a6e7",
+          "seed": 0,
+          "num_images": 50000,
+          "ema": 0.9999,
+          "batch": 256,
+          "sampler": "single-branch Heun50",
+          "data_reference": "official CelebA train split, deterministic 128px center crop",
+          "job_id": "25683203",
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "seconds": 975.6759224010166
+        },
+        "140": {
+          "source_sha256": {
+            "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+            "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+            "ffn.py": "0928b012d62513a6841814cde5e13b0c231012dde2f26bdfcc7bad6e2a25613e",
+            "main_jit.py": "cedaf45f3a01677d7b853b2ea74581c1314c37598b67652f0ba0e9ad7197e037",
+            "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+            "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+            "util/ablation_proof.py": "c356c91bf68fa3285142d46e31cd2bfb95576b791fbe48b16621a68615b0ec02",
+            "util/celeba_ablation.py": "a78f8ddc6c880902ea5cb1385498397850cd3e52cd869b944dd4dc29c8b257eb",
+            "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+            "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+            "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+            "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+            "util/misc.py": "056b4e1474d9e9d7639ae65f6c3b147d34e2280b5ea99b4e965c0e396ecff5b1",
+            "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+            "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+            "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+            "slurm/celeba_ablation.slurm": "e25e943186377f00b52dda1b64bdbd51158a95b0ff5521564595731d8a0ecfbb",
+            "scripts/submit_celeba_ablation.py": "0cc5b7368a8d36f18e1e217b9acf6a0d48d91b860381cd6009119ccddb04b21f",
+            "scripts/collect_celeba_ablation.py": "87ea70d1140b6734bbd1c62a4d79e4604b226f0fc461111aa3bbb16407683c8a",
+            "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+            "slurm/celeba_k14x.slurm": "be76960a3fdaf4a369d92b0565ee9b7616ab295ecd79e9327e9adcadf6bf040d"
+          },
+          "fid": 26.5256860368755,
+          "epoch": 140,
+          "arm": "isru_d_4x",
+          "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0140.pth",
+          "checkpoint_sha256": "1471cc87068e104d79b587c6f5eb8601d9dee9c32490de467094fd0b22d14a1b",
+          "seed": 0,
+          "num_images": 50000,
+          "ema": 0.9999,
+          "batch": 256,
+          "sampler": "single-branch Heun50",
+          "data_reference": "official CelebA train split, deterministic 128px center crop",
+          "job_id": "25683207",
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "seconds": 941.6448784780223
+        },
+        "160": {
+          "source_sha256": {
+            "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+            "engine_jit.py": "21bfdefa0a9f6dc38148a288455277ce6779764c52e4c778cc03c0482cdbb970",
+            "ffn.py": "0928b012d62513a6841814cde5e13b0c231012dde2f26bdfcc7bad6e2a25613e",
+            "main_jit.py": "cedaf45f3a01677d7b853b2ea74581c1314c37598b67652f0ba0e9ad7197e037",
+            "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+            "prepare_ref.py": "98cb886fa4b0d164404e0d42e13680a0208150ebf96d2598e37f40e54a06a333",
+            "util/ablation_proof.py": "c356c91bf68fa3285142d46e31cd2bfb95576b791fbe48b16621a68615b0ec02",
+            "util/celeba_ablation.py": "a78f8ddc6c880902ea5cb1385498397850cd3e52cd869b944dd4dc29c8b257eb",
+            "util/crop.py": "08da8c1300202e66773806085fcaf2415acf1e38ac8923d5cdf79cafd770ccb6",
+            "util/datasets.py": "eb0ec8ebcb881ee37f2f55c6e64ce2e9012e1f805819bc8cc2243504b40b1650",
+            "util/lr_sched.py": "47765fbc75affedb8c8c062d8b784fd00a6ee4527c8a82edb8cf514235d7e048",
+            "util/midpoint_eval.py": "bdf39c23fb4cd2f612443d80bcf4a8d893fe07f7a537a6703473a6cff4898915",
+            "util/misc.py": "056b4e1474d9e9d7639ae65f6c3b147d34e2280b5ea99b4e965c0e396ecff5b1",
+            "util/model_util.py": "7dc86c801f984c13e38b154ad97254d78592536840acfcd31018f18d49528a91",
+            "scripts/celeba_ablation_stage.py": "a99f8632f36a0acf61f265e7b46134a0ead1c0a768f3b27043939db232c6b0be",
+            "scripts/activate_torch.sh": "79bc9e7a716357f1cfd63d3672b7c1391c9e2996a051f554d6a8b4ac4f8d7aef",
+            "slurm/celeba_ablation.slurm": "e25e943186377f00b52dda1b64bdbd51158a95b0ff5521564595731d8a0ecfbb",
+            "scripts/submit_celeba_ablation.py": "0cc5b7368a8d36f18e1e217b9acf6a0d48d91b860381cd6009119ccddb04b21f",
+            "scripts/collect_celeba_ablation.py": "87ea70d1140b6734bbd1c62a4d79e4604b226f0fc461111aa3bbb16407683c8a",
+            "scripts/monitor_slurm.py": "15b4028f44ec48e6db3a38b92e3e0dbca8a218abc4de82a9ccaedeab6ddb44a1",
+            "slurm/celeba_k14x.slurm": "be76960a3fdaf4a369d92b0565ee9b7616ab295ecd79e9327e9adcadf6bf040d"
+          },
+          "fid": 24.585691833318634,
+          "epoch": 160,
+          "arm": "isru_d_4x",
+          "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0160.pth",
+          "checkpoint_sha256": "e501d1941b1370d9832948547b67f9c3dc0faa04c44b49f6d3c12f61c6a9a92d",
+          "seed": 0,
+          "num_images": 50000,
+          "ema": 0.9999,
+          "batch": 256,
+          "sampler": "single-branch Heun50",
+          "data_reference": "official CelebA train split, deterministic 128px center crop",
+          "job_id": "25683211",
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "seconds": 936.4312897820491
         }
       },
       "jobs": [
@@ -381,23 +502,131 @@
           "elapsed_seconds": 540,
           "node": "gh004",
           "account": "torch_pr_637_tandon_advanced"
+        },
+        {
+          "name": "isru_d_4x-train-120",
+          "job_id": "25683200",
+          "arm": "isru_d_4x",
+          "phase": "train",
+          "target": 120,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0",
+          "afterok": null,
+          "time_minutes": 76,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 1767,
+          "node": "ga018",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.49083333333333334
+        },
+        {
+          "name": "isru_d_4x-fid-120",
+          "job_id": "25683203",
+          "arm": "isru_d_4x",
+          "phase": "fid",
+          "target": 120,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/fid/epoch-0120",
+          "afterok": "25683200",
+          "time_minutes": 31,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 1027,
+          "node": "ga018",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.2852777777777778
+        },
+        {
+          "name": "isru_d_4x-train-140",
+          "job_id": "25683205",
+          "arm": "isru_d_4x",
+          "phase": "train",
+          "target": 140,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0",
+          "afterok": "25683200",
+          "time_minutes": 76,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 1704,
+          "node": "ga030",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.47333333333333333
+        },
+        {
+          "name": "isru_d_4x-fid-140",
+          "job_id": "25683207",
+          "arm": "isru_d_4x",
+          "phase": "fid",
+          "target": 140,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/fid/epoch-0140",
+          "afterok": "25683205",
+          "time_minutes": 31,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 1001,
+          "node": "ga003",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.27805555555555556
+        },
+        {
+          "name": "isru_d_4x-train-160",
+          "job_id": "25683209",
+          "arm": "isru_d_4x",
+          "phase": "train",
+          "target": 160,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0",
+          "afterok": "25683205",
+          "time_minutes": 76,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 1652,
+          "node": "ga003",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.4588888888888889
+        },
+        {
+          "name": "isru_d_4x-fid-160",
+          "job_id": "25683211",
+          "arm": "isru_d_4x",
+          "phase": "fid",
+          "target": 160,
+          "output": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/fid/epoch-0160",
+          "afterok": "25683209",
+          "time_minutes": 31,
+          "state": "COMPLETED",
+          "exit": "0:0",
+          "elapsed_seconds": 979,
+          "node": "ga003",
+          "account": "torch_pr_637_tandon_advanced",
+          "partition": "a100_tandon",
+          "gpu_type": "A100",
+          "gpu_hours": 0.27194444444444443
         }
       ],
       "final_epoch": {
-        "epoch": 100,
-        "target_epochs": 100,
-        "epoch_seconds": 46.14392793411389,
+        "epoch": 160,
+        "target_epochs": 160,
+        "epoch_seconds": 79.06147358613089,
         "ffn": "isru_d_4x",
-        "images_per_second": 3522.890384019963,
+        "images_per_second": 2056.1215548671053,
         "lr": 5.0000000000000626e-05,
-        "loss": 0.029512684478417157
+        "loss": 0.02877224171900843
       },
       "progress": {
         "status": "complete",
-        "completed_epochs": 100,
-        "target_epochs": 100,
-        "updated_at": 1796286917.862666,
-        "job_id": "25491626"
+        "completed_epochs": 160,
+        "target_epochs": 160,
+        "updated_at": 1796418202.1509912,
+        "job_id": "25683209"
       },
       "trainable_params": 130353408,
       "frozen_position_params": 49152,
@@ -424,8 +653,12 @@
           "40": -47.313924185107425,
           "60": -4.229659049152076,
           "80": -3.0744598190451597,
-          "100": -3.2368118281884506
-        }
+          "100": -3.2368118281884506,
+          "120": -3.548829407923648,
+          "140": -3.1033728010151265,
+          "160": -3.202989196954803
+        },
+        "verdict": "difference"
       },
       "R1": {
         "delta": {
@@ -433,15 +666,97 @@
           "40": -30.92966595258892,
           "60": -8.338505867901944,
           "80": -4.291178714805483,
-          "100": -2.43138599620508
-        }
+          "100": -2.43138599620508,
+          "120": -2.852520169796122,
+          "140": -2.503795136862067,
+          "160": -2.451881160558713
+        },
+        "verdict": "difference"
       },
       "N1i-4x": {
         "delta": {
-          "100": -0.9361854893543011
-        }
+          "100": -0.9361854893543011,
+          "120": -1.3220689591491066,
+          "140": -1.1310215773404764,
+          "160": -1.1352093278683242
+        },
+        "verdict": "difference"
       }
     }
   },
-  "account": "torch_pr_637_tandon_advanced"
+  "account": "torch_pr_637_tandon_advanced",
+  "addendum10": {
+    "deviation": "Both arms continued after their epoch-100 stop decisions. The hypothesis followed the screens.",
+    "launcher": "scripts/continue_after_deviation.py",
+    "submission_log": "/scratch/zz5070/ODE_FFN/operations/addendum10-20261205/submit.log",
+    "launch_ledgers": {
+      "k14x": "/scratch/zz5070/ODE_FFN/operations/celeba-k1-4x-20261203/training/launch.json",
+      "lrcontrols": "/scratch/zz5070/ODE_FFN/operations/celeba-lr-controls-20261203/training/launch.json"
+    },
+    "screen_backups": "training/launch.before-addendum10.json",
+    "budget": {
+      "original_cap_gpu_hours": 3.5,
+      "amended_cap_gpu_hours": 5.0,
+      "amendment_time": "2026-12-05T04:55:00+08:00",
+      "timing": "After 7 jobs and 3.518 GPU-h, before any post-screen FID was read.",
+      "jobs": 12,
+      "by_arm_gpu_hours": {
+        "K1-4x": 2.2583333333333333,
+        "R1-4x": 2.221388888888889
+      },
+      "gpu_hours": 4.479722222222223
+    },
+    "contrasts": {
+      "K1-4x - R1-4x": {
+        "delta": {
+          "100": -1.006292124854184,
+          "120": -0.11660048347280849,
+          "140": 0.31691432807201636,
+          "160": 0.35175053104455856
+        },
+        "verdict": "negligible",
+        "better": null
+      },
+      "K1-4x - N1i-4x": {
+        "delta": {
+          "100": -0.9361854893543011,
+          "120": -1.3220689591491066,
+          "140": -1.1310215773404764,
+          "160": -1.1352093278683242
+        },
+        "verdict": "difference",
+        "better": "K1-4x"
+      },
+      "K1-4x - native": {
+        "delta": {
+          "100": -1.2298042293114975,
+          "120": -0.5227158977918123,
+          "140": 0.5400979631450298,
+          "160": 0.2821239469660952
+        },
+        "verdict": "negligible",
+        "better": null
+      },
+      "R1-4x - N1i-4x": {
+        "delta": {
+          "100": 0.07010663549988294,
+          "120": -1.2054684756762981,
+          "140": -1.4479359054124927,
+          "160": -1.4869598589128827
+        },
+        "verdict": "difference",
+        "better": "R1-4x"
+      },
+      "R1-4x - native": {
+        "delta": {
+          "100": -0.2235121044573134,
+          "120": -0.4061154143190038,
+          "140": 0.22318363507301342,
+          "160": -0.06962658407846334
+        },
+        "verdict": "negligible",
+        "better": null
+      }
+    }
+  }
 }

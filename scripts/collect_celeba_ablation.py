@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import csv
+import hashlib
 import io
 import json
 import math
@@ -245,10 +246,28 @@ print(json.dumps(arms))
 """
 
 
+# SHA-256 of sorted, compact JSON for each complete launch ledger, before and
+# after Addendum 10. This pins the screen prefix, all sbatch arguments and
+# dependencies, and each of the six specific new IDs in submission order.
+ADDENDUM10_LEDGERS = {
+    'k14x': ('f5fc007d99b37b0aca07d37c0950946720ce05212569c926ea8bdcf9a996cce2',
+             '9af29e0cc32c9ca0d6a2b02ecfa2615d4fbe301e9a22a681c42ac7f6260329e0'),
+    'lrcontrols': ('170acafa3c7148a87f5d32cbbf7b4eb36d53658b7a9969ffd4b5051a6dec1125',
+                   '4aaad6336acf12e137ce4e5be0e44716c5e434bff7fc6dfd990f405fc01ef1e4'),
+}
+ADDENDUM10_ARMS = {'k14x': 'isru_d_4x', 'lrcontrols': 'linear_shell_4x'}
+
+
+def ledger_digest(ledger):
+    return hashlib.sha256(json.dumps(ledger, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 def ledger_jobs(study):
     if COMMITS[study.name] is None:
         raise ValueError(f'{study.name} launch commit is not registered; status and results are unavailable')
     ledger, accounting = json.loads(remote('python3', '-B', '-', study.ops/'training/launch.json', input=LEDGER_QUERY))
+    if study.name in ADDENDUM10_LEDGERS and ledger_digest(ledger) not in ADDENDUM10_LEDGERS[study.name]:
+        raise ValueError(f'Unexpected {study.name} ledger: differs from both the frozen screen and Addendum 10')
     jobs = ledger['jobs']
     planned = list(schedule(study))
     if study.screen_gate_gpu_hours:
@@ -351,6 +370,75 @@ def k1_reference(late):
     return {**early, **late}
 
 
+def mlp_reference_at_screen_and_late(target, continued):
+    ref = {100: target}
+    if continued:
+        mlp = {int(r['epoch']): float(r['N1i-4x']) for r in control_rows(OVERPARAM)}
+        if mlp[100] != target:
+            raise ValueError('N1i-4x history disagrees with the pinned screen receipt')
+        ref.update({e: mlp[e] for e in JUDGED})
+    return ref
+
+
+def addendum10_evidence(study, arms, native, mlp):
+    """Bind the joint budget and contrasts to the two frozen ledgers and FID receipts."""
+    peer_name, = ADDENDUM10_ARMS.keys() - {study.name}
+    peer = STUDIES[peer_name]
+    ledger = ledger_jobs(peer)
+    peer_arm = ADDENDUM10_ARMS[peer_name]
+    peer_jobs = [j for j in ledger['jobs'] if j['arm'] == peer_arm]
+    raw = run_files(peer, ledger['jobs'], full=False)[peer_arm]['fid']
+    peer_fids = checked_fids(peer_arm, peer_jobs, raw, launch_eval_hashes(CODE, ledger['source_commit'], peer_name))
+    arm = ADDENDUM10_ARMS[study.name]
+    records = {study.name: (arms[arm]['jobs'], arms[arm]['fid']), peer_name: (peer_jobs, peer_fids)}
+    late_jobs = [j for jobs, _ in records.values() for j in jobs if j['target'] in JUDGED]
+    if len(late_jobs) != 12 or any((j['state'], j.get('exit'), j.get('account')) !=
+                                   ('COMPLETED', '0:0', 'torch_pr_637_tandon_advanced') for j in late_jobs):
+        raise ValueError('Incomplete Addendum 10 allocations')
+    ids = [j['job_id'] for j in late_jobs]
+    allocation = remote('sacct', '-X', '-nP', '-j', ','.join(ids), '-o', 'JobID,Partition,AllocTRES')
+    partitions = {}
+    for line in allocation.splitlines():
+        job_id, partition, resources = line.split('|')
+        if job_id in partitions or 'gres/gpu=1' not in resources.split(',') or partition != 'a100_tandon':
+            raise ValueError(f'Unexpected Addendum 10 GPU allocation: {line}')
+        partitions[job_id] = partition
+    if partitions.keys() != set(ids):
+        raise ValueError('Missing or unexpected Addendum 10 allocation IDs')
+    scores = {'native': native, 'N1i-4x': mlp}
+    hours = {}
+    for name in ADDENDUM10_ARMS:
+        jobs, fids = records[name]
+        label = labels(STUDIES[name])[ADDENDUM10_ARMS[name]]
+        if not all(e in fids for e in (100, *JUDGED)):
+            raise ValueError(f'Incomplete Addendum 10 FID receipts: {label}')
+        scores[label] = {e: fids[e]['fid'] for e in (100, *JUDGED)}
+        hours[label] = sum(j['elapsed_seconds'] for j in jobs if j['target'] in JUDGED) / 3600
+        for j in jobs:
+            if j['target'] in JUDGED:
+                if 'A100' not in fids[j['target']]['gpu']:
+                    raise ValueError(f"FID device disagrees with its allocation: {j['name']}")
+                j.update(partition=partitions[j['job_id']], gpu_type='A100', gpu_hours=j['elapsed_seconds'] / 3600)
+    contrasts = {}
+    for a, b in [('K1-4x', 'R1-4x'), ('K1-4x', 'N1i-4x'), ('K1-4x', 'native'),
+                 ('R1-4x', 'N1i-4x'), ('R1-4x', 'native')]:
+        delta = {e: scores[a][e] - scores[b][e] for e in (100, *JUDGED)}
+        rule = verdict(delta)
+        contrasts[a + ' - ' + b] = dict(delta=delta, verdict=rule,
+                                         better=(a if delta[160] < 0 else b) if rule == 'difference' else None)
+    return dict(deviation='Both arms continued after their epoch-100 stop decisions. The hypothesis followed the screens.',
+                launcher='scripts/continue_after_deviation.py',
+                submission_log=str(study.ops.parent / 'addendum10-20261205/submit.log'),
+                launch_ledgers={n: str(STUDIES[n].ops / 'training/launch.json') for n in ADDENDUM10_ARMS},
+                screen_backups='training/launch.before-addendum10.json',
+                budget=dict(original_cap_gpu_hours=3.5, amended_cap_gpu_hours=5.0,
+                            amendment_time='2026-12-05T04:55:00+08:00',
+                            timing='After 7 jobs and 3.518 GPU-h, before any post-screen FID was read.',
+                            jobs=len(late_jobs), by_arm_gpu_hours=hours,
+                            gpu_hours=sum(j['elapsed_seconds'] for j in late_jobs) / 3600),
+                contrasts=contrasts)
+
+
 def labels(study):
     if study.name == 'k14x':
         return {'isru_d_4x': 'K1-4x'}
@@ -396,6 +484,8 @@ def status(study):
     if study.name in ('lrcontrols', 'k14x'):
         r1 = r1_reference()
         targets = lr_screen_targets(CODE)
+        continued = any(j['target'] > 100 for j in ledger['jobs'])
+        mlp = mlp_reference_at_screen_and_late(targets[ADDENDUM10_ARMS[study.name]], continued)
     if study.screen_gate_gpu_hours:
         seconds = sum(j.get('elapsed_seconds', 0) for j in ledger['jobs'] if j['state'] != 'PENDING')
         missing = sum(j['state'] == 'UNKNOWN' for j in ledger['jobs'])
@@ -422,7 +512,7 @@ def status(study):
                 control, comparator, secondary = 'native', ref['baseline'], {}
             else:
                 control, comparator = 'R1', r1
-                secondary_name, secondary = 'N1i-4x', {100: targets[arm]}
+                secondary_name, secondary = 'N1i-4x', mlp
         print(f"{label} {arm}: {epoch}/{target} epochs | " + ', '.join(f'{k}={v}' for k, v in sorted(counts.items())))
         failed.extend(j for j in jobs if j['state'] in FAILURES)
         fids = checked_fids(arm, jobs, row['fid'], hashes)
@@ -438,14 +528,18 @@ def status(study):
                 line += f"{separator}{term} - {secondary_name} {value-secondary[e]:+.3f}"
                 if study.name == 'gate' and e == 100:
                     line += ' (continue)' if value-ref['baseline'][e] <= -MARGIN else ' (stop)'
-            if study.name == 'k14x' and e == 100:
-                line += f", {label} - N1i-4x {value - targets[arm]:+.3f}"
+            if study.name == 'k14x' and e in mlp:
+                line += f", {label} - N1i-4x {value - mlp[e]:+.3f}"
             print(line)
         if study.name == 'overparam':
             print('  Epoch-100 screen:', screen_decision(arm, fids, comparator))
         if study.name in ('lrcontrols', 'k14x'):
             decision = lr_screen_decision(fids[100]['fid'], targets[arm]) if 100 in fids else 'pending'
             print('  Epoch-100 screen:', decision)
+            if target > 100:
+                late = [j for j in jobs if j['target'] > 100]
+                used = sum(j.get('elapsed_seconds', 0) for j in late) / 3600
+                print(f'  Addendum 10 continuation: {len(late)} jobs, {used:.3f} GPU-h; joint cap 3.5 amended to 5.0')
     for job in failed:
         print(f"{job['state']}: {job['name']} (job {job['job_id']})")
     return 3 if failed else 0
@@ -527,10 +621,15 @@ def results(study=ABLATION):
         elif study.name in ('lrcontrols', 'k14x'):
             r1 = r1_reference()
             targets = lr_screen_targets(CODE)
-            n1i = {100: targets['isru_d_4x' if study.name == 'k14x' else 'linear_shell_4x']}
             epochs = sorted({e for row in arms.values() for e in row['fid']})
+            continued = 160 in epochs
+            n1i = mlp_reference_at_screen_and_late(targets[ADDENDUM10_ARMS[study.name]], continued)
+            if continued:
+                report['addendum10'] = addendum10_evidence(study, arms, base, n1i)
             report['references'] = dict(R1=r1, R1_file=str((ABLATION.docs(CODE)/'results.csv').relative_to(CODE)),
                                         N1i_4x=n1i, N1i_4x_file=str(N1I_4X_REF))
+            if continued:
+                report['references']['N1i_4x_late_file'] = str((OVERPARAM.docs(CODE)/'results.csv').relative_to(CODE))
             if study.name == 'k14x':
                 k1 = k1_reference(k1)
                 report['references'].update(K1=k1, K1_screen_file=K1_SCREEN_CSV, K1_late_file=REF)
@@ -591,6 +690,14 @@ def results(study=ABLATION):
             if study.name == 'gate':
                 contrasts['G']['screen_at_100'] = 'continue' if contrasts['G']['delta'][100] <= -MARGIN else 'stop'
             decision[label] = contrasts
+
+    if 'addendum10' in report:
+        jobs = arms[ADDENDUM10_ARMS[study.name]]['jobs']
+        for epoch, row in table.items():
+            for phase in ('train', 'fid'):
+                allocation = next((j for j in jobs if j['target'] == epoch and j['phase'] == phase and epoch in JUDGED), {})
+                for key in ('job_id', 'gpu_type', 'gpu_hours'):
+                    row[f'{phase}_{key}'] = allocation.get(key, '')
 
     doc = study.docs(CODE)
     buf = io.StringIO(newline='')

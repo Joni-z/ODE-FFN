@@ -134,6 +134,20 @@
       ],
       "method": "N1i-4x, measured FID50k"
     },
+    "R1-4x-160": {
+      "value": 24.233941302274076,
+      "sources": [
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "R1-4x, measured FID50k"
+    },
+    "K1-4x-160": {
+      "value": 24.585691833318634,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json"
+      ],
+      "method": "K1-4x, measured FID50k"
+    },
     "K1-4x-100": {
       "value": 34.688050079770534,
       "sources": [
@@ -190,6 +204,22 @@
         "docs/celeba128-overparam-20261203/results.json"
       ],
       "method": "R1 minus N1i-4x at 160"
+    },
+    "linear-gain-late": {
+      "value": 1.4869598589128827,
+      "sources": [
+        "docs/celeba128-overparam-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "N1i-4x minus R1-4x at 160"
+    },
+    "linear-native-late": {
+      "value": -0.06962658407846334,
+      "sources": [
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/report4/celeba128-midpoint/paired-results.json"
+      ],
+      "method": "R1-4x minus native at 160"
     },
     "linear-gap": {
       "value": 0.07010663549988294,
@@ -266,6 +296,126 @@
       ],
       "method": "Registered decision fields"
     },
+    "stopped-arms": {
+      "value": 6,
+      "sources": [
+        "docs/celeba128-gate-20261202/screen.json",
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json",
+        "docs/celeba128-twin2-20261201/screen.json"
+      ],
+      "method": "Count of arms with a screen FID and no later FID"
+    },
+    "K1-4x-minus-R1-4x-80": {
+      "value": -4.983099640146378,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus R1-4x"
+    },
+    "K1-4x-minus-R1-4x-100": {
+      "value": -1.006292124854184,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus R1-4x"
+    },
+    "K1-4x-minus-R1-4x-120": {
+      "value": -0.11660048347280849,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus R1-4x"
+    },
+    "K1-4x-minus-R1-4x-140": {
+      "value": 0.31691432807201636,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus R1-4x"
+    },
+    "K1-4x-minus-R1-4x-160": {
+      "value": 0.35175053104455856,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus R1-4x"
+    },
+    "K1-4x-minus-N1i-4x-120": {
+      "value": -1.3220689591491066,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus N1i-4x"
+    },
+    "K1-4x-minus-N1i-4x-140": {
+      "value": -1.1310215773404764,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus N1i-4x"
+    },
+    "K1-4x-minus-N1i-4x-160": {
+      "value": -1.1352093278683242,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, K1-4x minus N1i-4x"
+    },
+    "R1-4x-minus-N1i-4x-120": {
+      "value": -1.2054684756762981,
+      "sources": [
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, R1-4x minus N1i-4x"
+    },
+    "R1-4x-minus-N1i-4x-140": {
+      "value": -1.4479359054124927,
+      "sources": [
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, R1-4x minus N1i-4x"
+    },
+    "R1-4x-minus-N1i-4x-160": {
+      "value": -1.4869598589128827,
+      "sources": [
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/celeba128-overparam-20261203/results.json"
+      ],
+      "method": "Independent milestone FIDs, R1-4x minus N1i-4x"
+    },
+    "continuation-hours": {
+      "value": 4.479722222222223,
+      "sources": [
+        "docs/celeba128-k1-4x-20261203/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json"
+      ],
+      "method": "Sum of elapsed seconds from twelve single-GPU training and FID allocations, in hours"
+    },
+    "cap-original": {
+      "value": 3.5,
+      "sources": [
+        "refine-logs/EXPERIMENT_PLAN.md"
+      ],
+      "method": "Original and amended continuation caps in the dated budget amendment"
+    },
+    "cap-amended": {
+      "value": 5.0,
+      "sources": [
+        "refine-logs/EXPERIMENT_PLAN.md"
+      ],
+      "method": "Original and amended continuation caps in the dated budget amendment"
+    },
     "ep80": {
       "value": 80,
       "sources": [
@@ -315,9 +465,12 @@
       "value": 95.84256,
       "sources": [
         "docs/celeba128-overparam-20261203/results.json",
-        "docs/celeba128-n1-20261202/results.json"
+        "docs/celeba128-n1-20261202/results.json",
+        "docs/celeba128-lr-controls-20261203/results.json",
+        "docs/celeba128-ablation-20261130/results.json",
+        "docs/report4/ode-properties/function.csv"
       ],
-      "method": "N1 and N1i-4x inference parameter counts in millions"
+      "method": "Plain MLP count, also recomputed by subtracting the E1 per-block savings from both linear models"
     },
     "params-narrow": {
       "value": 106.939776,
@@ -982,6 +1135,10 @@
       "printed": "5\\times10^{-5}"
     },
     {
+      "claim": "K1-4x-160",
+      "printed": "24.586"
+    },
+    {
       "claim": "native-160",
       "printed": "24.304"
     },
@@ -992,26 +1149,6 @@
     {
       "claim": "screen",
       "printed": "100"
-    },
-    {
-      "claim": "K1-4x-100",
-      "printed": "34.688"
-    },
-    {
-      "claim": "native-100",
-      "printed": "35.918"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
     },
     {
       "claim": "g2-miss",
@@ -1034,12 +1171,24 @@
       "printed": "0.031"
     },
     {
-      "claim": "ep80",
-      "printed": "80"
+      "claim": "cap-original",
+      "printed": "3.5"
     },
     {
-      "claim": "k14-miss",
-      "printed": "0.064"
+      "claim": "cap-amended",
+      "printed": "5.0"
+    },
+    {
+      "claim": "continuation-hours",
+      "printed": "4.480"
+    },
+    {
+      "claim": "gain",
+      "printed": "1.317"
+    },
+    {
+      "claim": "linear-gain-late",
+      "printed": "1.487"
     },
     {
       "claim": "ring-dim",
@@ -1054,16 +1203,16 @@
       "printed": "64"
     },
     {
-      "claim": "sharing-threshold",
-      "printed": "13"
+      "claim": "lower",
+      "printed": "11"
     },
     {
       "claim": "checkpoints",
       "printed": "16"
     },
     {
-      "claim": "lower",
-      "printed": "11"
+      "claim": "sharing-threshold",
+      "printed": "13"
     },
     {
       "claim": "ring-modes",
@@ -1090,6 +1239,10 @@
       "printed": "-0.044"
     },
     {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
       "claim": "N1-160",
       "printed": "30.852"
     },
@@ -1098,16 +1251,8 @@
       "printed": "27.038"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
       "claim": "N1i-100",
       "printed": "45.266"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
     },
     {
       "claim": "N1-100",
@@ -1122,16 +1267,12 @@
       "printed": "25.721"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
       "claim": "gain",
       "printed": "1.317"
     },
     {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "linear-gain-late",
+      "printed": "1.487"
     },
     {
       "claim": "linear-gap",
@@ -1306,6 +1447,10 @@
       "printed": "one"
     },
     {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
       "claim": "euler",
       "printed": "one"
     },
@@ -1386,8 +1531,8 @@
       "printed": "160"
     },
     {
-      "claim": "gate-steps",
-      "printed": "two"
+      "claim": "scale",
+      "printed": "four"
     },
     {
       "claim": "params-common",
@@ -1402,6 +1547,14 @@
       "printed": "95.8"
     },
     {
+      "claim": "R1-4x-160",
+      "printed": "24.234"
+    },
+    {
+      "claim": "R1-160",
+      "printed": "27.038"
+    },
+    {
       "claim": "native-160",
       "printed": "24.304"
     },
@@ -1410,52 +1563,84 @@
       "printed": "27.681"
     },
     {
-      "claim": "G2-160",
-      "printed": "24.953"
+      "claim": "K1-4x-160",
+      "printed": "24.586"
     },
     {
       "claim": "K1-160",
       "printed": "27.789"
     },
     {
-      "claim": "W3-160",
-      "printed": "25.323"
+      "claim": "G2-160",
+      "printed": "24.953"
     },
     {
       "claim": "R4-160",
       "printed": "28.001"
     },
     {
-      "claim": "T-160",
-      "printed": "25.502"
+      "claim": "W3-160",
+      "printed": "25.323"
     },
     {
       "claim": "K8-160",
       "printed": "28.083"
     },
     {
-      "claim": "N1i-4x-160",
-      "printed": "25.721"
+      "claim": "T-160",
+      "printed": "25.502"
     },
     {
       "claim": "W1-160",
       "printed": "28.800"
     },
     {
-      "claim": "W2-160",
-      "printed": "26.253"
+      "claim": "N1i-4x-160",
+      "printed": "25.721"
     },
     {
       "claim": "N1-160",
       "printed": "30.852"
     },
     {
-      "claim": "R1-160",
-      "printed": "27.038"
+      "claim": "W2-160",
+      "printed": "26.253"
     },
     {
       "claim": "margin",
       "printed": "1.000"
+    },
+    {
+      "claim": "twin-gap",
+      "printed": "1.199"
+    },
+    {
+      "claim": "gate-steps",
+      "printed": "two"
+    },
+    {
+      "claim": "dense-low",
+      "printed": "1.5"
+    },
+    {
+      "claim": "dense-high",
+      "printed": "2.5"
+    },
+    {
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-120",
+      "printed": "-0.117"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-140",
+      "printed": "+0.317"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-160",
+      "printed": "+0.352"
     },
     {
       "claim": "ep120",
@@ -1470,36 +1655,16 @@
       "printed": "160"
     },
     {
-      "claim": "twin-gap",
-      "printed": "1.199"
+      "claim": "K1-4x-minus-N1i-4x-160",
+      "printed": "-1.135"
     },
     {
-      "claim": "dense-low",
-      "printed": "1.5"
-    },
-    {
-      "claim": "dense-high",
-      "printed": "2.5"
-    },
-    {
-      "claim": "screen-gain",
-      "printed": "0.936"
+      "claim": "final",
+      "printed": "160"
     },
     {
       "claim": "screen",
       "printed": "100"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
-    },
-    {
-      "claim": "params-common",
-      "printed": "130.4"
-    },
-    {
-      "claim": "params-mlp",
-      "printed": "95.8"
     },
     {
       "claim": "posthoc-gain",
@@ -1510,6 +1675,22 @@
       "printed": "seven"
     },
     {
+      "claim": "linear-native-late",
+      "printed": "-0.070"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "params-mlp",
+      "printed": "95.8"
+    },
+    {
+      "claim": "params-common",
+      "printed": "130.4"
+    },
+    {
       "claim": "seed-count",
       "printed": "one"
     },
@@ -1518,32 +1699,12 @@
       "printed": "100"
     },
     {
-      "claim": "grid-low",
-      "printed": "0.9"
+      "claim": "final",
+      "printed": "160"
     },
     {
-      "claim": "grid-high",
-      "printed": "1.1"
-    },
-    {
-      "claim": "ring-confirm",
-      "printed": "0.848"
-    },
-    {
-      "claim": "ring-select",
-      "printed": "1.008"
-    },
-    {
-      "claim": "product-confirm",
-      "printed": "1.182"
-    },
-    {
-      "claim": "product-select",
-      "printed": "1.188"
-    },
-    {
-      "claim": "seed-count",
-      "printed": "one"
+      "claim": "stopped-arms",
+      "printed": "six"
     },
     {
       "claim": "rate-one",
@@ -1556,6 +1717,10 @@
     {
       "claim": "scale",
       "printed": "4"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
     },
     {
       "claim": "gpu-spread",
@@ -1584,6 +1749,58 @@
   ],
   "supporting_occurrences": [
     {
+      "claim": "K1-4x-160",
+      "printed": "24.586"
+    },
+    {
+      "claim": "R1-4x-160",
+      "printed": "24.234"
+    },
+    {
+      "claim": "R1-4x-minus-N1i-4x-120",
+      "printed": "-1.205"
+    },
+    {
+      "claim": "R1-4x-minus-N1i-4x-140",
+      "printed": "-1.448"
+    },
+    {
+      "claim": "R1-4x-minus-N1i-4x-160",
+      "printed": "-1.487"
+    },
+    {
+      "claim": "K1-4x-minus-N1i-4x-120",
+      "printed": "-1.322"
+    },
+    {
+      "claim": "K1-4x-minus-N1i-4x-140",
+      "printed": "-1.131"
+    },
+    {
+      "claim": "K1-4x-minus-N1i-4x-160",
+      "printed": "-1.135"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-80",
+      "printed": "-4.983"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-100",
+      "printed": "-1.006"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-120",
+      "printed": "-0.117"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-140",
+      "printed": "+0.317"
+    },
+    {
+      "claim": "K1-4x-minus-R1-4x-160",
+      "printed": "+0.352"
+    },
+    {
       "claim": "volume-K1",
       "printed": "-1.208"
     },
@@ -1604,6 +1821,26 @@
       "printed": "81.346"
     },
     {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "K1-4x-100",
+      "printed": "34.688"
+    },
+    {
+      "claim": "native-100",
+      "printed": "35.918"
+    },
+    {
+      "claim": "screen-gain",
+      "printed": "0.936"
+    },
+    {
+      "claim": "k14-miss",
+      "printed": "0.064"
+    },
+    {
       "claim": "ladder-first",
       "printed": "16k"
     },
@@ -1614,6 +1851,30 @@
     {
       "claim": "ladder-last",
       "printed": "20k"
+    },
+    {
+      "claim": "grid-low",
+      "printed": "0.9"
+    },
+    {
+      "claim": "grid-high",
+      "printed": "1.1"
+    },
+    {
+      "claim": "ring-confirm",
+      "printed": "0.848"
+    },
+    {
+      "claim": "ring-select",
+      "printed": "1.008"
+    },
+    {
+      "claim": "product-confirm",
+      "printed": "1.182"
+    },
+    {
+      "claim": "product-select",
+      "printed": "1.188"
     },
     {
       "claim": "sharing-threshold",
