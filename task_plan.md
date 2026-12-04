@@ -1,6 +1,6 @@
 # Task plan
 
-Updated 3 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
+Updated 5 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
 
 ## Now
 
@@ -9,7 +9,8 @@ Updated 3 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 - [x] Report4 rewrite and audit corrections ([review](handoffs/20261203-report4-final/REVIEW.md)).
 - [x] Independent claim audit of the draft ([report](handoffs/20261203-report4-audit/report.md)).
 - [ ] User: finalize. Then freeze Report4 like Reports 1 to 3 (`finalization.json`, note in AGENTS.md).
-- [ ] User: continue K1-4x to epoch 160 or not (about 1.3 GPU-h, R1-4x as the matched control would double it).
+- [x] Addendum 10, 5 December: K1-4x and R1-4x continued to 160 under a registered deviation. A and C negligible, R1-4x beats N1i-4x by 1.487 ([plan](refine-logs/EXPERIMENT_PLAN.md#addendum-10-5-december-continue-k1-4x-and-r1-4x-to-epoch-160-deviation)); Report4 updated ([review](handoffs/20261205-addendum10-report/REVIEW.md)).
+- [ ] User: optional MLP at about 12x the FFN rate (about 6 GPU-h), not launched.
 
 
 **Main line (user, 2 December): a rigorous story.** Every step has a derivation and an experiment that can fail. [Derivations](docs/report4/ode-properties/derivations.md) P1 to P7, [registered experiments](docs/report4/ode-properties/protocol.md) E1 to E6 and S1, [Addendum 6](refine-logs/EXPERIMENT_PLAN.md#addendum-6-2-december-the-shell-without-its-operator-n1-and-a-conditional-swiglu-arm-n2) for the training runs N1 and N2.
