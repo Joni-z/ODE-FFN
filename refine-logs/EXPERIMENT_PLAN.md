@@ -16,6 +16,7 @@
 
 **Addendum 4, 1 December**: W2's response-removed twin, an epoch-100 screen. [Below](#addendum-4-1-december-w2s-response-removed-twin-epoch-100-screen).
 
+**Addendum 10, 5 December**: K1-4x and R1-4x continued to epoch 160, a registered deviation from their stop rules. [Below](#addendum-10-5-december-continue-k1-4x-and-r1-4x-to-epoch-160-deviation).
 **Addendum 9, 3 December**: K1 at the larger FFN learning rate. [Below](#addendum-9-3-december-k1-at-the-larger-ffn-learning-rate-epoch-100-screen).
 **Addendum 8, 3 December**: the learning-rate factor on native SwiGLU and on R1. [Below](#addendum-8-3-december-the-same-learning-rate-factor-on-the-gated-baseline-and-on-r1).
 **Addendum 7, 3 December**: controls for the N1 result (initialization, learning rate) and the arm N2. [Below](#addendum-7-3-december-why-does-the-linear-operator-help-controls-for-n1-and-n2).
@@ -437,6 +438,27 @@ Registered before any code or run, after N1i-4x's epoch-140 FID was seen (27.657
 **Launched 3 December** from `edbbb63`: 10 jobs (5 training, 5 FID50k, first 25491611, last 25491627), epoch-100 screen only. Empirical projection 4.132 GPU-h.
 
 **Outcome, 3 December:** K1-4x reaches 34.688 at epoch 100, −0.936 against N1i-4x. The limit is −1.0, so the arm stops. 2.113 GPU-h. [Result](../docs/celeba128-k1-4x-20261203/README.md#screen-at-epoch-100-3-december). Continuing it to 160 would be a deviation from the registered stop rule, so it is **not** done unless the user decides so.
+
+## Addendum 10, 5 December: continue K1-4x and R1-4x to epoch 160 (deviation)
+
+Registered on 5 December, before any FID of either arm after epoch 100 exists. The user asked to push the ablations once more or to close; this is the coordinator's choice.
+
+- **Deviation, stated first.** Both arms stopped at their registered epoch-100 screens: K1-4x missed its limit by 0.064 (Addendum 9), R1-4x by 1.070 (Addendum 8). Both now continue from their epoch-100 checkpoints. The decision was taken after seeing epoch 100. The hypothesis below was formed after seeing the screens of seven arms (Addenda 7 to 9), so a positive result tests a post-hoc hypothesis and is reported as such.
+- **Why.** Every conclusion on the ISRU response rests on the base rate 5e-5, where removing it changed nothing (R1 against K1, T against W3). At four times the FFN rate, K1-4x was 1.006 below R1-4x at epoch 100 and 1.230 below native. This is the only result in the project that could show the ODE response helping beyond the learning rate, and the final report calls K1-4x's epoch-160 FID unknown.
+- **Hypothesis H10.** At the FFN rate factor 4, the ISRU response improves FID: K1-4x is better than R1-4x by the plan's rule.
+- **Runs.** K1-4x (`k14x`, arm `isru_d_4x`) and R1-4x (`lrcontrols`, arm `linear_shell_4x`), each from its frozen launch checkout and epoch-100 checkpoint, recipe and seed 0 unchanged, three training stages and FID50k at 120, 140 and 160. The launchers' own continuation path is used. Its screen check is bypassed for these two arms only, by `scripts/continue_after_deviation.py`, which refuses to run unless this addendum names the arm.
+- **Contrasts** with the plan's rule (margin 1.0 FID, epochs 120, 140 and 160):
+  - **A = K1-4x − R1-4x**, primary: the ISRU response at factor 4.
+  - **B = K1-4x − N1i-4x**, the plain MLP at factor 4 (N1i-4x 30.275 / 27.657 / 25.721).
+  - **C = K1-4x − native**, SwiGLU at the base rate (29.476 /25.986 / 24.304). S4 was worse than native at epoch 100 and other SwiGLU rates are untested, so C compares each block at its better tested rate only.
+  - R1-4x − N1i-4x is reported with the same rule as a check of the learning-rate reading of Addendum 8.
+- **Readings, fixed now.**
+  - A a negative difference: the ISRU response helps at factor 4. The report's statement that the response adds nothing then holds only at the base rate.
+  - A negligible: K1-4x's epoch-100 lead came from the learning rate, as R1's did, and the report's reading extends to factor 4.
+  - A a positive difference or inconclusive: reported as such.
+  - C a negative difference: an ODE block beats native SwiGLU at epoch 160 with SwiGLU at its better tested rate. C negligible or positive: Section 1's answer holds at the rates tested.
+- **Also measured, descriptive.** Folded maps and median ‖P‖₂ of K1-4x at 120, 140 and 160 with the E3b code, if its operator snapshots exist.
+- **Budget and stopping.** About 2.5 GPU-h projected (K1-4x used 2.113 for five stages and five FIDs). Cap 3.5 GPU-h of actual allocation for both. Stop at epoch 160 or at an execution failure, with no rerun under changed settings. No other arm, seed or rate.
 
 ## Cut from revision 2
 
