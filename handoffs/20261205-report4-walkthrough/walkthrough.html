@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report4 导读：FFN 里的隐藏 ODE 究竟带来了什么？</title>
+<style>
+  /* Local fallback tokens only; never redefine Orca's --background, --foreground, --chart-* etc. */
+  :root {
+    --wt-bg-fb: #ffffff;
+    --wt-fg-fb: #18181b;
+    --wt-card-fb: #f8fafc;
+    --wt-muted-fb: #f1f5f9;
+    --wt-muted-fg-fb: #52525b;
+    --wt-border-fb: #e2e8f0;
+    --wt-c1-fb: #2563eb;
+    --wt-c2-fb: #0d9488;
+    --wt-c3-fb: #d97706;
+    --wt-c4-fb: #7c3aed;
+    --wt-c5-fb: #e11d48;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --wt-bg-fb: #0f1115;
+      --wt-fg-fb: #f4f4f5;
+      --wt-card-fb: #171a21;
+      --wt-muted-fb: #1f242e;
+      --wt-muted-fg-fb: #a1a1aa;
+      --wt-border-fb: #2a303c;
+      --wt-c1-fb: #60a5fa;
+      --wt-c2-fb: #2dd4bf;
+      --wt-c3-fb: #fbbf24;
+      --wt-c4-fb: #a78bfa;
+      --wt-c5-fb: #fb7185;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, var(--wt-bg-fb));
+    color: var(--foreground, var(--wt-fg-fb));
+    font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wt-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+  }
+
+  /* Top sticky nav */
+  .wt-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--background, var(--wt-bg-fb));
+    border-bottom: 1px solid var(--border, var(--wt-border-fb));
+    padding: 10px 0;
+    margin-bottom: 20px;
+  }
+  .wt-nav-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 13px;
+  }
+  .wt-nav-brand {
+    font-weight: 700;
+    margin-right: 6px;
+    color: var(--foreground, var(--wt-fg-fb));
+  }
+  .wt-nav a {
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .wt-nav a:hover {
+    background: var(--muted, var(--wt-muted-fb));
+    color: var(--foreground, var(--wt-fg-fb));
+  }
+
+  /* Header & Hero */
+  .wt-header {
+    margin-bottom: 20px;
+  }
+  .wt-kicker {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 0 0 8px;
+    font-weight: 750;
+  }
+  .wt-sub {
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .wt-hero {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-left: 4px solid var(--chart-1, var(--wt-c1-fb));
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 18px 0 22px;
+  }
+  .wt-hero-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--chart-1, var(--wt-c1-fb));
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .wt-hero-main {
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.55;
+    margin: 0 0 10px;
+  }
+  .wt-hero-q {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+  }
+
+  .wt-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 16px 0 26px;
+  }
+  .wt-pillar {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .wt-pillar-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    margin-bottom: 4px;
+  }
+  .wt-pillar p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  /* Section blocks */
+  section {
+    margin-bottom: 28px;
+    scroll-margin-top: 56px;
+  }
+  h2 {
+    font-size: 19px;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border, var(--wt-border-fb));
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wt-sec-num {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--muted, var(--wt-muted-fb));
+    color: var(--foreground, var(--wt-fg-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+  }
+  .wt-sec-en {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+  }
+
+  /* Setup strip */
+  .wt-setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .wt-kv {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .wt-kv-k {
+    font-size: 11.5px;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin-bottom: 2px;
+  }
+  .wt-kv-v {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .wt-rule-box {
+    background: var(--muted, var(--wt-muted-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-left: 4px solid var(--chart-3, var(--wt-c3-fb));
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  /* 6-slot card layout per main section */
+  .wt-sec-card {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .wt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .wt-slot {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--background, var(--wt-bg-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+  }
+  .wt-slot-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .wt-slot p, .wt-slot ul {
+    margin: 0;
+    font-size: 14px;
+  }
+  .wt-slot ul {
+    padding-left: 18px;
+  }
+  .wt-slot li + li {
+    margin-top: 4px;
+  }
+  .wt-slot-yes {
+    border-left: 3px solid var(--chart-2, var(--wt-c2-fb));
+  }
+  .wt-slot-yes .wt-slot-title {
+    color: var(--chart-2, var(--wt-c2-fb));
+  }
+  .wt-slot-no {
+    border-left: 3px solid var(--chart-5, var(--wt-c5-fb));
+  }
+  .wt-slot-no .wt-slot-title {
+    color: var(--chart-5, var(--wt-c5-fb));
+  }
+
+  /* Formula block */
+  .wt-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--muted, var(--wt-muted-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  code, .wt-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  .wt-num {
+    font-weight: 650;
+  }
+  .wt-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border, var(--wt-border-fb));
+    background: var(--muted, var(--wt-muted-fb));
+    vertical-align: 1px;
+  }
+  .wt-badge-warn {
+    border-color: var(--chart-3, var(--wt-c3-fb));
+    color: var(--chart-3, var(--wt-c3-fb));
+    background: transparent;
+  }
+  .wt-badge-info {
+    border-color: var(--chart-1, var(--wt-c1-fb));
+    color: var(--chart-1, var(--wt-c1-fb));
+    background: transparent;
+  }
+  .wt-badge-neg {
+    border-color: var(--chart-5, var(--wt-c5-fb));
+    color: var(--chart-5, var(--wt-c5-fb));
+    background: transparent;
+  }
+
+  /* Charts */
+  .wt-chart-box {
+    margin-top: 14px;
+    padding: 14px 14px 10px;
+    background: var(--background, var(--wt-bg-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 8px;
+  }
+  .wt-chart-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .wt-chart-sub {
+    font-size: 12.5px;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin: 0 0 10px;
+  }
+  .wt-chart-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .wt-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+    margin-top: 8px;
+  }
+  .wt-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wt-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Tables */
+  .wt-table-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 9px;
+    border-bottom: 1px solid var(--border, var(--wt-border-fb));
+    vertical-align: top;
+  }
+  th {
+    font-weight: 700;
+    background: var(--muted, var(--wt-muted-fb));
+    color: var(--foreground, var(--wt-fg-fb));
+    white-space: nowrap;
+  }
+  td.r, th.r {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Details / QA */
+  .wt-qa-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .wt-btn {
+    background: var(--muted, var(--wt-muted-fb));
+    color: var(--foreground, var(--wt-fg-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .wt-btn:hover {
+    border-color: var(--chart-1, var(--wt-c1-fb));
+  }
+  details.wt-det {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  details.wt-det summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 14.5px;
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  details.wt-det summary::-webkit-details-marker { display: none; }
+  details.wt-det summary::before {
+    content: "▸";
+    color: var(--chart-1, var(--wt-c1-fb));
+    font-size: 12px;
+    flex: 0 0 auto;
+    transition: transform 0.15s;
+  }
+  details.wt-det[open] summary::before {
+    content: "▾";
+  }
+  .wt-det-body {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border, var(--wt-border-fb));
+    font-size: 14px;
+  }
+  .wt-det-body p { margin: 0 0 6px; }
+  .wt-det-body p:last-child { margin-bottom: 0; }
+
+  /* Support list */
+  .wt-support-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .wt-sup-card {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--border, var(--wt-border-fb));
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .wt-sup-card h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+  }
+  .wt-sup-card ul {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 13.5px;
+  }
+  .wt-sup-card li + li { margin-top: 4px; }
+
+  /* Addendum 10 */
+  .wt-running {
+    background: var(--card, var(--wt-card-fb));
+    border: 1px solid var(--chart-3, var(--wt-c3-fb));
+    border-left: 5px solid var(--chart-3, var(--wt-c3-fb));
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .wt-running ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 14px;
+  }
+  .wt-running li + li { margin-top: 5px; }
+
+  .wt-foot {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border, var(--wt-border-fb));
+    font-size: 12.5px;
+    color: var(--muted-foreground, var(--wt-muted-fg-fb));
+  }
+</style>
+</head>
+<body>
+
+<nav class="wt-nav" aria-label="页面导航">
+  <div class="wt-nav-inner">
+    <span class="wt-nav-brand">Report4 导读</span>
+    <a href="#tldr">一句话结论</a>
+    <a href="#setup">实验设置</a>
+    <a href="#sec1">§1 总览</a>
+    <a href="#sec2">§2 共享与算力</a>
+    <a href="#sec3">§3 线性算子</a>
+    <a href="#sec4">§4 是否为 ODE 流</a>
+    <a href="#sec5">§5 对比 SwiGLU</a>
+    <a href="#sec6">§6 局限与结论</a>
+    <a href="#support">支撑页</a>
+    <a href="#qa">导师提问</a>
+    <a href="#running">待跑的消融</a>
+  </div>
+</nav>
+
+<main class="wt-wrap">
+
+  <header class="wt-header">
+    <div class="wt-kicker">ODE-FFN: Final Report (Report4 · 4 December 2026 · Zhizhe Zhang, NYU Shanghai)</div>
+    <h1>FFN 里的隐藏 ODE 究竟带来了什么？</h1>
+    <p class="wt-sub">一份面向快速汇报与答辩的中文逐节精读。所有分数精确到小数点后三位，严格沿用报告的限定范围，不外推未证明的结论。</p>
+  </header>
+
+  <!-- 1. 一句话结论 -->
+  <section id="tldr">
+    <div class="wt-hero">
+      <div class="wt-hero-label">一句话结论</div>
+      <p class="wt-hero-main">
+        在 CelebA128 的通用 FFN 学习率 <span class="wt-num">5×10<sup>−5</sup></span> 下，没有一个被测 ODE 模块在 epoch <span class="wt-num">160</span> 击败原生 SwiGLU（FID50k <span class="wt-num">24.304</span>）；线性算子带来的增益由“更大的有效学习率”解释，部分 Euler 映射会折叠而根本不是 ODE 流，合成任务调参后也没有稳健的 ODE 优势。
+      </p>
+      <p class="wt-hero-q">
+        <strong>报告提出的核心问题：</strong>Flow matching 用求解 ODE 来生成图像；如果在 FFN（前馈网络）内部再放一个隐藏 ODE，(1) 它能否提升生成质量？(2) 训练出来的隐藏映射真的是一个 ODE 流吗？（参照基线为原生 SwiGLU，用 SiLU 门控逐元素乘以值向量。）
+      </p>
+    </div>
+
+    <div class="wt-pillars">
+      <div class="wt-pillar">
+        <div class="wt-pillar-tag" style="color:var(--chart-1,var(--wt-c1-fb))">质量对比（CelebA128）</div>
+        <p>在 <span class="wt-num">5×10<sup>−5</sup></span> 下，所有 ODE 块均未胜过 native SwiGLU（<span class="wt-num">24.304</span>）。唯一放大到 4 倍学习率的 ODE 块 <code>K1-4x</code> 在 epoch <span class="wt-num">100</span> 领先 native（<span class="wt-num">34.688</span> vs <span class="wt-num">35.918</span>），但按筛查停止，epoch <span class="wt-num">160</span> 未知。</p>
+      </div>
+      <div class="wt-pillar">
+        <div class="wt-pillar-tag" style="color:var(--chart-3,var(--wt-c3-fb))">线性机制（R1 vs N1）</div>
+        <p>线性算子不改变函数类（P1），但在 CelebA128 上把有效更新步长放大约 <span class="wt-num">3.018</span> 倍（E7c）。把普通 MLP 调到 4× 学习率（<code>N1i-4x</code>）后以 <span class="wt-num">25.721</span> 反超 <code>R1</code>（<span class="wt-num">27.038</span>）达 <span class="wt-num">1.317</span>。</p>
+      </div>
+      <div class="wt-pillar">
+        <div class="wt-pillar-tag" style="color:var(--chart-5,var(--wt-c5-fb))">几何本质（折叠与流）</div>
+        <p>一步 Euler 映射会折叠（<code>K1</code> 在 epoch 160 有 <span class="wt-num">12/24</span> 个映射折叠，<code>K1-4x</code> 在 epoch 100 达 <span class="wt-num">22/24</span>），因而不可能是任何 ODE 流。<code>M4</code> 未扫出折叠，流状态保持开放。</p>
+      </div>
+      <div class="wt-pillar">
+        <div class="wt-pillar-tag" style="color:var(--chart-2,var(--wt-c2-fb))">合成任务（Ring8 / Product16）</div>
+        <p>共享矩阵对称性假说不成立；等计算量对比晚期反转或混杂；学习率网格（S2/S2b）后，Ring8 结论随选优方式摆动（<span class="wt-num">0.848</span> vs <span class="wt-num">1.008</span>），Product16 双向均由普通模型领先。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 实验设置 -->
+  <section id="setup">
+    <h2><span class="wt-sec-num">实验设置</span> 一眼看清主干协议与注册判定规则</h2>
+    <div class="wt-setup-grid">
+      <div class="wt-kv">
+        <div class="wt-kv-k">主干模型与代码</div>
+        <div class="wt-kv-v">作者原版 <code>JiT-B/16</code> 代码</div>
+      </div>
+      <div class="wt-kv">
+        <div class="wt-kv-k">图像数据与分辨率</div>
+        <div class="wt-kv-v">CelebA，<span class="wt-num">128</span>×<span class="wt-num">128</span> 像素</div>
+      </div>
+      <div class="wt-kv">
+        <div class="wt-kv-k">优化与种子</div>
+        <div class="wt-kv-v">AdamW，batch <span class="wt-num">256</span>，weight decay <span class="wt-num">0</span>，基准 FFN 学习率 <span class="wt-num">5×10<sup>−5</sup></span>，seed <span class="wt-num">0</span></div>
+      </div>
+      <div class="wt-kv">
+        <div class="wt-kv-k">评估指标</div>
+        <div class="wt-kv-v">每 <span class="wt-num">20</span> epoch 评估 EMA（衰减 <span class="wt-num">0.9999</span>），<span class="wt-num">50</span> 步 Heun 采样，FID50k（<span class="wt-num">50k</span> 张，越低越好）</div>
+      </div>
+    </div>
+    <div class="wt-rule-box">
+      <strong>注册判定规则：</strong>两个模型构成“有差别的结论”，必须满足 <strong>epoch <span class="wt-num">160</span> 的 FID50k 差距 ≥ <span class="wt-num">1.000</span>，且 epoch <span class="wt-num">120</span> 与 <span class="wt-num">140</span> 的正负方向完全一致</strong>。<br>
+      <strong>筛查定位：</strong>epoch <span class="wt-num">100</span> 的中期筛查（screen）<strong>只决定是否继续训练到 160</strong>，不作为最终胜负结论。
+    </div>
+  </section>
+
+  <!-- 3. 正文六章逐节精讲 -->
+
+  <!-- Section 1 -->
+  <section id="sec1">
+    <h2><span class="wt-sec-num">Section 1</span> 隐藏 ODE 带来了什么？（总览与筛查记录） <span class="wt-sec-en">What does the hidden ODE add?</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p>在 FFN 内部引入隐藏 ODE 块，能否在 CelebA128 和合成任务上带来稳健的质量提升？训练得到的隐藏映射在数学上是否真的对应一个 ODE 流？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话框架与编号体系</div>
+          <p>报告先用 <strong>P1–P9</strong> 澄清“线性吸收、折叠判据、体积、阶数、步长放大”等数学边界（其中 <strong>P8、P9 为看到实验结果后事后推导</strong>），再用注册实验 <strong>E1–E7、E3b、S1、S2/S2b</strong> 逐项实证，避免把优化步长效应误当成 ODE 表达优势。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">做了什么实验（筛查与偏离披露）</div>
+          <ul>
+            <li>在通用 FFN 学习率 <span class="wt-num">5×10<sup>−5</sup></span> 下系统对比多个 ODE/线性/门控 FFN 变体至 epoch <span class="wt-num">160</span>。</li>
+            <li>记录四次关键的 epoch-<span class="wt-num">100</span> 筛查事件：<code>G2</code> 和 <code>T</code> 在筛查停止后，经事前书面修订（早于后续 FID 产出）继续训到了 <span class="wt-num">160</span>；<code>N1i-2x</code> 与 <code>K1-4x</code> 未达线且直接停止。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">关键数据</div>
+          <ul>
+            <li>基准率 <span class="wt-num">5×10<sup>−5</sup></span>：native SwiGLU 在 epoch <span class="wt-num">160</span> 为 <span class="wt-num">24.304</span>，无 ODE 块超越。</li>
+            <li><code>K1-4x</code> 在 epoch <span class="wt-num">100</span> 为 <span class="wt-num">34.688</span>（优于 native 的 <span class="wt-num">35.918</span>），距续训线差 <span class="wt-num">0.064</span> 而停，epoch <span class="wt-num">160</span> 未知。</li>
+            <li><code>G2</code>（积分门控）距筛查线差 <span class="wt-num">0.046</span>；<code>T</code>（线性 W3）在 epoch <span class="wt-num">80</span> 和 <span class="wt-num">100</span> 与 <code>W3</code> 差距均在 <span class="wt-num">1.000</span> 内，作为 SwiGLU 门控对照继续；<code>N1i-2x</code> 在 epoch <span class="wt-num">80</span> 差 <span class="wt-num">0.031</span> 而停。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>在 CelebA128 的通用学习率 <span class="wt-num">5×10<sup>−5</sup></span> 下，隐藏 ODE 块没有超过原生 SwiGLU；线性因子的优势由有效学习率解释（在已测倍率下）；部分 Euler 块已发生折叠；合成任务调参后无稳健 ODE 领先。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p><strong>不能</strong>说明 ODE 在更大或逐模型调优的学习率下一定不如 SwiGLU——例如 <code>K1-4x</code> 的 epoch <span class="wt-num">160</span> 结果在报告时尚属未知，<code>M4</code> 未测试大倍率，且 <code>M4</code> 是否为真 ODE 流仍保持开放。</p>
+        </div>
+      </div>
+
+      <details class="wt-det" style="margin-top:12px;">
+        <summary>速查表：P1–P9 数学推导 与 E1–E7 / E3b / S1 / S2 实验编号含义</summary>
+        <div class="wt-det-body">
+          <div class="wt-table-wrap">
+            <table>
+              <thead>
+                <tr><th>编号</th><th>性质</th><th>一句话含义（答辩速查）</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>P1</strong></td><td>事前推导</td><td>线性隐藏流可精确吸收到相邻投影矩阵中，等价于同宽无门控 MLP，不扩展函数类。</td></tr>
+                <tr><td><strong>P2</strong></td><td>事前推导</td><td>一步 ISRU Euler 映射与线性吸收版 <code>(I+P)y</code> 的偏差上界（小输入时偏差小）。</td></tr>
+                <tr><td><strong>P3</strong></td><td>事前推导</td><td>一步 Euler 映射是光滑（可能时变）ODE 时间-1 流的充要条件：处处 <code>det DF<sub>h</sub> &gt; 0</code>；任一点为负即折叠、非单射，复合也不可能是 ODE 流。</td></tr>
+                <tr><td><strong>P4</strong></td><td>事前推导</td><td>精确流的体积变化由 <code>diag(P)</code> 控制；去掉 <code>diag(P)</code> 后精确流严格保体积。</td></tr>
+                <tr><td><strong>P5</strong></td><td>经典结论</td><td>光滑场下 Euler / midpoint / RK4 的经典全局收敛阶分别为 1 / 2 / 4（教科书出处未核验）。</td></tr>
+                <tr><td><strong>P6</strong></td><td>事前推导</td><td>预算固定时，稠密算子消耗的参数本可用于加宽 MLP（宽度代价）。</td></tr>
+                <tr><td><strong>P7</strong></td><td>事前推导</td><td>线性因子不改函数类，但作为梯度流预条件器改变训练动力学。</td></tr>
+                <tr><td><strong>P8</strong></td><td><span class="wt-badge wt-badge-warn">事后推导</span></td><td>Euler 雅可比行列式符号精确取决于 <code>hPD</code> 小于 −1 的实特征值个数（含代数重数）的奇偶性；冻结响应的 midpoint 线性化行列式非负。</td></tr>
+                <tr><td><strong>P9</strong></td><td><span class="wt-badge wt-badge-warn">事后推导</span></td><td>理想 sign 优化器下，引入线性因子 <code>A=I+P</code> 带来一阶损失下降倍率 <code>κ</code>，且会改变更新方向。</td></tr>
+                <tr><td><strong>E1 / E2 / E6</strong></td><td>图像测试</td><td>E1 线性吸收验证（R1 坍缩）；E2 最佳线性拟合替换（测非线性依赖）；E6 单流五块 FID10k 噪声基线。</td></tr>
+                <tr><td><strong>E3 / E3b</strong></td><td>图像几何</td><td>E3 跨 epoch 折叠扫描（K1/M4/W1/W2）；E3b 对比 K1 与 K1-4x 的折叠数与算子谱范数。</td></tr>
+                <tr><td><strong>E4 / E5</strong></td><td>图像几何</td><td>E4 推理期移除 <code>diag(P)</code> 测保体积影响；E5 测 K1/M4 隐藏求解的收敛阶。</td></tr>
+                <tr><td><strong>E7a / E7b / E7c</strong></td><td>步长探针</td><td>E7a 实测 κ 与高斯梯度对比；E7b 恢复 AdamW 测各架构有效步长；E7c 配对重启测 R1 与坍缩 MLP 的输出变化与 50 步损失。</td></tr>
+                <tr><td><strong>S1 / S2 / S2b</strong></td><td>合成实验</td><td>S1 求解器细化阶梯（1–32 步一致性）；S2/S2b 合成任务学习率网格（0.0625–8×）及 S-R1/S-N1 复现检验。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="sec2">
+    <h2><span class="wt-sec-num">Section 2</span> 阶段共享与等训练计算量 <span class="wt-sec-en">Sharing and equal training compute</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p><strong>问题 A（对称性假说）：</strong>在 midpoint 多个阶段之间共享同一个矩阵，是否会偏好旋转对称性？<br><strong>问题 B（等算力）：</strong>在累计训练 FLOPs 相等时，4 步 midpoint ODE 模型是否胜过普通模型？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话思路</div>
+          <p>如果阶段共享真的因为“偏好对称性”而占优，那么：(1) 它在对称任务 Ring8 上的对称误差应稳定更低；(2) 若强行对速度场做 <code>C<sub>8</sub></code> 旋转对称投影，优势应主要源于对称分量；(3) 打破模态权重（<code>W25/W50</code>）或位置（<code>G30</code>）时优势应按预期收缩。等算力方面，则让参数更轻、单步更快的对照组多跑更新步数以拉平总 FLOPs。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">做了什么实验</div>
+          <ul>
+            <li>在 <strong>Ring8</strong>（<span class="wt-num">2</span> 维 <span class="wt-num">8</span> 个高斯环）上用宽度 <span class="wt-num">64</span> 的速度 MLP，对比 Shared 与 Independent stages、Zero-sum stages、Free ISRU、SwiGLU（Tables 6–7）。</li>
+            <li>在 Ring8 和 <strong>Product16</strong>（旋转的双峰乘积分布）上按累计训练 FLOPs 匹配更新步数，对比 4 步 midpoint、Free ISRU、SwiGLU，并检查 Ring8 晚期轨迹（Tables 8–9）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">关键数据</div>
+          <ul>
+            <li><strong>共享对称性（Q1）：</strong>规则要求至少在 <span class="wt-num">13/16</span> 个检查点领先独立阶段；实测仅 <span class="wt-num">11/16</span>（混杂）。事后 <code>C<sub>8</sub></code> 投影抹平终点优势（Table 6：对独立阶段 <code>D<sub>o</sub>=+0.024 → D<sub>p</sub>=−0.003</code>）。在未计入原评分的奇数检查点（<span class="wt-num">15k/17k/19k</span>，Table 7）上，仅对 SwiGLU 的领先保留（<span class="wt-num">+0.017</span>），而对独立阶段为 <span class="wt-num">−0.009</span>。</li>
+            <li><strong>等计算量（Tables 8–9）：</strong>Ring8 终点 SW2：4 步 midpoint <span class="wt-num">0.071</span>（<span class="wt-num">20,000</span> 步）领先 Free ISRU <span class="wt-num">0.091</span>（<span class="wt-num">83,609</span> 步）和 SwiGLU <span class="wt-num">0.085</span>（<span class="wt-num">69,061</span> 步）；但晚期检查点对 Free ISRU <strong>混杂</strong>、对 SwiGLU <strong>反转</strong>（SwiGLU 在 <span class="wt-num">60,000</span> 步为 <span class="wt-num">0.070</span>）。Product16 上两对照组均领先（<span class="wt-num">0.043</span>、<span class="wt-num">0.047</span> vs midpoint <span class="wt-num">0.052</span>）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>在注册规则下，<strong>共享带来旋转对称性优势的假说不被支持</strong>；等训练算力下，midpoint 在 Ring8 的终点领先在晚期轨迹上并不稳定，且在 Product16 上落后于普通对照。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p>Ring8 的 SwiGLU 使用了 <strong>Muon</strong> 优化器，因此与 SwiGLU 的对比同时改变了优化器，<strong>不能</strong>纯粹归因于架构；此外，早期等算力对比未做系统学习率搜索（留待 Section 5 的 S2/S2b 补齐）。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section id="sec3">
+    <h2><span class="wt-sec-num">Section 3</span> 线性算子改变的是训练过程，而非表达能力 <span class="wt-sec-en">A linear operator changes training</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p>把 ISRU 非线性换成恒等映射得到纯线性算子模型 <code>R1</code>，它和普通无门控 MLP（<code>N1</code>）表达同一族函数，为什么在 CelebA128 上 <code>R1</code> 明显比 <code>N1</code> 好？是初始化不同、优化动力学，还是单纯的有效学习率放大？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话推导与公式（P1、P7、P9）</div>
+          <p><strong>P1（精确吸收）：</strong><code>R1</code> 在 SiLU（<code>σ</code>）两侧各加一个线性算子 <code>I+P<sub>1</sub></code> 和 <code>I+P<sub>2</sub></code>，推理时直接乘进投影矩阵即退化为同宽无偏置无门控 MLP（令 <code>P<sub>i</sub>=0</code> 可复原任意该类 MLP）：</p>
+          <div class="wt-formula">W̃<sub>in</sub> = (I + P<sub>1</sub>) W<sub>in</sub>, &nbsp;&nbsp; W̃<sub>out</sub> = W<sub>out</sub> (I + P<sub>2</sub>), &nbsp;&nbsp; f(x) = W̃<sub>out</sub> σ(W̃<sub>in</sub> x)</div>
+          <p><strong>P9（理想 sign 步长放大，事后推导）：</strong>对无共享稠密因子 <code>A = I + P</code>、相邻投影 <code>W</code> 及 <code>AW</code> 上非零梯度 <code>G</code>，在等学习率、零权重衰减的理想 sign 更新下，一阶损失下降倍率为（<code>‖·‖<sub>1</sub></code> 为逐元素绝对值之和）：</p>
+          <div class="wt-formula">κ = ( ‖A<sup>⊤</sup>G‖<sub>1</sub> + ‖G W<sup>⊤</sup>‖<sub>1</sub> ) / ‖G‖<sub>1</sub></div>
+          <p>直觉：同一份等效权重 <code>AW</code> 由两条参数路径同时推动更新，一阶步子天然被几何形状与矩阵范数放大；同时也会改变更新方向（对其他 <code>P</code> 也可能出现 <code>κ &lt; 1</code>）。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">做了什么实验</div>
+          <ul>
+            <li><strong>E1 坍缩验证：</strong>将训练好的 <code>R1</code> 精确合并为 MLP，检查速度场与 FID10k 变化。</li>
+            <li><strong>CelebA128 控制臂（Table 3）：</strong>对比 <code>N1</code>、精确同初始函数的 <code>N1i</code>、2×/4× FFN 学习率的 <code>N1i-2x</code>/<code>N1i-4x</code>，以及 4× 学习率的 <code>R1-4x</code> 和 SwiGLU <code>S4</code>。</li>
+            <li><strong>E7a / E7c 机制探针：</strong>对比实测 <code>κ</code> 与同权重高斯随机梯度 <code>κ</code>；从 <code>R1</code> 检查点重置 AdamW，比较 <code>R1</code> 与坍缩 MLP 在 <span class="wt-num">8</span> 步输出变化及 <span class="wt-num">50</span> 步留出损失。</li>
+            <li><strong>S2 合成复现（Table 5）：</strong>在同外壳合成模型 <code>S-R1</code> vs <code>S-N1</code> 上测试是否复现。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">关键数据</div>
+          <ul>
+            <li><strong>E1 坍缩：</strong>每块 FFN 参数从 <span class="wt-num">4,723,200</span> 降至 <span class="wt-num">1,843,200</span>；float32 最大相对速度偏差 <span class="wt-num">2.605×10<sup>−6</sup></span>，FID10k 变化 <span class="wt-num">−0.044</span>。</li>
+            <li><strong>CelebA128 FID50k：</strong>epoch <span class="wt-num">160</span> 时 <code>N1</code> <span class="wt-num">30.852</span> vs <code>R1</code> <span class="wt-num">27.038</span>（差 <span class="wt-num">+3.814</span>，注册差异）。<code>N1i</code> 在 epoch <span class="wt-num">100</span> 为 <span class="wt-num">45.266</span>，反而差于 <code>N1</code> 的 <span class="wt-num">41.852</span>。<code>N1i-4x</code> 在 epoch <span class="wt-num">160</span> 达 <span class="wt-num">25.721</span>，反超 <code>R1</code> 达 <span class="wt-num">1.317</span>。epoch <span class="wt-num">100</span> 时 <code>R1-4x</code> 高于 <code>N1i-4x</code> <span class="wt-num">+0.070</span>，<code>S4</code> 高于 native <span class="wt-num">+0.559</span>，均未达线而停。</li>
+            <li><strong>E7a &amp; E7c：</strong>实测中位 <code>κ</code> = <span class="wt-num">2.648</span> vs 同权重高斯梯度 <span class="wt-num">2.622</span>（配对中位比 <span class="wt-num">1.027</span>）。<span class="wt-num">8</span> 步后 <code>R1</code> 输出变化是坍缩 MLP 的 <span class="wt-num">2.662</span>–<span class="wt-num">3.155</span> 倍，等效中位学习率倍率 <span class="wt-num">3.018</span>。<span class="wt-num">50</span> 步重启中 <code>R1</code> 并未更快降低留出损失（变化量级 <span class="wt-num">10<sup>−4</sup></span>）。</li>
+            <li><strong>S2 合成外壳：</strong>基准率下 <code>S-R1 / S-N1</code> 在 Ring8 为 <span class="wt-num">1.272</span>（变差），Product16 为 <span class="wt-num">0.991</span>（持平）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>在 CelebA128 上，<strong>初始化不是原因</strong>；对已测倍率而言，<code>R1</code> 相对 <code>N1</code> 的优势由<strong>矩阵几何形状与范数导致的有效学习率放大</strong>解释（等效中位倍率 <span class="wt-num">3.018</span>）。在 4× 学习率下再加线性算子（<code>R1-4x</code>）没有可测增量。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p>AdamW 只是近似 sign 步，且线性因子也改变步长方向，并非纯标量学习率；<span class="wt-num">50</span> 步重启后的 <span class="wt-num">10<sup>−4</sup></span> 级损失变化<strong>不能预测 FID</strong>；该 CelebA128 现象<strong>未在合成任务复现</strong>；尚未排除“在匹配初始化且匹配输出变化幅度时 R1 仍有增益”的可能。</p>
+        </div>
+      </div>
+
+      <!-- Inline SVG Chart 2: Learning-rate story -->
+      <div class="wt-chart-box">
+        <div class="wt-chart-title">图示 1（对应 Section 3 &amp; Tables 1–3）：CelebA128 学习率机制拆解（越低越好）</div>
+        <div class="wt-chart-sub">左：Epoch 100 筛查 FID50k（展示“初始化无助 → 4× 学习率反超 → 4× 下线性算子 R1-4x 无增量”）；右：Epoch 160 最终 FID50k 与注册差距。</div>
+        <svg viewBox="0 0 880 315" role="img" aria-label="CelebA128 学习率机制对比图">
+          <!-- Left panel: Epoch 100 -->
+          <text x="10" y="18" font-size="12.5" font-weight="700" fill="var(--foreground,var(--wt-fg-fb))">Epoch 100 筛查（Table 2）</text>
+          <!-- Axis baseline x=105 to x=435 corresponds to FID 30..47 -->
+          <g font-size="11" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <line x1="105" y1="28" x2="105" y2="282" stroke="var(--border,var(--wt-border-fb))" stroke-width="1"/>
+            <line x1="187.5" y1="28" x2="187.5" y2="282" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="270" y1="28" x2="270" y2="282" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="352.5" y1="28" x2="352.5" y2="282" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3" stroke-width="1"/>
+            <text x="105" y="297" text-anchor="middle">30</text>
+            <text x="187.5" y="297" text-anchor="middle">35</text>
+            <text x="270" y="297" text-anchor="middle">40</text>
+            <text x="352.5" y="297" text-anchor="middle">45</text>
+          </g>
+          <!-- Native reference line at 35.918 -> x = 105 + (35.918-30)*16.5 = 202.65 -->
+          <line x1="202.6" y1="28" x2="202.6" y2="282" stroke="var(--chart-1,var(--wt-c1-fb))" stroke-dasharray="4,3" stroke-width="1.3"/>
+          <!-- Scale: x = 105 + (fid - 30) * 16.5 -->
+          <g font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+            <!-- N1i: 45.266 -> w=251.9 -->
+            <text x="98" y="46" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">N1i (1×)</text>
+            <rect x="105" y="34" width="251.9" height="16" rx="3" fill="var(--chart-3,var(--wt-c3-fb))" opacity="0.65"/>
+            <text x="362" y="46" fill="var(--foreground,var(--wt-fg-fb))">45.266</text>
+
+            <!-- N1: 41.852 -> w=195.6 -->
+            <text x="98" y="71" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">N1 (1×)</text>
+            <rect x="105" y="59" width="195.6" height="16" rx="3" fill="var(--chart-3,var(--wt-c3-fb))" opacity="0.8"/>
+            <text x="306" y="71" fill="var(--foreground,var(--wt-fg-fb))">41.852</text>
+
+            <!-- K1: 37.925 -> w=130.8 -->
+            <text x="98" y="96" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 (1×)</text>
+            <rect x="105" y="84" width="130.8" height="16" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.8"/>
+            <text x="241" y="96" fill="var(--foreground,var(--wt-fg-fb))">37.925</text>
+
+            <!-- R1: 37.119 -> w=117.5 -->
+            <text x="98" y="121" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">R1 (1×)</text>
+            <rect x="105" y="109" width="117.5" height="16" rx="3" fill="var(--chart-3,var(--wt-c3-fb))"/>
+            <text x="228" y="121" fill="var(--foreground,var(--wt-fg-fb))">37.119</text>
+
+            <!-- N1i-2x: 36.841 -> w=112.9 -->
+            <text x="98" y="146" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">N1i-2x</text>
+            <rect x="105" y="134" width="112.9" height="16" rx="3" fill="var(--chart-4,var(--wt-c4-fb))" opacity="0.72"/>
+            <text x="223" y="146" fill="var(--foreground,var(--wt-fg-fb))">36.841</text>
+
+            <!-- S4: 36.476 -> w=106.9 -->
+            <text x="98" y="171" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">S4 (4×)</text>
+            <rect x="105" y="159" width="106.9" height="16" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.55"/>
+            <text x="217" y="171" fill="var(--foreground,var(--wt-fg-fb))">36.476 (+0.559 vs native)</text>
+
+            <!-- native: 35.918 -> w=97.6 -->
+            <text x="98" y="196" text-anchor="end" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">native (1×)</text>
+            <rect x="105" y="184" width="97.6" height="16" rx="3" fill="var(--chart-1,var(--wt-c1-fb))"/>
+            <text x="208" y="196" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">35.918</text>
+
+            <!-- R1-4x: 35.694 -> w=94.0 -->
+            <text x="98" y="221" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">R1-4x</text>
+            <rect x="105" y="209" width="94.0" height="16" rx="3" fill="var(--chart-3,var(--wt-c3-fb))"/>
+            <text x="204" y="221" fill="var(--foreground,var(--wt-fg-fb))">35.694 (+0.070 vs N1i-4x)</text>
+
+            <!-- N1i-4x: 35.624 -> w=92.8 -->
+            <text x="98" y="246" text-anchor="end" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">N1i-4x</text>
+            <rect x="105" y="234" width="92.8" height="16" rx="3" fill="var(--chart-4,var(--wt-c4-fb))"/>
+            <text x="203" y="246" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">35.624</text>
+
+            <!-- K1-4x: 34.688 -> w=77.4 -->
+            <text x="98" y="271" text-anchor="end" font-weight="700" fill="var(--chart-2,var(--wt-c2-fb))">K1-4x</text>
+            <rect x="105" y="259" width="77.4" height="16" rx="3" fill="var(--chart-2,var(--wt-c2-fb))"/>
+            <text x="188" y="271" font-weight="700" fill="var(--chart-2,var(--wt-c2-fb))">34.688 (−0.936 vs N1i-4x)</text>
+          </g>
+
+          <!-- Divider -->
+          <line x1="468" y1="12" x2="468" y2="296" stroke="var(--border,var(--wt-border-fb))" stroke-width="1"/>
+
+          <!-- Right panel: Epoch 160 -->
+          <text x="490" y="18" font-size="12.5" font-weight="700" fill="var(--foreground,var(--wt-fg-fb))">Epoch 160 终点（Table 1 &amp; Table 3）</text>
+          <!-- x=575 corresponds to FID 20; scale 18 px per FID (20..32 => 575..791) -->
+          <g font-size="11" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <line x1="575" y1="28" x2="575" y2="225" stroke="var(--border,var(--wt-border-fb))" stroke-width="1"/>
+            <line x1="647" y1="28" x2="647" y2="225" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="719" y1="28" x2="719" y2="225" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="791" y1="28" x2="791" y2="225" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <text x="575" y="241" text-anchor="middle">20</text>
+            <text x="647" y="241" text-anchor="middle">24</text>
+            <text x="719" y="241" text-anchor="middle">28</text>
+            <text x="791" y="241" text-anchor="middle">32</text>
+          </g>
+          <g font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+            <!-- N1: 30.852 -> w=(30.852-20)*18 = 195.3 -->
+            <text x="568" y="62" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">N1 (1×)</text>
+            <rect x="575" y="46" width="195.3" height="22" rx="4" fill="var(--chart-3,var(--wt-c3-fb))" opacity="0.8"/>
+            <text x="776" y="61" fill="var(--foreground,var(--wt-fg-fb))">30.852</text>
+
+            <!-- R1: 27.038 -> w=(27.038-20)*18 = 126.7 -->
+            <text x="568" y="106" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">R1 (1×)</text>
+            <rect x="575" y="90" width="126.7" height="22" rx="4" fill="var(--chart-3,var(--wt-c3-fb))"/>
+            <text x="708" y="105" fill="var(--foreground,var(--wt-fg-fb))">27.038</text>
+
+            <!-- N1i-4x: 25.721 -> w=(25.721-20)*18 = 103.0 -->
+            <text x="568" y="150" text-anchor="end" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">N1i-4x</text>
+            <rect x="575" y="134" width="103.0" height="22" rx="4" fill="var(--chart-4,var(--wt-c4-fb))"/>
+            <text x="684" y="149" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">25.721</text>
+
+            <!-- native: 24.304 -> w=(24.304-20)*18 = 77.5 -->
+            <text x="568" y="194" text-anchor="end" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">native</text>
+            <rect x="575" y="178" width="77.5" height="22" rx="4" fill="var(--chart-1,var(--wt-c1-fb))"/>
+            <text x="659" y="193" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">24.304</text>
+          </g>
+          <!-- Callout annotations on right panel -->
+          <g font-size="11.5" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <rect x="490" y="255" width="375" height="44" rx="6" fill="var(--muted,var(--wt-muted-fb))" stroke="var(--border,var(--wt-border-fb))"/>
+            <text x="502" y="273" fill="var(--foreground,var(--wt-fg-fb))">• N1 − R1 = +3.814（表3）；N1i-4x 反超 R1 达 1.317</text>
+            <text x="502" y="290" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">• K1-4x / R1-4x / S4 / N1i / N1i-2x 均在 epoch 100 停止</text>
+          </g>
+        </svg>
+        <div class="wt-legend">
+          <span><i class="wt-swatch" style="background:var(--chart-1,var(--wt-c1-fb))"></i>SwiGLU (native / S4)</span>
+          <span><i class="wt-swatch" style="background:var(--chart-2,var(--wt-c2-fb))"></i>ISRU ODE (K1 / K1-4x)</span>
+          <span><i class="wt-swatch" style="background:var(--chart-3,var(--wt-c3-fb))"></i>无门控线性/MLP (1× 或 R1-4x)</span>
+          <span><i class="wt-swatch" style="background:var(--chart-4,var(--wt-c4-fb))"></i>放大速率普通 MLP (N1i-2x / N1i-4x)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section id="sec4">
+    <h2><span class="wt-sec-num">Section 4</span> 训练出来的隐藏映射真的是 ODE 流吗？ <span class="wt-sec-en">Is the trained hidden map an ODE flow?</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p>用离散求解器训练出的隐藏层映射，在数学上还是一个真正 ODE 的时间-1 映射吗？在推理时加密求解步数，性能是否保持一致？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话推导与公式（P3、P8、P4、P5）</div>
+          <p><strong>P3（ODE 流充要条件）：</strong>对 Euler 步（<code>h &gt; 0</code>，<code>q(u)</code> 逐元素作用，<code>c &gt; 0</code>）：</p>
+          <div class="wt-formula">F<sub>h</sub>(y) = y + h P q(y), &nbsp;&nbsp; q(u) = u / √(1 + c u<sup>2</sup>)</div>
+          <p><code>F<sub>h</sub></code> 是同空间上在 <code>[0, 1]</code> 有解的光滑（可时变）ODE 时间-1 映射，<strong>当且仅当处处 <code>det DF<sub>h</sub> &gt; 0</code></strong>（Behrmann 等给出了充分条件 <code>h‖P‖<sub>2</sub> &lt; 1</code>）。</p>
+          <p><strong>P8（折叠判据，事后推导）：</strong>记 <code>D = diag(q′(y))</code>，若 <code>hPD</code> 有特征值 <code>−1</code> 则行列式为 0；否则当且仅当 <code>hPD</code> 小于 <code>−1</code> 的实特征值个数（计代数重数）为<strong>奇数</strong>时，行列式为负。</p>
+          <p><strong>单步否定复合：</strong>每个 Euler 或 midpoint 步与恒等映射仅差一个有界光滑映射，因此必然<strong>满射</strong>。只要在任意采样输入上出现负行列式，该步就非单射（“折叠”），从而整个隐藏映射（哪怕多步复合）都<strong>不可能是同空间上任何 ODE 的流</strong>。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">做了什么实验</div>
+          <ul>
+            <li><strong>E3 / E3b（CelebA 折叠扫描，Figure 1）：</strong>扫描 <code>K1</code>、<code>K1-4x</code>、<code>M4</code>、<code>W1</code>、<code>W2</code> 共 <span class="wt-num">24</span> 个隐藏映射、总计 <span class="wt-num">6,144</span> 个输入 token 的单步雅可比行列式符号。</li>
+            <li><strong>S1（合成求解器阶梯，Table 4）：</strong>在 Ring8/Product16 上以 1 步 Euler 及 1/2/4/8 步 midpoint 训练，推理时细化到最多 <span class="wt-num">32</span> 步，检验是否满足“细化偏差 ≤ <span class="wt-num">10%</span> 且无折叠”的一致性规则。</li>
+            <li><strong>E5（收敛阶）、E4（保体积）、E2（非线性替换）：</strong>测 <code>K1</code>/<code>M4</code> 隐藏求解的收敛阶；并在第 4 页测推理期移除 <code>diag(P)</code>（P4）和最佳线性拟合替换。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">关键数据</div>
+          <ul>
+            <li><strong>折叠（E3/E3b）：</strong><code>K1</code>（1 步稠密 Euler）从 epoch <span class="wt-num">100</span> 开始折叠，在 epoch <span class="wt-num">100/120/140/160</span> 折叠映射数为 <span class="wt-num">3 / 9 / 12 / 12</span>（共 <span class="wt-num">24</span> 个）。<code>K1-4x</code> 在 epoch <span class="wt-num">100</span> 折叠达 <span class="wt-num">22/24</span> 个映射、<span class="wt-num">2,094/6,144</span> 个输入。<code>W2</code>（秩 <span class="wt-num">192</span>，1 步 Euler）在 epoch <span class="wt-num">160</span> 仅折叠 <span class="wt-num">1/24</span>；<code>M4</code>（4 步 midpoint）与 <code>W1</code>（块内两映射共享）均<strong>未扫出折叠</strong>。</li>
+            <li><strong>求解器阶梯（S1）：</strong>1 步训练的 Euler 和 midpoint 在两任务上细化后 SW2 均恶化超 <span class="wt-num">25%</span>（Ring8 上 Euler 从 <span class="wt-num">0.109</span> 升至 <span class="wt-num">0.319</span>@<span class="wt-num">32</span> 步）。4 步和 8 步 midpoint 细化后保持在 <span class="wt-num">10%</span> 内且无折叠，全部 <span class="wt-num">8</span> 项预测成立；2 步居中。</li>
+            <li><strong>E5 / E4 / E2：</strong><code>K1</code> 和 <code>M4</code> 的中位拟合阶在 <span class="wt-num">1</span>（Euler）、<span class="wt-num">2</span>（midpoint）、<span class="wt-num">4</span>（RK4）的 <span class="wt-num">±0.3</span> 内；但在 epoch <span class="wt-num">160</span> 时 <code>M4</code> 有 <span class="wt-num">3/24</span>（midpoint）和 <span class="wt-num">10/24</span>（RK4）个流落在该带外。去 <code>diag(P)</code> 使 FID10k 变 <span class="wt-num">−1.208</span>（K1）与 <span class="wt-num">−0.366</span>（M4），在 E4 上限 <span class="wt-num">+1.000</span> 内。最佳线性拟合替换使 FID10k 暴涨 <span class="wt-num">+54.693</span>（K1）与 <span class="wt-num">+81.346</span>（M4）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>部分训练好的 Euler 隐藏映射（<code>K1</code>、<code>K1-4x</code>）<strong>确定不是 ODE 流</strong>；且 <code>K1-4x</code> 拥有最低 epoch-100 FID 和最多折叠，说明<strong>好 FID 并不要求每个隐藏映射都是 ODE 流</strong>。在合成任务上，用 4 或 8 步 midpoint 训练的模型满足求解器一致性；只训练 1 步的模型加密后明显变差，2 步居中。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p><code>M4</code> 未扫出折叠<strong>不能证明</strong>它处处 <code>det &gt; 0</code>，其 ODE 流状态保持开放；<code>K1-4x</code> 仅此一组对比，<strong>不能证明“折叠有助于提升 FID”</strong>；E2 证明已训练权重依赖非线性，但<strong>不能证明非线性带来质量优势</strong>（从头训练的线性 <code>R1</code> 与 <code>K1</code> 的 FID 几乎持平）。</p>
+        </div>
+      </div>
+
+      <!-- Inline SVG Chart 3: Folds + S1 Solver ladder -->
+      <div class="wt-chart-box">
+        <div class="wt-chart-title">图示 2（对应 Section 4、Figure 1 &amp; Table 4）：CelebA 隐藏映射折叠数 vs 合成任务求解器细化一致性</div>
+        <div class="wt-chart-sub">左：24 个隐藏映射中出现折叠的个数（Report4 正文）；右：S1 在 Ring8 上加密推理步数（1→32）时的 SW2 轨迹（越低越好）。</div>
+        <svg viewBox="0 0 880 280" role="img" aria-label="折叠映射数与合成求解器细化曲线">
+          <!-- Left Panel: Folded maps out of 24 -->
+          <text x="10" y="18" font-size="12.5" font-weight="700" fill="var(--foreground,var(--wt-fg-fb))">CelebA128 折叠映射数（共 24 个映射）</text>
+          <!-- x=140 to x=380 -> 0..24 (10px per map) -->
+          <g font-size="11" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <line x1="140" y1="30" x2="140" y2="238" stroke="var(--border,var(--wt-border-fb))"/>
+            <line x1="200" y1="30" x2="200" y2="238" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="260" y1="30" x2="260" y2="238" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="320" y1="30" x2="320" y2="238" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="380" y1="30" x2="380" y2="238" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <text x="140" y="254" text-anchor="middle">0</text>
+            <text x="200" y="254" text-anchor="middle">6</text>
+            <text x="260" y="254" text-anchor="middle">12</text>
+            <text x="320" y="254" text-anchor="middle">18</text>
+            <text x="380" y="254" text-anchor="middle">24</text>
+          </g>
+          <g font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+            <!-- K1-4x ep100: 22 -->
+            <text x="133" y="51" text-anchor="end" font-weight="700" fill="var(--chart-5,var(--wt-c5-fb))">K1-4x @100</text>
+            <rect x="140" y="38" width="220" height="17" rx="3" fill="var(--chart-5,var(--wt-c5-fb))"/>
+            <text x="366" y="51" font-weight="700" fill="var(--chart-5,var(--wt-c5-fb))">22</text>
+
+            <!-- K1 ep160: 12 -->
+            <text x="133" y="80" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 @160</text>
+            <rect x="140" y="67" width="120" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))"/>
+            <text x="266" y="80" fill="var(--foreground,var(--wt-fg-fb))">12</text>
+
+            <!-- K1 ep140: 12 -->
+            <text x="133" y="109" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 @140</text>
+            <rect x="140" y="96" width="120" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.85"/>
+            <text x="266" y="109" fill="var(--foreground,var(--wt-fg-fb))">12</text>
+
+            <!-- K1 ep120: 9 -->
+            <text x="133" y="138" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 @120</text>
+            <rect x="140" y="125" width="90" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.7"/>
+            <text x="236" y="138" fill="var(--foreground,var(--wt-fg-fb))">9</text>
+
+            <!-- K1 ep100: 3 -->
+            <text x="133" y="167" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 @100</text>
+            <rect x="140" y="154" width="30" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.55"/>
+            <text x="176" y="167" fill="var(--foreground,var(--wt-fg-fb))">3</text>
+
+            <!-- W2 ep160: 1 -->
+            <text x="133" y="196" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">W2 @160</text>
+            <rect x="140" y="183" width="10" height="17" rx="3" fill="var(--chart-3,var(--wt-c3-fb))"/>
+            <text x="156" y="196" fill="var(--foreground,var(--wt-fg-fb))">1</text>
+
+            <!-- M4 & W1: 0 -->
+            <text x="133" y="225" text-anchor="end" fill="var(--chart-2,var(--wt-c2-fb))">M4 / W1 @160</text>
+            <text x="148" y="225" fill="var(--chart-2,var(--wt-c2-fb))">0（未扫出折叠；流状态开放）</text>
+          </g>
+          <text x="10" y="272" font-size="11" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">注：K1-4x @100 在 6,144 个采样输入中折叠 2,094 个。</text>
+
+          <!-- Divider -->
+          <line x1="425" y1="12" x2="425" y2="268" stroke="var(--border,var(--wt-border-fb))"/>
+
+          <!-- Right Panel: S1 Ring8 SW2 vs inference steps (1,2,4,8,16,32) -->
+          <text x="445" y="18" font-size="12.5" font-weight="700" fill="var(--foreground,var(--wt-fg-fb))">S1 Ring8 推理细化曲线（Table 4，SW2 越低越好）</text>
+          <!-- Plot area: x=485..755 (steps 1,2,4,8,16,32 at x=485,539,593,647,701,755) -->
+          <!-- y=230 (SW2=0.05) to y=40 (SW2=0.35): y = 230 - (sw2 - 0.05) * (190 / 0.30) -->
+          <g font-size="10.5" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <line x1="485" y1="40" x2="485" y2="230" stroke="var(--border,var(--wt-border-fb))"/>
+            <line x1="485" y1="230" x2="758" y2="230" stroke="var(--border,var(--wt-border-fb))"/>
+            <line x1="485" y1="198.3" x2="758" y2="198.3" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="485" y1="135.0" x2="758" y2="135.0" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="485" y1="71.7" x2="758" y2="71.7" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <text x="478" y="202" text-anchor="end">0.10</text>
+            <text x="478" y="139" text-anchor="end">0.20</text>
+            <text x="478" y="75" text-anchor="end">0.30</text>
+            <text x="485" y="247" text-anchor="middle">1</text>
+            <text x="539" y="247" text-anchor="middle">2</text>
+            <text x="593" y="247" text-anchor="middle">4</text>
+            <text x="647" y="247" text-anchor="middle">8</text>
+            <text x="701" y="247" text-anchor="middle">16</text>
+            <text x="755" y="247" text-anchor="middle">32</text>
+            <text x="620" y="266" text-anchor="middle">推理求解步数 N（圆点=训练步数）</text>
+          </g>
+          <!-- Euler 1: 0.109, 0.230, 0.280, 0.303, 0.314, 0.319 -->
+          <polyline fill="none" stroke="var(--chart-5,var(--wt-c5-fb))" stroke-width="2.2" points="485,192.6 539,116.0 593,84.3 647,69.8 701,62.8 755,59.6"/>
+          <circle cx="485" cy="192.6" r="4" fill="var(--chart-5,var(--wt-c5-fb))"/>
+          <text x="762" y="63" font-size="11" font-weight="700" fill="var(--chart-5,var(--wt-c5-fb))">Euler 1 (0.319)</text>
+
+          <!-- Midpoint 1: 0.098, 0.133, 0.142, 0.144, 0.144, 0.144 -->
+          <polyline fill="none" stroke="var(--chart-3,var(--wt-c3-fb))" stroke-width="2" points="485,199.6 539,177.4 593,171.7 647,170.5 701,170.5 755,170.5"/>
+          <circle cx="485" cy="199.6" r="3.8" fill="var(--chart-3,var(--wt-c3-fb))"/>
+          <text x="762" y="167" font-size="10.5" fill="var(--chart-3,var(--wt-c3-fb))">Mid 1 (0.144)</text>
+
+          <!-- Midpoint 2: 0.111, 0.115, 0.124, 0.127, 0.127, 0.127 -->
+          <polyline fill="none" stroke="var(--chart-4,var(--wt-c4-fb))" stroke-width="1.8" stroke-dasharray="4,2" points="485,191.4 539,188.8 593,183.1 647,181.2 701,181.2 755,181.2"/>
+          <circle cx="539" cy="188.8" r="3.8" fill="var(--chart-4,var(--wt-c4-fb))"/>
+          <text x="762" y="185" font-size="10.5" fill="var(--chart-4,var(--wt-c4-fb))">Mid 2 (0.127)</text>
+
+          <!-- Midpoint 4: 0.114, 0.090, 0.090, 0.091, 0.091, 0.091 -->
+          <polyline fill="none" stroke="var(--chart-2,var(--wt-c2-fb))" stroke-width="2.2" points="485,189.5 539,204.7 593,204.7 647,204.0 701,204.0 755,204.0"/>
+          <circle cx="593" cy="204.7" r="4" fill="var(--chart-2,var(--wt-c2-fb))"/>
+          <text x="762" y="204" font-size="10.5" font-weight="700" fill="var(--chart-2,var(--wt-c2-fb))">Mid 4 (0.091)</text>
+
+          <!-- Midpoint 8: 0.120, 0.091, 0.089, 0.089, 0.089, 0.089 -->
+          <polyline fill="none" stroke="var(--chart-1,var(--wt-c1-fb))" stroke-width="2" points="485,185.7 539,204.0 593,205.3 647,205.3 701,205.3 755,205.3"/>
+          <circle cx="647" cy="205.3" r="4" fill="var(--chart-1,var(--wt-c1-fb))"/>
+          <text x="762" y="220" font-size="10.5" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">Mid 8 (0.089)</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section id="sec5">
+    <h2><span class="wt-sec-num">Section 5</span> 与 SwiGLU 的全面对比 <span class="wt-sec-en">Comparison with SwiGLU</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p>在 CelebA128 上把全部 ODE/线性/宽度/门控变体与原生 SwiGLU 拉齐比较，结果如何？在合成任务做完完整学习率网格（S2/S2b）后，ODE 还有领先吗？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话对比逻辑</div>
+          <p>拆开三个因素逐一检验：(1) <strong>ISRU 非线性本身</strong>：对比 <code>K1 vs R1</code>、<code>W3 vs T</code>；(2) <strong>SwiGLU 的门控</strong>：对比参数匹配的无门控 <code>T</code> 与原生 SwiGLU；(3) <strong>跨架构有效步长与学习率公平性</strong>：通过 E7b 检查真实更新幅度，并在合成任务做学习率倍率网格（<code>0.0625</code>–<code>8</code>）。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">做了什么实验</div>
+          <ul>
+            <li><strong>CelebA128 epoch 160 总榜（Table 1）：</strong>全部完整运行至 epoch 160 的模型（除 <code>N1i-4x</code> 外均用基准 FFN 率 <span class="wt-num">5×10<sup>−5</sup></span>）。参数均约 <span class="wt-num">130.4</span>M，仅 <code>R4</code> 为 <span class="wt-num">106.9</span>M，<code>N1</code> 与 <code>N1i-4x</code> 为 <span class="wt-num">95.8</span>M。</li>
+            <li><strong>E7b：</strong>在恢复的 AdamW 状态下测各架构输出更新幅度。</li>
+            <li><strong>K1-4x 对比：</strong>高倍率下对比 <code>N1i-4x</code>（注册）与 <code>R1-4x</code>（事后）。</li>
+            <li><strong>S2/S2b（Table 5）：</strong>在 Ring8 与 Product16 上按选择流选学习率、在确认流打分，以 ODE/普通 SW2 比值判定（≤ <span class="wt-num">0.9</span> 支持 ODE，&gt; <span class="wt-num">1.1</span> 支持普通模型）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">关键数据</div>
+          <ul>
+            <li><strong>ISRU 替换为恒等：</strong><code>R1</code>（<span class="wt-num">27.038</span>）vs <code>K1</code>（<span class="wt-num">27.789</span>）以及 <code>T</code>（<span class="wt-num">25.502</span>）vs <code>W3</code>（<span class="wt-num">25.323</span>），在 epoch <span class="wt-num">120/140/160</span> 差距均小于 <span class="wt-num">1.000</span>。</li>
+            <li><strong>门控差距：</strong>同参数无门控 <code>T</code> 落后 native SwiGLU（<span class="wt-num">24.304</span>）达 <span class="wt-num">1.199</span>，构成注册差异。</li>
+            <li><strong>E7b 有效步长：</strong>稠密算子块在恢复更新上的输出变化是 native 的约 <span class="wt-num">1.5</span>–<span class="wt-num">2.5</span> 倍；对角块（<code>W3/T</code>）与 native 持平。</li>
+            <li><strong>K1-4x（epoch 100）：</strong>领先 <code>N1i-4x</code> <span class="wt-num">0.936</span>（低于 <span class="wt-num">1.000</span> 续训门槛；推理参数 <span class="wt-num">130.4</span>M vs <span class="wt-num">95.8</span>M）；<strong>事后</strong>对比同壳同率 <code>R1-4x</code> 领先 <span class="wt-num">1.006</span>（从学习率研究 <span class="wt-num">7</span> 个臂中事后算出，单 seed，epoch <span class="wt-num">100</span>）。</li>
+            <li><strong>S2/S2b 比值：</strong>Ring8 按确认流选家族最优为 <span class="wt-num">0.848</span>，按选择流选为 <span class="wt-num">1.008</span>（且 Ring8 SwiGLU 停在网格下边界）；Product16 两种选法普通模型均领先（<span class="wt-num">1.182</span> 与 <span class="wt-num">1.188</span>）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>在基准率 <span class="wt-num">5×10<sup>−5</sup></span> 下，native SwiGLU 稳居第一，且 SwiGLU 的门控相对同参数无门控 <code>T</code> 确有注册优势；把 ISRU 换成恒等在基准率下无显著变化；跨架构在相同名义学习率下其实处于不同有效步长；合成任务调率后<strong>不宣称任何 ODE 领先</strong>。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p>CelebA128 未对每个架构单独做学习率搜索；<code>K1-4x</code> 对 <code>R1-4x</code> 的 <span class="wt-num">1.006</span> 领先属<strong>事后未注册对比</strong>且仅在 epoch <span class="wt-num">100</span>，不能用来推翻主结论（Addendum 10 已登记补跑至 160 检验）。</p>
+        </div>
+      </div>
+
+      <!-- Inline SVG Chart 1: Table 1 Epoch-160 Ranking -->
+      <div class="wt-chart-box">
+        <div class="wt-chart-title">图示 3（对应 Section 5 &amp; Table 1）：CelebA128 Epoch-160 FID50k 全榜（越低越好）</div>
+        <div class="wt-chart-sub">除 N1i-4x 外均使用基准 FFN 学习率 5×10<sup>−5</sup>。虚线标出 Native（24.304）及其 +1.000 注册差异阈值线。</div>
+        <svg viewBox="0 0 880 410" role="img" aria-label="CelebA128 Epoch-160 FID50k 全榜横向柱状图">
+          <!-- Scale: x = 215 + (fid - 22) * 58 (22..32 => 215..795) -->
+          <g font-size="11" fill="var(--muted-foreground,var(--wt-muted-fg-fb))">
+            <line x1="215" y1="22" x2="215" y2="374" stroke="var(--border,var(--wt-border-fb))"/>
+            <line x1="331" y1="22" x2="331" y2="374" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="447" y1="22" x2="447" y2="374" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="563" y1="22" x2="563" y2="374" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="679" y1="22" x2="679" y2="374" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <line x1="795" y1="22" x2="795" y2="374" stroke="var(--border,var(--wt-border-fb))" stroke-dasharray="3,3"/>
+            <text x="215" y="390" text-anchor="middle">22</text>
+            <text x="331" y="390" text-anchor="middle">24</text>
+            <text x="447" y="390" text-anchor="middle">26</text>
+            <text x="563" y="390" text-anchor="middle">28</text>
+            <text x="679" y="390" text-anchor="middle">30</text>
+            <text x="795" y="390" text-anchor="middle">32</text>
+          </g>
+          <!-- Native ref line: 24.304 -> 215 + 2.304*58 = 348.6 -->
+          <line x1="348.6" y1="16" x2="348.6" y2="374" stroke="var(--chart-1,var(--wt-c1-fb))" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="348.6" y="12" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">Native 24.304</text>
+          <!-- Native + 1.000 threshold line: 25.304 -> 348.6 + 58 = 406.6 -->
+          <line x1="406.6" y1="16" x2="406.6" y2="374" stroke="var(--chart-5,var(--wt-c5-fb))" stroke-width="1.2" stroke-dasharray="2,3"/>
+          <text x="412" y="12" text-anchor="start" font-size="10.5" fill="var(--chart-5,var(--wt-c5-fb))">+1.000 阈值线</text>
+
+          <g font-size="11.5">
+            <!-- 1. Native: 24.304 -> w=133.6 -->
+            <text x="208" y="42" text-anchor="end" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">Native (SwiGLU)</text>
+            <rect x="215" y="29" width="133.6" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))"/>
+            <text x="355" y="42" font-family="ui-monospace,monospace" font-weight="700" fill="var(--chart-1,var(--wt-c1-fb))">24.304</text>
+
+            <!-- 2. G2: 24.953 -> w=171.3 -->
+            <text x="208" y="68" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">G2 (Integrated gate)</text>
+            <rect x="215" y="55" width="171.3" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.68"/>
+            <text x="393" y="68" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">24.953</text>
+
+            <!-- 3. W3: 25.323 -> w=192.7 -->
+            <text x="208" y="94" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">W3 (Diagonal matrix)</text>
+            <rect x="215" y="81" width="192.7" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))"/>
+            <text x="414" y="94" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">25.323</text>
+
+            <!-- 4. T: 25.502 -> w=203.1 -->
+            <text x="208" y="120" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">T (Linear W3)</text>
+            <rect x="215" y="107" width="203.1" height="17" rx="3" fill="var(--chart-3,var(--wt-c3-fb))"/>
+            <text x="424" y="120" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">25.502 (+1.199 vs Native)</text>
+
+            <!-- 5. N1i-4x: 25.721 -> w=215.8 -->
+            <text x="208" y="146" text-anchor="end" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">N1i-4x (MLP 4×, 95.8M)</text>
+            <rect x="215" y="133" width="215.8" height="17" rx="3" fill="var(--chart-4,var(--wt-c4-fb))"/>
+            <text x="437" y="146" font-family="ui-monospace,monospace" font-weight="700" fill="var(--chart-4,var(--wt-c4-fb))">25.721</text>
+
+            <!-- 6. W2: 26.253 -> w=246.7 -->
+            <text x="208" y="172" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">W2 (Low-rank matrix)</text>
+            <rect x="215" y="159" width="246.7" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.88"/>
+            <text x="468" y="172" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">26.253</text>
+
+            <!-- 7. R1: 27.038 -> w=292.2 -->
+            <text x="208" y="198" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">R1 (Dense linear)</text>
+            <rect x="215" y="185" width="292.2" height="17" rx="3" fill="var(--chart-3,var(--wt-c3-fb))" opacity="0.88"/>
+            <text x="513" y="198" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">27.038</text>
+
+            <!-- 8. M4: 27.681 -> w=329.5 -->
+            <text x="208" y="224" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">M4 (Midpoint)</text>
+            <rect x="215" y="211" width="329.5" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.78"/>
+            <text x="551" y="224" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">27.681</text>
+
+            <!-- 9. K1: 27.789 -> w=335.8 -->
+            <text x="208" y="250" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K1 (Euler)</text>
+            <rect x="215" y="237" width="335.8" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.72"/>
+            <text x="557" y="250" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">27.789</text>
+
+            <!-- 10. R4: 28.001 -> w=348.1 -->
+            <text x="208" y="276" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">R4 (Narrow SwiGLU, 106.9M)</text>
+            <rect x="215" y="263" width="348.1" height="17" rx="3" fill="var(--chart-1,var(--wt-c1-fb))" opacity="0.45"/>
+            <text x="569" y="276" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">28.001</text>
+
+            <!-- 11. K8: 28.083 -> w=352.8 -->
+            <text x="208" y="302" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">K8 (Frozen Taylor)</text>
+            <rect x="215" y="289" width="352.8" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.64"/>
+            <text x="574" y="302" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">28.083</text>
+
+            <!-- 12. W1: 28.800 -> w=394.4 -->
+            <text x="208" y="328" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">W1 (Shared matrix)</text>
+            <rect x="215" y="315" width="394.4" height="17" rx="3" fill="var(--chart-2,var(--wt-c2-fb))" opacity="0.54"/>
+            <text x="616" y="328" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">28.800</text>
+
+            <!-- 13. N1: 30.852 -> w=513.4 -->
+            <text x="208" y="354" text-anchor="end" fill="var(--foreground,var(--wt-fg-fb))">N1 (Plain MLP, 95.8M)</text>
+            <rect x="215" y="341" width="513.4" height="17" rx="3" fill="var(--chart-3,var(--wt-c3-fb))" opacity="0.65"/>
+            <text x="735" y="354" font-family="ui-monospace,monospace" fill="var(--foreground,var(--wt-fg-fb))">30.852</text>
+          </g>
+        </svg>
+        <div class="wt-legend">
+          <span><i class="wt-swatch" style="background:var(--chart-1,var(--wt-c1-fb))"></i>SwiGLU / 门控变体</span>
+          <span><i class="wt-swatch" style="background:var(--chart-2,var(--wt-c2-fb))"></i>ISRU ODE 算子块</span>
+          <span><i class="wt-swatch" style="background:var(--chart-3,var(--wt-c3-fb))"></i>线性算子 / 普通 MLP (1×)</span>
+          <span><i class="wt-swatch" style="background:var(--chart-4,var(--wt-c4-fb))"></i>普通 MLP (4× 速率)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6 -->
+  <section id="sec6">
+    <h2><span class="wt-sec-num">Section 6</span> 局限性与可证伪结论 <span class="wt-sec-en">Limitations and conclusion</span></h2>
+    <div class="wt-sec-card">
+      <div class="wt-grid-2">
+        <div class="wt-slot">
+          <div class="wt-slot-title">问了什么</div>
+          <p>这份证据链有哪些硬边界？在什么条件下，报告的两条核心结论会被推翻？</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">白话总结（可证伪标准）</div>
+          <p>报告刻意给出<strong>可证伪判据</strong>而不是绝对宣称：它把“为什么 R1 赢 N1”和“有没有稳健 ODE 优势”两件事都写明了推翻条件，方便后续或审稿人精确检验。</p>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">已知局限（全部来自正文）</div>
+          <ul>
+            <li>每次训练仅 <span class="wt-num">1</span> 个随机种子（seed <span class="wt-num">0</span>）。</li>
+            <li>CelebA 仅在部分实验臂上测试了 FFN 学习率倍率 <span class="wt-num">1</span>、<span class="wt-num">2</span> 和 <span class="wt-num">4</span>。</li>
+            <li>FID 比较的是<strong>相同 epoch</strong>，并未证明模型已完全收敛。</li>
+            <li>不同型号 GPU 上复评同一检查点有约 <span class="wt-num">0.05</span> 的 FID 离散。</li>
+            <li>FID10k 标准差（native <span class="wt-num">0.080</span>，M4 <span class="wt-num">0.195</span>）来自 <span class="wt-num">1</span> 条噪声流的 <span class="wt-num">5</span> 个分块，不反映种子方差。</li>
+            <li>合成模型很小（宽 <span class="wt-num">64</span>）且学习率网格较粗。</li>
+            <li>数学证明仅由 <span class="wt-num">1</span> 个独立 AI 代理核查，未经形式化验证（且 P3/P5 教科书原出处未核验）。</li>
+          </ul>
+        </div>
+        <div class="wt-slot">
+          <div class="wt-slot-title">核心结论与推翻条件</div>
+          <ul>
+            <li><strong>关于线性因子：</strong>在 <code>R1</code> 中，线性因子放大了有效训练步长。<em>推翻条件：</em>在匹配初始化<strong>且</strong>匹配输出变化幅度时，<code>R1</code> 仍能带来增益。</li>
+            <li><strong>关于 ODE 优势：</strong>未发现稳健的 ODE 优势。<em>推翻条件：</em>在匹配预算下、按注册规则，有 ODE 块同时击败原生 SwiGLU 和调过学习率的线性对照。</li>
+          </ul>
+        </div>
+        <div class="wt-slot wt-slot-yes">
+          <div class="wt-slot-title">说明了什么</div>
+          <p>在已测试的 CelebA128 与合成实验范围内，当前没有证据表明把隐藏 ODE 放进 FFN 能稳定超越原生 SwiGLU 或调率后的普通对照。</p>
+        </div>
+        <div class="wt-slot wt-slot-no">
+          <div class="wt-slot-title">没说明什么</div>
+          <p>不排除在更高算力、更大模型、其他任务/种子、收敛后或完整学习率网格下出现不同结果；所有结论都绑定在报告给定的数据集、预算与判定规则之内。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 支撑页速览 -->
+  <section id="support">
+    <h2><span class="wt-sec-num">支撑页</span> 报告第 4–7 页图表速览（含正文 Figure 1 / Table 1 索引）</h2>
+    <div class="wt-support-list">
+      <div class="wt-sup-card">
+        <h3>正文图表（Pages 2–3）</h3>
+        <ul>
+          <li><strong>Figure 1（p.2）：</strong><code>K1</code> 与 <code>K1-4x</code> 在训练过程中的折叠映射数（/24）与中位算子谱范数 <code>‖P‖<sub>2</sub></code> 变化。</li>
+          <li><strong>Table 1（p.3）：</strong>CelebA128 epoch 160 全部完整模型的 FID50k 升序总榜。</li>
+        </ul>
+      </div>
+      <div class="wt-sup-card">
+        <h3>§7 图像分数与学习率控制（Page 4）</h3>
+        <ul>
+          <li><strong>Table 2：</strong>全部已训练图像模型在 epoch 100 筛查与 epoch 160 终点的 FID50k（含正文未展开的停筛臂 <code>N2</code> <span class="wt-num">35.365</span>、<code>T2</code> <span class="wt-num">36.761</span>、<code>Gexp</code> <span class="wt-num">36.701</span>）。</li>
+          <li><strong>Table 3：</strong>各训练控制臂（<code>N1, N1i, N1i-2x, N1i-4x, S4, R1-4x, N2, K1-4x</code>）在 epoch 80–160 相对参照臂的 FID50k 差值（负值有利于该控制臂）。</li>
+          <li><strong>E4 &amp; E2 附注：</strong>推理期去 <code>diag(P)</code> 保体积（FID10k 变 <span class="wt-num">−1.208</span> / <span class="wt-num">−0.366</span>）与最佳线性拟合替换（暴涨 <span class="wt-num">+54.693</span> / <span class="wt-num">+81.346</span>）。</li>
+        </ul>
+      </div>
+      <div class="wt-sup-card">
+        <h3>§8 图像轨迹与参考文献（Page 5）</h3>
+        <ul>
+          <li><strong>Figure 2：</strong>四宫格 CelebA128 FID50k 训练曲线（共享坐标轴），分别对比：Linear factors、Nonlinear response、Operator restrictions、Gated FFNs。</li>
+          <li><strong>Selected references：</strong>列出 Arora 等、ExpandNets、RepVGG、RePaViT、Ott 等、JiT、Shazeer（2020）、Behrmann 等（2019）、Rousseau &amp; Fablet（2018），并坦承 P3/P5 教科书来源未核验。</li>
+        </ul>
+      </div>
+      <div class="wt-sup-card">
+        <h3>§9 合成求解器与学习率测试（Page 6）</h3>
+        <ul>
+          <li><strong>Table 4（S1）：</strong>Ring8 与 Product16 在 <span class="wt-num">16k/18k/20k</span> 检查点的中位 SW2，纵轴为训练求解器与步数，横轴为推理细化步数 <span class="wt-num">1</span>–<span class="wt-num">32</span>。</li>
+          <li><strong>Table 5（S2b）：</strong>学习率倍率网格（<span class="wt-num">0.0625</span>–<span class="wt-num">8</span>）下各合成模型（含 <code>S-N1</code>/<code>S-R1</code>）的确认流 SW2，粗体标出选择流选中的倍率。</li>
+        </ul>
+      </div>
+      <div class="wt-sup-card">
+        <h3>§10 早期共享与等算力测试（Page 7）</h3>
+        <ul>
+          <li><strong>Table 6：</strong>共享矩阵对称性注册判定表（Q1 胜出检查点数、原场/<code>C<sub>8</sub></code> 投影差 <code>D<sub>o</sub>/D<sub>p</sub></code> 及 <code>W25/W50/G30</code> 扰动优势）。</li>
+          <li><strong>Table 7：</strong>奇数检查点（<span class="wt-num">15k/17k/19k</span>）复核表，展示仅对 SwiGLU 的优势保留。</li>
+          <li><strong>Table 8 &amp; Table 9：</strong>等累计训练 FLOPs 的终点 SW2（Ring8 与 Product16），以及 Ring8 晚期轨迹对 Free ISRU 混杂、对 SwiGLU64 反转的逐点记录。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 可能被问到的问题 -->
+  <section id="qa">
+    <h2><span class="wt-sec-num">导师提问</span> 可能被问到的 9 个尖锐问题与标准答法</h2>
+    <div class="wt-qa-bar">
+      <span style="font-size:13px;color:var(--muted-foreground,var(--wt-muted-fg-fb))">点击问题展开简短答复（全部严格取自 Report4）</span>
+      <div>
+        <button type="button" class="wt-btn" id="wt-expand-all">全部展开</button>
+        <button type="button" class="wt-btn" id="wt-collapse-all">全部收起</button>
+      </div>
+    </div>
+
+    <details class="wt-det">
+      <summary>1. 为什么 G2 和 T 在 epoch-100 筛查没过却继续训到了 160，而 N1i-2x 和 K1-4x 被停了？是不是选择性偏离？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>报告在 Section 1 正面披露了这两次偏离：<code>G2</code> 差 <span class="wt-num">0.046</span>、<code>T</code> 在 epoch <span class="wt-num">80</span> 和 <span class="wt-num">100</span> 与 <code>W3</code> 差距都在 <span class="wt-num">1.000</span> 内，但两者继续训到 <span class="wt-num">160</span> 都是在<strong>后续 FID 出现之前</strong>记录了正式修订（<code>T</code> 是为检验 SwiGLU 门控）。相比之下，<code>N1i-2x</code> 在 epoch <span class="wt-num">80</span> 差 <span class="wt-num">0.031</span>、<code>K1-4x</code> 在 epoch <span class="wt-num">100</span> 差 <span class="wt-num">0.064</span>，均严格按当时规则停止。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>2. K1-4x 在 epoch 100 已经跑出全场最低的 34.688（比 native 低、比 R1-4x 低 1.006），为什么报告不认 ODE 有效？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>三点原因：(1) epoch <span class="wt-num">100</span> 筛查只决定是否续训，<code>K1-4x</code> 对 <code>N1i-4x</code> 领先 <span class="wt-num">0.936</span>（低于 <span class="wt-num">1.000</span> 门槛，且推理参数为 <span class="wt-num">130.4</span>M vs <span class="wt-num">95.8</span>M），其 <strong>epoch-160 FID 在报告中未知</strong>；(2) 对 <code>R1-4x</code> 的 <span class="wt-num">1.006</span> 领先是在看完学习率研究 <span class="wt-num">7</span> 个臂的结果后<strong>事后（post hoc）未注册计算</strong>的，且只有单 seed、单 epoch 100；(3) 因此不能直接当成最终结论（Addendum 10 已登记补跑至 160，按注册规则检验）。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>3. P1 已经证明线性算子不增加函数类，为什么 R1 在 CelebA128 上比 N1 好 3.814？难道不是隐式正则或初始化？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>首先排除了初始化：精确同初始函数的 <code>N1i</code> 在 epoch <span class="wt-num">100</span> 为 <span class="wt-num">45.266</span>，反而比 <code>N1</code> 的 <span class="wt-num">41.852</span> 更差。其次把 <code>N1i</code> 的 FFN 学习率提高到 4× 后，<code>N1i-4x</code> 在 epoch <span class="wt-num">160</span> 达到 <span class="wt-num">25.721</span>，反超 <code>R1</code>（<span class="wt-num">27.038</span>）达 <span class="wt-num">1.317</span>，而 4× 下再加线性因子（<code>R1-4x</code>）仅差 <span class="wt-num">+0.070</span>。E7a/E7c 进一步证实实测 <code>κ=2.648</code> 与高斯梯度 <span class="wt-num">2.622</span> 几乎一致（比值 <span class="wt-num">1.027</span>），等效步长放大 <span class="wt-num">3.018</span> 倍。不过报告也承认：线性因子同样改变步长方向，若在匹配初始化且匹配输出变化时 <code>R1</code> 仍有增益，则该解释会被挑战。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>4. K1-4x 既有最好的 epoch-100 FID，又有最多的折叠（22/24），这说明“折叠”反而有助于生成吗？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong><strong>不能这样推论。</strong>这一组对比只能说明“拿到好 FID 并不需要每个隐藏映射都是 ODE 流”，但单个模型对（one pair）无法建立因果关系，不能证明折叠本身有帮助。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>5. M4（4 步 midpoint）在所有采样点上都是 0 折叠，这能证明 M4 学到的是真正的 ODE 流吗？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong><strong>不能。</strong>按 P3，证明“是 ODE 流”需要<strong>处处</strong> <code>det &gt; 0</code>，有限采样全部为正只能说明没找到反例，不能排除未采样点发生折叠，所以报告明确写 <code>M4</code> 的流状态保持开放（open）。相反，只要在任意一个采样点测到负单步行列式，就足以严格证明该映射不是 ODE 流。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>6. E2 里用线性拟合替换 K1 和 M4，FID10k 分别恶化了 54.693 和 81.346，这难道不证明非线性很重要吗？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>只证明了<strong>已经训好的</strong> <code>K1</code>/<code>M4</code> 权重在推理时重度依赖其非线性（事后硬替换为线性会破坏网络）；它<strong>不证明非线性带来了质量优势</strong>，因为从头按纯线性训练的 <code>R1</code>（<span class="wt-num">27.038</span>）与 <code>K1</code>（<span class="wt-num">27.789</span>）的 FID50k 几乎相同。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>7. 合成实验 S2b 中 Ring8 的确认流比值是 0.848（≤ 0.9 阈值），为什么报告还说“不宣称领先”？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>因为实验协议里没有事先固定“在每个模型家族内部按哪条流选出最优代表”：按确认流挑代表比值是 <span class="wt-num">0.848</span>，按选择流挑代表则变成 <span class="wt-num">1.008</span>（无优势），并且 Ring8 的 SwiGLU 停在了扩展网格的下边界（<span class="wt-num">0.0625</span>）。而在 Product16 上，无论按哪条流选，普通模型都明显领先（<span class="wt-num">1.182</span> 与 <span class="wt-num">1.188</span>）。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>8. 早期等计算量实验中，4 步 midpoint 在 Ring8 终点（0.071）领先 Free ISRU（0.091）和 SwiGLU（0.085），为什么不能算赢？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>三个原因：(1) 晚期检查点（Table 9）显示 midpoint 在 Ring8 上波动很大（<span class="wt-num">0.237 / 0.101 / 0.090 / 0.150 / 0.071</span>），对 Free ISRU 结果混杂、对 SwiGLU64 甚至反转（SwiGLU 在 <span class="wt-num">60,000</span> 步即达 <span class="wt-num">0.070</span>）；(2) Ring8 的 SwiGLU 用了 Muon 优化器，存在优化器混杂；(3) 在 Product16 上两个普通对照组均领先（<span class="wt-num">0.043</span> 与 <span class="wt-num">0.047</span> vs <span class="wt-num">0.052</span>）。</p>
+      </div>
+    </details>
+
+    <details class="wt-det">
+      <summary>9. 这份研究最大的局限性是什么？如果以后有人想推翻结论，需要做什么实验？</summary>
+      <div class="wt-det-body">
+        <p><strong>答：</strong>主要局限包括：所有运行均为单 seed（<span class="wt-num">0</span>）；CelebA 仅在部分臂测了 1/2/4× 学习率且只比较固定 epoch（<span class="wt-num">160</span>）而非收敛点；混合 GPU 评估约有 <span class="wt-num">0.05</span> FID 波动；FID10k 噪声（native <span class="wt-num">0.080</span>，M4 <span class="wt-num">0.195</span>）来自单噪声流 5 分块，不含种子方差；合成模型较小、网格较粗；数学证明仅由 <span class="wt-num">1</span> 个独立 AI 核查且未形式化验证。推翻主结论的标准很明确：在匹配预算下、按注册规则，同时击败 native SwiGLU 和调率后的线性对照。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 6. 待跑的消融 -->
+  <section id="running">
+    <h2><span class="wt-sec-num">待跑的消融</span> Addendum 10 登记说明 <span class="wt-badge wt-badge-warn">尚未写入 Report4</span></h2>
+    <div class="wt-running">
+      <div style="font-size:13px;font-weight:700;color:var(--chart-3,var(--wt-c3-fb));">说明：以下消融已于 12 月 5 日登记（明确标为偏离筛查规则），等待 Torch 登录后提交，尚未运行，结果不在 Report4 中。</div>
+      <ol>
+        <li><strong>做什么：</strong>将原在 epoch <span class="wt-num">100</span> 筛查停止的 <code>K1-4x</code>（差 <span class="wt-num">0.064</span>）与 <code>R1-4x</code> 继续训练至 epoch <span class="wt-num">160</span>（seed <span class="wt-num">0</span>，测 epoch <span class="wt-num">120/140/160</span> 的 FID50k），检验事后假设 H10（4× FFN 学习率下 ISRU 响应是否真的有用）。</li>
+        <li><strong>怎么判：</strong>沿用主判定规则（epoch <span class="wt-num">160</span> 差距 ≥ <span class="wt-num">1.000</span> 且 <span class="wt-num">120/140</span> 同向），主对比 <code>K1-4x</code> vs <code>R1-4x</code>，同时对照 <code>N1i-4x</code>（<span class="wt-num">25.721</span>）与 <code>native</code>（<span class="wt-num">24.304</span>）。</li>
+        <li><strong>怎么读：</strong>若 <code>K1-4x</code> 显著胜过 <code>R1-4x</code>，说明“ISRU 无增量”的结论仅限于基准学习率 <span class="wt-num">5×10<sup>−5</sup></span>；若差距不显著，则 4× 下同样归因于学习率；若同时胜过 <code>native</code>，则改写 Section 1 在已测倍率下的结论。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="wt-foot">
+    本导读依据 <code>reports/report4/report4.tex</code>、<code>reports/report4/data/claims.json</code>、<code>docs/report4/ode-properties/</code> 概念说明及 <code>refine-logs/EXPERIMENT_PLAN.md</code>（Addendum 10）整理，未计算或引入报告外的新实验结论。
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  var dets = document.querySelectorAll('#qa details.wt-det');
+  var exp = document.getElementById('wt-expand-all');
+  var col = document.getElementById('wt-collapse-all');
+  if (exp) exp.addEventListener('click', function(){ dets.forEach(function(d){ d.open = true; }); });
+  if (col) col.addEventListener('click', function(){ dets.forEach(function(d){ d.open = false; }); });
+})();
+</script>
+</body>
+</html>
