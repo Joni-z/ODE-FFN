@@ -75,6 +75,8 @@ def image_scores():
                  N1 + "results.csv", INIT + "results.csv", LR + "results.csv", K4 + "results.csv"]:
         for row in read(path):
             for model, value in row.items():
+                if model.startswith(("train_", "fid_")):  # Per-job Addendum 10 accounting, alongside the FID columns.
+                    continue
                 if model != "epoch" and value:
                     put({"baseline": "native", "N1i_4x": "N1i-4x"}.get(model, model), row["epoch"], value)
 

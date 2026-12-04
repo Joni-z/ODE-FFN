@@ -80,6 +80,21 @@ All 10 jobs completed, 2.113 GPU-h (cap 5). [Full precision](results.json) · [t
 
 - **Registered screen:** K1-4x − (N1i-4x) is −0.936 and the limit is −1.0, so the arm **stops**. It misses the limit by 0.064. The rule is applied as registered, as it was for N1i-2x (a miss of 0.031).
 - **What the screen shows as description.** K1-4x has the lowest epoch-100 FID of every CelebA model run so far. It is 1.230 below native SwiGLU (35.918) and 3.237 below K1 at the recipe rate. It beat N1i-4x at 40, 60, 80 and 100.
-- **What it does not show.** One seed and epoch 100 only. Seven arms were screened at epoch 100 under Addenda 7 to 9, so the best of them is expected to look good by chance. The screen decides cost and not the claim, which the plan judges at 120, 140 and 160.
+- **What it does not show.** At the time of this screen, only one seed and the first 100 epochs were available. Seven arms were screened at epoch 100 under Addenda 7 to 9, so the best of them is expected to look good by chance. The screen decides cost and not the claim, which the plan judges at 120, 140 and 160.
 - K1-4x has 130,402,560 parameters at inference, N1i-4x 95,842,560.
 
+## Continuation to epoch 160 (Addendum 10, 5 December)
+
+Both arms resumed from their epoch-100 checkpoints after missing their screens. The hypothesis was formed after screening seven arms. The continuation and its contrasts were recorded before later FIDs existed. When seven jobs had finished and allocation had reached 3.518 GPU-h, the coordinator raised the joint cap from 3.5 to 5.0 GPU-h before reading any later FID. All 12 allocations completed, using 4.480 GPU-h (K1-4x 2.258, R1-4x 2.221). Both arms’ epoch-100 FIDs ran on H100 and their later FIDs on A100. [Addendum 10](../../refine-logs/EXPERIMENT_PLAN.md#addendum-10-5-december-continue-k1-4x-and-r1-4x-to-epoch-160-deviation) · [Job and checkpoint receipts](results.json) · [Full-precision table](results.csv)
+
+| FID50k or contrast | 100 (screen) | 120 | 140 | 160 | Registered late verdict |
+|---|---:|---:|---:|---:|---|
+| K1-4x | 34.688 | 28.953 | 26.526 | 24.586 |  |
+| R1-4x | 35.694 | 29.070 | 26.209 | 24.234 |  |
+| K1-4x − R1-4x | −1.006 | −0.117 | +0.317 | +0.352 | negligible |
+| K1-4x − N1i-4x | −0.936 | −1.322 | −1.131 | −1.135 | difference, K1-4x better |
+| K1-4x − native | −1.230 | −0.523 | +0.540 | +0.282 | negligible |
+| R1-4x − N1i-4x | +0.070 | −1.205 | −1.448 | −1.487 | difference, R1-4x better |
+| R1-4x − native | −0.224 | −0.406 | +0.223 | −0.070 | negligible |
+
+The primary contrast was negligible at all three late milestones. K1-4x’s 1.006 lead over R1-4x at the screen did not persist. The ISRU response provided no measurable FID gain at factor four. K1-4x was also negligible against base-rate native SwiGLU.

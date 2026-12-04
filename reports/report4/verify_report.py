@@ -28,7 +28,7 @@ SHARED = 'state_midpoint4'
 RING = 'gmm_ring8_2d'
 PROD = 'rotated_product_bimodal_16d'
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
-WORDS = dict(zero=0, one=1, two=2, twice=2, three=3, four=4, five=5, seven=7, eight=8)
+WORDS = dict(zero=0, one=1, two=2, twice=2, three=3, four=4, five=5, six=6, seven=7, eight=8)
 
 
 def source(path, *keys):
@@ -331,7 +331,7 @@ def main_values():
     image_sources = {"native": M4, "M4": M4, "K8": WIDE + "continuation-160/matched-FID.csv",
                      "K1": WIDE + "continuation-160/matched-FID.csv", "G2": GATE + "results-g2.json", "T": TWIN + "results.json"}
     for directory, arms in [(N1, ["N1"]), (INIT, ["N1i", "N1i-4x"]), (ABLATION, ["R1", "R4"]),
-                            (WIDTH, ["W1", "W2", "W3"]), (K4, ["K1-4x"])]:
+                            (WIDTH, ["W1", "W2", "W3"]), (K4, ["K1-4x"]), (LR, ["R1-4x"])]:
         image_sources.update(dict.fromkeys(arms, directory + "results.json"))
     for name, history in fid.items():
         if 160 in history:
@@ -340,6 +340,8 @@ def main_values():
             add(image_sources[name], f"{name}, measured FID50k", {f"{name}-100": history[100]})
     for key, a, b, e, paths in [
         ("gain", "R1", "N1i-4x", 160, [ABLATION, INIT]),
+        ("linear-gain-late", "N1i-4x", "R1-4x", 160, [INIT, LR]),
+        ("linear-native-late", "R1-4x", "native", 160, [LR, WIDE]),
         ("linear-gap", "R1-4x", "N1i-4x", 100, [LR, INIT]),
         ("gate-gap", "S4", "native", 100, [LR, WIDE]),
         ("screen-gain", "N1i-4x", "K1-4x", 100, [INIT, K4]),
@@ -352,12 +354,67 @@ def main_values():
         dict(zip(["ep120", "ep140", "final"], plan["judged_epochs"])) |
         {"screen": plan["screen_epoch"], "margin": plan["margin"]})
     require(min(fid, key=lambda m: fid[m][100]) == "K1-4x", "Lowest FID at screen")
-    require(min((m for m in fid if 160 in fid[m]), key=lambda m: fid[m][160]) == "native", "Lowest FID at 160")
+    base_rate = {m for m in fid if 160 in fid[m]} - {"K1-4x", "R1-4x", "N1i-4x"}
+    require(min(base_rate, key=lambda m: fid[m][160]) == "native", "Lowest base-rate FID at 160")
     require(0 < values["screen-gain"]["value"] < plan["margin"] and plan["K1-4x"]["screen_at_100"] == "stop",
             "Registered K1-4x stopping rule")
-    for arm in ["S4", "R1-4x"]:
-        require(data(LR + "results.json")["decision"][arm]["screen_at_100"] == "stop" and max(fid[arm]) == 100,
-                arm + " stopped at its screen")
+    require(all(data(LR + "results.json")["decision"][m]["screen_at_100"] == "stop" for m in ["S4", "R1-4x"])
+            and max(fid["R1-4x"]) == max(fid["K1-4x"]) == 160, "Continued after failed screens")
+    stopped = {m for m in fid if max(fid[m]) == 100}
+    require(stopped == {"N1i", "N1i-2x", "N2", "S4", "T2", "Gexp"}, "Unmeasured epoch-160 arms")
+    add(sorted({INIT + "results.json", LR + "results.json", GATE + "screen.json", TWIN2 + "screen.json"}),
+        "Count of arms with a screen FID and no later FID", {"stopped-arms": len(stopped)})
+    addendum = data(K4 + "results.json")["addendum10"]
+    require(addendum == data(LR + "results.json")["addendum10"], "Joint evidence differs across studies")
+    joined = [K4 + "results.json", LR + "results.json"]
+    comparisons = [("K1-4x", "R1-4x", None), ("K1-4x", "N1i-4x", "K1-4x"),
+                   ("K1-4x", "native", None), ("R1-4x", "N1i-4x", "R1-4x"), ("R1-4x", "native", None)]
+    for a, b, winner in comparisons:
+        delta = {e: fid[a][e] - fid[b][e] for e in (100, *plan["judged_epochs"])}
+        record = addendum["contrasts"][a + " - " + b]
+        require(record["delta"] == {str(e): d for e, d in delta.items()}, f"Addendum 10 gaps: {a} vs {b}")
+        late = [delta[e] for e in plan["judged_epochs"]]
+        if winner:
+            require(all(d < 0 for d in late) and late[-1] <= -plan["margin"] and record["better"] == winner
+                    and record["verdict"] == "difference", f"Registered difference: {a} vs {b}")
+        else:
+            require(all(abs(d) < plan["margin"] for d in late) and record["better"] is None
+                    and record["verdict"] == "negligible", f"Registered negligible contrast: {a} vs {b}")
+        if b != "native":
+            epochs = (80, 100, *plan["judged_epochs"]) if b == "R1-4x" else plan["judged_epochs"]
+            add([image_sources[a], image_sources[b]], f"Independent milestone FIDs, {a} minus {b}",
+                {f"{a}-minus-{b}-{e}": fid[a][e] - fid[b][e] for e in epochs})
+    allocated = 0
+    for directory, arm, expected_ids in [(K4, "isru_d_4x", [25683200, 25683203, 25683205, 25683207, 25683209, 25683211]),
+                                         (LR, "linear_shell_4x", [25683282, 25683283, 25683286, 25683288, 25683290, 25683294])]:
+        entry = data(directory + "results.json")["arms"][arm]
+        jobs = [j for j in entry["jobs"] if j["target"] > 100]
+        require([int(j["job_id"]) for j in jobs] == expected_ids, "Registered continuation jobs")
+        csv_table = {int(r["epoch"]): r for r in data(directory + "results.csv")}
+        for j in jobs:
+            epoch, phase = j["target"], j["phase"]
+            row = csv_table[epoch]
+            require((j["state"], j["exit"], j["partition"]) == ("COMPLETED", "0:0", "a100_tandon") and
+                    row[phase + "_job_id"] == j["job_id"] and row[phase + "_gpu_type"] == j["gpu_type"] == "A100"
+                    and float(row[phase + "_gpu_hours"]) == j["gpu_hours"] == j["elapsed_seconds"] / 3600,
+                    "Continuation job accounting")
+            if phase == "fid":
+                receipt = entry["fid"][str(epoch)]
+                require("A100" in receipt["gpu"] and receipt["job_id"] == j["job_id"], "Late evaluator hardware")
+            allocated += j["elapsed_seconds"]
+        require("H100" in entry["fid"]["100"]["gpu"], "Screen evaluator hardware")
+    require(addendum["budget"]["gpu_hours"] == allocated / 3600, "Joint allocation")
+    add(joined, "Sum of elapsed seconds from twelve single-GPU training and FID allocations, in hours",
+        {"continuation-hours": allocated / 3600})
+    plan_path = "refine-logs/EXPERIMENT_PLAN.md"
+    amendment = (ROOT / plan_path).read_text().split("**Budget amendment, 5 December", 1)[1].split("**Outcome", 1)[0]
+    original = float(re.search(r"above the cap of ([\d.]+)\.", amendment)[1])
+    amended = float(re.search(r"cap is raised to ([\d.]+) GPU-h", amendment)[1])
+    require("before the coordinator read any FID after epoch 100" in amendment and
+            (original, amended) == (addendum["budget"]["original_cap_gpu_hours"], addendum["budget"]["amended_cap_gpu_hours"]),
+            "Budget amendment and timing")
+    add(plan_path, "Original and amended continuation caps in the dated budget amendment",
+        {"cap-original": original, "cap-amended": amended})
     margin = plan["margin"]
     for a, b in [("R1", "K1"), ("T", "W3")]:
         require(all(abs(fid[a][e] - fid[b][e]) < margin for e in plan["judged_epochs"]), f"{a} - {b} negligible")
@@ -376,8 +433,8 @@ def main_values():
     add([GATE + "screen.json", GATE + "results-g2.json", M4], "Shortfall against the G2 minus native FID ceiling",
         {"g2-miss": fid["G2"][100] - fid["native"][100] + g2_record["decision"]["margin"]})
     init = data(INIT + "results.json")
-    require(init["decision"]["N1i-2x"]["screen_at_100"] == "stop" and max(fid["N1i-2x"]) == 100
-            and max(fid["K1-4x"]) == 100, "Higher-rate screens stopped")
+    require(init["decision"]["N1i-2x"]["screen_at_100"] == "stop" and max(fid["N1i-2x"]) == 100,
+            "N1i-2x stopped at its screen")
     add([INIT + "results.json", ABLATION + "results.json"], "Worse of the two required N1i-2x gaps minus its ceiling",
         {"n1i2-miss": max(fid["N1i-2x"][e] - fid["R1"][e] for e in [80, 100]) - init["decision"]["margin"]})
     add([K4 + "results.json", INIT + "results.json"], "K1-4x required improvement minus observed improvement",
@@ -399,7 +456,15 @@ def main_values():
     require(all(abs(count / 1e6 - fast_params / 1e6) < 0.1 for count in counts), "Approximate parameter band in Table 1")
     add(parameter_sources, "K1-4x inference parameters in millions; all grouped models within one displayed tenth",
         {"params-common": fast_params / 1e6})
-    add([INIT + "results.json", N1 + "results.json"], "N1 and N1i-4x inference parameter counts in millions",
+    blocks = matches(data(PROP + "function.csv"), experiment="E1", model="R1", metric="parameters")
+    train_block, = matches(blocks, form="original")
+    inference_block, = matches(blocks, form="collapsed")
+    saved = int(train_block["n"]) * (int(train_block["value"]) - int(inference_block["value"]))
+    for directory, arm in [(ABLATION, "linear_shell"), (LR, "linear_shell_4x")]:
+        require(data(directory + "results.json")["arms"][arm]["params"] - saved == plain_params,
+                "Collapsed inference parameter count for " + arm)
+    add([INIT + "results.json", N1 + "results.json", LR + "results.json", ABLATION + "results.json", PROP + "function.csv"],
+        "Plain MLP count, also recomputed by subtracting the E1 per-block savings from both linear models",
         {"params-mlp": plain_params / 1e6})
     add(ABLATION + "results.json", "R4 total parameter count in millions",
         {"params-narrow": data(ABLATION + "results.json")["arms"]["swiglu_narrow"]["params"] / 1e6})
@@ -647,6 +712,12 @@ def main_values():
     add(step_path, "Median blockwise relative-output change, paired ratios and log-log rate interpolation",
         {"probe-step": probe, "amp-low": min(ratios), "amp-high": max(ratios), "equivalent": statistics.median(multipliers),
          "restart": c_steps[-1], "dense-low": min(dense), "dense-high": max(dense)})
+    multiplier = statistics.median(multipliers)
+    factor = values["scale"]["value"]
+    names = ["N1", "R1", "N1i-4x", "R1-4x"]
+    require(1 < multiplier < factor < multiplier * factor and
+            all([fid[m][e] for m in names] == sorted((fid[m][e] for m in names), reverse=True)
+                for e in plan["judged_epochs"]), "Observed FID order and E7c effective-step order")
     for r in data(PROP + "stepsize.json")["c"]:
         loss = {m: v["before"] - v["after"] for m, v in r["held"].items()}
         require(loss["F"] < loss["D1"], f"Held-out loss after restart from {r['epoch']}")
@@ -678,6 +749,8 @@ def verify_text(values):
                                     "product-select kappa kappa-measured kappa-gaussian equivalent ring-euler-native "
                                     "ring-euler-fine shell-ring shell-product g2-miss n1i2-miss k14-miss amp-low "
                                     "amp-high volume-K1 volume-M4 twin-gap".split())
+    three_places.update(k for k in values if "-minus-" in k)
+    three_places.update({"linear-gain-late", "linear-native-late", "continuation-hours"})
     for area, bucket in [(main, entries), (support, supporting_entries)]:
         for key, token in CLAIM.findall(area):
             if key in {"behrmann-year", "rousseau-year", "shazeer-year"} and bucket is supporting_entries:
@@ -687,7 +760,7 @@ def verify_text(values):
                        "fid-interval", "sharing-threshold", "proof-reviewers", "invertibility-bound", "fold-pairs"}:
                 require(printed_value(token) == Decimal(str(values[key]["value"])), f"Exact protocol or count: {key}")
             if key in three_places:
-                require(re.fullmatch(r"-?\d+\.\d{3}", token), f"Print {key} to three decimals")
+                require(re.fullmatch(r"[+-]?\d+\.\d{3}", token), f"Print {key} to three decimals")
             require(equal_at_precision(token, values[key]["value"]), f"{key}: printed {token}, measured {values[key]['value']}")
             bucket.append({"claim": key, "printed": token})
     cited = set(re.findall(r"\\ref\{((?:tab|fig):[^}]+)\}", main + support))
@@ -728,7 +801,7 @@ def verify_tables():
         all_images.append([model, description, *[receipt[model].get(e, "---") for e in [100, 160]]])
     deltas = [["Arm", "Reference", "80", "100", "120", "140", "160"]]
     for arm, ref in [("N1", "R1"), ("N1i", "R1"), ("N1i-2x", "R1"), ("N1i-4x", "R1"),
-                     ("S4", "native"), ("R1-4x", "N1i-4x"), ("N2", "native"), ("K1-4x", "N1i-4x")]:
+                     ("S4", "native"), ("R1-4x", "N1i-4x"), ("N2", "native"), ("K1-4x", "N1i-4x"), ("K1-4x", "R1-4x")]:
         deltas.append([arm, ref, *[receipt[arm][e] - receipt[ref][e] if e in receipt[arm] and e in receipt[ref]
                                    else "---" for e in [80, 100, 120, 140, 160]]])
     expected["celeba-tables.tex"] = [all_images, deltas]
@@ -772,6 +845,9 @@ def verify_tables():
                         require(cell == ref, f"{file}: {cell!r} vs {ref!r}")
                     else:
                         token = cell.replace("$", "")
+                        bound = CLAIM.fullmatch(token)
+                        if bound:
+                            token = bound[2]
                         require(equal_at_precision(token, ref), f"{file}: {cell} vs {ref}")
                         places = 1 if 0 < abs(ref) < .0005 else 3
                         require(re.fullmatch(r"[+-]?\d+\.\d{" + str(places) + "}", token.split(r"\times")[0]),

@@ -15,6 +15,13 @@ from util.celeba_ablation import LRCONTROLS, lr_screen_targets
 class LRControls(ResultsFixture):
     registered = LRCONTROLS
 
+    def setUp(self):
+        super().setUp()
+        ledger = json.loads((self.study.ops / 'training/launch.json').read_text())
+        patcher = patch.dict(collector.ADDENDUM10_LEDGERS, {self.study.name: (collector.ledger_digest(ledger),)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def launch_identity(self):
         hashes = eval_hashes(ROOT, 'lrcontrols')
         commit = 'a' * 40
@@ -95,10 +102,24 @@ class LRControls(ResultsFixture):
         for j in extended[20:]:
             self.rows[j['job_id']] = [j['job_id'], 'PENDING', '0:0', '0', '', 'torch_pr_637_tandon_advanced']
         self.accounting()
-        with contextlib.redirect_stdout(io.StringIO()) as buf:
-            collector.status(self.study)
-        self.assertEqual(buf.getvalue().count('/160 epochs'), 1)
-        self.assertEqual(buf.getvalue().count('/100 epochs'), 1)
+        # The launcher can simulate a passing S4 screen, but this published
+        # study's ledger permits only the six registered R1-4x jobs.
+        for phase in (collector.status, collector.results):
+            with self.assertRaisesRegex(ValueError, 'frozen screen and Addendum 10'):
+                phase(self.study)
+        self.assertFalse(list(self.docs.iterdir()))
+
+    def test_published_continuation(self):
+        result = json.loads((LRCONTROLS.docs(ROOT) / 'results.json').read_text())
+        jobs = result['arms']['linear_shell_4x']['jobs']
+        late = [j for j in jobs if j['target'] in collector.JUDGED]
+        self.assertEqual([int(j['job_id']) for j in late], [25683282, 25683283, 25683286, 25683288, 25683290, 25683294])
+        self.assertTrue(all(j['partition'] == 'a100_tandon' and j['gpu_hours'] == j['elapsed_seconds'] / 3600 for j in late))
+        self.assertEqual(max(j['target'] for j in result['arms']['swiglu_4x']['jobs']), 100)
+        self.assertEqual(result['decision']['R1-4x']['screen_at_100'], 'stop')
+        contrasts = result['addendum10']['contrasts']
+        self.assertEqual(contrasts['R1-4x - N1i-4x']['better'], 'R1-4x')
+        self.assertEqual(contrasts['R1-4x - native']['verdict'], 'negligible')
 
     def test_dependency_guards(self):
         with patch.object(launcher.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')):

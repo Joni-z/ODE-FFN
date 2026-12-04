@@ -16,12 +16,12 @@ R4 & SwiGLU narrowed to width 1200 & 39.840 & 28.001 \\
 K8 & Frozen response, eighth-order Taylor update & 38.136 & 28.083 \\
 W1 & One dense ISRU operator shared across both maps & 39.733 & 28.800 \\
 N1 & Plain ungated MLP, width 1200 & 41.852 & 30.852 \\
-K1-4x & K1 with four times its FFN learning rate & 34.688 & --- \\
+K1-4x & K1 with four times its FFN learning rate & 34.688 & \ev{K1-4x-160}{24.586} \\
 N1i & N1 initialized to R1's exact function & 45.266 & --- \\
 N1i-2x & N1i with twice its FFN learning rate & 36.841 & --- \\
 N2 & Native SwiGLU with a linear factor on its output side & 35.365 & --- \\
 S4 & Native SwiGLU with four times its FFN learning rate & 36.476 & --- \\
-R1-4x & R1 with four times its FFN learning rate & 35.694 & --- \\
+R1-4x & R1 with four times its FFN learning rate & 35.694 & \ev{R1-4x-160}{24.234} \\
 T2 & W2 with linear low-rank operators & 36.761 & --- \\
 Gexp & SwiGLU gate integrated by the exact exponential & 36.701 & --- \\
 \bottomrule\end{tabular}\end{table}
@@ -36,7 +36,8 @@ N1i & R1 & +10.478 & +8.146 & --- & --- & --- \\
 N1i-2x & R1 & +1.031 & $-$0.278 & --- & --- & --- \\
 N1i-4x & R1 & $-$2.071 & $-$1.495 & $-$1.530 & $-$1.373 & $-$1.317 \\
 S4 & native & --- & +0.559 & --- & --- & --- \\
-R1-4x & N1i-4x & +2.762 & +0.070 & --- & --- & --- \\
+R1-4x & N1i-4x & +2.762 & +0.070 & $\ev{R1-4x-minus-N1i-4x-120}{-1.205}$ & $\ev{R1-4x-minus-N1i-4x-140}{-1.448}$ & $\ev{R1-4x-minus-N1i-4x-160}{-1.487}$ \\
 N2 & native & --- & $-$0.553 & --- & --- & --- \\
-K1-4x & N1i-4x & $-$2.221 & $-$0.936 & --- & --- & --- \\
+K1-4x & N1i-4x & $-$2.221 & $-$0.936 & $\ev{K1-4x-minus-N1i-4x-120}{-1.322}$ & $\ev{K1-4x-minus-N1i-4x-140}{-1.131}$ & $\ev{K1-4x-minus-N1i-4x-160}{-1.135}$ \\
+K1-4x & R1-4x & $\ev{K1-4x-minus-R1-4x-80}{-4.983}$ & $\ev{K1-4x-minus-R1-4x-100}{-1.006}$ & $\ev{K1-4x-minus-R1-4x-120}{-0.117}$ & $\ev{K1-4x-minus-R1-4x-140}{+0.317}$ & $\ev{K1-4x-minus-R1-4x-160}{+0.352}$ \\
 \bottomrule\end{tabular}\end{table}
