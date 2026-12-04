@@ -464,6 +464,22 @@ Registered on 5 December, before any FID of either arm after epoch 100 exists. T
 
 **Budget amendment, 5 December 04:55 Shanghai time, before the coordinator read any FID after epoch 100.** Actual allocation reached 3.518 GPU-h with 7 of 12 jobs complete, above the cap of 3.5. The projection used the screen's mean cost per stage pair (about 0.42 GPU-h), while these stages used about 0.75 (about 1,700 s per training stage and 1,000 s per FID). Cancelling now would leave no epoch-160 FID, so the registered rule could not be applied. The cap is raised to 5.0 GPU-h for the remaining five jobs. Stop rule, contrasts and readings are unchanged. This is a deviation from the registered budget.
 
+**Outcome, 5 December.** All 12 jobs completed, 4.480 GPU-h (amended cap 5.0). FID50k at 120 / 140 / 160: K1-4x 28.953 / 26.526 / 24.586, R1-4x 29.070 / 26.209 / 24.234. The FIDs ran on A100 cards, the epoch-100 FIDs on H100.
+
+| Contrast | 120 | 140 | 160 | Rule | (100) |
+|---|---:|---:|---:|---|---:|
+| A = K1-4x − R1-4x | −0.117 | +0.317 | +0.352 | negligible | −1.006 |
+| B = K1-4x − N1i-4x | −1.322 | −1.131 | −1.135 | difference, K1-4x better | −0.936 |
+| C = K1-4x − native | −0.523 | +0.540 | +0.282 | negligible | −1.230 |
+| R1-4x − N1i-4x | −1.205 | −1.448 | −1.487 | difference, R1-4x better | +0.070 |
+| R1-4x − native | −0.406 | +0.223 | −0.070 | negligible | −0.224 |
+
+- **A negligible:** H10 is not supported. At factor 4 the ISRU response adds nothing measurable, as at the base rate. K1-4x's epoch-100 lead over R1-4x did not last.
+- **C negligible:** no ODE block beats native SwiGLU at epoch 160. Native was trained at the base rate only; S4 was stopped at epoch 100.
+- **R1-4x − N1i-4x is a difference.** This check fails for Addendum 8's reading: at an equal factor of 4 the linear factors still gain 1.487 over the same MLP from the same initial function. The epoch-100 screen (+0.070) pointed the other way. The four runs N1, R1, N1i-4x and R1-4x are ordered as their effective step would be if the factors multiply the step by about 3 (E7c), which is consistent with the effective-learning-rate reading but does not establish it: no MLP was trained at R1-4x's effective rate.
+- **Screens.** For the second and third time, a contrast changed sign or size after epoch 100 (R1-4x − N1i-4x, K1-4x − R1-4x). The stopped arms N1i, N1i-2x, N2, S4, T2 and Gexp have unknown epoch-160 results.
+- R1-4x, an ungated MLP of 95.8M inference parameters after collapse, is negligible against native SwiGLU (130.4M).
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
