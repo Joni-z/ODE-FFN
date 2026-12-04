@@ -462,6 +462,8 @@ Registered on 5 December, before any FID of either arm after epoch 100 exists. T
 
 **Launched 5 December** with `scripts/continue_after_deviation.py` (SHA-256 `ae9e0e23…`) from the frozen checkouts `edbbb63` (K1-4x) and `9f51f9d` (R1-4x), account `torch_pr_637_tandon_advanced`: 12 jobs, K1-4x 25683200 to 25683211, R1-4x 25683282 to 25683294. Both launch ledgers were backed up as `training/launch.before-addendum10.json` on Torch.
 
+**Budget amendment, 5 December 04:55 Shanghai time, before the coordinator read any FID after epoch 100.** Actual allocation reached 3.518 GPU-h with 7 of 12 jobs complete, above the cap of 3.5. The projection used the screen's mean cost per stage pair (about 0.42 GPU-h), while these stages used about 0.75 (about 1,700 s per training stage and 1,000 s per FID). Cancelling now would leave no epoch-160 FID, so the registered rule could not be applied. The cap is raised to 5.0 GPU-h for the remaining five jobs. Stop rule, contrasts and readings are unchanged. This is a deviation from the registered budget.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
