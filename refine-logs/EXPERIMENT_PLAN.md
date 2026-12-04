@@ -450,7 +450,7 @@ Registered on 5 December, before any FID of either arm after epoch 100 exists. T
 - **Contrasts** with the plan's rule (margin 1.0 FID, epochs 120, 140 and 160):
   - **A = K1-4x − R1-4x**, primary: the ISRU response at factor 4.
   - **B = K1-4x − N1i-4x**, the plain MLP at factor 4 (N1i-4x 30.275 / 27.657 / 25.721).
-  - **C = K1-4x − native**, SwiGLU at the base rate (29.476 /25.986 / 24.304). S4 was worse than native at epoch 100 and other SwiGLU rates are untested, so C compares each block at its better tested rate only.
+  - **C = K1-4x − native**, SwiGLU at the base rate (29.476 / 25.986 / 24.304). S4 was worse than native at epoch 100 and other SwiGLU rates are untested, so C compares each block at its better tested rate only.
   - R1-4x − N1i-4x is reported with the same rule as a check of the learning-rate reading of Addendum 8.
 - **Readings, fixed now.**
   - A a negative difference: the ISRU response helps at factor 4. The report's statement that the response adds nothing then holds only at the base rate.
@@ -459,6 +459,8 @@ Registered on 5 December, before any FID of either arm after epoch 100 exists. T
   - C a negative difference: an ODE block beats native SwiGLU at epoch 160 with SwiGLU at its better tested rate. C negligible or positive: Section 1's answer holds at the rates tested.
 - **Also measured, descriptive.** Folded maps and median ‖P‖₂ of K1-4x at 120, 140 and 160 with the E3b code, if its operator snapshots exist.
 - **Budget and stopping.** About 2.5 GPU-h projected (K1-4x used 2.113 for five stages and five FIDs). Cap 3.5 GPU-h of actual allocation for both. Stop at epoch 160 or at an execution failure, with no rerun under changed settings. No other arm, seed or rate.
+
+**Launched 5 December** with `scripts/continue_after_deviation.py` (SHA-256 `ae9e0e23…`) from the frozen checkouts `edbbb63` (K1-4x) and `9f51f9d` (R1-4x), account `torch_pr_637_tandon_advanced`: 12 jobs, K1-4x 25683200 to 25683211, R1-4x 25683282 to 25683294. Both launch ledgers were backed up as `training/launch.before-addendum10.json` on Torch.
 
 ## Cut from revision 2
 
