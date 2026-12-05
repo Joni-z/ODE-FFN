@@ -1,0 +1,68 @@
+<html><body>
+<h1>ODE-FFN final presentation: 7-minute draft</h1>
+<p><b>The message in one sentence.</b> A hidden ODE inside the FFN does not beat SwiGLU; its nonlinearity adds nothing measurable, its linear part only helps training (like a larger step) and merges away afterwards, and one-step ODE blocks often learn maps that provably are not ODE flows.</p>
+<p>Eight slides plus two backup slides, about 6.5 minutes of speaking (about 900 words at 140 words per minute). Every number below comes from Report 4 and its verified evidence. Slides: LaTeX beamer with pgfplots charts and booktabs tables, in the repository under presentations/final-talk.</p>
+
+<h2>Timing</h2>
+<table border="1">
+<tr><td><b>Slide</b></td><td><b>Message</b></td><td><b>Time</b></td></tr>
+<tr><td>0</td><td>Title</td><td>0:10</td></tr>
+<tr><td>1</td><td>The idea and how we test it</td><td>0:50</td></tr>
+<tr><td>2</td><td>Q1: no ODE block beats SwiGLU</td><td>0:45</td></tr>
+<tr><td>3</td><td>Q2a: the ODE nonlinearity adds nothing</td><td>0:45</td></tr>
+<tr><td>4</td><td>Q2b: the linear part helps training, like a larger step</td><td>1:10</td></tr>
+<tr><td>5</td><td>Q3: one-step blocks are often not ODE flows</td><td>1:00</td></tr>
+<tr><td>6</td><td>Synthetic tasks and the answer to the Report 3 question</td><td>0:50</td></tr>
+<tr><td>7</td><td>Conclusion and next test</td><td>0:40</td></tr>
+<tr><td></td><td>Total</td><td>6:10 to 6:40</td></tr>
+</table>
+
+<h2>Slide 0. What does a hidden ODE add to an FFN?</h2>
+<p>[SLIDE-00]</p>
+<p><b>Script.</b> Our project asked one question: what does a hidden ODE add to a transformer's feedforward network? The experiments are finished, so today I can give the final answer.</p>
+
+<h2>Slide 1. The idea and how we test it</h2>
+<p>[SLIDE-01]</p>
+<p><b>On the slide.</b> Block diagram, SwiGLU against the ODE block; setup line; decision rule; the three questions.</p>
+<p><b>Script.</b> Our idea was to make the hidden step of the FFN an ODE, y-prime equals P times q of y, with a learned matrix P and a bounded nonlinearity q, solved with one Euler step or a few midpoint steps. If the block is an ODE step, solver theory might give better blocks. We tested it inside JiT, a flow-matching image model, on 128-pixel CelebA, against its native SwiGLU FFN. Every run used seed 0, and we measured FID on 50,000 images every 20 epochs. A difference counts only if it is at least one FID at epoch 160, with the same sign at 120 and 140. Otherwise we call it a tie. We asked three questions: does it improve quality, which part of the ODE matters, and is the trained map really an ODE flow?</p>
+
+<h2>Slide 2. Q1: No ODE block beats SwiGLU</h2>
+<p>[SLIDE-02]</p>
+<p><b>On the slide.</b> Epoch-160 FID50k of all 15 image models, lowest first; native line and native plus one.</p>
+<p><b>Script.</b> This chart ranks all fifteen image models at epoch 160; lower is better. The dashed line is native SwiGLU at 24.304, the dotted line is one FID worse. No ODE block lies to the left of SwiGLU. The best one, the one-step Euler block trained at four times the FFN learning rate, reaches 24.586. By our rule that is a tie, not a win. So the answer to the first question is no.</p>
+
+<h2>Slide 3. Q2a: The ODE nonlinearity adds nothing</h2>
+<p>[SLIDE-03]</p>
+<p><b>On the slide.</b> Three pairs with and without the nonlinearity, all gaps below one FID; the ungated block against SwiGLU.</p>
+<p><b>Script.</b> Next, which part of the ODE matters. We replaced the nonlinearity q by the identity and retrained. Each pair has the same block with and without q: the dense Euler block, the diagonal block, and the dense block at four times the rate. In all three pairs the gap stays below one FID at every late checkpoint. So the nonlinear response adds nothing measurable. The remaining gap to SwiGLU at the base rate, 1.199 FID for an ungated block with the same parameter count, most likely comes from SwiGLU's gate.</p>
+
+<h2>Slide 4. Q2b: The linear part helps training, like a larger step</h2>
+<p>[SLIDE-04]</p>
+<p><b>On the slide.</b> The merge equation; FID against learning-rate factor for the plain MLP and the linear-factor model; the measured step amplification.</p>
+<p><b>Script.</b> Without q, each ODE step is the linear map I plus P. The block becomes a product of matrices around SiLU, and after training it merges exactly into an ordinary MLP: parameters per block fall from 4.7 to 1.8 million, and the output changes by less than three in a million. So the factors add no function. Yet they help training. At the base rate the factored model beats the same MLP trained directly by 3.814 FID. Initialization is not the reason. Learning rate is part of it: the MLP at four times the rate beats the factored model at the base rate. But at four times the rate the factors lead again, by 1.487. We measured that one update of the factored model moves the output like an MLP update with about three times the learning rate, and random gradients give the same amplification, so it comes from the matrix shapes. A larger effective step fits all four results, but it is not yet proven.</p>
+
+<h2>Slide 5. Q3: One-step ODE blocks are often not ODE flows</h2>
+<p>[SLIDE-05]</p>
+<p><b>On the slide.</b> Sketch of a fold; folded maps over training; solver refinement on Ring8.</p>
+<p><b>Script.</b> Third, is the trained map an ODE flow at all? A flow never sends two different inputs to the same output. Each Euler step is the identity plus a bounded map, so if its Jacobian determinant is negative anywhere, the step folds the space and no ODE can produce it. The one-step Euler block starts to fold at epoch 100 and ends with 12 of its 24 hidden maps folded. At four times the rate, 22 of 24 fold by epoch 100, in the model with the best FID at that point. So a good FID does not need an ODE flow. The four-step midpoint model showed no fold. A second test agrees: when we solve the hidden ODE more accurately on the Ring8 task, the one-step Euler model gets much worse, from 0.109 to 0.319, and the four-step midpoint model does not change.</p>
+
+<h2>Slide 6. Synthetic tasks and the answer to the Report 3 question</h2>
+<p>[SLIDE-06]</p>
+<p><b>On the slide.</b> The three suggested tests with prediction, observation and verdict; tuned synthetic ratios with the 0.9 and 1.1 thresholds.</p>
+<p><b>Script.</b> On the two synthetic tasks we tuned every model's learning rate. On Ring8 the ODE-to-ordinary ratio was 0.848 or 1.008, depending on a selection choice our protocol had not fixed, so we claim no lead. On Product16 ordinary models led. After Report 3 you asked whether weight sharing biases the ODE toward rotational equivariance. We ran the three tests you suggested. Sharing had lower rotation error on average, but at only 11 of 16 checkpoints, short of the 13 we required. C8 projection erased the shared model's lead, but it improved every model. And breaking the symmetry did not steadily shrink the lead. So the evidence does not support the equivariance explanation.</p>
+
+<h2>Slide 7. Conclusion and next test</h2>
+<p>[SLIDE-07]</p>
+<p><b>Script.</b> To sum up. First, no ODE block beats SwiGLU; the best one ties it. Second, the ODE's nonlinearity adds nothing measurable; the useful part is linear, merges away after training and acts like a larger training step. Third, one-step blocks often learn maps that provably are not ODE flows, without hurting image quality. One question stays open: does step size explain all of the linear factors' gain? The next test is a plain MLP at about twelve times the learning rate. If it ties the factored model, step size is the whole story. Thank you.</p>
+
+<h2>Backup slides</h2>
+<p>[SLIDE-08]</p>
+<p>[SLIDE-09]</p>
+
+<h2>Likely questions</h2>
+<p><b>Why only one seed?</b> Each 160-epoch run costs several GPU hours. We compensated with a strict rule: a gap of at least one FID that keeps its sign over three checkpoints. Replaying one checkpoint on different GPUs moved FID by about 0.05.</p>
+<p><b>Is the tie with SwiGLU fair if SwiGLU was not trained at the higher rate?</b> SwiGLU at four times the rate was worse than at the base rate at epoch 100 (by 0.559), so we kept the base rate. Whether that holds at epoch 160 is our second planned test.</p>
+<p><b>Some runs continued after their epoch-100 check had stopped them. Is that cherry-picking?</b> Four runs continued (G2, T, K1-4x, R1-4x). Each continuation, and one raised compute cap, was recorded before the later scores were read, and the report lists all of them. The K1-4x continuation, the one that could have favored the ODE, ended in a tie.</p>
+<p><b>Does folding help image quality?</b> We cannot say. The folded model had the best epoch-100 FID, but that is one pair of runs. We only conclude that a good FID does not require an ODE flow.</p>
+<p><b>Why is the effective-step explanation not proven?</b> No plain MLP was trained at the factored model's effective learning rate (about twelve times the base rate at the fourfold setting). That run is the planned test.</p>
+</body></html>

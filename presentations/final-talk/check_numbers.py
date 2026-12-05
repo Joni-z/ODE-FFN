@@ -88,7 +88,7 @@ def main():
                   for base, p in ((HERE, copy), (ROOT, source))]
         if digest[0] != digest[1]:
             errors.append(f"{copy} differs from {source}")
-    tex = (HERE / "talk.tex").read_text()
+    tex = "\n".join(p.read_text() for p in [HERE / "talk.tex", *sorted((HERE / "charts").glob("*.tex"))])
     tex = "\n".join(line.split("%")[0] if not line.lstrip().startswith("%") else "" for line in tex.splitlines())
     used = set(re.findall(r"\\N\{([^}]+)\}", tex))
     for key in sorted(used - set(written)):
@@ -96,8 +96,8 @@ def main():
     for key in sorted(set(written) - used):
         errors.append(f"macro {key} is never used in talk.tex")
     for literal in sorted(set(re.findall(r"(?<![\w.{=\-])\d+\.\d{3}(?![\w.])", tex))):
-        errors.append(f"talk.tex prints the literal {literal}; use a macro")
-    for name in re.findall(r"data/([\w-]+\.dat)", tex):
+        errors.append(f"talk.tex or a chart prints the literal {literal}; use a macro")
+    for name in set(re.findall(r"data/([\w-]+\.dat)", tex)):
         if name not in manifest["tables"]:
             errors.append(f"talk.tex reads unknown table {name}")
     if errors:

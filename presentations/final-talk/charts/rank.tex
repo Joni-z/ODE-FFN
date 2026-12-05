@@ -1,0 +1,31 @@
+% Slide 3: epoch-160 FID50k of the 15 image models, with the legend inside the plot.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talk, xbar, bar width=7pt, bar shift=0pt, scale only axis, width=262pt, height=160pt,
+  y dir=reverse, ymin=0.35, ymax=15.65, xmin=0, xmax=12, enlarge x limits=false,
+  ytick={1,...,15}, yticklabels from table={\talkroot data/rank.dat}{label}, y tick label style={font=\scriptsize},
+  ytick style={draw=none}, y axis line style={draw=none}, xtick={0,2,4,6,8,10}, xticklabels={22,24,26,28,30,32},
+  xlabel={FID\N{fidcount} at epoch \N{final} (lower is better)}, clip=false]
+  \addplot[fill=swiglu,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{0:0}]{\talkroot data/rank.dat};
+  \addplot[fill=ode,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/rank.dat};
+  \addplot[fill=linear,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{2:2}]{\talkroot data/rank.dat};
+  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+    every node near coord/.append style={anchor=east,font=\scriptsize,inner sep=0pt}]
+    table[x expr=12,y=idx,meta=txt]{\talkroot data/rank.dat};
+  \draw[dashed,line width=0.8pt,draw=black] (axis cs:{\N{native}-22},0.35)--(axis cs:{\N{native}-22},15.65);
+  \draw[densely dotted,line width=1.1pt,draw=black] (axis cs:{\N{nativeplus}-22},0.35)--(axis cs:{\N{nativeplus}-22},15.65);
+  % legend, in the empty upper right of the plot
+  \node[anchor=west,font=\footnotesize] at (axis cs:5.6,1.1) {\swatch{swiglu}\ SwiGLU family};
+  \node[anchor=west,font=\footnotesize] at (axis cs:5.6,2.2) {\swatch{ode}\ ODE};
+  \node[anchor=west,font=\footnotesize] at (axis cs:5.6,3.3) {\swatch{linear}\ Linear factors / MLP};
+  \draw[dashed,line width=0.8pt] (axis cs:5.72,4.6)--(axis cs:6.36,4.6);
+  \node[anchor=west,font=\footnotesize] at (axis cs:6.4,4.6) {native};
+  \draw[densely dotted,line width=1.1pt] (axis cs:5.72,5.7)--(axis cs:6.36,5.7);
+  \node[anchor=west,font=\footnotesize] at (axis cs:6.4,5.7) {native $+$ \N{margin}};
+  \node[anchor=west,font=\footnotesize] at (axis cs:5.6,6.8) {$^{\star}$\ \N{scale}\x{} FFN learning rate};
+\end{axis}
+\end{tikzpicture}
+\end{document}

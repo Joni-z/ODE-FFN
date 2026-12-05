@@ -1,0 +1,22 @@
+% Slide 5: epoch-160 FID against the FFN learning-rate factor.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talk, scale only axis, width=132pt, height=98pt, xmin=0.55, xmax=2.95, ymin=23, ymax=32.6,
+  xtick={1,2}, xticklabels={base rate, \N{scale}\x{} rate}, ytick={24,26,28,30,32},
+  ylabel={FID\N{fidcount}, epoch \N{final}}, xlabel={FFN learning rate}, ymajorgrids, grid style={draw=soft}, clip=false]
+  \addplot[draw=swiglu!55,line width=0.9pt,empty line=jump] table[x=x,y=y]{\talkroot data/rate_gaps.dat};
+  \addplot[color=linear,line width=1.2pt,mark=*,mark size=3.2pt,nodes near coords,point meta=explicit symbolic,
+    every node near coord/.append style={anchor=north east,text=linear,inner sep=3pt}] table[x=x,y=fid,meta=label]{\talkroot data/rate_linear.dat};
+  \addplot[only marks,color=linear,mark=square,mark size=3pt,line width=1.1pt,nodes near coords,point meta=explicit symbolic,
+    every node near coord/.append style={anchor=south east,text=linear,inner sep=3pt}] table[x=x,y=fid,meta=label]{\talkroot data/rate_plain.dat};
+  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:1.05,28.9) {\N{gain-base}};
+  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:2.05,25) {\N{gain-fast}};
+  % legend
+  \node[anchor=west,font=\footnotesize] at (axis cs:1.5,31.8) {\tikz\node[draw=linear,line width=1.1pt,minimum size=5.5pt,inner sep=0pt]{};\ plain MLP};
+  \node[anchor=west,font=\footnotesize] at (axis cs:1.5,30.4) {\tikz\fill[linear](0,0)circle(2.8pt);\ linear factors};
+\end{axis}
+\end{tikzpicture}
+\end{document}

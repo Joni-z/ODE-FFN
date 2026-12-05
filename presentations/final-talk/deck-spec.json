@@ -1,0 +1,1282 @@
+{
+ "page": {
+  "w": 10.0,
+  "h": 5.625,
+  "unit": "in"
+ },
+ "font": "Arial",
+ "colors": {
+  "ink": "1E2329",
+  "gray": "363E47",
+  "ode": "2D6492",
+  "linear": "007E78",
+  "accent": "B55B21",
+  "soft": "E9ECEF"
+ },
+ "slides": [
+  {
+   "id": "title",
+   "title": "What does a hidden ODE add to an FFN?",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 1.25,
+     "w": 9.2,
+     "h": 1.373,
+     "text": "What does a hidden ODE\nadd to an FFN?",
+     "size": 40,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "What does a hidden ODE"
+       }
+      ],
+      [
+       {
+        "text": "add to an FFN?"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 2.78,
+     "w": 1.0,
+     "h": 0.045,
+     "fill": "007E78"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.05,
+     "w": 9.2,
+     "h": 0.373,
+     "text": "ODE-FFN final presentation",
+     "size": 20,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "ODE-FFN final presentation"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.05,
+     "w": 9.2,
+     "h": 0.307,
+     "text": "Zhizhe Zhang",
+     "size": 16,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Zhizhe Zhang"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.37,
+     "w": 9.2,
+     "h": 0.307,
+     "text": "NYU Shanghai  ·  December 2026",
+     "size": 16,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "NYU Shanghai  ·  December 2026"
+       }
+      ]
+     ],
+     "space_after": 0
+    }
+   ],
+   "notes": "Our project asked one question: what does a hidden ODE add to a transformer's feedforward network? The experiments are finished, so today I can give the final answer."
+  },
+  {
+   "id": "idea",
+   "title": "We test ODE solver steps as the FFN against SwiGLU",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.907,
+     "text": "We test ODE solver steps as the FFN against SwiGLU",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "We test ODE solver steps as the FFN against SwiGLU"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 1.237,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "image",
+     "x": 0.56,
+     "y": 1.442,
+     "w": 8.873,
+     "h": 1.78,
+     "path": "charts/png/block-diagram.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.472,
+     "w": 4.9,
+     "h": 1.318,
+     "text": "Setup. JiT-B/16 flow matching, CelebA 128. FID50k every 20 epochs, seed 0.\nDecision rule. A difference needs |gap| ≥ 1.000 at epoch 160 with the same sign at 120 and 140. Otherwise: a tie.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Setup. ",
+        "bold": true
+       },
+       {
+        "text": "JiT-B/16 flow matching, CelebA 128. FID50k every 20 epochs, seed 0."
+       }
+      ],
+      [
+       {
+        "text": "Decision rule. ",
+        "bold": true
+       },
+       {
+        "text": "A difference needs |gap| ≥ 1.000 at epoch 160 with the same sign at 120 and 140. Otherwise: a tie."
+       }
+      ]
+     ],
+     "space_after": 8
+    },
+    {
+     "type": "text",
+     "x": 5.75,
+     "y": 3.472,
+     "w": 3.85,
+     "h": 1.012,
+     "text": "Q1  Does it improve image quality?\nQ2  What does the ODE contribute?\nQ3  Is the trained map an ODE flow?",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q1  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "Does it improve image quality?"
+       }
+      ],
+      [
+       {
+        "text": "Q2  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "What does the ODE contribute?"
+       }
+      ],
+      [
+       {
+        "text": "Q3  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "Is the trained map an ODE flow?"
+       }
+      ]
+     ],
+     "space_after": 8
+    }
+   ],
+   "notes": "Our idea was to make the hidden step of the FFN an ODE, y-prime equals P times q of y, with a learned matrix P and a bounded nonlinearity q, solved with one Euler step or a few midpoint steps. If the block is an ODE step, solver theory might give better blocks. We tested it inside JiT, a flow-matching image model, on 128-pixel CelebA, against its native SwiGLU FFN. Every run used seed 0, and we measured FID on 50,000 images every 20 epochs. A difference counts only if it is at least one FID at epoch 160, with the same sign at 120 and 140. Otherwise we call it a tie. We asked three questions: does it improve quality, which part of the ODE matters, and is the trained map really an ODE flow?"
+  },
+  {
+   "id": "q1",
+   "title": "Q1: No ODE block beats native SwiGLU",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.473,
+     "text": "Q1: No ODE block beats native SwiGLU",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q1: No ODE block beats native SwiGLU"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 0.803,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "image",
+     "x": 0.4,
+     "y": 1.008,
+     "w": 6.76,
+     "h": 4.423,
+     "path": "charts/png/rank.png"
+    },
+    {
+     "type": "text",
+     "x": 7.4,
+     "y": 2.55,
+     "w": 2.2,
+     "h": 1.526,
+     "text": "Best ODE: K1-4x 24.586\nnative 24.304\nA tie.",
+     "size": 16,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Best ODE: K1-4x "
+       },
+       {
+        "text": "24.586",
+        "bold": true
+       }
+      ],
+      [
+       {
+        "text": "native "
+       },
+       {
+        "text": "24.304",
+        "bold": true
+       }
+      ],
+      [
+       {
+        "text": "A tie.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 5,
+     "fill": "E9ECEF",
+     "pad": 0.14
+    }
+   ],
+   "notes": "This chart ranks all fifteen image models at epoch 160; lower is better. The dashed line is native SwiGLU at 24.304, the dotted line is one FID worse. No ODE block lies to the left of SwiGLU. The best one, the one-step Euler block trained at four times the FFN learning rate, reaches 24.586. By our rule that is a tie, not a win. So the answer to the first question is no."
+  },
+  {
+   "id": "q2a",
+   "title": "Q2a: The ODE's nonlinearity adds nothing",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.473,
+     "text": "Q2a: The ODE's nonlinearity adds nothing",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q2a: The ODE's nonlinearity adds nothing"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 0.803,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "image",
+     "x": 0.45,
+     "y": 0.958,
+     "w": 8.645,
+     "h": 3.676,
+     "path": "charts/png/dumbbell.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.694,
+     "w": 9.2,
+     "h": 0.507,
+     "text": "Removing the nonlinearity changes FID by less than 1.000 in all three pairs.\nThe ungated twin T trails native: the gate is the likely cause (T also differs in width).",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Removing the nonlinearity changes FID by less than 1.000 in all three pairs."
+       }
+      ],
+      [
+       {
+        "text": "The ungated twin T trails native: the gate is the likely cause (T also differs in width)."
+       }
+      ]
+     ],
+     "space_after": 0
+    }
+   ],
+   "notes": "Next, which part of the ODE matters. We replaced the nonlinearity q by the identity and retrained. Each pair has the same block with and without q: the dense Euler block, the diagonal block, and the dense block at four times the rate. In all three pairs the gap stays below one FID at every late checkpoint. So the nonlinear response adds nothing measurable. The remaining gap to SwiGLU at the base rate, 1.199 FID for an ungated block with the same parameter count, most likely comes from SwiGLU's gate."
+  },
+  {
+   "id": "q2b",
+   "title": "Q2b: The linear factors help training, like a larger step",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.907,
+     "text": "Q2b: The linear factors help training, like a larger step",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q2b: The linear factors help training, like a larger step"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 1.237,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.392,
+     "w": 3.699,
+     "h": 0.684,
+     "path": "charts/png/merge-equation.png"
+    },
+    {
+     "type": "text",
+     "x": 4.55,
+     "y": 1.562,
+     "w": 5.0,
+     "h": 0.273,
+     "text": "the factors merge exactly into a plain MLP",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "the factors merge exactly into a plain MLP"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "image",
+     "x": 0.4,
+     "y": 2.176,
+     "w": 3.367,
+     "h": 2.674,
+     "path": "charts/png/rate.png"
+    },
+    {
+     "type": "table",
+     "x": 4.35,
+     "y": 2.296,
+     "w": 5.25,
+     "h": 1.86,
+     "rows": [
+      [
+       "Parameters per block, before merging",
+       "4,723,200"
+      ],
+      [
+       "    after merging",
+       "1,843,200"
+      ],
+      [
+       "Largest velocity change from merging",
+       "2.605 × 10⁻⁶"
+      ],
+      [
+       "Measured step multiplier",
+       "3.018"
+      ],
+      [
+       "Gradient gain κ, measured",
+       "2.648"
+      ],
+      [
+       "    with random gradients",
+       "2.622"
+      ]
+     ],
+     "header": false,
+     "col_widths": [
+      3.75,
+      1.5
+     ],
+     "col_align": [
+      "left",
+      "right"
+     ],
+     "size": 12,
+     "row_heights": [
+      0.31,
+      0.31,
+      0.31,
+      0.31,
+      0.31,
+      0.31
+     ],
+     "styles": {}
+    },
+    {
+     "type": "text",
+     "x": 4.35,
+     "y": 4.256,
+     "w": 5.25,
+     "h": 0.223,
+     "text": "N1 and N1i-4x differ in initialization.",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "N1 and N1i-4x differ in initialization."
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.91,
+     "w": 9.2,
+     "h": 0.273,
+     "text": "Same function class, better training: consistent with a larger effective step, not yet proven.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Same function class, better training: "
+       },
+       {
+        "text": "consistent with a larger effective step, not yet proven.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0
+    }
+   ],
+   "notes": "Without q, each ODE step is the linear map I plus P. The block becomes a product of matrices around SiLU, and after training it merges exactly into an ordinary MLP: parameters per block fall from 4.7 to 1.8 million, and the output changes by less than three in a million. So the factors add no function. Yet they help training. At the base rate the factored model beats the same MLP trained directly by 3.814 FID. Initialization is not the reason. Learning rate is part of it: the MLP at four times the rate beats the factored model at the base rate. But at four times the rate the factors lead again, by 1.487. We measured that one update of the factored model moves the output like an MLP update with about three times the learning rate, and random gradients give the same amplification, so it comes from the matrix shapes. A larger effective step fits all four results, but it is not yet proven."
+  },
+  {
+   "id": "q3",
+   "title": "Q3: One-step ODE blocks often are not ODE flows",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.473,
+     "text": "Q3: One-step ODE blocks often are not ODE flows",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q3: One-step ODE blocks often are not ODE flows"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 0.803,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "image",
+     "x": 0.4,
+     "y": 1.008,
+     "w": 2.189,
+     "h": 2.436,
+     "path": "charts/png/fold-sketch.png"
+    },
+    {
+     "type": "image",
+     "x": 2.995,
+     "y": 1.008,
+     "w": 3.042,
+     "h": 2.769,
+     "path": "charts/png/fold-counts.png"
+    },
+    {
+     "type": "image",
+     "x": 6.442,
+     "y": 1.008,
+     "w": 3.158,
+     "h": 2.772,
+     "path": "charts/png/solver.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.83,
+     "w": 2.1895,
+     "h": 0.44,
+     "text": "A fold: two inputs, one output",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "A fold: two inputs, one output"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 2.995,
+     "y": 3.83,
+     "w": 3.0421,
+     "h": 0.24,
+     "text": "Folds in the image models",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Folds in the image models"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 6.442,
+     "y": 3.83,
+     "w": 3.1580999999999997,
+     "h": 0.24,
+     "text": "Refining the solver at fixed weights",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Refining the solver at fixed weights"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.37,
+     "w": 9.2,
+     "h": 0.273,
+     "text": "Good FID does not need an ODE flow. Four-step midpoint passes both tests.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Good FID does not need an ODE flow. "
+       },
+       {
+        "text": "Four-step midpoint passes both tests.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0
+    }
+   ],
+   "notes": "Third, is the trained map an ODE flow at all? A flow never sends two different inputs to the same output. Each Euler step is the identity plus a bounded map, so if its Jacobian determinant is negative anywhere, the step folds the space and no ODE can produce it. The one-step Euler block starts to fold at epoch 100 and ends with 12 of its 24 hidden maps folded. At four times the rate, 22 of 24 fold by epoch 100, in the model with the best FID at that point. So a good FID does not need an ODE flow. The four-step midpoint model showed no fold. A second test agrees: when we solve the hidden ODE more accurately on the Ring8 task, the one-step Euler model gets much worse, from 0.109 to 0.319, and the four-step midpoint model does not change."
+  },
+  {
+   "id": "synthetic",
+   "title": "Synthetic checks support neither symmetry nor an ODE lead",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.907,
+     "text": "Synthetic checks support neither symmetry nor an ODE lead",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic checks support neither symmetry nor an ODE lead"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 1.237,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "table",
+     "x": 0.4,
+     "y": 1.392,
+     "w": 9.2,
+     "h": 1.24,
+     "rows": [
+      [
+       "Test (Ring8)",
+       "If sharing gives equivariance",
+       "Observed",
+       "Verdict"
+      ],
+      [
+       "Equivariance error in training",
+       "shared lower at ≥ 13 of 16 checks",
+       "11 of 16",
+       "not met"
+      ],
+      [
+       "C8 projection",
+       "projection erases the shared lead",
+       "lead +0.024 → −0.003",
+       "met at 20k"
+      ],
+      [
+       "Broken symmetry (Ring8, W25, W50)",
+       "lead shrinks steadily",
+       "+0.024, −0.007, +0.013",
+       "not met"
+      ]
+     ],
+     "header": true,
+     "col_widths": [
+      3.05,
+      2.85,
+      1.95,
+      1.35
+     ],
+     "col_align": [
+      "left",
+      "left",
+      "left",
+      "left"
+     ],
+     "size": 12,
+     "row_heights": [
+      0.31,
+      0.31,
+      0.31,
+      0.31
+     ],
+     "styles": {
+      "1,3": {
+       "bold": true,
+       "color": "B55B21"
+      },
+      "3,3": {
+       "bold": true,
+       "color": "B55B21"
+      }
+     }
+    },
+    {
+     "type": "image",
+     "x": 0.4,
+     "y": 2.782,
+     "w": 5.362,
+     "h": 2.056,
+     "path": "charts/png/ratios.png"
+    },
+    {
+     "type": "text",
+     "x": 6.05,
+     "y": 2.882,
+     "w": 3.55,
+     "h": 1.401,
+     "text": "Sharing: not supported.\nTuned rates: below 0.9 is an ODE lead, above 1.1 an ordinary lead.\nRing8 depends on the selection; Product16 favors ordinary models.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing: "
+       },
+       {
+        "text": "not supported.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ],
+      [
+       {
+        "text": "Tuned rates: below 0.9 is an ODE lead, above 1.1 an ordinary lead."
+       }
+      ],
+      [
+       {
+        "text": "Ring8 depends on the selection; Product16 favors ordinary models."
+       }
+      ]
+     ],
+     "space_after": 7
+    }
+   ],
+   "notes": "On the two synthetic tasks we tuned every model's learning rate. On Ring8 the ODE-to-ordinary ratio was 0.848 or 1.008, depending on a selection choice our protocol had not fixed, so we claim no lead. On Product16 ordinary models led. After Report 3 you asked whether weight sharing biases the ODE toward rotational equivariance. We ran the three tests you suggested. Sharing had lower rotation error on average, but at only 11 of 16 checkpoints, short of the 13 we required. C8 projection erased the shared model's lead, but it improved every model. And breaking the symmetry did not steadily shrink the lead. So the evidence does not support the equivariance explanation."
+  },
+  {
+   "id": "conclusion",
+   "title": "The ODE adds no quality; its linear factors help training",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.907,
+     "text": "The ODE adds no quality; its linear factors help training",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "The ODE adds no quality; its linear factors help training"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 1.237,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 1.592,
+     "w": 9.2,
+     "h": 1.218,
+     "text": "Q1  No. No ODE block beats native SwiGLU; the best one ties.\nQ2  The nonlinearity adds nothing. The linear factors help training.\nQ3  One-step maps are often provably not flows, with good FID.",
+     "size": 18,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Q1  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "No.",
+        "bold": true
+       },
+       {
+        "text": " No ODE block beats native SwiGLU; the best one ties."
+       }
+      ],
+      [
+       {
+        "text": "Q2  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "The nonlinearity adds "
+       },
+       {
+        "text": "nothing",
+        "bold": true
+       },
+       {
+        "text": ". The linear factors "
+       },
+       {
+        "text": "help training",
+        "bold": true
+       },
+       {
+        "text": "."
+       }
+      ],
+      [
+       {
+        "text": "Q3  ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "One-step maps are often "
+       },
+       {
+        "text": "provably not flows",
+        "bold": true
+       },
+       {
+        "text": ", with good FID."
+       }
+      ]
+     ],
+     "space_after": 10
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 3.11,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.245,
+     "w": 9.2,
+     "h": 0.34,
+     "text": "Next test: is the gain only step size?",
+     "size": 18,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Next test: is the gain only step size?"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.685,
+     "w": 9.2,
+     "h": 0.657,
+     "text": "H1  A plain MLP at about 12× the FFN rate should tie R1-4x.\nH2  Native SwiGLU at 4× the rate should not gain.",
+     "size": 16,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "H1  ",
+        "bold": true,
+        "color": "2D6492"
+       },
+       {
+        "text": "A plain MLP at about 12× the FFN rate should tie R1-4x."
+       }
+      ],
+      [
+       {
+        "text": "H2  ",
+        "bold": true,
+        "color": "2D6492"
+       },
+       {
+        "text": "Native SwiGLU at 4× the rate should not gain."
+       }
+      ]
+     ],
+     "space_after": 6
+    }
+   ],
+   "notes": "To sum up. First, no ODE block beats SwiGLU; the best one ties it. Second, the ODE's nonlinearity adds nothing measurable; the useful part is linear, merges away after training and acts like a larger training step. Third, one-step blocks often learn maps that provably are not ODE flows, without hurting image quality. One question stays open: does step size explain all of the linear factors' gain? The next test is a plain MLP at about twelve times the learning rate. If it ties the factored model, step size is the whole story. Thank you."
+  },
+  {
+   "id": "backup-a",
+   "title": "Backup A: Limitations and deviations",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.473,
+     "text": "Backup A: Limitations and deviations",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Backup A: Limitations and deviations"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 0.803,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 1.208,
+     "w": 9.2,
+     "h": 2.04,
+     "text": "One seed per run.\nG2, T, K1-4x and R1-4x continued after stopped epoch-100 checks. Each change was recorded before the later scores were read.\n6 runs stopped at epoch 100 have no final score.\nNative SwiGLU reached epoch 160 only at the base rate.",
+     "size": 18,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": true,
+     "runs": [
+      [
+       {
+        "text": "One seed per run."
+       }
+      ],
+      [
+       {
+        "text": "G2, T, K1-4x and R1-4x continued after stopped epoch-100 checks. Each change was recorded before the later scores were read."
+       }
+      ],
+      [
+       {
+        "text": "6 runs stopped at epoch 100 have no final score."
+       }
+      ],
+      [
+       {
+        "text": "Native SwiGLU reached epoch 160 only at the base rate."
+       }
+      ]
+     ],
+     "space_after": 12
+    }
+   ]
+  },
+  {
+   "id": "backup-b",
+   "title": "Backup B: Matched-noise CelebA samples look alike",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 0.28,
+     "w": 9.2,
+     "h": 0.907,
+     "text": "Backup B: Matched-noise CelebA samples look alike",
+     "size": 26,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Backup B: Matched-noise CelebA samples look alike"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "rect",
+     "x": 0.4,
+     "y": 1.237,
+     "w": 0.75,
+     "h": 0.035,
+     "fill": "007E78"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 1.712,
+     "w": 1.0,
+     "h": 0.273,
+     "text": "native",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "right",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "native"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "image",
+     "x": 1.6,
+     "y": 1.392,
+     "w": 7.2,
+     "h": 0.9,
+     "path": "figures/native.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 2.642,
+     "w": 1.0,
+     "h": 0.273,
+     "text": "K1-4x",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "right",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "K1-4x"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "image",
+     "x": 1.6,
+     "y": 2.322,
+     "w": 7.2,
+     "h": 0.9,
+     "path": "figures/K1-4x.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 3.572,
+     "w": 1.0,
+     "h": 0.273,
+     "text": "R1-4x",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "right",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "R1-4x"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "image",
+     "x": 1.6,
+     "y": 3.252,
+     "w": 7.2,
+     "h": 0.9,
+     "path": "figures/R1-4x.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 4.502,
+     "w": 1.0,
+     "h": 0.273,
+     "text": "N1",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "right",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "N1"
+       }
+      ]
+     ],
+     "space_after": 0
+    },
+    {
+     "type": "image",
+     "x": 1.6,
+     "y": 4.182,
+     "w": 7.2,
+     "h": 0.9,
+     "path": "figures/N1.png"
+    },
+    {
+     "type": "text",
+     "x": 0.4,
+     "y": 5.132,
+     "w": 9.2,
+     "h": 0.223,
+     "text": "Epoch 160, EMA weights, 50 Heun steps, 8 samples per model; each column starts from the same noise.",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Epoch 160, EMA weights, 50 Heun steps, 8 samples per model; each column starts from the same noise."
+       }
+      ]
+     ],
+     "space_after": 0
+    }
+   ]
+  }
+ ]
+}
