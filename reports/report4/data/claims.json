@@ -1,5 +1,5 @@
 {
-  "scope": "All empirical numbers from the end of the title to the appendices, including the separate K1-4x paragraph. Marked quantities in appendix prose, captions and tables are verified separately. Formula constants and identifiers are excluded.",
+  "scope": "Values include underlying measurements retained from earlier drafts. Printed claim keys identify all current narrative, caption, reference-year and explicitly bound table quantities. Table cells and plotted series have separate independent checks. Model names, section numbers, mathematical definitions and axis ticks are identifiers or scale markings.",
   "values": {
     "jit-patch": {
       "value": 16,
@@ -196,6 +196,14 @@
         "docs/celeba128-gate-20261202/results-g2.json"
       ],
       "method": "G2, measured FID50k"
+    },
+    "base-linear-gain": {
+      "value": 3.814179360699029,
+      "sources": [
+        "docs/celeba128-n1-20261202/results.json",
+        "docs/celeba128-ablation-20261130/results.json"
+      ],
+      "method": "N1 minus R1 at 160"
     },
     "gain": {
       "value": 1.316671832690389,
@@ -1075,8 +1083,258 @@
         "docs/report4/ode-properties/stepsize.json"
       ],
       "method": "Nearest power of ten to the median absolute post-reset held-out loss change"
+    },
+    "approx-step": {
+      "value": 3,
+      "sources": [
+        "docs/report4/ode-properties/stepsize.json",
+        "docs/celeba128-k1-4x-20261203/results.json"
+      ],
+      "method": "Rounded E7c multiplier and planned nominal rate times it"
+    },
+    "effective-target": {
+      "value": 12,
+      "sources": [
+        "docs/report4/ode-properties/stepsize.json",
+        "docs/celeba128-k1-4x-20261203/results.json"
+      ],
+      "method": "Rounded E7c multiplier and planned nominal rate times it"
+    },
+    "prior-report": {
+      "value": 3,
+      "sources": [
+        "handoffs/20261205-report4-requirements/BRIEF.md"
+      ],
+      "method": "Report metadata in the professor's brief"
+    },
+    "horizon": {
+      "value": 2,
+      "sources": [
+        "handoffs/20261205-report4-requirements/BRIEF.md"
+      ],
+      "method": "Report metadata in the professor's brief"
+    },
+    "sharing-end": {
+      "value": 20000,
+      "sources": [
+        "docs/report4/sharing-equivariance/results.csv"
+      ],
+      "method": "Final update in the rotation study"
+    },
+    "odd-first": {
+      "value": 15000,
+      "sources": [
+        "docs/report4/sharing-late/decision.json"
+      ],
+      "method": "Prespecified follow-up updates"
+    },
+    "odd-middle": {
+      "value": 17000,
+      "sources": [
+        "docs/report4/sharing-late/decision.json"
+      ],
+      "method": "Prespecified follow-up updates"
+    },
+    "odd-last": {
+      "value": 19000,
+      "sources": [
+        "docs/report4/sharing-late/decision.json"
+      ],
+      "method": "Prespecified follow-up updates"
+    },
+    "compute-samples": {
+      "value": 32768,
+      "sources": [
+        "docs/report4/equal-compute/results.json"
+      ],
+      "method": "Matched-compute sampler and pooled bank size"
+    },
+    "compute-heun": {
+      "value": 128,
+      "sources": [
+        "docs/report4/equal-compute/results.json"
+      ],
+      "method": "Matched-compute sampler and pooled bank size"
+    },
+    "compute-seed": {
+      "value": 0,
+      "sources": [
+        "docs/report4/equal-compute/results.json"
+      ],
+      "method": "Matched-compute sampler and pooled bank size"
+    },
+    "ring-cloud": {
+      "value": 1024,
+      "sources": [
+        "docs/report4/report4-figures/ring-examples.json"
+      ],
+      "method": "Size of the plotted consecutive slice of bank zero"
+    },
+    "face-count": {
+      "value": 8,
+      "sources": [
+        "docs/report4/report4-figures/celeba-examples.json"
+      ],
+      "method": "Images per row of the matched-noise panel"
+    },
+    "arora-year": {
+      "value": 2018,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/1802.06509"
+    },
+    "guo-year": {
+      "value": 2018,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/1811.10495"
+    },
+    "ding-year": {
+      "value": 2021,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/2101.03697"
+    },
+    "zhang-year": {
+      "value": 2024,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/2411.09339"
+    },
+    "xu-year": {
+      "value": 2025,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/2505.21847"
+    },
+    "ott-year": {
+      "value": 2020,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/2007.15386"
+    },
+    "behrmann-year": {
+      "value": 2019,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/1811.00995"
+    },
+    "rousseau-year": {
+      "value": 2018,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/1805.09585"
+    },
+    "shazeer-year": {
+      "value": 2020,
+      "sources": [
+        "docs/report4/ode-properties/literature.md"
+      ],
+      "method": "https://arxiv.org/abs/2002.05202"
     }
   },
+  "printed_claim_keys": [
+    "G2-160",
+    "K1-160",
+    "K1-4x-160",
+    "K1-4x-minus-N1i-4x-120",
+    "K1-4x-minus-N1i-4x-140",
+    "K1-4x-minus-N1i-4x-160",
+    "K1-4x-minus-R1-4x-100",
+    "K1-4x-minus-R1-4x-120",
+    "K1-4x-minus-R1-4x-140",
+    "K1-4x-minus-R1-4x-160",
+    "K1-4x-minus-R1-4x-80",
+    "K8-160",
+    "M4-160",
+    "N1-160",
+    "N1i-4x-160",
+    "R1-160",
+    "R1-4x-160",
+    "R1-4x-minus-N1i-4x-120",
+    "R1-4x-minus-N1i-4x-140",
+    "R1-4x-minus-N1i-4x-160",
+    "R4-160",
+    "T-160",
+    "W1-160",
+    "W2-160",
+    "W3-160",
+    "approx-step",
+    "arora-year",
+    "base-linear-gain",
+    "base-rate",
+    "behrmann-year",
+    "checkpoints",
+    "collapse-delta",
+    "collapsed-params",
+    "ding-year",
+    "effective-target",
+    "ep120",
+    "ep140",
+    "equivalent",
+    "euler",
+    "face-count",
+    "fast-flows",
+    "fid-count",
+    "fid-interval",
+    "fid-mini",
+    "final",
+    "flows",
+    "fold-pairs",
+    "fold160",
+    "gain",
+    "gate-gap",
+    "gpu-spread",
+    "grid-high",
+    "grid-low",
+    "guo-year",
+    "heun-steps",
+    "horizon",
+    "image-size",
+    "invertibility-bound",
+    "jit-patch",
+    "ladder-within",
+    "linear-gain-late",
+    "lower",
+    "margin",
+    "max-velocity",
+    "midpoint",
+    "model-seed",
+    "native-160",
+    "original-params",
+    "ott-year",
+    "prior-report",
+    "product-confirm",
+    "proof-reviewers",
+    "refined",
+    "ring-cloud",
+    "ring-confirm",
+    "ring-euler-fine",
+    "ring-euler-native",
+    "ring-modes",
+    "ring-select",
+    "rousseau-year",
+    "scale",
+    "screen",
+    "seed-count",
+    "sharing-end",
+    "sharing-threshold",
+    "shazeer-year",
+    "stopped-arms",
+    "twin-gap",
+    "w1-maps",
+    "w2-folds",
+    "xu-year",
+    "zhang-year"
+  ],
   "occurrences": [
     {
       "claim": "jit-patch",
@@ -1087,32 +1345,80 @@
       "printed": "128"
     },
     {
-      "claim": "batch",
-      "printed": "256"
+      "claim": "euler",
+      "printed": "one"
     },
     {
-      "claim": "weight-decay",
-      "printed": "zero"
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "native-160",
+      "printed": "24.304"
+    },
+    {
+      "claim": "K1-4x-160",
+      "printed": "24.586"
+    },
+    {
+      "claim": "base-linear-gain",
+      "printed": "3.814"
+    },
+    {
+      "claim": "linear-gain-late",
+      "printed": "1.487"
+    },
+    {
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "approx-step",
+      "printed": "three"
+    },
+    {
+      "claim": "fold160",
+      "printed": "12"
+    },
+    {
+      "claim": "flows",
+      "printed": "24"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "fast-flows",
+      "printed": "22"
+    },
+    {
+      "claim": "flows",
+      "printed": "24"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "midpoint",
+      "printed": "four"
+    },
+    {
+      "claim": "product-confirm",
+      "printed": "1.182"
     },
     {
       "claim": "model-seed",
       "printed": "0"
     },
     {
-      "claim": "fid-interval",
-      "printed": "20"
-    },
-    {
-      "claim": "ema-decay",
-      "printed": "0.9999"
-    },
-    {
-      "claim": "heun-steps",
-      "printed": "50"
-    },
-    {
       "claim": "fid-count",
       "printed": "50k"
+    },
+    {
+      "claim": "fid-interval",
+      "printed": "20"
     },
     {
       "claim": "margin",
@@ -1131,76 +1437,12 @@
       "printed": "140"
     },
     {
-      "claim": "base-rate",
-      "printed": "5\\times10^{-5}"
-    },
-    {
-      "claim": "K1-4x-160",
-      "printed": "24.586"
-    },
-    {
-      "claim": "native-160",
-      "printed": "24.304"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
       "claim": "screen",
       "printed": "100"
     },
     {
-      "claim": "g2-miss",
-      "printed": "0.046"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
-    },
-    {
-      "claim": "ep80",
-      "printed": "80"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
-      "claim": "n1i2-miss",
-      "printed": "0.031"
-    },
-    {
-      "claim": "cap-original",
-      "printed": "3.5"
-    },
-    {
-      "claim": "cap-amended",
-      "printed": "5.0"
-    },
-    {
-      "claim": "continuation-hours",
-      "printed": "4.480"
-    },
-    {
-      "claim": "gain",
-      "printed": "1.317"
-    },
-    {
-      "claim": "linear-gain-late",
-      "printed": "1.487"
-    },
-    {
-      "claim": "ring-dim",
-      "printed": "2"
-    },
-    {
-      "claim": "ring-modes",
-      "printed": "eight"
-    },
-    {
-      "claim": "syn-width",
-      "printed": "64"
+      "claim": "prior-report",
+      "printed": "3"
     },
     {
       "claim": "lower",
@@ -1217,6 +1459,50 @@
     {
       "claim": "ring-modes",
       "printed": "8"
+    },
+    {
+      "claim": "sharing-end",
+      "printed": "20k"
+    },
+    {
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "K1-4x-160",
+      "printed": "24.586"
+    },
+    {
+      "claim": "native-160",
+      "printed": "24.304"
+    },
+    {
+      "claim": "twin-gap",
+      "printed": "1.199"
+    },
+    {
+      "claim": "R1-4x-160",
+      "printed": "24.234"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "euler",
+      "printed": "one"
+    },
+    {
+      "claim": "euler",
+      "printed": "one"
+    },
+    {
+      "claim": "base-linear-gain",
+      "printed": "3.814"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
     },
     {
       "claim": "original-params",
@@ -1239,32 +1525,8 @@
       "printed": "-0.044"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "N1-160",
-      "printed": "30.852"
-    },
-    {
-      "claim": "R1-160",
-      "printed": "27.038"
-    },
-    {
-      "claim": "N1i-100",
-      "printed": "45.266"
-    },
-    {
-      "claim": "N1-100",
-      "printed": "41.852"
-    },
-    {
       "claim": "scale",
       "printed": "four"
-    },
-    {
-      "claim": "N1i-4x-160",
-      "printed": "25.721"
     },
     {
       "claim": "gain",
@@ -1275,156 +1537,16 @@
       "printed": "1.487"
     },
     {
-      "claim": "linear-gap",
-      "printed": "0.070"
-    },
-    {
-      "claim": "gate-gap",
-      "printed": "0.559"
-    },
-    {
-      "claim": "entry-norm",
-      "printed": "1"
-    },
-    {
-      "claim": "entry-norm",
-      "printed": "1"
-    },
-    {
-      "claim": "entry-norm",
-      "printed": "1"
-    },
-    {
-      "claim": "kappa-measured",
-      "printed": "2.648"
-    },
-    {
-      "claim": "kappa-gaussian",
-      "printed": "2.622"
-    },
-    {
-      "claim": "kappa",
-      "printed": "1.027"
-    },
-    {
-      "claim": "kappa-unit",
-      "printed": "1"
-    },
-    {
-      "claim": "probe-step",
-      "printed": "eight"
-    },
-    {
-      "claim": "amp-low",
-      "printed": "2.662"
-    },
-    {
-      "claim": "amp-high",
-      "printed": "3.155"
-    },
-    {
       "claim": "equivalent",
       "printed": "3.018"
     },
     {
-      "claim": "restart",
-      "printed": "50"
-    },
-    {
-      "claim": "reset-order",
-      "printed": "10^{-4}"
-    },
-    {
-      "claim": "shell-ring",
-      "printed": "1.272"
-    },
-    {
-      "claim": "shell-product",
-      "printed": "0.991"
-    },
-    {
-      "claim": "spectral-norm",
-      "printed": "2"
-    },
-    {
-      "claim": "invertibility-bound",
-      "printed": "1"
-    },
-    {
-      "claim": "euler",
-      "printed": "one"
-    },
-    {
       "claim": "screen",
       "printed": "100"
-    },
-    {
-      "claim": "fold100",
-      "printed": "3"
-    },
-    {
-      "claim": "fold120",
-      "printed": "9"
-    },
-    {
-      "claim": "fold140",
-      "printed": "12"
     },
     {
       "claim": "fold160",
       "printed": "12"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
-      "claim": "ep120",
-      "printed": "120"
-    },
-    {
-      "claim": "ep140",
-      "printed": "140"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
-      "claim": "fast-flows",
-      "printed": "22"
-    },
-    {
-      "claim": "flows",
-      "printed": "24"
-    },
-    {
-      "claim": "fast-tokens",
-      "printed": "2,094"
-    },
-    {
-      "claim": "tokens",
-      "printed": "6,144"
-    },
-    {
-      "claim": "midpoint",
-      "printed": "four"
-    },
-    {
-      "claim": "w1-maps",
-      "printed": "two"
-    },
-    {
-      "claim": "w2-rank",
-      "printed": "192"
-    },
-    {
-      "claim": "euler",
-      "printed": "one"
     },
     {
       "claim": "w2-folds",
@@ -1435,24 +1557,12 @@
       "printed": "24"
     },
     {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
       "claim": "fold-pairs",
       "printed": "one"
     },
     {
       "claim": "euler",
       "printed": "one"
-    },
-    {
-      "claim": "ladder-worse",
-      "printed": "25"
     },
     {
       "claim": "ring-euler-native",
@@ -1471,140 +1581,8 @@
       "printed": "four"
     },
     {
-      "claim": "mid-eight",
-      "printed": "eight"
-    },
-    {
       "claim": "ladder-within",
       "printed": "10"
-    },
-    {
-      "claim": "predictions",
-      "printed": "eight"
-    },
-    {
-      "claim": "mid-two",
-      "printed": "two"
-    },
-    {
-      "claim": "order-tolerance",
-      "printed": "0.3"
-    },
-    {
-      "claim": "euler-order",
-      "printed": "1"
-    },
-    {
-      "claim": "mid-order",
-      "printed": "2"
-    },
-    {
-      "claim": "rk-order",
-      "printed": "4"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "out-mid",
-      "printed": "3"
-    },
-    {
-      "claim": "flows",
-      "printed": "24"
-    },
-    {
-      "claim": "out-rk",
-      "printed": "10"
-    },
-    {
-      "claim": "flows",
-      "printed": "24"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
-    },
-    {
-      "claim": "twin-gap",
-      "printed": "1.199"
-    },
-    {
-      "claim": "gate-steps",
-      "printed": "two"
-    },
-    {
-      "claim": "dense-low",
-      "printed": "1.5"
-    },
-    {
-      "claim": "dense-high",
-      "printed": "2.5"
-    },
-    {
-      "claim": "scale",
-      "printed": "four"
-    },
-    {
-      "claim": "K1-4x-minus-R1-4x-120",
-      "printed": "-0.117"
-    },
-    {
-      "claim": "K1-4x-minus-R1-4x-140",
-      "printed": "+0.317"
-    },
-    {
-      "claim": "K1-4x-minus-R1-4x-160",
-      "printed": "+0.352"
-    },
-    {
-      "claim": "ep120",
-      "printed": "120"
-    },
-    {
-      "claim": "ep140",
-      "printed": "140"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "K1-4x-minus-N1i-4x-160",
-      "printed": "-1.135"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
-      "claim": "posthoc-gain",
-      "printed": "1.006"
-    },
-    {
-      "claim": "arms",
-      "printed": "seven"
-    },
-    {
-      "claim": "linear-native-late",
-      "printed": "-0.070"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "params-mlp",
-      "printed": "95.8"
-    },
-    {
-      "claim": "params-common",
-      "printed": "130.4"
     },
     {
       "claim": "grid-low",
@@ -1627,10 +1605,6 @@
       "printed": "1.182"
     },
     {
-      "claim": "product-select",
-      "printed": "1.188"
-    },
-    {
       "claim": "seed-count",
       "printed": "one"
     },
@@ -1639,24 +1613,16 @@
       "printed": "100"
     },
     {
-      "claim": "final",
-      "printed": "160"
+      "claim": "screen",
+      "printed": "100"
     },
     {
       "claim": "stopped-arms",
       "printed": "six"
     },
     {
-      "claim": "rate-one",
-      "printed": "1"
-    },
-    {
-      "claim": "rate-two",
-      "printed": "2"
-    },
-    {
-      "claim": "scale",
-      "printed": "4"
+      "claim": "screen",
+      "printed": "100"
     },
     {
       "claim": "final",
@@ -1667,106 +1633,162 @@
       "printed": "0.05"
     },
     {
-      "claim": "noise-native",
-      "printed": "0.080"
-    },
-    {
-      "claim": "noise-M4",
-      "printed": "0.195"
-    },
-    {
-      "claim": "noise-blocks",
-      "printed": "five"
-    },
-    {
-      "claim": "noise-streams",
-      "printed": "one"
-    },
-    {
       "claim": "proof-reviewers",
       "printed": "One"
-    }
-  ],
-  "supporting_occurrences": [
-    {
-      "claim": "R1-4x-160",
-      "printed": "24.234"
     },
     {
-      "claim": "R1-160",
-      "printed": "27.038"
+      "claim": "horizon",
+      "printed": "two"
     },
     {
-      "claim": "native-160",
-      "printed": "24.304"
-    },
-    {
-      "claim": "M4-160",
-      "printed": "27.681"
-    },
-    {
-      "claim": "K1-4x-160",
-      "printed": "24.586"
-    },
-    {
-      "claim": "K1-160",
-      "printed": "27.789"
-    },
-    {
-      "claim": "G2-160",
-      "printed": "24.953"
-    },
-    {
-      "claim": "R4-160",
-      "printed": "28.001"
-    },
-    {
-      "claim": "W3-160",
-      "printed": "25.323"
-    },
-    {
-      "claim": "K8-160",
-      "printed": "28.083"
-    },
-    {
-      "claim": "T-160",
-      "printed": "25.502"
-    },
-    {
-      "claim": "W1-160",
-      "printed": "28.800"
-    },
-    {
-      "claim": "N1i-4x-160",
-      "printed": "25.721"
-    },
-    {
-      "claim": "N1-160",
-      "printed": "30.852"
-    },
-    {
-      "claim": "W2-160",
-      "printed": "26.253"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
+      "claim": "effective-target",
+      "printed": "12"
     },
     {
       "claim": "scale",
       "printed": "four"
     },
     {
-      "claim": "params-common",
-      "printed": "130.4"
+      "claim": "equivalent",
+      "printed": "3.018"
     },
     {
-      "claim": "params-narrow",
-      "printed": "106.9"
+      "claim": "final",
+      "printed": "160"
     },
     {
-      "claim": "params-mlp",
-      "printed": "95.8"
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "gate-gap",
+      "printed": "0.559"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    }
+  ],
+  "supporting_occurrences": [
+    {
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "ep120",
+      "printed": "120"
+    },
+    {
+      "claim": "ep140",
+      "printed": "140"
+    },
+    {
+      "claim": "w1-maps",
+      "printed": "two"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
+    },
+    {
+      "claim": "invertibility-bound",
+      "printed": "1"
+    },
+    {
+      "claim": "ring-cloud",
+      "printed": "1,024"
+    },
+    {
+      "claim": "lower",
+      "printed": "11"
+    },
+    {
+      "claim": "checkpoints",
+      "printed": "16"
+    },
+    {
+      "claim": "sharing-end",
+      "printed": "20k"
+    },
+    {
+      "claim": "face-count",
+      "printed": "eight"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "heun-steps",
+      "printed": "50"
+    },
+    {
+      "claim": "native-160",
+      "printed": "24.304"
+    },
+    {
+      "claim": "G2-160",
+      "printed": "24.953"
+    },
+    {
+      "claim": "W3-160",
+      "printed": "25.323"
+    },
+    {
+      "claim": "T-160",
+      "printed": "25.502"
+    },
+    {
+      "claim": "N1i-4x-160",
+      "printed": "25.721"
+    },
+    {
+      "claim": "W2-160",
+      "printed": "26.253"
+    },
+    {
+      "claim": "R1-160",
+      "printed": "27.038"
+    },
+    {
+      "claim": "M4-160",
+      "printed": "27.681"
+    },
+    {
+      "claim": "K1-160",
+      "printed": "27.789"
+    },
+    {
+      "claim": "R4-160",
+      "printed": "28.001"
+    },
+    {
+      "claim": "K8-160",
+      "printed": "28.083"
+    },
+    {
+      "claim": "W1-160",
+      "printed": "28.800"
+    },
+    {
+      "claim": "N1-160",
+      "printed": "30.852"
     },
     {
       "claim": "K1-4x-160",
@@ -1777,28 +1799,8 @@
       "printed": "24.234"
     },
     {
-      "claim": "volume-K1",
-      "printed": "-1.208"
-    },
-    {
-      "claim": "volume-M4",
-      "printed": "-0.366"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
-    },
-    {
-      "claim": "K1-fit",
-      "printed": "54.693"
-    },
-    {
-      "claim": "M4-fit",
-      "printed": "81.346"
-    },
-    {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "base-rate",
+      "printed": "5\\times10^{-5}"
     },
     {
       "claim": "R1-4x-minus-N1i-4x-120",
@@ -1845,48 +1847,50 @@
       "printed": "+0.352"
     },
     {
-      "claim": "screen",
-      "printed": "100"
+      "claim": "shazeer-year",
+      "printed": "2020"
     },
     {
-      "claim": "K1-4x-100",
-      "printed": "34.688"
+      "claim": "arora-year",
+      "printed": "2018"
     },
     {
-      "claim": "native-100",
-      "printed": "35.918"
+      "claim": "guo-year",
+      "printed": "2018"
     },
     {
-      "claim": "screen-gain",
-      "printed": "0.936"
+      "claim": "ding-year",
+      "printed": "2021"
     },
     {
-      "claim": "k14-miss",
-      "printed": "0.064"
+      "claim": "zhang-year",
+      "printed": "2024"
     },
     {
-      "claim": "ladder-first",
-      "printed": "16k"
+      "claim": "xu-year",
+      "printed": "2025"
     },
     {
-      "claim": "ladder-middle",
-      "printed": "18k"
+      "claim": "ott-year",
+      "printed": "2020"
     },
     {
-      "claim": "ladder-last",
-      "printed": "20k"
+      "claim": "behrmann-year",
+      "printed": "2019"
     },
     {
-      "claim": "sharing-threshold",
-      "printed": "13"
-    },
-    {
-      "claim": "checkpoints",
-      "printed": "16"
+      "claim": "rousseau-year",
+      "printed": "2018"
     }
   ],
   "checked_reference_years": {
     "shazeer-year": "2020",
+    "arora-year": "2018",
+    "guo-year": "2018",
+    "ding-year": "2021",
+    "zhang-year": "2024",
+    "xu-year": "2025",
+    "ott-year": "2020",
     "behrmann-year": "2019",
     "rousseau-year": "2018"
   }

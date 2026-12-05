@@ -1,30 +1,59 @@
 {
   "status": "passed",
-  "main_numeric_occurrences": 152,
-  "distinct_claim_keys": 145,
-  "supporting_numeric_occurrences": 49,
+  "main_numeric_occurrences": 86,
+  "distinct_claim_keys": 92,
+  "underlying_claim_keys": 168,
+  "supporting_numeric_occurrences": 50,
   "table_cells": {
-    "sharing-table.tex": 75,
-    "compute-table.tex": 67,
     "celeba-tables.tex": 88,
     "lr-table.tex": 70,
+    "folds-table.tex": 24,
+    "ratios-table.tex": 18
+  },
+  "repository_only_table_cells": {
+    "sharing-table.tex": 75,
+    "compute-table.tex": 67,
     "synthetic-tables.tex": 238
+  },
+  "plotted_observations": {
+    "celeba-fid": 73,
+    "rank": 17,
+    "rate": 36,
+    "folded-flows": 52,
+    "solver": 4156,
+    "sharing": 62,
+    "rate-grid": 112,
+    "faces": 32
   },
   "pdf": {
     "main_pages": 3,
-    "supporting_pages": 4,
-    "embedded_fonts": 22,
+    "supporting_pages": 7,
+    "embedded_fonts": 30,
     "main_page_fill_percent": [
-      99.7,
       100.0,
-      98.2
-    ]
+      96.5,
+      99.8
+    ],
+    "caption_lines": {
+      "Figure 1": 2,
+      "Figure 2": 3,
+      "Figure 3": 2,
+      "Figure 4": 3,
+      "Figure 5": 3,
+      "Figure 6": 2,
+      "Figure 7": 3,
+      "Figure 8": 2,
+      "Table 1": 2,
+      "Table 2": 2,
+      "Table 3": 2,
+      "Table 4": 3
+    }
   },
   "clean_build": {
-    "matching_generated_files": 9,
-    "matching_rendered_pages": 7
+    "matching_generated_files": 17,
+    "matching_rendered_pages": 10
   },
-  "pdf_sha256": "7ee746a1604098a8d40af61734dca216eb5629d32da31c9eb46e7d7f6a7eb290",
+  "pdf_sha256": "2dad8bb417402584590e0bf61a4d5226a920b6d881e501d2e7d4434e23bbb051",
   "sources": {
     "UPSTREAM.json": "564668f5761939e95ffe987030dd7ab0c9c7699a1f13cd203ad865ddeaf6b113",
     "UPSTREAM.md": "7bc4bba4f1f57911fcaa0783ff79b5733588bbe709f9ee4f1ec17f424cb0134c",
@@ -34,6 +63,7 @@
     "docs/celeba128-gate-20261202/cpu.json": "94ac699255b1d3ebbd61160047b4945155befb02e3614e6300fb1d96920fbce4",
     "docs/celeba128-gate-20261202/results-g2.json": "f997db1ec77c7df5d3616dd90b101c066ff6bf364d1aafd31c89d60c4fcda9c7",
     "docs/celeba128-gate-20261202/screen.json": "f9c96d00d8a1af27a665ac92ab9e6df8fbe58dbc1769c3d621cb45278b9077f1",
+    "docs/celeba128-k1-4x-20261203/E0.json": "9fa1cfb3190e78d0925f16891cb2f4d7ec605d019604b0fe37bbdb99bfad9e57",
     "docs/celeba128-k1-4x-20261203/results.csv": "418bf0b6adc38df8c96541ce6fb324451c97b5cd796bbfd7d8a1d4bd28286575",
     "docs/celeba128-k1-4x-20261203/results.json": "51ae18892b7bae3ccc7cbad2cc541e2fa79a20c08ea01ded5f6451b5d4e839af",
     "docs/celeba128-lr-controls-20261203/results.csv": "55f28b0e2ed637d48adbfb1ba5f65b018aa489b53c273ddac9821e28e4d4756e",
@@ -78,6 +108,13 @@
     "docs/report4/ode-properties/protocol.md": "2ab03eae8882fca5bca9ec231427c3d618fb855be20ef1dcfdce35bb1f725f97",
     "docs/report4/ode-properties/stepsize.csv": "4738cba8d7b68c087d99d6ce97f74d4cc4b0e05dd2c72b3875455b17bfcdb3ae",
     "docs/report4/ode-properties/stepsize.json": "3a79c58d1319a0b9f080a098d04fc4d2d70904aa54187c4744b6bc727c56c8de",
+    "docs/report4/report4-figures/K1-4x.png": "fc629c8d0074af89df8ca03854be524d3a1b5beee8d500ca315efa9d071566ab",
+    "docs/report4/report4-figures/N1.png": "654028bfb3b743df92d5e18b2e45ffb25386ce962b01168f33208025c55d47bc",
+    "docs/report4/report4-figures/R1-4x.png": "7cf86345466eaf69761bd4a9de75a494b19236147b1fe3944f1900956889c912",
+    "docs/report4/report4-figures/celeba-examples.json": "4a43f0c34489dfe011207793d6a37be6ac9c2ed6cbf0d975cf3f6431dff747f7",
+    "docs/report4/report4-figures/native.png": "3e0bb479e8e846600f06656da2300593b3664dc33aa4fd286f6418b00229b364",
+    "docs/report4/report4-figures/ring-examples.csv": "336ae3d4a69e0290fb9de3ae211a76c358fe4486ac88f9c6d4d7a1c5c93e4567",
+    "docs/report4/report4-figures/ring-examples.json": "b5ac3f3c42a2f446807ace7f631243b2f4b0eb8bf3075771a4d2c444558b6257",
     "docs/report4/sharing-equivariance/decision.json": "56ea61e0cc7efdf95a18ccb38ad32d5925379ddbe0799ce99448b21056c05b85",
     "docs/report4/sharing-equivariance/protocol.md": "5a67d3a9093a210a836b80203b5e90c837af4a53ce29755a18ace2c910460822",
     "docs/report4/sharing-equivariance/results.csv": "48b108d21acc1889a23cee5a4b2ce3345e218dd24c87c557e1c946a930a4d8b8",
@@ -85,6 +122,8 @@
     "docs/report4/sharing-late/decision.json": "f36091f5e02e18fec328ce2fad25567d067e14c2e169fd3ac879826b336d2437",
     "docs/report4/sharing-late/results.csv": "50f967eeeb7d2f6597b72d499adafa53fa51cea52a3596b1edc8bd4a3be10c8b",
     "handoffs/20261202-odeprop-proofcheck/REVIEW.md": "e52795450e5aea99ba91742c4b3d549be4cb149a966bd02998a8d71e810503db",
-    "refine-logs/EXPERIMENT_PLAN.md": "1653e92a1bf3abcc096b7f1f2b802ef96a5f773a263b517c2c09bf5de1f8c10e"
+    "handoffs/20261205-report4-requirements/BRIEF.md": "1dbfa1e7dafb6cc10fa93ee9675ea910520c11417cd53f422dd850c6593ebcee",
+    "refine-logs/EXPERIMENT_PLAN.md": "1653e92a1bf3abcc096b7f1f2b802ef96a5f773a263b517c2c09bf5de1f8c10e",
+    "scripts/report4_celeba_examples.py": "b8c331b37f9e1f33ab60916d26415aad13e490261416bf30219d946220f8f900"
   }
 }

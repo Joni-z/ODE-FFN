@@ -2,19 +2,19 @@
 \begin{tabular}{llrr}\toprule
 Model & FFN & Epoch 100 & Epoch 160 \\
 \midrule
-native & Native SwiGLU & 35.918 & 24.304 \\
-G2 & SwiGLU gate integrated by two Euler steps & 34.964 & 24.953 \\
-W3 & Diagonal ISRU operators, width 3071 & 36.538 & 25.323 \\
-T & W3 with linear diagonal operators & 35.783 & 25.502 \\
-N1i-4x & R1 collapsed at initialization, FFN rate multiplied by four & 35.624 & 25.721 \\
-W2 & Rank-192 ISRU operators, width 2048 & 37.107 & 26.253 \\
-R1 & Dense linear operators, width 1200 & 37.119 & 27.038 \\
-M4 & Dense ISRU operators, four midpoint steps & 37.289 & 27.681 \\
-K1 & Dense ISRU operators, one Euler step & 37.925 & 27.789 \\
-R4 & SwiGLU narrowed to width 1200 & 39.840 & 28.001 \\
-K8 & Frozen response, eighth-order Taylor update & 38.136 & 28.083 \\
-W1 & One dense ISRU operator shared across both maps & 39.733 & 28.800 \\
-N1 & Plain ungated MLP, width 1200 & 41.852 & 30.852 \\
+native & Native SwiGLU & 35.918 & \ev{native-160}{24.304} \\
+G2 & SwiGLU gate integrated by two Euler steps & 34.964 & \ev{G2-160}{24.953} \\
+W3 & Diagonal ISRU operators, width 3071 & 36.538 & \ev{W3-160}{25.323} \\
+T & W3 with linear diagonal operators & 35.783 & \ev{T-160}{25.502} \\
+N1i-4x & R1 collapsed at initialization, FFN rate multiplied by four & 35.624 & \ev{N1i-4x-160}{25.721} \\
+W2 & Rank-192 ISRU operators, width 2048 & 37.107 & \ev{W2-160}{26.253} \\
+R1 & Dense linear operators, width 1200 & 37.119 & \ev{R1-160}{27.038} \\
+M4 & Dense ISRU operators, four midpoint steps & 37.289 & \ev{M4-160}{27.681} \\
+K1 & Dense ISRU operators, one Euler step & 37.925 & \ev{K1-160}{27.789} \\
+R4 & SwiGLU narrowed to width 1200 & 39.840 & \ev{R4-160}{28.001} \\
+K8 & Frozen response, eighth-order Taylor update & 38.136 & \ev{K8-160}{28.083} \\
+W1 & One dense ISRU operator shared across both maps & 39.733 & \ev{W1-160}{28.800} \\
+N1 & Plain ungated MLP, width 1200 & 41.852 & \ev{N1-160}{30.852} \\
 K1-4x & K1 with four times its FFN learning rate & 34.688 & \ev{K1-4x-160}{24.586} \\
 N1i & N1 initialized to R1's exact function & 45.266 & --- \\
 N1i-2x & N1i with twice its FFN learning rate & 36.841 & --- \\
@@ -24,5 +24,5 @@ R1-4x & R1 with four times its FFN learning rate & 35.694 & \ev{R1-4x-160}{24.23
 T2 & W2 with linear low-rank operators & 36.761 & --- \\
 Gexp & SwiGLU gate integrated by the exact exponential & 36.701 & --- \\
 \bottomrule\end{tabular}
-\caption{FID50k for every trained image model at the screen and final comparison. A dash means no measured FID at that epoch.}\label{tab:all-images}
+\caption{FID50k for every trained image model. A dash marks an unmeasured score. Suffixes in the model names multiply only the FFN learning rate (base rate $\ev{base-rate}{5\times10^{-5}}$).}\label{tab:all-images}
 \end{table}
