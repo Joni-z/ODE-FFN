@@ -19,10 +19,11 @@ It needs `tectonic` (or `latexmk`/`pdflatex`), `pdftoppm`, and a Python with tor
 |---|---|
 | `charts/*.tex`, `charts/preamble.tex` | One standalone source per chart; `talk.tex` inputs the same files. `charts/pdf/` holds the vector output, `charts/png/` the 300 dpi images at their slide size. |
 | `make_deck_spec.py`, `deck-spec.json` | The 10 slides as text, tables and images in inches on a 10 x 5.625 in page, with speaker notes written in `make_deck_spec.py` (numbers as `[[key]]` tokens). |
-| `make_pptx.py`, `talk.pptx` | Checks the layout (page bounds, overlaps, text fit, font sizes), then writes the deck. Text and tables are editable; charts are images. |
-| `deck_text.py` | Arial text measurement used by both scripts. |
+| `check_layout.py` | Checks the spec: page margins, overlaps (an element may sit inside a rounded box), text fit, 11 pt minimum. |
+| `make_pptx.js`, `talk.pptx` | pptxgenjs structured deck: theme (Cambria/Calibri, scheme colors), layouts CONTENT, TITLE_DARK and CLOSING_DARK, sections, notes. Needs `npm install` here and `PPTX_SKILL` pointing at the pptx skill (for `scripts/apply_theme.js`). |
+| `deck_text.py` | Calibri/Cambria text measurement (Carlito/Caladea or Arial fallback). |
 
-Besides `text`, `table` and `image`, the spec has `rect` (the accent rule). A `text` element also carries `runs` (bold and colored segments), `space_after`, and `fill` with `pad` for the callout; a `table` carries `row_heights`, `h` and `styles` (per-cell bold and color).
+Besides `text`, `table` and `image`, the spec has `round_rect` (a rounded tinted box holding text: takeaways, setup cards, chips). Text elements carry `role` (label, title, lead, takeaway), `font` (heading or body) and `valign`. A `text` element also carries `runs` (bold and colored segments), `space_after`, and `fill` with `pad` for the callout; a `table` carries `row_heights`, `h` and `styles` (per-cell bold and color).
 
 To look at the deck without PowerPoint: `make_pptx.py --single-slides DIR`, then `qlmanage -t -s 1500 -o DIR DIR/slide-NN.pptx` for each file. Quick Look hangs on any deck with speaker notes, so these copies have none.
 

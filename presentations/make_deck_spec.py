@@ -3,7 +3,7 @@
 
 Numbers come from data/numbers.tex (written by make_data.py, verified by check_numbers.py),
 speaker notes from NOTES below, image sizes from charts/png.
-make_pptx.py turns the spec into talk.pptx.
+make_pptx.js turns the spec into talk.pptx; check_layout.py checks it.
 """
 import json
 import re
@@ -14,9 +14,12 @@ from PIL import Image
 from deck_text import height
 
 HERE = Path(__file__).resolve().parent
-PAGE_W, PAGE_H, LEFT, WIDTH = 10.0, 5.625, 0.4, 9.2
-INK, GRAY, ODE, LINEAR, ACCENT, SOFT = "1E2329", "363E47", "2D6492", "007E78", "B55B21", "E9ECEF"
-TITLE, BODY, TABLE, NOTE = 26, 14, 12, 11
+PAGE_W, PAGE_H, LEFT, WIDTH = 10.0, 5.625, 0.5, 9.0
+RIGHT = LEFT + WIDTH
+INK, GRAY, ODE, LINEAR, ACCENT, SOFT, WHITE = "1E2329", "363E47", "2D6492", "007E78", "B55B21", "EEF3F7", "FFFFFF"
+TITLE, BODY, TABLE, NOTE = 28, 14, 11, 11
+TOP, TAKEAWAY_Y, TAKEAWAY_H = 1.5, 4.62, 0.5   # evidence starts at TOP; takeaway box at the bottom
+CHART = 0.7                                     # scale of every Part 1 chart (same fonts on every slide)
 SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
@@ -44,47 +47,37 @@ def para(*runs):
 
 
 def text(x, y, w, paragraphs, size=BODY, bold=False, color=INK, align="left", bullets=False,
-         space_after=0, fill=None, pad=0.0, h=None):
+         space_after=0, fill=None, pad=0.0, h=None, font="body", valign="top", **extra):
     paragraphs = [p if isinstance(p, list) else para(p) for p in paragraphs]
     indent = 0.25 if bullets else 0.0
     measured = [[(r["text"], r.get("bold", bold)) for r in p] for p in paragraphs]
-    need = height(measured, size, w - 2 * pad - indent, space_after) + 2 * pad
-    element = {"type": "text", "x": round(x, 3), "y": round(y, 3), "w": w, "h": round(h if h else need + 0.04, 3),
+    need = height(measured, size, w - 2 * pad - indent, space_after, font) + 2 * pad
+    element = {"type": "text", "x": round(x, 3), "y": round(y, 3), "w": round(w, 3), "h": round(h if h else need + 0.04, 3),
                "text": "\n".join("".join(r["text"] for r in p) for p in paragraphs),
                "size": size, "bold": bold, "color": color, "align": align, "bullets": bullets,
-               "runs": paragraphs, "space_after": space_after}
-    if fill:
-        element.update(fill=fill, pad=pad)
+               "runs": paragraphs, "space_after": space_after, "font": font, "valign": valign}
+    if fill:  # a rounded box holding the text
+        element.update(type="round_rect", fill=fill, pad=pad)
+    element.update(extra)
     return element
 
 
 def table(x, y, col_widths, rows, col_align, size=TABLE, header=True, styles=None):
-    pad = 0.06
+    pad = 0.07
     heights = []
     for r, row in enumerate(rows):
         lines = [height([[(cell, header and r == 0)]], size, w - 2 * pad) for cell, w in zip(row, col_widths)]
-        heights.append(round(max(lines) + 0.11, 3))
+        heights.append(round(max(lines) + 0.09, 3))
     return {"type": "table", "x": round(x, 3), "y": round(y, 3), "w": round(sum(col_widths), 3), "h": round(sum(heights), 3),
             "rows": rows, "header": header, "col_widths": col_widths, "col_align": col_align,
             "size": size, "row_heights": heights, "styles": styles or {}}
 
 
-def image(name, x, y, scale=1.0, folder="charts/png"):
+def image(name, x, y, scale=CHART, folder="charts/png"):
     path = f"{folder}/{name}.png"
     px = Image.open(HERE / path).size
     w, h = (px[0] / 300 * scale, px[1] / 300 * scale) if folder == "charts/png" else scale
     return {"type": "image", "x": round(x, 3), "y": round(y, 3), "w": round(w, 3), "h": round(h, 3), "path": path}
-
-
-def bottom(element):
-    return element["y"] + element["h"]
-
-
-def head(title):
-    """Title, accent rule, and the y where the content starts."""
-    t = text(LEFT, 0.28, WIDTH, [title], size=TITLE, bold=True)
-    rule = {"type": "rect", "x": LEFT, "y": round(bottom(t) + 0.05, 3), "w": 0.75, "h": 0.035, "fill": LINEAR}
-    return [t, rule], round(bottom(rule) + 0.17, 3)
 
 
 NOTES = {
@@ -108,107 +101,216 @@ FFN_TEXT = {"native": "Native SwiGLU", "G2": "SwiGLU gate, two Euler steps", "W3
             "R1-4x": "R1, 4× FFN rate"}
 
 
-def box(x, y, w, paragraphs, **kw):
-    return text(x, y, w, paragraphs, fill=SOFT, pad=0.12, **kw)
+NOTES.update({
+    "motivation": "Why put an ODE inside a feedforward network? Flow matching already generates images by solving an ODE, and a residual block, y plus f of y, is one Euler step of an ODE. So we made the FFN's hidden map an ODE flow, hoping to borrow solver theory: accuracy, structure and weight sharing. The block solves y prime equals P times q of y, truncated after K Taylor terms or a few midpoint steps. That gives four design axes: order, nonlinearity, operator constraints and sharing. The question is which ingredient actually improves generation.",
+    "test": "Part one takes the block apart. Each axis changes one marked part of the block: the solver order, the nonlinearity q, the structure of P, and sharing P. For each axis we run one controlled ablation and hold everything else fixed. On images we use the authors' official JiT-B/16 recipe on CelebA for [[final]] epochs, with parameter-matched blocks and FID on 50,000 images. A gap counts only if it reaches [[margin]] at epoch [[final]] with the same sign at [[ep120]] and [[ep140]]. The synthetic tasks, Ring8 and Product16, give exact references.",
+    "axis1": "Axis one: does a more accurate solve help? On CelebA, eight Taylor terms instead of one, or four midpoint steps, change FID by less than our margin: both are ties. On the synthetic tasks, two RK4 steps cut the hidden error [[hidden-ratio]] times against four midpoint steps at the same operator count, yet SW2 is unchanged, and learned Taylor coefficients equal fixed ones. Solving the ODE more accurately changes nothing.",
+    "axis2": "Axis two: the nonlinearity q. We replace ISRU by the identity in three pairs on CelebA. All three gaps are below one FID, so all are ties. On the synthetic tasks a tanh matched in slope and saturation equals ISRU. Without q the block is a product of matrices, and that product merges exactly into an MLP. This is the lead for Part three.",
+    "axis3": "Axis three: the structure of P at matched parameters. A cheaper operator buys width: the low-rank block at width 2048 and the diagonal block at width 3071 both beat the dense block, and both gaps are real. A SwiGLU narrowed to the dense block's width ties it. So width explains most of the gap, not ODE structure. Removing the diagonal of P, which makes the flow volume-preserving, does not hurt at inference.",
+    "axis4": "Axis four: sharing. On the synthetic tasks, one shared stage matrix beats independent stages on Ring8 and Product16, with the same computation and initialization, and it wins all eight sample banks on both tasks. On CelebA, one P shared by both maps is worse than two, by [[gap-w1]], a real gap. Sharing helps only on the synthetic tasks.",
+    "bridge": "So the four axes leave us with this: accuracy gives no gain, the nonlinearity can be removed, structure only matters through width, and sharing helps only on synthetic data. Two leads remain. Without q, the block is linear factors that still train better than a plain MLP; that is Part three. And sharing helps on Ring8, whose target is rotation-symmetric; is the benefit symmetry? We test that next, on Ring8, where we know the answer.",
+})
+NOTES["idea"] = NOTES["motivation"]
+P1 = "PART 1 · TAKING THE BLOCK APART"
+P2 = "PART 2 · SHARING AND SYMMETRY"
+P3 = "PART 3 · THE USEFUL PART"
+
+
+def bottom(element):
+    return element["y"] + element["h"]
+
+
+def head(label, title, lead):
+    """Section label, title (the message) and lead line (the question) of a content slide."""
+    return [text(LEFT, 0.3, WIDTH, [label], size=11, bold=True, color=LINEAR, role="label", char_spacing=1.5),
+            text(LEFT, 0.56, WIDTH, [title], size=TITLE, bold=True, font="heading", role="title"),
+            text(LEFT, 1.1, WIDTH, [lead if isinstance(lead, list) else para(lead)], size=BODY, color=GRAY, role="lead")]
+
+
+def takeaway(*runs):
+    return text(LEFT, TAKEAWAY_Y, WIDTH, [para(*runs)], size=15, fill=SOFT, pad=0.1, h=TAKEAWAY_H, valign="middle",
+                role="takeaway")
+
+
+def caption(x, y, w, words, align="left"):
+    return text(x, y, w, [words], size=11, bold=True, color=GRAY, align=align)
+
+
+def fit(name, x, y, w=None, h=None, folder="charts/png"):
+    """An image scaled to fit a w x h box (keeping its aspect), placed at its top-left corner."""
+    px = Image.open(HERE / f"{folder}/{name}.png").size
+    nat_w, nat_h = (px[0] / 300, px[1] / 300) if folder == "charts/png" else (px[0] / 100, px[1] / 100)
+    k = min(w / nat_w if w else 1e9, h / nat_h if h else 1e9)
+    return {"type": "image", "x": round(x, 3), "y": round(y, 3), "w": round(nat_w * k, 3), "h": round(nat_h * k, 3),
+            "path": f"{folder}/{name}.png"}
 
 
 def build():
     n = numbers()
     slides = []
 
-    def slide(sid, title, elements):
-        entry = {"id": sid, "title": title, "elements": elements}
+    def slide(sid, title, elements, section, layout="content"):
+        entry = {"id": sid, "title": title, "section": section, "layout": layout, "elements": elements}
         if sid in NOTES:  # double-bracket tokens are verified numbers from data/numbers.tex
             entry["notes"] = re.sub(r"\[\[([^\]]+)\]\]", lambda m: n[m.group(1)], NOTES[sid])
         slides.append(entry)
 
-    def message(y, runs, **kw):
-        return text(LEFT, y, WIDTH, [runs if isinstance(runs, list) else para(runs)], **kw)
-
-    # 1 title
+    # 1 title (dark)
     slide("title", "What Does a Hidden ODE Add to an FFN?", [
-        text(LEFT, 1.25, WIDTH, ["What Does a Hidden ODE", "Add to an FFN?"], size=40, bold=True),
-        {"type": "rect", "x": LEFT, "y": 2.78, "w": 1.0, "h": 0.045, "fill": LINEAR},
-        text(LEFT, 3.05, WIDTH, ["ODE-FFN · Independent Study"], size=20),
-        text(LEFT, 4.05, WIDTH, ["Zhizhe Zhang"], size=16),
-        text(LEFT, 4.37, WIDTH, ["NYU Shanghai  ·  December 2026"], size=16, color=GRAY)])
+        text(LEFT, 1.35, WIDTH, ["What Does a Hidden ODE", "Add to an FFN?"], size=40, bold=True, color=WHITE,
+             font="heading", role="title"),
+        text(LEFT, 2.95, WIDTH, ["ODE-FFN · Independent Study"], size=20, color="CADCFC"),
+        text(LEFT, 3.95, WIDTH, ["Zhizhe Zhang"], size=16, color=WHITE),
+        text(LEFT, 4.3, WIDTH, ["NYU Shanghai  ·  December 2026"], size=16, color="CADCFC")], "Introduction", "dark")
 
-    # 2 the block
-    title = "The ODE-FFN block is a truncated ODE solution"
-    els, top = head(title)
-    eq = image("ode-equations", LEFT, top - 0.08, 0.87)
-    diagram = image("block-diagram", LEFT, bottom(eq) + 0.02, 0.6)
-    els += [eq, diagram,
-            box(5.95, diagram["y"] + 0.02, 3.65, [
-                para(("Design axes", "b" + ACCENT)),
-                "1 order / accuracy    2 nonlinearity", "3 operator constraints    4 sharing"], space_after=3)]
-    slide("idea", title, els)
+    # 2 motivation
+    els = head("INTRODUCTION", "Motivation", "Can ODE solver theory make the feedforward network better?")
+    col_w = 4.1
+    els.append(text(LEFT, TOP, col_w, ["Why an ODE inside the FFN?"], size=15, bold=True, color=ODE))
+    y = TOP + 0.45
+    reasons = [para("Flow matching generates images by ", ("solving an ODE", "b"), "."),
+               para("A residual block ", ("y + f(y)", "b"), " is one Euler step of an ODE."),
+               para(("Idea: ", "b" + ACCENT), "make the FFN's hidden map an ODE flow and borrow solver theory: "
+                    "accuracy, structure, weight sharing.")]
+    for i, reason in enumerate(reasons, 1):
+        els.append(text(LEFT, y, 0.36, [str(i)], size=14, bold=True, color=WHITE, fill=ODE, pad=0.0, h=0.36,
+                        align="center", valign="middle"))
+        body = text(LEFT + 0.5, y + 0.03, col_w - 0.5, [reason], size=14)
+        els.append(body)
+        y = max(bottom(body), y + 0.36) + 0.22
+    x = LEFT + col_w + 0.4
+    w = RIGHT - x
+    els.append(text(x, TOP, w, ["Design: a truncated ODE solution"], size=15, bold=True, color=ODE))
+    eq = fit("ode-equations", x, TOP + 0.42, w=w)
+    diagram = fit("block-diagram", x, bottom(eq) + 0.1, w=w)
+    els += [eq, diagram]
+    chip_w = (w - 3 * 0.12) / 4
+    for i, axis in enumerate(["order / accuracy", "nonlinearity", "operator constraints", "sharing"]):
+        els.append(text(x + i * (chip_w + 0.12), bottom(diagram) + 0.15, chip_w, [para((f"{i + 1} ", "b" + ACCENT), axis)],
+                        size=11, fill=SOFT, pad=0.06, h=0.5, align="center", valign="middle"))
+    els.append(takeaway(("Question: ", "b"), ("which ODE ingredient actually improves generation?", "b" + ACCENT)))
+    slide("motivation", "Motivation", els, "Introduction")
 
-    # 3 fair test
-    title = "A fair test: the authors' recipe for every model"
-    els, top = head(title)
-    chart = image("rank", LEFT, top - 0.05, 0.93)
-    x = 6.95
-    recipe = text(x, top, 2.65, [
-        para(("Official JiT-B/%s recipe" % n["patch"], "b"), ", authors' code: AdamW, batch %s, EMA %s, %s-step Heun."
-             % (n["batch"], n["ema"], n["heun"])),
-        f"CelebA {n['image']}, {n['final']} epochs, seed {n['seed']}, FID{n['fidcount']} every {n['interval']} epochs.",
-        f"Parameter-matched (about {n['params-common']}M), identical evaluation.",
-        f"Rule: |gap| ≥ {n['margin']} at {n['final']}, same sign at {n['ep120']} and {n['ep140']}."],
-        size=12, space_after=5)
-    els += [chart, recipe,
-            box(x, bottom(recipe) + 0.12, 2.65, [
-                para("Best ODE K1-4x ", (n["k14x"], "b")), para("native ", (n["native"], "b")),
-                para(("A tie.", "b" + ACCENT))], size=14, space_after=3)]
-    slide("fair", title, els)
+    # 3 how we test
+    els = head(P1, "How we test the ODE-FFN",
+               "Four design axes, each a controlled ablation: what changes, and what stays fixed?")
+    diagram = fit("block-axes", LEFT, TOP - 0.05, h=1.8)
+    x = bottom(diagram) * 0 + diagram["x"] + diagram["w"] + 0.25
+    rows = [["", "Question", "Ablation (what we change)", "Held fixed"],
+            ["1", "Does a more accurate solve help?", "K1 vs K8 vs M4 (4 midpoint steps); RK4 vs midpoint",
+             "shell, width, init, data"],
+            ["2", "Does the ODE nonlinearity matter?", "ISRU vs identity; ISRU vs matched tanh",
+             "everything else"],
+            ["3", "Which structure of P pays off?", "dense vs low-rank vs diagonal P at the widest width; drop diag(P)",
+             "total parameters"],
+            ["4", "Does sharing an operator help?", "shared vs independent stage matrices; one P for both maps",
+             "compute, init, data"]]
+    cols = [0.25, 1.75, RIGHT - x - 0.25 - 1.75 - 1.3, 1.3]
+    grid = table(x, TOP - 0.02, [round(c, 3) for c in cols], rows, ["center", "left", "left", "left"],
+                 styles={f"{r},0": {"bold": True, "color": ACCENT} for r in range(1, 5)})
+    els += [diagram, grid]
+    strip_y = max(bottom(diagram), bottom(grid)) + 0.1
+    img_w = 5.6
+    els.append(text(LEFT, strip_y, img_w, [para(
+        ("Image test. ", "b" + ODE), f"The authors' official JiT-B/{n['patch']} recipe from their code (AdamW, batch {n['batch']}, "
+        f"EMA {n['ema']}, {n['heun']}-step Heun); CelebA {n['image']}, {n['final']} epochs, seed {n['seed']}; "
+        f"matched blocks (about {n['params-common']}M); FID-50K. Real gap: ≥ {n['margin']} at {n['final']}, "
+        f"same sign at {n['ep120']} and {n['ep140']}; else a tie.")],
+        size=11, fill=SOFT, pad=0.08))
+    els.append(text(LEFT + img_w + 0.2, strip_y, WIDTH - img_w - 0.2, [para(
+        ("Synthetic test. ", "b" + ODE), f"Ring8 (2D ring of eight Gaussians), Product16; {n['sharing-end']} updates; "
+        "sliced Wasserstein distance SW2 (lower is better).")], size=11, fill=SOFT, pad=0.08))
+    els.append(takeaway("Each axis is one controlled ablation: ", ("change one ingredient, keep the rest.", "b" + ACCENT)))
+    slide("test", "How we test the ODE-FFN", els, "Part 1")
 
-    # 4 axes 1-2
-    title = "Axes 1–2: accuracy and nonlinearity add nothing"
-    els, top = head(title)
-    left = image("dumbbell", LEFT, top, 0.87)
-    right = image("synthetic", 0, top + 0.2, 0.87)
-    right["x"] = round(LEFT + WIDTH - right["w"], 3)
-    left["w"], left["h"] = round(left["w"] * 0.8, 3), round(left["h"] * 0.8, 3)
-    els += [left, right,
-            message(max(bottom(left), bottom(right)) + 0.12,
-                    para("Without q the block is a product of matrices: ", ("it merges exactly into an MLP.", "b" + ACCENT)))]
-    slide("axes12", title, els)
+    # 4-7 one slide per axis, identical template
+    CARD_W = 2.5
+    def axis_slide(sid, number, title, lead, setup, celeba, second, second_caption, take):
+        els = head(P1, title, lead)
+        lines = []
+        for label, body in setup:
+            lines += [para((label + ": ", "b" + LINEAR), body)]
+        card = text(LEFT, TOP, CARD_W, lines, size=12, fill=SOFT, pad=0.14, space_after=8, h=TAKEAWAY_Y - 0.2 - TOP)
+        badge = text(LEFT + CARD_W - 0.5, TAKEAWAY_Y - 0.2 - 0.5, 0.36, [str(number)], size=14, bold=True, color=WHITE, fill=ACCENT,
+                     h=0.36, align="center", valign="middle")
+        x_a = LEFT + CARD_W + 0.3
+        chart_a = image(celeba, x_a, TOP + 0.3)
+        chart_b = image(second, 0, TOP + 0.3)
+        chart_b["x"] = round(RIGHT - chart_b["w"], 3)
+        els += [card, badge,
+                caption(x_a, TOP, chart_a["w"], "CelebA · FID-50K at epoch %s" % n["final"]),
+                caption(chart_b["x"], TOP, chart_b["w"], second_caption),
+                chart_a, chart_b, takeaway(*take)]
+        slide(sid, title, els, "Part 1")
 
-    # 5 axes 3-4
-    title = "Axes 3–4: width matters; sharing helps on Ring8"
-    els, top = head(title)
-    a = image("constraints", LEFT, top + 0.3, 0.8)
-    b = image("volume", bottom(a) * 0 + a["x"] + a["w"] + 0.15, top + 0.3, 0.8)
-    c = image("sharing-bars", b["x"] + b["w"] + 0.15, top + 0.3, 0.8)
-    low = max(map(bottom, (a, b, c)))
-    els += [text(a["x"], top, a["w"], ["CelebA: freeing parameters for width helps"], size=12, bold=True, align="center"),
-            text(b["x"], top, b["w"], ["Volume-preserving"], size=12, bold=True, align="center"),
-            text(c["x"], top, c["w"], ["Synthetic: sharing"], size=12, bold=True, align="center"),
-            a, b, c,
-            message(low + 0.12, para("Removing diag(P) costs nothing. Sharing wins all eight sample banks. ",
-                                     ("Lead: on symmetric data, sharing helps. Why?", "b" + ACCENT)))]
-    slide("axes34", title, els)
+    axis_slide("axis1", 1, "Axis 1: order and accuracy", "Does a more accurate ODE solve give a better generator?",
+               [("Question", "Does a more accurate solve help?"),
+                ("We vary", "K1 vs K8 (order 8) vs M4 (4 midpoint steps); synthetic: midpoint ×4 vs RK4 ×2, "
+                            "fixed vs learned Taylor coefficients"),
+                ("Held fixed", "shell, width, init"),
+                ("Data", f"CelebA {n['image']}; Ring8, Product16. RK4 cuts hidden error {n['hidden-ratio']}×")],
+               "axis1-celeba", "axis1-syn", "Synthetic · SW2",
+               [("Solving the ODE more accurately ", ""), ("changes nothing.", "b" + ACCENT)])
+    axis_slide("axis2", 2, "Axis 2: the nonlinearity q", "Does the block need its nonlinear response q?",
+               [("Question", "Does the ODE nonlinearity matter?"),
+                ("We vary", "ISRU vs identity in three CelebA pairs; synthetic: ISRU vs tanh matched in slope and saturation"),
+                ("Held fixed", "width, steps, initialization, data"),
+                ("Data", f"CelebA {n['image']}; Ring8 and Product16")],
+               "axis2-celeba", "axis2-syn", "Synthetic · SW2",
+               [("Without q the block is a product of matrices ", ""), ("that merges exactly into an MLP.", "b" + ACCENT)])
+    axis_slide("axis3", 3, "Axis 3: structure of the operator P", "Which operator structure pays off at matched parameters?",
+               [("Question", "Which structure of P pays off?"),
+                ("We vary", f"dense P (width 1200), low-rank P (rank {n['w2-rank']}, width 2048), diagonal P (width 3071); "
+                            "SwiGLU at width 1200; diag(P) removed"),
+                ("Held fixed", f"total parameters (about {n['params-common']}M), recipe"),
+                ("Data", f"CelebA {n['image']}")],
+               "axis3-celeba", "volume", "CelebA · ΔFID-10K, no diag(P)",
+               [("A cheaper operator buys width, and ", ""), ("width explains most of the gap", "b" + ACCENT),
+                ("; the volume constraint is free.", "")])
+    axis_slide("axis4", 4, "Axis 4: sharing the operator", "Does one shared operator generalize better than independent ones?",
+               [("Question", "Does sharing one operator help?"),
+                ("We vary", "synthetic: one stage matrix for four midpoint stages vs four; CelebA: one P for both maps vs two"),
+                ("Held fixed", "computation, initialization, data"),
+                ("Data", f"Ring8, Product16 (shared wins 8 of 8 sample banks); CelebA {n['image']}")],
+               "axis4-celeba", "axis4-syn", "Synthetic · SW2",
+               [("Sharing helps ", ""), ("only on the synthetic tasks.", "b" + ACCENT)])
 
-    # 6 ring8
-    title = "On Ring8, generation error is symmetry breaking"
-    els, top = head(title)
+    # 8 bridge
+    els = head(P1, "What the four axes leave us with", "Which ingredient is worth following, and where?")
+    verdicts = [("Accuracy", "no gain"), ("Nonlinearity", "removable"), ("Structure", "only through width"),
+                ("Sharing", "helps on synthetic data only")]
+    y = TOP
+    for i, (axis, verdict) in enumerate(verdicts, 1):
+        els += [text(LEFT, y, 0.4, [str(i)], size=14, bold=True, color=WHITE, fill=ODE, h=0.4, align="center", valign="middle"),
+                text(LEFT + 0.55, y + 0.05, 3.6, [para((axis + " — ", "b"), (verdict, "b" + (ACCENT if i == 4 else GRAY)))],
+                     size=15)]
+        y += 0.68
+    x = LEFT + 4.45
+    w = (RIGHT - x - 0.25) / 2
+    for j, (name, body, where) in enumerate([
+            ("Lead A", "Without q, the ODE block is linear factors that still train better than a plain MLP.", "→ Part 3"),
+            ("Lead B", "Sharing helps on Ring8, whose target is rotation-symmetric: is the benefit symmetry?", "→ Part 2")]):
+        els.append(text(x + j * (w + 0.25), TOP, w, [para((name, "b" + ODE)), para(body), para((where, "b" + ACCENT))],
+                        size=14, fill=SOFT, pad=0.16, space_after=8, h=2.6))
+    els.append(takeaway(("Next: ", "b"), ("study sharing and symmetry where we know the answer, on Ring8.", "b" + ACCENT)))
+    slide("bridge", "What the four axes leave us with", els, "Part 1")
+
+    # 9 ring8
+    title = "On Ring8, the error is symmetry breaking"
+    els = head(P2, title, "Where does the generation error on a symmetric target come from?")
     px = Image.open(HERE / "figures/ring8-samples.png").size
-    h = 2.3
-    samples = {"type": "image", "x": LEFT, "y": top, "w": round(h * px[0] / px[1], 3), "h": h, "path": "figures/ring8-samples.png"}
-    a = image("orbit", samples["x"] + samples["w"] + 0.1, top, 0.8)
-    b = image("c8", a["x"] + a["w"] + 0.05, top + 0.2, 0.8)
-    low = max(map(bottom, (samples, a, b)))
-    els += [samples, a, b,
-            message(low + 0.15, para("Late in training the symmetry-breaking error grows. ",
-                                     (f"C{n['modes']} projection repairs every model, ODE or ordinary.", "b" + ACCENT)))]
-    slide("ring8", title, els)
+    h = 2.75
+    samples = {"type": "image", "x": LEFT, "y": TOP, "w": round(h * px[0] / px[1], 3), "h": h, "path": "figures/ring8-samples.png"}
+    a = fit("orbit", samples["x"] + samples["w"] + 0.25, TOP, h=h)
+    b = fit("c8", a["x"] + a["w"] + 0.25, TOP, w=RIGHT - (a["x"] + a["w"] + 0.25), h=h)
+    els += [samples, a, b, takeaway("Symmetry breaking grows late in training; ",
+                                    (f"C{n['modes']} projection repairs every model.", "b" + ACCENT))]
+    slide("ring8", title, els, "Part 2")
 
-    # 7 sharing
+    # 10 sharing
     title = "Sharing does not create an equivariance bias"
-    els, top = head(title)
-    chart = image("rotation", 0, top + 0.9, 0.8)
-    chart["x"] = round(LEFT + WIDTH - chart["w"], 3)
-    tests = table(LEFT, top, [1.75, 2.0, 1.55], [
+    els = head(P2, title, "Does sharing help because it pulls the block toward equivariance?")
+    tests = table(LEFT, TOP, [1.75, 2.0, 1.6], [
         ["Test (Ring8)", "If sharing gives equivariance", "Observed"],
         ["Rotation error in training", f"lower at ≥ {n['threshold']} of {n['checkpoints']} checks",
          f"{n['lower']} of {n['checkpoints']}: not met"],
@@ -218,118 +320,122 @@ def build():
          f"{n['lead-original']}, {n['lead-w25']}, {n['lead-w50']}: not met"]],
         ["left", "left", "left"],
         styles={"1,2": {"bold": True, "color": ACCENT}, "3,2": {"bold": True, "color": ACCENT}})
-    els += [tests, chart,
-            text(chart["x"], top + 0.1, chart["w"], [para(("Verdict: not supported.", "b" + ACCENT)),
-                 "Shared is not consistently lower."], size=14, space_after=2)]
-    slide("sharing", title, els)
+    chart = fit("rotation", 0, TOP, w=RIGHT - bottom(tests) * 0 - (LEFT + 5.35 + 0.3), h=2.9)
+    chart["x"] = round(RIGHT - chart["w"], 3)
+    els += [tests, chart, takeaway("Shared is not consistently lower: ", ("the equivariance explanation is not supported.", "b" + ACCENT))]
+    slide("sharing", title, els, "Part 2")
 
-    # 8 learned
+    # 11 learned
     title = "ODE behaviour is learned, not built in"
-    els, top = head(title)
+    els = head(P2, title, "Is the trained block still an ODE solver?")
     names = [("fold-counts", "Folds: not an ODE flow"), ("solver", "Refining the solver"), ("geometry", "Muon vs AdamW (Product16)")]
-    scale = 0.8
-    widths = [Image.open(HERE / f"charts/png/{name}.png").size[0] / 300 * scale for name, _ in names]
-    gap = (WIDTH - sum(widths)) / 2
-    x, low = LEFT, 0
-    for (name, caption), w in zip(names, widths):
-        els.append(text(x, top, w, [caption], size=12, bold=True, align="center"))
-        chart = image(name, x, top + 0.3, scale)
-        els.append(chart)
-        low = max(low, bottom(chart))
-        x += w + gap
-    els.append(message(low + 0.15, para(
-        f"The one-step Euler model folds and degrades when refined ({n['euler-native']} → {n['euler-fine']}); ",
-        (f"four-step midpoint stays within {n['within']}%.", "b" + ACCENT))))
-    slide("learned", title, els)
+    imgs = [fit(nm, 0, TOP + 0.3, w=2.8, h=2.7) for nm, _ in names]
+    gap = (WIDTH - sum(i["w"] for i in imgs)) / 2
+    x = LEFT
+    for (nm, cap), im in zip(names, imgs):
+        im["x"] = round(x, 3)
+        els += [caption(x, TOP, im["w"], cap, align="center"), im]
+        x += im["w"] + gap
+    els.append(takeaway(f"Refined, one-step Euler degrades ({n['euler-native']} → {n['euler-fine']}); ",
+                        (f"four midpoint steps stay within {n['within']}%.", "b" + ACCENT)))
+    slide("learned", title, els, "Part 2")
 
-    # 9 factors
+    # 12 factors
     title = "The linear factors precondition training"
-    els, top = head(title)
-    eq = image("precondition-eq", LEFT, top - 0.08, 0.8)
-    a = image("rate", LEFT, bottom(eq) + 0.05, 0.75)
-    b = image("kappa", a["x"] + a["w"] + 0.15, bottom(eq) + 0.05, 0.75)
-    x = b["x"] + b["w"] + 0.2
+    els = head(P3, title, "Why do linear factors train better than a plain MLP?")
+    eq = fit("precondition-eq", LEFT, TOP - 0.05, h=1.0)
+    a = fit("rate", LEFT, bottom(eq) + 0.05, h=TAKEAWAY_Y - 0.15 - bottom(eq) - 0.05)
+    b = fit("kappa", a["x"] + a["w"] + 0.25, bottom(eq) + 0.05, h=a["h"])
+    x = b["x"] + b["w"] + 0.3
     els += [eq, a, b,
-            text(x, bottom(eq) + 0.2, round(LEFT + WIDTH - x, 3), [
+            text(x, TOP + 0.2, round(RIGHT - x, 3), [
                 para(("✗ ", "b" + ACCENT), "Initialization explains the gain"),
                 para(("✓ ", "b" + LINEAR), "A larger MLP rate closes much of the gap"),
                 para(("✓ ", "b" + LINEAR), f"At equal nominal rate the factors still lead ({n['gain-fast']})"),
-                para((f"κ is the same with random gradients: shape, not learning.", "b"))], space_after=7)]
-    slide("factors", title, els)
+                para(("κ is the same with random gradients: shape, not learning.", "b"))], space_after=9),
+            takeaway("Factoring the weight multiplies each update by a preconditioner: ",
+                     ("a larger effective step.", "b" + ACCENT))]
+    slide("factors", title, els, "Part 3")
 
-    # 10 scheme
+    # 13 scheme
     title = "Our scheme: train factored, deploy a plain MLP"
-    els, top = head(title)
-    diagram = image("scheme-diagram", LEFT, top, 0.8)
-    chart = image("compare", LEFT, bottom(diagram) + 0.15, 0.87)
-    x = chart["x"] + chart["w"] + 0.25
-    w = round(LEFT + WIDTH - x, 3)
-    fair = box(x, top, w, [
+    els = head(P3, title, "Can the factors be kept for training and removed for inference?")
+    diagram = fit("scheme-diagram", LEFT, TOP - 0.05, w=5.6)
+    chart = fit("compare", LEFT, bottom(diagram) + 0.12, h=TAKEAWAY_Y - 0.15 - bottom(diagram) - 0.12)
+    x = max(diagram["x"] + diagram["w"], chart["x"] + chart["w"]) + 0.3
+    w = round(RIGHT - x, 3)
+    fair = text(x, TOP, w, [
         para(("Fair comparison", "b" + LINEAR)),
         "Same recipe, epochs, seed and evaluation.",
         f"Training FFN parameters per block: {n['train-params-ours']} (SwiGLU {n['train-params-swiglu']})."],
-        size=12, space_after=4)
+        size=12, fill=SOFT, pad=0.12, space_after=4)
     els += [diagram, chart, fair,
-            text(x, bottom(fair) + 0.2, w, [
+            text(x, bottom(fair) + 0.25, w, [
                 para((f"−{n['params-cut']}% ", "b" + ACCENT), f"inference parameters ({n['params-ours']}M vs {n['params-common']}M)"),
                 para((f"−{n['macs-cut']}% ", "b" + ACCENT), "FFN MACs per token"),
-                para(("Matches ", "b" + ACCENT), f"SwiGLU: FID {n['r14x']} vs {n['native']}")], space_after=7)]
-    slide("scheme", title, els)
+                para(("Matches ", "b" + ACCENT), f"SwiGLU: FID {n['r14x']} vs {n['native']}")], space_after=8),
+            takeaway("Merge the factors after training: ", ("a plain MLP that matches SwiGLU.", "b" + ACCENT))]
+    slide("scheme", title, els, "Part 3")
 
-    # 11 conclusion
+    # 14 conclusion (dark)
     title = "A hidden ODE adds a trainable shell, not accuracy"
-    els, top = head(title)
-    answers = text(LEFT, top + 0.1, WIDTH, [
-        para(("1  ", "b" + ACCENT), "On images, the ODE's accuracy, nonlinearity and sharing add nothing."),
-        para(("2  ", "b" + ACCENT), "On symmetric data, symmetry breaking dominates; sharing does not fix it."),
-        para(("3  ", "b" + ACCENT), "The useful part is a mergeable reparameterization with a larger effective step: "
+    els = [text(LEFT, 0.55, WIDTH, [title], size=TITLE, bold=True, color=WHITE, font="heading", role="title")]
+    answers = text(LEFT, 1.75, WIDTH, [
+        para(("1  ", "b" + "E8A87C"), "On images, the ODE's accuracy, nonlinearity and sharing add nothing."),
+        para(("2  ", "b" + "E8A87C"), "On symmetric data, symmetry breaking dominates; sharing does not fix it."),
+        para(("3  ", "b" + "E8A87C"), "The useful part is a mergeable reparameterization with a larger effective step: "
              "an MLP that ", ("matches SwiGLU", "b"), " with about a quarter fewer inference parameters.")],
-        size=17, space_after=10)
-    rule = {"type": "rect", "x": LEFT, "y": round(bottom(answers) + 0.25, 3), "w": 0.75, "h": 0.035, "fill": LINEAR}
-    els += [answers, rule,
-            text(LEFT, bottom(rule) + 0.1, WIDTH, [
-                para(("Next: ", "b" + ODE), f"a plain MLP at about {n['target']}× the FFN rate tests whether step size is the whole story.")],
-                size=16)]
-    slide("conclusion", title, els)
+        size=17, color=WHITE, space_after=12)
+    els += [answers, text(LEFT, bottom(answers) + 0.45, WIDTH, [
+        para(("Next: ", "b" + "CADCFC"), f"a plain MLP at about {n['target']}× the FFN rate tests whether step size is the whole story.")],
+        size=16, color=WHITE)]
+    slide("conclusion", title, els, "Conclusion", "dark")
 
     # backup A
     title = "Backup A: Limitations"
-    els, top = head(title)
-    els.append(text(LEFT, top + 0.2, WIDTH, [
+    els = head("BACKUP", title, "What the evidence does not cover")
+    els.append(text(LEFT, TOP + 0.1, WIDTH, [
         "One seed per run.",
         f"Comparisons at a matched {n['final']}-epoch budget; FID has not yet converged.",
         f"Native SwiGLU was trained to epoch {n['final']} only at the base rate.",
         f"G2, T, K1-4x and R1-4x continued after their epoch-{n['screen']} checks under recorded amendments."],
         size=18, bullets=True, space_after=12))
-    slide("backup-a", title, els)
+    slide("backup-a", title, els, "Backup")
 
     # backup B
-    title = "Backup B: Matched-noise CelebA samples look alike"
-    els, top = head(title)
-    y = top - 0.05
+    title = "Backup B: Matched-noise samples look alike"
+    els = head("BACKUP", title, "Do the scores agree with what the samples look like?")
+    y = TOP - 0.05
     for name in ["native", "K1-4x", "R1-4x", "N1"]:
-        els += [text(LEFT, y + 0.32, 1.0, [name], align="right"),
-                image(name, 1.6, y, (7.2, 0.9), folder="figures")]
-        y += 0.93
-    els.append(text(LEFT, y + 0.02, WIDTH, [
+        els += [text(LEFT, y + 0.3, 1.0, [name], align="right"),
+                image(name, 1.6, y, (6.4, 0.8), folder="figures")]
+        y += 0.84
+    els.append(text(LEFT, y + 0.0, WIDTH, [
         f"Epoch {n['final']}, EMA weights, {n['heun']} Heun steps, {n['faces']} samples per model; "
         "each column starts from the same noise."], size=NOTE, color=GRAY, align="center"))
-    slide("backup-b", title, els)
+    slide("backup-b", title, els, "Backup")
 
     # backup C: all final image scores, from data/rank.dat
     title = f"Backup C: FID{n['fidcount']} at epoch {n['final']}, all image models"
-    els, top = head(title)
+    els = head("BACKUP", title, "Every image model under the same recipe and evaluation")
     rows = []
     for line in (HERE / "data/rank.dat").read_text().splitlines()[1:]:
         label, score = line.split()[1], line.split()[4]
         model = label.strip("{}").replace("$^{\\star}$", "")
         rows.append([model, FFN_TEXT[model], score])
     for i, part in enumerate((rows[:8], rows[8:])):
-        els.append(table(LEFT + 4.7 * i, top, [0.9, 2.75, 0.85], [["Model", "FFN", "FID"]] + part,
+        els.append(table(LEFT + 4.6 * i, TOP - 0.05, [0.9, 2.65, 0.85], [["Model", "FFN", "FID"]] + part,
                          ["left", "left", "right"]))
-    slide("backup-c", title, els)
+    slide("backup-c", title, els, "Backup")
 
-    return {"page": {"w": PAGE_W, "h": PAGE_H, "unit": "in"}, "font": "Arial",
+    # backup D: the ranking chart
+    title = "Backup D: The best ODE block ties SwiGLU"
+    els = head("BACKUP", title, f"All 15 image models at epoch {n['final']}, ranked")
+    chart = fit("rank", LEFT, TOP - 0.05, h=TAKEAWAY_Y - 0.15 - TOP + 0.6)
+    els += [chart]
+    slide("backup-d", title, els, "Backup")
+
+    return {"page": {"w": PAGE_W, "h": PAGE_H, "unit": "in"}, "fonts": {"heading": "Cambria", "body": "Calibri"},
             "colors": {"ink": INK, "gray": GRAY, "ode": ODE, "linear": LINEAR, "accent": ACCENT, "soft": SOFT},
             "slides": slides}
 

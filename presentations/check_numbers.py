@@ -33,6 +33,12 @@ def value(src):
         return value(src["a"]) * Decimal(str(src["factor"]))
     if kind == "computed":
         return Decimal(SHAPES[src["name"]])
+    if kind == "verdict":  # registered rule: |gap| >= margin at the final epoch, same sign at 120 and 140
+        scores = json.loads((ROOT / "reports/report4/data/evidence.json").read_text(), parse_float=Decimal)["celeba_fid"]
+        margin = value({"kind": "claim", "file": "reports/report4/data/claims.json", "key": "margin"})
+        gap = {e: scores[e][src["a"]] - scores[e][src["b"]] for e in ("120", "140", "160")}
+        same_sign = all((gap[e] > 0) == (gap["160"] > 0) and gap[e] != 0 for e in ("120", "140"))
+        return Decimal(int(abs(gap["160"]) >= margin and same_sign))
     if not src["file"].startswith(ALLOWED):
         errors.append(f"source outside the brief: {src['file']}")
     path = ROOT / src["file"]
@@ -88,6 +94,8 @@ def show(x, style):
         return f"{mantissa}\\times10^{{{exponent}}}"
     if style == "raw":
         return repr(float(x))
+    if style == "verdict":
+        return "real" if x else "tie"
     raise SystemExit(f"unknown format {style}")
 
 

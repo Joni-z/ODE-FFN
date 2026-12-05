@@ -4,30 +4,35 @@
   "h": 5.625,
   "unit": "in"
  },
- "font": "Arial",
+ "fonts": {
+  "heading": "Cambria",
+  "body": "Calibri"
+ },
  "colors": {
   "ink": "1E2329",
   "gray": "363E47",
   "ode": "2D6492",
   "linear": "007E78",
   "accent": "B55B21",
-  "soft": "E9ECEF"
+  "soft": "EEF3F7"
  },
  "slides": [
   {
    "id": "title",
    "title": "What Does a Hidden ODE Add to an FFN?",
+   "section": "Introduction",
+   "layout": "dark",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 1.25,
-     "w": 9.2,
-     "h": 1.373,
+     "x": 0.5,
+     "y": 1.35,
+     "w": 9.0,
+     "h": 1.396,
      "text": "What Does a Hidden ODE\nAdd to an FFN?",
      "size": 40,
      "bold": true,
-     "color": "1E2329",
+     "color": "FFFFFF",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -42,26 +47,21 @@
        }
       ]
      ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 2.78,
-     "w": 1.0,
-     "h": 0.045,
-     "fill": "007E78"
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 3.05,
-     "w": 9.2,
-     "h": 0.373,
+     "x": 0.5,
+     "y": 2.95,
+     "w": 9.0,
+     "h": 0.379,
      "text": "ODE-FFN · Independent Study",
      "size": 20,
      "bold": false,
-     "color": "1E2329",
+     "color": "CADCFC",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -71,18 +71,20 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 4.05,
-     "w": 9.2,
-     "h": 0.307,
+     "x": 0.5,
+     "y": 3.95,
+     "w": 9.0,
+     "h": 0.311,
      "text": "Zhizhe Zhang",
      "size": 16,
      "bold": false,
-     "color": "1E2329",
+     "color": "FFFFFF",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -92,18 +94,20 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 4.37,
-     "w": 9.2,
-     "h": 0.307,
+     "x": 0.5,
+     "y": 4.3,
+     "w": 9.0,
+     "h": 0.311,
      "text": "NYU Shanghai  ·  December 2026",
      "size": 16,
      "bold": false,
-     "color": "363E47",
+     "color": "CADCFC",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -113,23 +117,52 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     }
    ],
    "notes": "Our project asked one question: what does a hidden ODE add to a transformer's feedforward network? I will take the ODE block apart along four design choices, follow the one lead it gave us into synthetic data, and end with the part that turned out to be useful: a way to train a plain MLP that matches SwiGLU with fewer parameters at inference. Every number comes from our four reports."
   },
   {
-   "id": "idea",
-   "title": "The ODE-FFN block is a truncated ODE solution",
+   "id": "motivation",
+   "title": "Motivation",
+   "section": "Introduction",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
-     "text": "The ODE-FFN block is a truncated ODE solution",
-     "size": 26,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "INTRODUCTION",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "INTRODUCTION"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Motivation",
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -137,406 +170,2023 @@
      "runs": [
       [
        {
-        "text": "The ODE-FFN block is a truncated ODE solution"
+        "text": "Motivation"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Can ODE solver theory make the feedforward network better?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Can ODE solver theory make the feedforward network better?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.1,
+     "h": 0.294,
+     "text": "Why an ODE inside the FFN?",
+     "size": 15,
+     "bold": true,
+     "color": "2D6492",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Why an ODE inside the FFN?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.95,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "1",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "1"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.0,
+     "y": 1.98,
+     "w": 3.6,
+     "h": 0.514,
+     "text": "Flow matching generates images by solving an ODE.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Flow matching generates images by "
+       },
+       {
+        "text": "solving an ODE",
+        "bold": true
+       },
+       {
+        "text": "."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 2.714,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "2",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.0,
+     "y": 2.744,
+     "w": 3.6,
+     "h": 0.514,
+     "text": "A residual block y + f(y) is one Euler step of an ODE.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "A residual block "
+       },
+       {
+        "text": "y + f(y)",
+        "bold": true
+       },
+       {
+        "text": " is one Euler step of an ODE."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 3.478,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "3",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "3"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.0,
+     "y": 3.508,
+     "w": 3.6,
+     "h": 0.752,
+     "text": "Idea: make the FFN's hidden map an ODE flow and borrow solver theory: accuracy, structure, weight sharing.",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Idea: ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "make the FFN's hidden map an ODE flow and borrow solver theory: accuracy, structure, weight sharing."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 1.5,
+     "w": 4.5,
+     "h": 0.294,
+     "text": "Design: a truncated ODE solution",
+     "size": 15,
+     "bold": true,
+     "color": "2D6492",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Design: a truncated ODE solution"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 0.928,
-     "w": 9.138,
-     "h": 2.059,
+     "x": 5.0,
+     "y": 1.92,
+     "w": 4.5,
+     "h": 1.261,
      "path": "charts/png/ode-equations.png"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 3.007,
-     "w": 5.324,
-     "h": 1.068,
+     "x": 5.0,
+     "y": 3.281,
+     "w": 4.5,
+     "h": 0.618,
      "path": "charts/png/block-diagram.png"
     },
     {
-     "type": "text",
-     "x": 5.95,
-     "y": 3.027,
-     "w": 3.65,
-     "h": 1.063,
-     "text": "Design axes\n1 order / accuracy    2 nonlinearity\n3 operator constraints    4 sharing",
-     "size": 14,
+     "type": "round_rect",
+     "x": 5.0,
+     "y": 4.049,
+     "w": 1.035,
+     "h": 0.5,
+     "text": "1 order / accuracy",
+     "size": 11,
      "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Design axes",
-        "bold": true,
-        "color": "B55B21"
-       }
-      ],
-      [
-       {
-        "text": "1 order / accuracy    2 nonlinearity"
-       }
-      ],
-      [
-       {
-        "text": "3 operator constraints    4 sharing"
-       }
-      ]
-     ],
-     "space_after": 3,
-     "fill": "E9ECEF",
-     "pad": 0.12
-    }
-   ],
-   "notes": "The block starts from a linear ODE whose matrix is a learned P times a diagonal response, frozen at the input. Its solution is a matrix exponential, and the block computes the first K terms of that series. K equals one is a single Euler step; K equals eight is close to the closed form. A second variant re-evaluates the nonlinearity along the path and uses midpoint steps. That gives four design axes: the order of accuracy, the nonlinearity, constraints on the operator, and sharing the operator across steps."
-  },
-  {
-   "id": "fair",
-   "title": "A fair test: the authors' recipe for every model",
-   "elements": [
-    {
-     "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
-     "text": "A fair test: the authors' recipe for every model",
-     "size": 26,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "A fair test: the authors' recipe for every model"
-       }
-      ]
-     ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
-    },
-    {
-     "type": "image",
-     "x": 0.4,
-     "y": 0.958,
-     "w": 6.287,
-     "h": 4.114,
-     "path": "charts/png/rank.png"
-    },
-    {
-     "type": "text",
-     "x": 6.95,
-     "y": 1.008,
-     "w": 2.65,
-     "h": 2.048,
-     "text": "Official JiT-B/16 recipe, authors' code: AdamW, batch 256, EMA 0.9999, 50-step Heun.\nCelebA 128, 160 epochs, seed 0, FID50k every 20 epochs.\nParameter-matched (about 130.4M), identical evaluation.\nRule: |gap| ≥ 1.000 at 160, same sign at 120 and 140.",
-     "size": 12,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Official JiT-B/16 recipe",
-        "bold": true
-       },
-       {
-        "text": ", authors' code: AdamW, batch 256, EMA 0.9999, 50-step Heun."
-       }
-      ],
-      [
-       {
-        "text": "CelebA 128, 160 epochs, seed 0, FID50k every 20 epochs."
-       }
-      ],
-      [
-       {
-        "text": "Parameter-matched (about 130.4M), identical evaluation."
-       }
-      ],
-      [
-       {
-        "text": "Rule: |gap| ≥ 1.000 at 160, same sign at 120 and 140."
-       }
-      ]
-     ],
-     "space_after": 5
-    },
-    {
-     "type": "text",
-     "x": 6.95,
-     "y": 3.176,
-     "w": 2.65,
-     "h": 1.063,
-     "text": "Best ODE K1-4x 24.586\nnative 24.304\nA tie.",
-     "size": 14,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Best ODE K1-4x "
-       },
-       {
-        "text": "24.586",
-        "bold": true
-       }
-      ],
-      [
-       {
-        "text": "native "
-       },
-       {
-        "text": "24.304",
-        "bold": true
-       }
-      ],
-      [
-       {
-        "text": "A tie.",
-        "bold": true,
-        "color": "B55B21"
-       }
-      ]
-     ],
-     "space_after": 3,
-     "fill": "E9ECEF",
-     "pad": 0.12
-    }
-   ],
-   "notes": "To keep the test fair, every model uses the authors' official JiT-B/16 recipe unchanged: AdamW, batch 256, EMA, and the 50-step Heun sampler, on CelebA at 128 pixels for 160 epochs with seed zero. We measure FID on 50,000 images every 20 epochs with identical evaluation, and the blocks are parameter-matched at about 130 million. A difference counts only if it reaches one FID at epoch 160 with the same sign at 120 and 140. The best ODE block, at 24.586, ties native SwiGLU at 24.304."
-  },
-  {
-   "id": "axes12",
-   "title": "Axes 1–2: accuracy and nonlinearity add nothing",
-   "elements": [
-    {
-     "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
-     "text": "Axes 1–2: accuracy and nonlinearity add nothing",
-     "size": 26,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Axes 1–2: accuracy and nonlinearity add nothing"
-       }
-      ]
-     ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
-    },
-    {
-     "type": "image",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 4.791,
-     "h": 2.622,
-     "path": "charts/png/dumbbell.png"
-    },
-    {
-     "type": "image",
-     "x": 5.314,
-     "y": 1.208,
-     "w": 4.286,
-     "h": 2.772,
-     "path": "charts/png/synthetic.png"
-    },
-    {
-     "type": "text",
-     "x": 0.4,
-     "y": 4.1,
-     "w": 9.2,
-     "h": 0.273,
-     "text": "Without q the block is a product of matrices: it merges exactly into an MLP.",
-     "size": 14,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Without q the block is a product of matrices: "
-       },
-       {
-        "text": "it merges exactly into an MLP.",
-        "bold": true,
-        "color": "B55B21"
-       }
-      ]
-     ],
-     "space_after": 0
-    }
-   ],
-   "notes": "First the order and the nonlinearity. On CelebA, eight Taylor terms instead of one change FID by less than our margin. Removing the nonlinearity changes it by less than one FID in all three pairs. The synthetic tasks from Report 3 agree: a fourth-order solver lowers the hidden error 46 times but leaves sample quality unchanged, learned Taylor coefficients equal fixed ones, and a matched tanh response equals ISRU. So accuracy and the nonlinear response add nothing. And without the nonlinearity the block is a product of matrices, which merges exactly into an MLP."
-  },
-  {
-   "id": "axes34",
-   "title": "Axes 3–4: width matters; sharing helps on Ring8",
-   "elements": [
-    {
-     "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
-     "text": "Axes 3–4: width matters; sharing helps on Ring8",
-     "size": 26,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Axes 3–4: width matters; sharing helps on Ring8"
-       }
-      ]
-     ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
-    },
-    {
-     "type": "text",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 4.573,
-     "h": 0.24,
-     "text": "CelebA: freeing parameters for width helps",
-     "size": 12,
-     "bold": true,
      "color": "1E2329",
      "align": "center",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "CelebA: freeing parameters for width helps"
+        "text": "1 ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "order / accuracy"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.06
     },
     {
-     "type": "text",
-     "x": 5.123,
-     "y": 1.008,
-     "w": 1.864,
-     "h": 0.24,
-     "text": "Volume-preserving",
-     "size": 12,
-     "bold": true,
+     "type": "round_rect",
+     "x": 6.155,
+     "y": 4.049,
+     "w": 1.035,
+     "h": 0.5,
+     "text": "2 nonlinearity",
+     "size": 11,
+     "bold": false,
      "color": "1E2329",
      "align": "center",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "Volume-preserving"
+        "text": "2 ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "nonlinearity"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.06
     },
     {
-     "type": "text",
-     "x": 7.137,
-     "y": 1.008,
-     "w": 2.571,
-     "h": 0.24,
-     "text": "Synthetic: sharing",
-     "size": 12,
-     "bold": true,
+     "type": "round_rect",
+     "x": 7.31,
+     "y": 4.049,
+     "w": 1.035,
+     "h": 0.5,
+     "text": "3 operator constraints",
+     "size": 11,
+     "bold": false,
      "color": "1E2329",
      "align": "center",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "Synthetic: sharing"
+        "text": "3 ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "operator constraints"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.06
+    },
+    {
+     "type": "round_rect",
+     "x": 8.465,
+     "y": 4.049,
+     "w": 1.035,
+     "h": 0.5,
+     "text": "4 sharing",
+     "size": 11,
+     "bold": false,
+     "color": "1E2329",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "4 ",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "sharing"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.06
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Question: which ODE ingredient actually improves generation?",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question: ",
+        "bold": true
+       },
+       {
+        "text": "which ODE ingredient actually improves generation?",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Why put an ODE inside a feedforward network? Flow matching already generates images by solving an ODE, and a residual block, y plus f of y, is one Euler step of an ODE. So we made the FFN's hidden map an ODE flow, hoping to borrow solver theory: accuracy, structure and weight sharing. The block solves y prime equals P times q of y, truncated after K Taylor terms or a few midpoint steps. That gives four design axes: order, nonlinearity, operator constraints and sharing. The question is which ingredient actually improves generation."
+  },
+  {
+   "id": "test",
+   "title": "How we test the ODE-FFN",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "How we test the ODE-FFN",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "How we test the ODE-FFN"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Four design axes, each a controlled ablation: what changes, and what stays fixed?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Four design axes, each a controlled ablation: what changes, and what stays fixed?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 1.308,
-     "w": 4.573,
-     "h": 2.195,
-     "path": "charts/png/constraints.png"
+     "x": 0.5,
+     "y": 1.45,
+     "w": 2.737,
+     "h": 1.8,
+     "path": "charts/png/block-axes.png"
+    },
+    {
+     "type": "table",
+     "x": 3.487,
+     "y": 1.48,
+     "w": 6.013,
+     "h": 2.128,
+     "rows": [
+      [
+       "",
+       "Question",
+       "Ablation (what we change)",
+       "Held fixed"
+      ],
+      [
+       "1",
+       "Does a more accurate solve help?",
+       "K1 vs K8 vs M4 (4 midpoint steps); RK4 vs midpoint",
+       "shell, width, init, data"
+      ],
+      [
+       "2",
+       "Does the ODE nonlinearity matter?",
+       "ISRU vs identity; ISRU vs matched tanh",
+       "everything else"
+      ],
+      [
+       "3",
+       "Which structure of P pays off?",
+       "dense vs low-rank vs diagonal P at the widest width; drop diag(P)",
+       "total parameters"
+      ],
+      [
+       "4",
+       "Does sharing an operator help?",
+       "shared vs independent stage matrices; one P for both maps",
+       "compute, init, data"
+      ]
+     ],
+     "header": true,
+     "col_widths": [
+      0.25,
+      1.75,
+      2.713,
+      1.3
+     ],
+     "col_align": [
+      "center",
+      "left",
+      "left",
+      "left"
+     ],
+     "size": 11,
+     "row_heights": [
+      0.276,
+      0.463,
+      0.463,
+      0.463,
+      0.463
+     ],
+     "styles": {
+      "1,0": {
+       "bold": true,
+       "color": "B55B21"
+      },
+      "2,0": {
+       "bold": true,
+       "color": "B55B21"
+      },
+      "3,0": {
+       "bold": true,
+       "color": "B55B21"
+      },
+      "4,0": {
+       "bold": true,
+       "color": "B55B21"
+      }
+     }
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 3.708,
+     "w": 5.6,
+     "h": 0.759,
+     "text": "Image test. The authors' official JiT-B/16 recipe from their code (AdamW, batch 256, EMA 0.9999, 50-step Heun); CelebA 128, 160 epochs, seed 0; matched blocks (about 130.4M); FID-50K. Real gap: ≥ 1.000 at 160, same sign at 120 and 140; else a tie.",
+     "size": 11,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Image test. ",
+        "bold": true,
+        "color": "2D6492"
+       },
+       {
+        "text": "The authors' official JiT-B/16 recipe from their code (AdamW, batch 256, EMA 0.9999, 50-step Heun); CelebA 128, 160 epochs, seed 0; matched blocks (about 130.4M); FID-50K. Real gap: ≥ 1.000 at 160, same sign at 120 and 140; else a tie."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.08
+    },
+    {
+     "type": "round_rect",
+     "x": 6.3,
+     "y": 3.708,
+     "w": 3.2,
+     "h": 0.759,
+     "text": "Synthetic test. Ring8 (2D ring of eight Gaussians), Product16; 20k updates; sliced Wasserstein distance SW2 (lower is better).",
+     "size": 11,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic test. ",
+        "bold": true,
+        "color": "2D6492"
+       },
+       {
+        "text": "Ring8 (2D ring of eight Gaussians), Product16; 20k updates; sliced Wasserstein distance SW2 (lower is better)."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.08
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Each axis is one controlled ablation: change one ingredient, keep the rest.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Each axis is one controlled ablation: "
+       },
+       {
+        "text": "change one ingredient, keep the rest.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Part one takes the block apart. Each axis changes one marked part of the block: the solver order, the nonlinearity q, the structure of P, and sharing P. For each axis we run one controlled ablation and hold everything else fixed. On images we use the authors' official JiT-B/16 recipe on CelebA for 160 epochs, with parameter-matched blocks and FID on 50,000 images. A gap counts only if it reaches 1.000 at epoch 160 with the same sign at 120 and 140. The synthetic tasks, Ring8 and Product16, give exact references."
+  },
+  {
+   "id": "axis1",
+   "title": "Axis 1: order and accuracy",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Axis 1: order and accuracy",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Axis 1: order and accuracy"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Does a more accurate ODE solve give a better generator?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Does a more accurate ODE solve give a better generator?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 2.5,
+     "h": 2.92,
+     "text": "Question: Does a more accurate solve help?\nWe vary: K1 vs K8 (order 8) vs M4 (4 midpoint steps); synthetic: midpoint ×4 vs RK4 ×2, fixed vs learned Taylor coefficients\nHeld fixed: shell, width, init\nData: CelebA 128; Ring8, Product16. RK4 cuts hidden error 46×",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "Does a more accurate solve help?"
+       }
+      ],
+      [
+       {
+        "text": "We vary: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "K1 vs K8 (order 8) vs M4 (4 midpoint steps); synthetic: midpoint ×4 vs RK4 ×2, fixed vs learned Taylor coefficients"
+       }
+      ],
+      [
+       {
+        "text": "Held fixed: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "shell, width, init"
+       }
+      ],
+      [
+       {
+        "text": "Data: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "CelebA 128; Ring8, Product16. RK4 cuts hidden error 46×"
+       }
+      ]
+     ],
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.14
+    },
+    {
+     "type": "round_rect",
+     "x": 2.5,
+     "y": 3.92,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "1",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "1"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "B55B21",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 3.3,
+     "y": 1.5,
+     "w": 3.635,
+     "h": 0.226,
+     "text": "CelebA · FID-50K at epoch 160",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 7.346,
+     "y": 1.5,
+     "w": 2.154,
+     "h": 0.226,
+     "text": "Synthetic · SW2",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
-     "x": 5.123,
-     "y": 1.308,
-     "w": 1.864,
-     "h": 2.136,
+     "x": 3.3,
+     "y": 1.8,
+     "w": 3.635,
+     "h": 1.552,
+     "path": "charts/png/axis1-celeba.png"
+    },
+    {
+     "type": "image",
+     "x": 7.346,
+     "y": 1.8,
+     "w": 2.154,
+     "h": 2.147,
+     "path": "charts/png/axis1-syn.png"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Solving the ODE more accurately changes nothing.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Solving the ODE more accurately "
+       },
+       {
+        "text": "changes nothing.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Axis one: does a more accurate solve help? On CelebA, eight Taylor terms instead of one, or four midpoint steps, change FID by less than our margin: both are ties. On the synthetic tasks, two RK4 steps cut the hidden error 46 times against four midpoint steps at the same operator count, yet SW2 is unchanged, and learned Taylor coefficients equal fixed ones. Solving the ODE more accurately changes nothing."
+  },
+  {
+   "id": "axis2",
+   "title": "Axis 2: the nonlinearity q",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Axis 2: the nonlinearity q",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Axis 2: the nonlinearity q"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Does the block need its nonlinear response q?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Does the block need its nonlinear response q?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 2.5,
+     "h": 2.92,
+     "text": "Question: Does the ODE nonlinearity matter?\nWe vary: ISRU vs identity in three CelebA pairs; synthetic: ISRU vs tanh matched in slope and saturation\nHeld fixed: width, steps, initialization, data\nData: CelebA 128; Ring8 and Product16",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "Does the ODE nonlinearity matter?"
+       }
+      ],
+      [
+       {
+        "text": "We vary: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "ISRU vs identity in three CelebA pairs; synthetic: ISRU vs tanh matched in slope and saturation"
+       }
+      ],
+      [
+       {
+        "text": "Held fixed: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "width, steps, initialization, data"
+       }
+      ],
+      [
+       {
+        "text": "Data: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "CelebA 128; Ring8 and Product16"
+       }
+      ]
+     ],
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.14
+    },
+    {
+     "type": "round_rect",
+     "x": 2.5,
+     "y": 3.92,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "2",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "B55B21",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 3.3,
+     "y": 1.5,
+     "w": 3.635,
+     "h": 0.226,
+     "text": "CelebA · FID-50K at epoch 160",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 7.346,
+     "y": 1.5,
+     "w": 2.154,
+     "h": 0.226,
+     "text": "Synthetic · SW2",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 3.3,
+     "y": 1.8,
+     "w": 3.635,
+     "h": 2.52,
+     "path": "charts/png/axis2-celeba.png"
+    },
+    {
+     "type": "image",
+     "x": 7.346,
+     "y": 1.8,
+     "w": 2.154,
+     "h": 2.086,
+     "path": "charts/png/axis2-syn.png"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Without q the block is a product of matrices that merges exactly into an MLP.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Without q the block is a product of matrices "
+       },
+       {
+        "text": "that merges exactly into an MLP.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Axis two: the nonlinearity q. We replace ISRU by the identity in three pairs on CelebA. All three gaps are below one FID, so all are ties. On the synthetic tasks a tanh matched in slope and saturation equals ISRU. Without q the block is a product of matrices, and that product merges exactly into an MLP. This is the lead for Part three."
+  },
+  {
+   "id": "axis3",
+   "title": "Axis 3: structure of the operator P",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Axis 3: structure of the operator P",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Axis 3: structure of the operator P"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Which operator structure pays off at matched parameters?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Which operator structure pays off at matched parameters?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 2.5,
+     "h": 2.92,
+     "text": "Question: Which structure of P pays off?\nWe vary: dense P (width 1200), low-rank P (rank 192, width 2048), diagonal P (width 3071); SwiGLU at width 1200; diag(P) removed\nHeld fixed: total parameters (about 130.4M), recipe\nData: CelebA 128",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "Which structure of P pays off?"
+       }
+      ],
+      [
+       {
+        "text": "We vary: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "dense P (width 1200), low-rank P (rank 192, width 2048), diagonal P (width 3071); SwiGLU at width 1200; diag(P) removed"
+       }
+      ],
+      [
+       {
+        "text": "Held fixed: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "total parameters (about 130.4M), recipe"
+       }
+      ],
+      [
+       {
+        "text": "Data: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "CelebA 128"
+       }
+      ]
+     ],
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.14
+    },
+    {
+     "type": "round_rect",
+     "x": 2.5,
+     "y": 3.92,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "3",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "3"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "B55B21",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 3.3,
+     "y": 1.5,
+     "w": 3.635,
+     "h": 0.226,
+     "text": "CelebA · FID-50K at epoch 160",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 7.311,
+     "y": 1.5,
+     "w": 2.189,
+     "h": 0.226,
+     "text": "CelebA · ΔFID-10K, no diag(P)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · ΔFID-10K, no diag(P)"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 3.3,
+     "y": 1.8,
+     "w": 3.635,
+     "h": 1.783,
+     "path": "charts/png/axis3-celeba.png"
+    },
+    {
+     "type": "image",
+     "x": 7.311,
+     "y": 1.8,
+     "w": 2.189,
+     "h": 1.871,
      "path": "charts/png/volume.png"
     },
     {
-     "type": "image",
-     "x": 7.137,
-     "y": 1.308,
-     "w": 2.571,
-     "h": 2.003,
-     "path": "charts/png/sharing-bars.png"
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "A cheaper operator buys width, and width explains most of the gap; the volume constraint is free.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "A cheaper operator buys width, and "
+       },
+       {
+        "text": "width explains most of the gap",
+        "bold": true,
+        "color": "B55B21"
+       },
+       {
+        "text": "; the volume constraint is free."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Axis three: the structure of P at matched parameters. A cheaper operator buys width: the low-rank block at width 2048 and the diagonal block at width 3071 both beat the dense block, and both gaps are real. A SwiGLU narrowed to the dense block's width ties it. So width explains most of the gap, not ODE structure. Removing the diagonal of P, which makes the flow volume-preserving, does not hurt at inference."
+  },
+  {
+   "id": "axis4",
+   "title": "Axis 4: sharing the operator",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 3.623,
-     "w": 9.2,
-     "h": 0.507,
-     "text": "Removing diag(P) costs nothing. Sharing wins all eight sample banks. Lead: on symmetric data, sharing helps. Why?",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Axis 4: sharing the operator",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Axis 4: sharing the operator"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Does one shared operator generalize better than independent ones?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Does one shared operator generalize better than independent ones?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 2.5,
+     "h": 2.92,
+     "text": "Question: Does sharing one operator help?\nWe vary: synthetic: one stage matrix for four midpoint stages vs four; CelebA: one P for both maps vs two\nHeld fixed: computation, initialization, data\nData: Ring8, Product16 (shared wins 8 of 8 sample banks); CelebA 128",
+     "size": 12,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "Does sharing one operator help?"
+       }
+      ],
+      [
+       {
+        "text": "We vary: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "synthetic: one stage matrix for four midpoint stages vs four; CelebA: one P for both maps vs two"
+       }
+      ],
+      [
+       {
+        "text": "Held fixed: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "computation, initialization, data"
+       }
+      ],
+      [
+       {
+        "text": "Data: ",
+        "bold": true,
+        "color": "007E78"
+       },
+       {
+        "text": "Ring8, Product16 (shared wins 8 of 8 sample banks); CelebA 128"
+       }
+      ]
+     ],
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.14
+    },
+    {
+     "type": "round_rect",
+     "x": 2.5,
+     "y": 3.92,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "4",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "4"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "B55B21",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 3.3,
+     "y": 1.5,
+     "w": 3.635,
+     "h": 0.226,
+     "text": "CelebA · FID-50K at epoch 160",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 7.346,
+     "y": 1.5,
+     "w": 2.154,
+     "h": 0.226,
+     "text": "Synthetic · SW2",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 3.3,
+     "y": 1.8,
+     "w": 3.635,
+     "h": 1.323,
+     "path": "charts/png/axis4-celeba.png"
+    },
+    {
+     "type": "image",
+     "x": 7.346,
+     "y": 1.8,
+     "w": 2.154,
+     "h": 1.99,
+     "path": "charts/png/axis4-syn.png"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Sharing helps only on the synthetic tasks.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing helps "
+       },
+       {
+        "text": "only on the synthetic tasks.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
+    }
+   ],
+   "notes": "Axis four: sharing. On the synthetic tasks, one shared stage matrix beats independent stages on Ring8 and Product16, with the same computation and initialization, and it wins all eight sample banks on both tasks. On CelebA, one P shared by both maps is worse than two, by +1.012, a real gap. Sharing helps only on the synthetic tasks."
+  },
+  {
+   "id": "bridge",
+   "title": "What the four axes leave us with",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 1 · TAKING THE BLOCK APART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · TAKING THE BLOCK APART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "What the four axes leave us with",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "What the four axes leave us with"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Which ingredient is worth following, and where?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Which ingredient is worth following, and where?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 0.4,
+     "h": 0.4,
+     "text": "1",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "1"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.05,
+     "y": 1.55,
+     "w": 3.6,
+     "h": 0.294,
+     "text": "Accuracy — no gain",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Accuracy — ",
+        "bold": true
+       },
+       {
+        "text": "no gain",
+        "bold": true,
+        "color": "363E47"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 2.18,
+     "w": 0.4,
+     "h": 0.4,
+     "text": "2",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.05,
+     "y": 2.23,
+     "w": 3.6,
+     "h": 0.294,
+     "text": "Nonlinearity — removable",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Nonlinearity — ",
+        "bold": true
+       },
+       {
+        "text": "removable",
+        "bold": true,
+        "color": "363E47"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 2.86,
+     "w": 0.4,
+     "h": 0.4,
+     "text": "3",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "3"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.05,
+     "y": 2.91,
+     "w": 3.6,
+     "h": 0.294,
+     "text": "Structure — only through width",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Structure — ",
+        "bold": true
+       },
+       {
+        "text": "only through width",
+        "bold": true,
+        "color": "363E47"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 3.54,
+     "w": 0.4,
+     "h": 0.4,
+     "text": "4",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "4"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "2D6492",
+     "pad": 0.0
+    },
+    {
+     "type": "text",
+     "x": 1.05,
+     "y": 3.59,
+     "w": 3.6,
+     "h": 0.294,
+     "text": "Sharing — helps on synthetic data only",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing — ",
+        "bold": true
+       },
+       {
+        "text": "helps on synthetic data only",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 4.95,
+     "y": 1.5,
+     "w": 2.15,
+     "h": 2.6,
+     "text": "Lead A\nWithout q, the ODE block is linear factors that still train better than a plain MLP.\n→ Part 3",
      "size": 14,
      "bold": false,
      "color": "1E2329",
@@ -545,32 +2195,143 @@
      "runs": [
       [
        {
-        "text": "Removing diag(P) costs nothing. Sharing wins all eight sample banks. "
-       },
+        "text": "Lead A",
+        "bold": true,
+        "color": "2D6492"
+       }
+      ],
+      [
        {
-        "text": "Lead: on symmetric data, sharing helps. Why?",
+        "text": "Without q, the ODE block is linear factors that still train better than a plain MLP."
+       }
+      ],
+      [
+       {
+        "text": "→ Part 3",
         "bold": true,
         "color": "B55B21"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.16
+    },
+    {
+     "type": "round_rect",
+     "x": 7.35,
+     "y": 1.5,
+     "w": 2.15,
+     "h": 2.6,
+     "text": "Lead B\nSharing helps on Ring8, whose target is rotation-symmetric: is the benefit symmetry?\n→ Part 2",
+     "size": 14,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Lead B",
+        "bold": true,
+        "color": "2D6492"
+       }
+      ],
+      [
+       {
+        "text": "Sharing helps on Ring8, whose target is rotation-symmetric: is the benefit symmetry?"
+       }
+      ],
+      [
+       {
+        "text": "→ Part 2",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 8,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.16
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Next: study sharing and symmetry where we know the answer, on Ring8.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Next: ",
+        "bold": true
+       },
+       {
+        "text": "study sharing and symmetry where we know the answer, on Ring8.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
-   "notes": "Next, constraints on the operator and sharing. On CelebA, constraints that free parameters for width help: the diagonal and low-rank operators are wider and score better than the dense one, and a SwiGLU narrowed to the dense block's width drops to the ODE level. So width matters, not the ODE structure. Removing the diagonal of P, which makes the flow volume preserving, costs nothing. On the synthetic tasks, sharing one operator across stages beats independent stages on both tasks and in all eight sample banks. That is our one lead: why does sharing help on symmetric data?"
+   "notes": "So the four axes leave us with this: accuracy gives no gain, the nonlinearity can be removed, structure only matters through width, and sharing helps only on synthetic data. Two leads remain. Without q, the block is linear factors that still train better than a plain MLP; that is Part three. And sharing helps on Ring8, whose target is rotation-symmetric; is the benefit symmetry? We test that next, on Ring8, where we know the answer."
   },
   {
    "id": "ring8",
-   "title": "On Ring8, generation error is symmetry breaking",
+   "title": "On Ring8, the error is symmetry breaking",
+   "section": "Part 2",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
-     "text": "On Ring8, generation error is symmetry breaking",
-     "size": 26,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 2 · SHARING AND SYMMETRY",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 2 · SHARING AND SYMMETRY"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "On Ring8, the error is symmetry breaking",
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -578,52 +2339,71 @@
      "runs": [
       [
        {
-        "text": "On Ring8, generation error is symmetry breaking"
+        "text": "On Ring8, the error is symmetry breaking"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Where does the generation error on a symmetric target come from?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Where does the generation error on a symmetric target come from?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 2.516,
-     "h": 2.3,
+     "x": 0.5,
+     "y": 1.5,
+     "w": 3.008,
+     "h": 2.75,
      "path": "figures/ring8-samples.png"
     },
     {
      "type": "image",
-     "x": 3.016,
-     "y": 1.008,
-     "w": 2.549,
-     "h": 2.467,
+     "x": 3.758,
+     "y": 1.5,
+     "w": 2.842,
+     "h": 2.75,
      "path": "charts/png/orbit.png"
     },
     {
      "type": "image",
-     "x": 5.615,
-     "y": 1.208,
-     "w": 3.859,
-     "h": 2.109,
+     "x": 6.85,
+     "y": 1.5,
+     "w": 2.65,
+     "h": 1.449,
      "path": "charts/png/c8.png"
     },
     {
-     "type": "text",
-     "x": 0.4,
-     "y": 3.625,
-     "w": 9.2,
-     "h": 0.507,
-     "text": "Late in training the symmetry-breaking error grows. C8 projection repairs every model, ODE or ordinary.",
-     "size": 14,
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Symmetry breaking grows late in training; C8 projection repairs every model.",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -631,16 +2411,21 @@
      "runs": [
       [
        {
-        "text": "Late in training the symmetry-breaking error grows. "
+        "text": "Symmetry breaking grows late in training; "
        },
        {
-        "text": "C8 projection repairs every model, ODE or ordinary.",
+        "text": "C8 projection repairs every model.",
         "bold": true,
         "color": "B55B21"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
    "notes": "Ring8 has an eightfold rotational symmetry. We split the field error into a part that respects the symmetry and a part that breaks it. Late in training the symmetric part keeps falling while the symmetry-breaking part grows. If we average the trained field over the eight rotations, sample quality improves sharply, from 0.133 to 0.053, and mode frequencies become almost exact. This happens for every model, ODE or ordinary. So on this task the generation error is mostly symmetry breaking."
@@ -648,15 +2433,42 @@
   {
    "id": "sharing",
    "title": "Sharing does not create an equivariance bias",
+   "section": "Part 2",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 2 · SHARING AND SYMMETRY",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 2 · SHARING AND SYMMETRY"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "Sharing does not create an equivariance bias",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -668,22 +2480,41 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Does sharing help because it pulls the block toward equivariance?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Does sharing help because it pulls the block toward equivariance?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "table",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 5.3,
-     "h": 2.04,
+     "x": 0.5,
+     "y": 1.5,
+     "w": 5.35,
+     "h": 1.478,
      "rows": [
       [
        "Test (Ring8)",
@@ -710,19 +2541,19 @@
      "col_widths": [
       1.75,
       2.0,
-      1.55
+      1.6
      ],
      "col_align": [
       "left",
       "left",
       "left"
      ],
-     "size": 12,
+     "size": 11,
      "row_heights": [
-      0.51,
-      0.51,
-      0.51,
-      0.51
+      0.276,
+      0.276,
+      0.463,
+      0.463
      ],
      "styles": {
       "1,2": {
@@ -737,20 +2568,20 @@
     },
     {
      "type": "image",
-     "x": 6.061,
-     "y": 1.908,
-     "w": 3.539,
-     "h": 2.6,
+     "x": 6.15,
+     "y": 1.5,
+     "w": 3.35,
+     "h": 2.461,
      "path": "charts/png/rotation.png"
     },
     {
-     "type": "text",
-     "x": 6.061,
-     "y": 1.108,
-     "w": 3.539,
-     "h": 0.534,
-     "text": "Verdict: not supported.\nShared is not consistently lower.",
-     "size": 14,
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Shared is not consistently lower: the equivariance explanation is not supported.",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -758,18 +2589,21 @@
      "runs": [
       [
        {
-        "text": "Verdict: not supported.",
+        "text": "Shared is not consistently lower: "
+       },
+       {
+        "text": "the equivariance explanation is not supported.",
         "bold": true,
         "color": "B55B21"
        }
-      ],
-      [
-       {
-        "text": "Shared is not consistently lower."
-       }
       ]
      ],
-     "space_after": 2
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
    "notes": "So does sharing help because it biases the block toward equivariance? This was the question on Report 3, and we ran the three suggested tests. Sharing had lower rotation error on average, but at only 11 of 16 checkpoints, short of the 13 we required. Projection erased the shared model's lead, but it improved every model. And breaking the symmetry of the data did not steadily shrink the lead. Under our registered rules the equivariance explanation is not supported."
@@ -777,15 +2611,42 @@
   {
    "id": "learned",
    "title": "ODE behaviour is learned, not built in",
+   "section": "Part 2",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 2 · SHARING AND SYMMETRY",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 2 · SHARING AND SYMMETRY"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "ODE behaviour is learned, not built in",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -797,26 +2658,45 @@
        }
       ]
      ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 2.7973333333333334,
-     "h": 0.24,
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Is the trained block still an ODE solver?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Is the trained block still an ODE solver?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 2.8,
+     "h": 0.226,
      "text": "Folds: not an ODE flow",
-     "size": 12,
+     "size": 11,
      "bold": true,
-     "color": "1E2329",
+     "color": "363E47",
      "align": "center",
      "bullets": false,
      "runs": [
@@ -826,26 +2706,28 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 1.308,
-     "w": 2.797,
-     "h": 2.547,
+     "x": 0.5,
+     "y": 1.8,
+     "w": 2.8,
+     "h": 2.549,
      "path": "charts/png/fold-counts.png"
     },
     {
      "type": "text",
-     "x": 3.461,
-     "y": 1.008,
-     "w": 2.904,
-     "h": 0.24,
+     "x": 3.6,
+     "y": 1.5,
+     "w": 2.8,
+     "h": 0.226,
      "text": "Refining the solver",
-     "size": 12,
+     "size": 11,
      "bold": true,
-     "color": "1E2329",
+     "color": "363E47",
      "align": "center",
      "bullets": false,
      "runs": [
@@ -855,26 +2737,28 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
-     "x": 3.461,
-     "y": 1.308,
-     "w": 2.904,
-     "h": 2.549,
+     "x": 3.6,
+     "y": 1.8,
+     "w": 2.8,
+     "h": 2.458,
      "path": "charts/png/solver.png"
     },
     {
      "type": "text",
-     "x": 6.629,
-     "y": 1.008,
-     "w": 2.970666666666667,
-     "h": 0.24,
+     "x": 6.7,
+     "y": 1.5,
+     "w": 2.8,
+     "h": 0.226,
      "text": "Muon vs AdamW (Product16)",
-     "size": 12,
+     "size": 11,
      "bold": true,
-     "color": "1E2329",
+     "color": "363E47",
      "align": "center",
      "bullets": false,
      "runs": [
@@ -884,24 +2768,26 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
-     "x": 6.629,
-     "y": 1.308,
-     "w": 2.971,
-     "h": 2.2,
+     "x": 6.7,
+     "y": 1.8,
+     "w": 2.8,
+     "h": 2.074,
      "path": "charts/png/geometry.png"
     },
     {
-     "type": "text",
-     "x": 0.4,
-     "y": 4.007,
-     "w": 9.2,
-     "h": 0.507,
-     "text": "The one-step Euler model folds and degrades when refined (0.109 → 0.319); four-step midpoint stays within 10%.",
-     "size": 14,
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Refined, one-step Euler degrades (0.109 → 0.319); four midpoint steps stay within 10%.",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -909,16 +2795,21 @@
      "runs": [
       [
        {
-        "text": "The one-step Euler model folds and degrades when refined (0.109 → 0.319); "
+        "text": "Refined, one-step Euler degrades (0.109 → 0.319); "
        },
        {
-        "text": "four-step midpoint stays within 10%.",
+        "text": "four midpoint steps stay within 10%.",
         "bold": true,
         "color": "B55B21"
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
    "notes": "Is the trained block still an ODE solver? An ODE flow never maps two inputs to the same output. The one-step Euler block starts to fold during training: 12 of its 24 hidden maps by the end, and 22 of 24 at four times the learning rate. When we solve the hidden ODE more accurately at inference, the one-step model gets worse, from 0.109 to 0.319, while the four-step midpoint model stays within ten percent. The optimizer changes the geometry too: Muon raises the stable rank of updates and the condition number. ODE behaviour is learned, not built in."
@@ -926,15 +2817,42 @@
   {
    "id": "factors",
    "title": "The linear factors precondition training",
+   "section": "Part 3",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 3 · THE USEFUL PART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 3 · THE USEFUL PART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "The linear factors precondition training",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -946,46 +2864,65 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Why do linear factors train better than a plain MLP?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Why do linear factors train better than a plain MLP?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 0.928,
-     "w": 5.501,
-     "h": 1.216,
+     "x": 0.5,
+     "y": 1.45,
+     "w": 1.867,
+     "h": 1.0,
      "path": "charts/png/precondition-eq.png"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 2.194,
-     "w": 2.902,
-     "h": 2.305,
+     "x": 0.5,
+     "y": 2.5,
+     "w": 2.481,
+     "h": 1.97,
      "path": "charts/png/rate.png"
     },
     {
      "type": "image",
-     "x": 3.452,
-     "y": 2.194,
-     "w": 2.6,
-     "h": 2.362,
+     "x": 3.231,
+     "y": 2.5,
+     "w": 2.168,
+     "h": 1.97,
      "path": "charts/png/kappa.png"
     },
     {
      "type": "text",
-     "x": 6.252,
-     "y": 2.344,
-     "w": 3.348,
-     "h": 1.965,
+     "x": 5.699,
+     "y": 1.7,
+     "w": 3.801,
+     "h": 1.838,
      "text": "✗ Initialization explains the gain\n✓ A larger MLP rate closes much of the gap\n✓ At equal nominal rate the factors still lead (1.487)\nκ is the same with random gradients: shape, not learning.",
      "size": 14,
      "bold": false,
@@ -1030,7 +2967,40 @@
        }
       ]
      ],
-     "space_after": 7
+     "space_after": 9,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Factoring the weight multiplies each update by a preconditioner: a larger effective step.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Factoring the weight multiplies each update by a preconditioner: "
+       },
+       {
+        "text": "a larger effective step.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
    "notes": "What remains is the linear part. Writing a weight as I plus P times W changes gradient flow: the update is multiplied by structured matrices on both sides, a preconditioner. We measured it. One sign step gains a factor of about 2.6, and random gradients give the same factor, so it comes from shape, not from learning. The measured effective step is about three times larger. The learning-rate study agrees: initialization does not explain the gain, a larger MLP rate closes much of the gap, and at equal nominal rate the factors still lead by 1.487."
@@ -1038,15 +3008,42 @@
   {
    "id": "scheme",
    "title": "Our scheme: train factored, deploy a plain MLP",
+   "section": "Part 3",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "PART 3 · THE USEFUL PART",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 3 · THE USEFUL PART"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "Our scheme: train factored, deploy a plain MLP",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -1058,38 +3055,57 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Can the factors be kept for training and removed for inference?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Can the factors be kept for training and removed for inference?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 4.624,
-     "h": 1.0,
+     "x": 0.5,
+     "y": 1.45,
+     "w": 5.6,
+     "h": 1.211,
      "path": "charts/png/scheme-diagram.png"
     },
     {
      "type": "image",
-     "x": 0.4,
-     "y": 2.158,
-     "w": 5.446,
-     "h": 2.59,
+     "x": 0.5,
+     "y": 2.781,
+     "w": 3.552,
+     "h": 1.689,
      "path": "charts/png/compare.png"
     },
     {
-     "type": "text",
-     "x": 6.096,
-     "y": 1.008,
-     "w": 3.504,
-     "h": 1.391,
+     "type": "round_rect",
+     "x": 6.4,
+     "y": 1.5,
+     "w": 3.1,
+     "h": 1.408,
      "text": "Fair comparison\nSame recipe, epochs, seed and evaluation.\nTraining FFN parameters per block: 4,723,200 (SwiGLU 4,723,456).",
      "size": 12,
      "bold": false,
@@ -1116,15 +3132,17 @@
       ]
      ],
      "space_after": 4,
-     "fill": "E9ECEF",
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
      "pad": 0.12
     },
     {
      "type": "text",
-     "x": 6.096,
-     "y": 2.599,
-     "w": 3.504,
-     "h": 1.401,
+     "x": 6.4,
+     "y": 3.158,
+     "w": 3.1,
+     "h": 1.448,
      "text": "−26.5% inference parameters (95.8M vs 130.4M)\n−60.9% FFN MACs per token\nMatches SwiGLU: FID 24.234 vs 24.304",
      "size": 14,
      "bold": false,
@@ -1163,7 +3181,40 @@
        }
       ]
      ],
-     "space_after": 7
+     "space_after": 8,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Merge the factors after training: a plain MLP that matches SwiGLU.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Merge the factors after training: "
+       },
+       {
+        "text": "a plain MLP that matches SwiGLU.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.1,
+     "role": "takeaway"
     }
    ],
    "notes": "This gives a simple scheme. Train the block with linear factors around SiLU, then merge the factors into the input and output matrices and deploy a plain MLP. The comparison with SwiGLU is fair: same recipe, epochs, seed and evaluation, and the same number of training parameters per block. After merging, the model has 95.8 million parameters instead of 130.4, the FFN needs about sixty percent fewer multiply-accumulates per token, and FID is 24.234 against 24.304, so it matches SwiGLU."
@@ -1171,17 +3222,19 @@
   {
    "id": "conclusion",
    "title": "A hidden ODE adds a trainable shell, not accuracy",
+   "section": "Conclusion",
+   "layout": "dark",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.55,
+     "w": 9.0,
+     "h": 0.989,
      "text": "A hidden ODE adds a trainable shell, not accuracy",
-     "size": 26,
+     "size": 28,
      "bold": true,
-     "color": "1E2329",
+     "color": "FFFFFF",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1191,26 +3244,21 @@
        }
       ]
      ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 1.108,
-     "w": 9.2,
-     "h": 1.451,
+     "x": 0.5,
+     "y": 1.75,
+     "w": 9.0,
+     "h": 1.526,
      "text": "1  On images, the ODE's accuracy, nonlinearity and sharing add nothing.\n2  On symmetric data, symmetry breaking dominates; sharing does not fix it.\n3  The useful part is a mergeable reparameterization with a larger effective step: an MLP that matches SwiGLU with about a quarter fewer inference parameters.",
      "size": 17,
      "bold": false,
-     "color": "1E2329",
+     "color": "FFFFFF",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1218,7 +3266,7 @@
        {
         "text": "1  ",
         "bold": true,
-        "color": "B55B21"
+        "color": "E8A87C"
        },
        {
         "text": "On images, the ODE's accuracy, nonlinearity and sharing add nothing."
@@ -1228,7 +3276,7 @@
        {
         "text": "2  ",
         "bold": true,
-        "color": "B55B21"
+        "color": "E8A87C"
        },
        {
         "text": "On symmetric data, symmetry breaking dominates; sharing does not fix it."
@@ -1238,7 +3286,7 @@
        {
         "text": "3  ",
         "bold": true,
-        "color": "B55B21"
+        "color": "E8A87C"
        },
        {
         "text": "The useful part is a mergeable reparameterization with a larger effective step: an MLP that "
@@ -1252,26 +3300,20 @@
        }
       ]
      ],
-     "space_after": 10
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 2.809,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "space_after": 12,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 2.944,
-     "w": 9.2,
-     "h": 0.307,
+     "x": 0.5,
+     "y": 3.726,
+     "w": 9.0,
+     "h": 0.311,
      "text": "Next: a plain MLP at about 12× the FFN rate tests whether step size is the whole story.",
      "size": 16,
      "bold": false,
-     "color": "1E2329",
+     "color": "FFFFFF",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1279,14 +3321,16 @@
        {
         "text": "Next: ",
         "bold": true,
-        "color": "2D6492"
+        "color": "CADCFC"
        },
        {
         "text": "a plain MLP at about 12× the FFN rate tests whether step size is the whole story."
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     }
    ],
    "notes": "To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. On symmetric data, symmetry breaking dominates the error, and sharing does not fix it. The useful ingredient is a mergeable reparameterization that enlarges the effective training step and yields a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. The next test is a plain MLP at about twelve times the FFN learning rate, which tells us whether step size is the whole story. Thank you."
@@ -1294,15 +3338,42 @@
   {
    "id": "backup-a",
    "title": "Backup A: Limitations",
+   "section": "Backup",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "BACKUP",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "BACKUP"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "Backup A: Limitations",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -1314,22 +3385,41 @@
        }
       ]
      ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 1.208,
-     "w": 9.2,
-     "h": 2.04,
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "What the evidence does not cover",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "What the evidence does not cover"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.6,
+     "w": 9.0,
+     "h": 2.065,
      "text": "One seed per run.\nComparisons at a matched 160-epoch budget; FID has not yet converged.\nNative SwiGLU was trained to epoch 160 only at the base rate.\nG2, T, K1-4x and R1-4x continued after their epoch-100 checks under recorded amendments.",
      "size": 18,
      "bold": false,
@@ -1358,22 +3448,51 @@
        }
       ]
      ],
-     "space_after": 12
+     "space_after": 12,
+     "font": "body",
+     "valign": "top"
     }
    ]
   },
   {
    "id": "backup-b",
-   "title": "Backup B: Matched-noise CelebA samples look alike",
+   "title": "Backup B: Matched-noise samples look alike",
+   "section": "Backup",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.907,
-     "text": "Backup B: Matched-noise CelebA samples look alike",
-     "size": 26,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "BACKUP",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "BACKUP"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Backup B: Matched-noise samples look alike",
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -1381,26 +3500,45 @@
      "runs": [
       [
        {
-        "text": "Backup B: Matched-noise CelebA samples look alike"
+        "text": "Backup B: Matched-noise samples look alike"
        }
       ]
      ],
-     "space_after": 0
-    },
-    {
-     "type": "rect",
-     "x": 0.4,
-     "y": 1.237,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 1.712,
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Do the scores agree with what the samples look like?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Do the scores agree with what the samples look like?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.75,
      "w": 1.0,
-     "h": 0.273,
+     "h": 0.277,
      "text": "native",
      "size": 14,
      "bold": false,
@@ -1414,22 +3552,24 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
      "x": 1.6,
-     "y": 1.392,
-     "w": 7.2,
-     "h": 0.9,
+     "y": 1.45,
+     "w": 6.4,
+     "h": 0.8,
      "path": "figures/native.png"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 2.642,
+     "x": 0.5,
+     "y": 2.59,
      "w": 1.0,
-     "h": 0.273,
+     "h": 0.277,
      "text": "K1-4x",
      "size": 14,
      "bold": false,
@@ -1443,22 +3583,24 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
      "x": 1.6,
-     "y": 2.322,
-     "w": 7.2,
-     "h": 0.9,
+     "y": 2.29,
+     "w": 6.4,
+     "h": 0.8,
      "path": "figures/K1-4x.png"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 3.572,
+     "x": 0.5,
+     "y": 3.43,
      "w": 1.0,
-     "h": 0.273,
+     "h": 0.277,
      "text": "R1-4x",
      "size": 14,
      "bold": false,
@@ -1472,22 +3614,24 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
      "x": 1.6,
-     "y": 3.252,
-     "w": 7.2,
-     "h": 0.9,
+     "y": 3.13,
+     "w": 6.4,
+     "h": 0.8,
      "path": "figures/R1-4x.png"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 4.502,
+     "x": 0.5,
+     "y": 4.27,
      "w": 1.0,
-     "h": 0.273,
+     "h": 0.277,
      "text": "N1",
      "size": 14,
      "bold": false,
@@ -1501,22 +3645,24 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "image",
      "x": 1.6,
-     "y": 4.182,
-     "w": 7.2,
-     "h": 0.9,
+     "y": 3.97,
+     "w": 6.4,
+     "h": 0.8,
      "path": "figures/N1.png"
     },
     {
      "type": "text",
-     "x": 0.4,
-     "y": 5.132,
-     "w": 9.2,
-     "h": 0.223,
+     "x": 0.5,
+     "y": 4.81,
+     "w": 9.0,
+     "h": 0.226,
      "text": "Epoch 160, EMA weights, 50 Heun steps, 8 samples per model; each column starts from the same noise.",
      "size": 11,
      "bold": false,
@@ -1530,22 +3676,51 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     }
    ]
   },
   {
    "id": "backup-c",
    "title": "Backup C: FID50k at epoch 160, all image models",
+   "section": "Backup",
+   "layout": "content",
    "elements": [
     {
      "type": "text",
-     "x": 0.4,
-     "y": 0.28,
-     "w": 9.2,
-     "h": 0.473,
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "BACKUP",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "BACKUP"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
      "text": "Backup C: FID50k at epoch 160, all image models",
-     "size": 26,
+     "size": 28,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -1557,22 +3732,41 @@
        }
       ]
      ],
-     "space_after": 0
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
     },
     {
-     "type": "rect",
-     "x": 0.4,
-     "y": 0.803,
-     "w": 0.75,
-     "h": 0.035,
-     "fill": "007E78"
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "Every image model under the same recipe and evaluation",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Every image model under the same recipe and evaluation"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
     },
     {
      "type": "table",
-     "x": 0.4,
-     "y": 1.008,
-     "w": 4.5,
-     "h": 2.99,
+     "x": 0.5,
+     "y": 1.45,
+     "w": 4.4,
+     "h": 2.484,
      "rows": [
       [
        "Model",
@@ -1623,7 +3817,7 @@
      "header": true,
      "col_widths": [
       0.9,
-      2.75,
+      2.65,
       0.85
      ],
      "col_align": [
@@ -1631,26 +3825,26 @@
       "left",
       "right"
      ],
-     "size": 12,
+     "size": 11,
      "row_heights": [
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.51,
-      0.31
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276
      ],
      "styles": {}
     },
     {
      "type": "table",
      "x": 5.1,
-     "y": 1.008,
-     "w": 4.5,
-     "h": 2.48,
+     "y": 1.45,
+     "w": 4.4,
+     "h": 2.208,
      "rows": [
       [
        "Model",
@@ -1696,7 +3890,7 @@
      "header": true,
      "col_widths": [
       0.9,
-      2.75,
+      2.65,
       0.85
      ],
      "col_align": [
@@ -1704,18 +3898,107 @@
       "left",
       "right"
      ],
-     "size": 12,
+     "size": 11,
      "row_heights": [
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31,
-      0.31
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276,
+      0.276
      ],
      "styles": {}
+    }
+   ]
+  },
+  {
+   "id": "backup-d",
+   "title": "Backup D: The best ODE block ties SwiGLU",
+   "section": "Backup",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.226,
+     "text": "BACKUP",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "BACKUP"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "label",
+     "char_spacing": 1.5
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.514,
+     "text": "Backup D: The best ODE block ties SwiGLU",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Backup D: The best ODE block ties SwiGLU"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.277,
+     "text": "All 15 image models at epoch 160, ranked",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "All 15 image models at epoch 160, ranked"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top",
+     "role": "lead"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.45,
+     "w": 5.456,
+     "h": 3.57,
+     "path": "charts/png/rank.png"
     }
    ]
   }

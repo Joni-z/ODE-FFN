@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regenerate the data, verify it against the sources, render the charts and build talk.pptx.
 # Needs tectonic (or latexmk/pdflatex), pdftoppm, and a Python with torch, numpy, einops,
-# python-pptx and Pillow (default: the worktree's ignored .venv; override with TALK_PYTHON).
+# Pillow, node with pptxgenjs, and PPTX_SKILL (default: the worktree's ignored .venv; override with TALK_PYTHON).
 set -euo pipefail
 cd "$(dirname "$0")"
 PY="${TALK_PYTHON:-../.venv/bin/python}"
@@ -33,4 +33,6 @@ done
 ls charts/png | wc -l | xargs echo "charts rendered:"
 "$PY" make_deck_spec.py
 "$PY" check_numbers.py
-"$PY" make_pptx.py
+"$PY" check_layout.py
+# pptxgenjs (npm install in this folder) and the pptx skill's scripts/apply_theme.js (PPTX_SKILL=<skill dir>)
+NODE_PATH="$PWD/node_modules" node make_pptx.js

@@ -1,16 +1,20 @@
-% Slide 5: FID10k change when diag(P) is removed (volume-preserving flow).
+% Slide 6: FID10k change when diag(P) is removed at inference (volume-preserving flow).
 \documentclass[11pt,border=4pt]{standalone}
 \providecommand{\talkroot}{../}
 \input{preamble.tex}
 \begin{document}\color{ink}
+\begin{tabular}{@{}c@{}}
 \begin{tikzpicture}
-\begin{axis}[talkbar, width=52pt, height=84pt, xmin=0, xmax=3, ymin=-1.7, ymax=0.4, ytick={-1.5,-1,-0.5,0},
-  xtick={1,2}, xticklabels={K1,M4}, ylabel={FID10k change, no diag($P$)},
-  every node near coord/.append style={anchor=north}]
-  \addplot[ybar,bar shift=0pt,bar width=12pt,fill=ode,draw=none] table[x=x,y=val]{\talkroot data/volume.dat};
+\begin{axis}[talk, scale only axis, width=92pt, height=78pt, xmin=0, xmax=3, ymin=-1.6, ymax=0.4,
+  ytick={-1.5,-1,-0.5,0}, yticklabel style={font=\scriptsize}, ymajorgrids, grid style={draw=soft},
+  xtick style={draw=none}, xtick={1,2}, xticklabels={K1,M4}, x tick label style={font=\scriptsize},
+  clip=false, enlarge x limits=false, ylabel={$\Delta$FID10k}]
+  \addplot[ybar,bar shift=0pt,bar width=8pt,fill=linear,draw=none] table[x=x,y=val]{\talkroot data/volume.dat};
   \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
     every node near coord/.append style={anchor=north,font=\scriptsize,inner sep=2pt}] table[x=x,y=val,meta=txt]{\talkroot data/volume.dat};
   \draw[draw=swiglu,line width=0.6pt] (axis cs:0,0)--(axis cs:3,0);
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}\\[1pt]
+{\scriptsize\color{swiglu}\swatch{linear}\ diag$(P)$ removed, minus original}
+\end{tabular}
 \end{document}

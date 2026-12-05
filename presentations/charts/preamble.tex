@@ -47,3 +47,49 @@
 \tikzset{talklabel/.style={anchor=south}}
 \pgfplotsset{talkbar/.style={talk, scale only axis, ymin=0, ymajorgrids, grid style={draw=soft},
   xtick style={draw=none}, x tick label style={font=\scriptsize,align=center}, clip=false, enlarge x limits=false}}
+
+% ---- Part 1 common chart style (slides 4-7), placed at the same scale on every slide ----
+% CelebA: horizontal bars, FID50k at the final epoch, axis 22-30, native as a dashed line and
+% native + margin dotted, value labels inside the bar ends, gap and verdict in a right column.
+\newcommand{\celebarow}{15pt}
+\newcommand{\celebachart}[4]{% #1 data file, #2 ymax (last idx + 0.6), #3 tick positions, #4 gap annotations
+\begin{tikzpicture}
+\begin{axis}[talk, xbar, bar width=9pt, bar shift=0pt, scale only axis, width=92pt,
+  height={(#2-0.4)*\celebarow}, y dir=reverse, ymin=0.4, ymax=#2, xmin=0, xmax=8, enlarge x limits=false,
+  ytick={#3}, yticklabels from table={\talkroot data/#1}{label}, y tick label style={font=\scriptsize,text width=70pt,align=right},
+  ytick style={draw=none}, y axis line style={draw=none}, xtick={0,2,4,6,8}, xticklabels={22,24,26,28,30},
+  x tick label style={font=\scriptsize}, xmajorgrids, grid style={draw=soft}, clip=false, axis on top=false]
+  \draw[swiglu,dashed,line width=0.8pt] (axis cs:\N{native}-22,0.4) -- (axis cs:\N{native}-22,#2);
+  \draw[swiglu,dotted,line width=0.9pt] (axis cs:\N{nativeplus}-22,0.4) -- (axis cs:\N{nativeplus}-22,#2);
+  \addplot[fill=swiglu,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{0:0}]{\talkroot data/#1};
+  \addplot[fill=ode,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/#1};
+  \addplot[fill=linear,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{2:2}]{\talkroot data/#1};
+  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+    every node near coord/.append style={anchor=east,font=\scriptsize\bfseries,text=white,inner sep=2pt}]
+    table[x expr={\thisrow{fid}-22},y=idx,meta=txt]{\talkroot data/#1};
+  \node[anchor=south west,font=\scriptsize,text=swiglu,inner sep=1pt,text width=50pt] at (axis cs:8.25,0.4) {gap, verdict};
+  #4
+\end{axis}
+\end{tikzpicture}}
+% a gap annotation at row #1: verdict #2 (tie or real), signed gap #3
+\newcommand{\celebagap}[3]{\node[anchor=west,font=\scriptsize,inner sep=1pt,text width=50pt] at (axis cs:8.25,#1)
+  {{\color{\csname talkverdict@#2\endcsname}\bfseries #2}\ \color{swiglu}($#3$)};}
+\expandafter\def\csname talkverdict@real\endcsname{accent}
+\expandafter\def\csname talkverdict@tie\endcsname{swiglu}
+\newcommand{\celebalegend}{\tikz[baseline=-3pt]\draw[swiglu,dashed,line width=0.8pt](0,0)--(14pt,0);\ native SwiGLU \N{native}\quad
+  \tikz[baseline=-3pt]\draw[swiglu,dotted,line width=0.9pt](0,0)--(14pt,0);\ $+\,$\N{margin}}
+% Synthetic: paired vertical bars, SW2 on 0-0.16, value labels rotated above the bars.
+\newcommand{\synchart}[4]{% #1 data file, #2 xmax, #3 xtick positions, #4 xtick labels
+\begin{tikzpicture}
+\tikzset{talklabel/.style={rotate=90,anchor=west}}
+\begin{axis}[talk, scale only axis, width=92pt, height=78pt, xmin=0, xmax=#2, ymin=0, ymax=0.16,
+  ytick={0,0.04,0.08,0.12,0.16}, yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,font=\scriptsize},
+  ymajorgrids, grid style={draw=soft}, xtick style={draw=none}, xtick={#3}, xticklabels={#4},
+  x tick label style={font=\scriptsize,align=center}, clip=false, enlarge x limits=false, ylabel={SW2}]
+  \addplot[ybar,bar shift=0pt,bar width=8pt,fill=ode,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=8pt,fill=linear,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{2:2}]{\talkroot data/#1};
+  \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
+    every node near coord/.append style={talklabel,font=\scriptsize,inner sep=1.5pt}] table[x=x,y=val,meta=txt]{\talkroot data/#1};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\synlegend}[2]{\swatch{ode}\ #1\quad\swatch{linear}\ #2}

@@ -1,0 +1,11 @@
+% Slide 4: axis 1 on the synthetic tasks: midpoint x4 vs RK4 x2, fixed vs learned Taylor coefficients.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tabular}{@{}c@{}}
+\synchart{axis1_syn.dat}{11}{1.5,4,7,9.5}{solver,coeff.,solver,coeff.}\\[-2pt]
+{\scriptsize\hspace{24pt}Ring8\hspace{40pt}Product16}\\[1pt]
+{\scriptsize\color{swiglu}\synlegend{mid\,\x 4 / fixed}{RK4\,\x 2 / learned}}
+\end{tabular}
+\end{document}
