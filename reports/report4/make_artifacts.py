@@ -43,10 +43,6 @@ def sharing_table(dec: dict, followup: dict) -> str:
     d = dec["decision"]
     lines = [
         r"\begin{table}[H]\centering\small",
-        r"\caption{Registered decision for the sharing question, Shared against each comparator. "
-        r"Q1 needs Shared lower on average and at \ev{sharing-threshold}{13} or more of \ev{checkpoints}{16} checkpoints. $D_o$/$D_p$: comparator minus Shared "
-        r"pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}",
-        r"\label{tab:sharing}",
         r"\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular}{lcrrrrrr}",
         r"\toprule",
@@ -64,16 +60,20 @@ def sharing_table(dec: dict, followup: dict) -> str:
             f"{names[k]} & {q1} & {fmt(r['q2']['d_o'], True)} & {fmt(r['q2']['d_p'], True)} & "
             f"{fmt(m['W25'], True)} & {fmt(m['W50'], True)} & {fmt(p['G30'], True)} & {comb} \\\\"
         )
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    lines += [
+        r"\bottomrule", r"\end{tabular}",
+        r"\caption{Registered decision for the sharing question, Shared against each comparator. "
+        r"Q1 needs Shared lower on average and at \ev{sharing-threshold}{13} or more of \ev{checkpoints}{16} checkpoints. $D_o$/$D_p$: comparator minus Shared "
+        r"pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}",
+        r"\label{tab:sharing}",
+        r"\end{table}", "",
+    ]
     lines += [
         r"{\small W25 and W50 shift mode weights. G30 moves the modes. The zero-sum stages",
         r"have independent offsets with fixed mean. SwiGLU used Muon, so its comparison",
         r"also changes the optimizer. Its placement result falls outside the decision table.}",
         "",
         r"\begin{table}[H]\centering\small",
-        r"\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median "
-        r"original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared. H is the symmetry hypothesis.}",
-        r"\label{tab:sharing-late}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular}{lrrrrll}",
         r"\toprule",
@@ -84,7 +84,13 @@ def sharing_table(dec: dict, followup: dict) -> str:
         result = followup["decision"][key]
         gaps = [fmt(result["advantage"][law], sign=True) for law in ("Ring8", "W25", "W50", "G30")]
         lines.append(" & ".join([name, *gaps, result["mass"], result["placement"]]) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    lines += [
+        r"\bottomrule", r"\end{tabular}",
+        r"\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median "
+        r"original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared. H is the symmetry hypothesis.}",
+        r"\label{tab:sharing-late}",
+        r"\end{table}", "",
+    ]
     return "\n".join(lines)
 
 
@@ -98,9 +104,6 @@ def compute_table(ec: dict) -> str:
         by.setdefault(fam, {})[r["dataset"]] = r
     lines = [
         r"\begin{table}[H]\centering\small",
-        r"\caption{Pooled confirmation SW2 at matched cumulative training FLOPs "
-        r"(32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}",
-        r"\label{tab:compute}",
         r"\begin{tabular}{lrrrr}",
         r"\toprule",
         r"Model & Ring8 SW2 & Ring8 updates & Product16 SW2 & Product16 updates \\",
@@ -112,7 +115,13 @@ def compute_table(ec: dict) -> str:
             f"{names.get(fam, 'SwiGLU')} & {fmt(a['pooled_sw2'])} & {a['steps']:,} & "
             f"{fmt(b['pooled_sw2'])} & {b['steps']:,} \\\\"
         )
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    lines += [
+        r"\bottomrule", r"\end{tabular}",
+        r"\caption{Pooled confirmation SW2 at matched cumulative training FLOPs "
+        r"(32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}",
+        r"\label{tab:compute}",
+        r"\end{table}", "",
+    ]
     return "\n".join(lines)
 
 
@@ -124,9 +133,6 @@ def late_table() -> str:
     decision = read(SOURCES["late_decision"])["decision"]
     lines = [
         r"\begin{table}[H]\centering\small",
-        r"\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives "
-        r"the verdict on the midpoint model's lead against each control.}",
-        r"\label{tab:late}",
         r"\begin{tabular}{rrrrrr}",
         r"\toprule",
         r"\multicolumn{2}{c}{Four-step midpoint} & \multicolumn{2}{c}{Free ISRU} & \multicolumn{2}{c}{SwiGLU64} \\",
@@ -141,18 +147,23 @@ def late_table() -> str:
         lines.append(" & ".join(cells) + r" \\")
     labels = ["Verdict", *(decision[m]["verdict"].capitalize() for m in models[1:])]
     lines += [r"\midrule", " & ".join(r"\multicolumn{2}{c}{" + v + "}" for v in labels) + r" \\",
-              r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+              r"\bottomrule", r"\end{tabular}",
+        r"\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives "
+        r"the verdict on the midpoint model's lead against each control.}",
+        r"\label{tab:late}",
+        r"\end{table}", "",
+    ]
     return "\n".join(lines)
 
 
 def table(label, caption, header, rows, columns):
     lines = [r"\begin{table}[H]\centering\small",
-             rf"\caption{{{caption}}}\label{{tab:{label}}}",
              rf"\begin{{tabular}}{{{columns}}}\toprule",
              " & ".join(header) + r" \\", r"\midrule"]
     lines += [" & ".join(row) + r" \\" if row else r"\addlinespace"
               for row in rows]
-    return "\n".join([*lines, r"\bottomrule\end{tabular}\end{table}", ""])
+    return "\n".join([*lines, r"\bottomrule\end{tabular}",
+                      rf"\caption{{{caption}}}\label{{tab:{label}}}", r"\end{table}", ""])
 
 
 def image_tables(scores):
@@ -177,9 +188,10 @@ def image_tables(scores):
                     value = scores[e][model] - scores[e][reference]
                     deltas[i] = rf"$\ev{{{model}-minus-{reference}-{e}}}{{{value:+.3f}}}$"
         controls.append([model, reference, *deltas])
-    return image + "\n" + table("lr", "Training controls. Each entry is the arm's FID50k minus its "
-                                "reference at the same epoch. Negative values favor the arm.",
-                                ["Arm", "Reference", "80", "100", "120", "140", "160"], controls, "llrrrrr")
+    rates = table("lr", "Training controls. Each entry is the arm's FID50k minus its "
+                  "reference at the same epoch. Negative values favor the arm.",
+                  ["Arm", "Reference", "80", "100", "120", "140", "160"], controls, "llrrrrr")
+    return image, rates
 
 
 TASKS = ["Ring8", "Product16"]
@@ -217,12 +229,7 @@ def synthetic_tables():
                        "Bold marks the rate chosen on the selection stream for each model. "
                        "Scores use the same checkpoints as the solver table.",
                        ["Task", "Model", *[f"{m:g}" for m in factors]], rate_rows, "llrrrrrrrr")
-    return sol + "\n" + grid_table + r"""
-{\small Plain and Linear are the ordinary MLP and its residual-linear version. The separate
-synthetic shell controls S-N1 and S-R1 add free input and output projections, with
-extra linear factors only in S-R1. They do not enter the best-model ratios.
-Ring8 SwiGLU selected the lower edge of the extended grid.}
-"""
+    return sol + "\n" + grid_table
 
 
 STYLES = {"native": ("#222222", "o", "-"), "N1": ("#a45f12", "s", "--"),
@@ -299,7 +306,9 @@ def figures(scores, out):
 
 def main():
     scores = image_scores()
-    (DATA / "celeba-tables.tex").write_text(image_tables(scores))
+    image, controls = image_tables(scores)
+    (DATA / "celeba-tables.tex").write_text(image)
+    (DATA / "lr-table.tex").write_text(controls)
     (DATA / "synthetic-tables.tex").write_text(synthetic_tables())
     (DATA / "sharing-table.tex").write_text(sharing_table(read(SOURCES["sharing_decision"]),
                                                           read(SOURCES["sharing_late_decision"])))

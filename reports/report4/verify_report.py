@@ -736,7 +736,7 @@ NUMBER = re.compile(r"(?<![\w])(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seve
 
 def verify_text(values):
     manuscript = (HERE / "report4.tex").read_text().split(r"\end{center}", 1)[1]
-    main, support = manuscript.split(r"\supporttitle", 1)
+    main, support = manuscript.split(r"\appendix")
     def expand(match):
         return (HERE / match[1]).read_text()
     main = re.sub(r"\\input\{([^}]+)\}", expand, main)
@@ -771,23 +771,34 @@ def verify_text(values):
     # Formula constants and subscripts are definitions in P1/P3/P8/P9. Metadata,
     # report/experiment/model names, labels and layout do not express measurements.
     scan = CLAIM.sub("", main)
-    scan = re.sub(r"\\includegraphics(?:\[[^\]]+\])?\{[^}]+\}", "", scan)
-    scan = re.sub(r"\\(?:ref|label|vspace)\{[^{}]+\}|\\\[.*?\\\]", "", scan, flags=re.S)
+    scan = re.sub(r"\\(?:ref|label|vspace)\{[^{}]+\}", "", scan)
+    scan = scan.replace(r"q(u)=u/\sqrt{1+cu^2}", "")
     formulae = {
-        r"P_i=0", r"h>0", r"q(u)=u/\sqrt{1+cu^2}", r"c>0", r"[0,1]", r"\det DF_h>0", "-1",
+        r"P_i=0", r"h>0", r"c>0", r"[0,1]", r"\det DF_h>0", "-1",
     }
     scan = re.sub(r"\$([^$]*)\$", lambda m: "" if m[1] in formulae else m[0], scan)
     scan = re.sub(r"\bRK4\b", "", scan)
-    scan = IDENTIFIERS.sub("", scan).replace("time-one map", "").replace("tabular}{llr@{", "")
+    scan = IDENTIFIERS.sub("", scan).replace("time-one map", "")
     stray = NUMBER.findall(scan)
     require(not stray, f"Unbound main-text number(s): {stray}")
-    require(main.count(r"\begin{table}") == 1, "Unexpected main table inventory")
-    rank = table_rows(main)[0][1:]
+    require(not re.search(r"\\(?:begin\{(?:table|figure|tabularx?|longtable)\*?\}|includegraphics|caption)", main),
+            "Table or figure in main text")
+    require(all(r"\ref{" + label + "}" in main for label in ("tab:rank", "fig:fold")),
+            "Main text must cite the ranking and fold scan")
+    rank_tables = []
+    for kind, obj in re.findall(r"\\begin\{(table|figure)\}(.*?)\\end\{\1\}", support, re.S):
+        content = r"\end{tabular}" if kind == "table" else r"\includegraphics"
+        require(content in obj and obj.count(r"\caption{") == 1 and obj.rfind(content) < obj.index(r"\caption{"),
+                f"Missing or misplaced {kind} caption")
+        if r"\label{tab:rank}" in obj:
+            rank_tables.append(obj)
+    require(len(rank_tables) == 1, "Missing or duplicated appendix ranking")
+    rank = table_rows(rank_tables[0])[0][1:]
     left = [(row[0], CLAIM.fullmatch(row[2])[1]) for row in rank]
     right = [(row[3], CLAIM.fullmatch(row[5])[1]) for row in rank if row[3]]
     order = sorted(image_scores()[160], key=image_scores()[160].get)
     require([(n.lower() if n == "Native" else n, k) for n, k in left + right]
-            == [(n, n + "-160") for n in order], "Main rank table rows do not match the sorted FIDs")
+            == [(n, n + "-160") for n in order], "Appendix rank table rows do not match the sorted FIDs")
     return entries, supporting_entries
 
 
@@ -804,7 +815,8 @@ def verify_tables():
                      ("S4", "native"), ("R1-4x", "N1i-4x"), ("N2", "native"), ("K1-4x", "N1i-4x"), ("K1-4x", "R1-4x")]:
         deltas.append([arm, ref, *[receipt[arm][e] - receipt[ref][e] if e in receipt[arm] and e in receipt[ref]
                                    else "---" for e in [80, 100, 120, 140, 160]]])
-    expected["celeba-tables.tex"] = [all_images, deltas]
+    expected["celeba-tables.tex"] = [all_images]
+    expected["lr-table.tex"] = [deltas]
 
     depth_headers = sorted({r["inference_n"] for r in data(PROP + "ladder.json")["rows"]})
     ladder_rows = [["Task", "Training", *map(str, depth_headers)]]
@@ -862,21 +874,39 @@ def output(*args):
 
 def check_pdf(path):
     pages = output("pdftotext", "-layout", path, "-").strip().split("\f")
-    titles = ["What does the hidden ODE add?", "Is the trained hidden map an ODE flow?",
-              "Comparison with SwiGLU", "Image scores and learning-rate controls",
-              "Image trajectories and references", "Synthetic solver and learning-rate tests",
-              "Earlier sharing and compute tests"]
-    require(len(pages) == len(titles) and all(t in p for t, p in zip(titles, pages)), "Page count or section breaks")
-    require("Limitations and conclusion" in pages[2], "Conclusion outside main pages")
+    sections = [
+        ("1 Project and main progress", "2 Sharing and equal training compute"),
+        ("3 A linear operator changes training", "4 Is the trained hidden map an ODE flow?"),
+        ("5 Comparison with SwiGLU", "6 Limitations and conclusion"),
+    ]
+    appendices = [
+        "A Image scores and comparisons",
+        "B Image trajectories and hidden maps",
+        "C Synthetic solver tests, rate grid and references",
+        "D Earlier sharing and compute tests",
+    ]
+    require(len(pages) == len(sections) + len(appendices), "Expected three main pages and four appendix pages")
+    lines = [[" ".join(line.split()) for line in page.splitlines() if line.strip()] for page in pages]
+    require(lines[0][:4] == ["ODE-FFN: Progress Report 4", "What does a hidden ODE add to an FFN?",
+                             "Zhizhe Zhang | NYU Shanghai", "5 December 2026"], "PDF title block")
+    for i, headings in enumerate(sections):
+        require(all(heading in lines[i] for heading in headings), f"Main section missing on page {i + 1}")
+        require(not any(re.match(r"(?:Figure|Table) \d+:", line) for line in lines[i]),
+                f"Caption on main page {i + 1}")
+    for i, heading in enumerate(appendices, len(sections)):
+        require(lines[i][0] == heading, f"Expected {heading!r} at the top of page {i + 1}")
+    captions = [re.findall(r"^\s*((?:Figure|Table) \d+):", page, re.M) for page in pages[3:]]
+    require(captions == [["Table 1", "Table 2"], ["Figure 1", "Figure 2", "Table 3"],
+                         ["Table 4", "Table 5"], ["Table 6", "Table 7", "Table 8", "Table 9"]],
+            "Appendix table and figure placement")
     require(not any("??" in p or "\ufffd" in p for p in pages), "Unresolved PDF text")
     info = output("pdfinfo", path)
-    for key, value in [("Title", "ODE-FFN: Final Report"), ("Author", "Zhizhe Zhang")]:
+    for key, value in [("Title", "ODE-FFN: Progress Report 4"), ("Author", "Zhizhe Zhang")]:
         require(re.search(rf"^{key}:\s*{re.escape(value)}\s*$", info, re.M), "PDF metadata " + key)
     fonts = output("pdffonts", path).splitlines()[2:]
     require(fonts and all(line.split()[-5] == "yes" for line in fonts), "Unembedded PDF font")
     # Vertical extent of content in the geometry text area, excluding the page-number footer.
-    tex = (HERE / "report4.tex").read_text()
-    margin = 72 * float(re.search(r"vmargin=([0-9.]+)in", tex)[1])
+    margin = 0.85 * 72
     bbox_pages = ET.fromstring(output("pdftotext", "-bbox", path, "-")).findall(".//{*}page")
     fill = []
     for page in bbox_pages[:3]:
@@ -886,14 +916,14 @@ def check_pdf(path):
         bottom = min(height - margin, max(float(w.get("yMax")) for w in body))
         fill.append(round(100 * (bottom - top) / (height - 2 * margin), 1))
     require(all(p >= 85 for p in fill[:2]), "Main pages before the last must be at least 85% full")
-    require("Folded hidden maps and median operator spectral norm" in pages[1], "Section 4 fold figure")
+
     return {"main_pages": 3, "supporting_pages": 4, "embedded_fonts": len(fonts), "main_page_fill_percent": fill}
 
 
 def clean_build():
     """Rerun the normal build with fresh report outputs and compare all rendered pages."""
     proc = {"REPORT_PYTHON": sys.executable, "PYTHONDONTWRITEBYTECODE": "1"}
-    generated = [*(Path("data") / name for name in ["celeba-tables.tex", "synthetic-tables.tex", "sharing-table.tex",
+    generated = [*(Path("data") / name for name in ["celeba-tables.tex", "lr-table.tex", "synthetic-tables.tex", "sharing-table.tex",
                                                     "compute-table.tex", "evidence.json"]),
                  *(Path("figures") / name for name in ["celeba-fid.png", "celeba-fid.pdf", "folded-flows.pdf"])]
     with tempfile.TemporaryDirectory(prefix=".verify-", dir=HERE) as temp:
@@ -933,6 +963,9 @@ def main():
     pin = data("UPSTREAM.json")
     jit_url = pin["repository"] + "/tree/" + pin["commit"]
     tex = (HERE / "report4.tex").read_text()
+    template = (HERE.parent / "report3" / "report3.tex").read_text().partition(r"\newcommand")[0]
+    require(tex.partition(r"\newcommand")[0] == template.replace("Progress Report 3", "Progress Report 4"),
+            "Report3 page geometry, typography or caption setup differs")
     require(jit_url in (ROOT / "UPSTREAM.md").read_text()
             and r"\newcommand{\jitcode}[1]{\href{" + jit_url + "}" in tex
             and r"\jitcode{JiT-B/" in tex and r"\texttt{" + pin["commit"][:8] + "}" in bibliography,
@@ -954,7 +987,7 @@ def main():
     pdf = check_pdf(HERE / "report4.pdf")
     rebuild = clean_build()
     sources = sorted({PROP + "literature.md", "UPSTREAM.md"} | USED | {p for claim in values.values() for p in claim["sources"]})
-    claims = {"scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Additional marked quantities in supporting prose and captions are verified separately. Formula constants and identifiers are excluded.",
+    claims = {"scope": "All empirical numbers from the end of the title to the appendices, including the separate K1-4x paragraph. Marked quantities in appendix prose, captions and tables are verified separately. Formula constants and identifiers are excluded.",
               "values": values, "occurrences": occurrences, "supporting_occurrences": supporting, "checked_reference_years": years}
     (HERE / "data/claims.json").write_text(json.dumps(claims, indent=2) + "\n")
     report = {"status": "passed", "main_numeric_occurrences": len(occurrences), "distinct_claim_keys": len(values),
@@ -964,7 +997,7 @@ def main():
     (HERE / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{pdf['main_pages']} main + {pdf['supporting_pages']} supporting pages; {pdf['embedded_fonts']} embedded fonts")
     print("Main-page vertical fill: " + ", ".join(f"{p:.1f}%" for p in pdf["main_page_fill_percent"]))
-    print(f"{len(supporting)} supporting prose and caption numbers match")
+    print(f"{len(supporting)} appendix numeric occurrences match")
     print(f"{sum(cells.values())} supporting table cells match; {rebuild['matching_rendered_pages']} clean-build page renders match")
     print(f"{len(occurrences)} of {len(occurrences)} main-text numbers match.")
 

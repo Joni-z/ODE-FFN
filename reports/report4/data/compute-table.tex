@@ -1,6 +1,4 @@
 \begin{table}[H]\centering\small
-\caption{Pooled confirmation SW2 at matched cumulative training FLOPs (32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}
-\label{tab:compute}
 \begin{tabular}{lrrrr}
 \toprule
 Model & Ring8 SW2 & Ring8 updates & Product16 SW2 & Product16 updates \\
@@ -11,11 +9,11 @@ Free ISRU & 0.091 & 83,609 & 0.043 & 81,945 \\
 SwiGLU & 0.085 & 69,061 & 0.047 & 44,089 \\
 \bottomrule
 \end{tabular}
+\caption{Pooled confirmation SW2 at matched cumulative training FLOPs (32,768 samples per task, Heun128, seed 0). Ordinary models keep their original widths and optimizers.}
+\label{tab:compute}
 \end{table}
 
 \begin{table}[H]\centering\small
-\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives the verdict on the midpoint model's lead against each control.}
-\label{tab:late}
 \begin{tabular}{rrrrrr}
 \toprule
 \multicolumn{2}{c}{Four-step midpoint} & \multicolumn{2}{c}{Free ISRU} & \multicolumn{2}{c}{SwiGLU64} \\
@@ -31,4 +29,6 @@ Update & Pooled SW2 & Update & Pooled SW2 & Update & Pooled SW2 \\
 \multicolumn{2}{c}{Verdict} & \multicolumn{2}{c}{Mixed} & \multicolumn{2}{c}{Reverses} \\
 \bottomrule
 \end{tabular}
+\caption{Late Ring8 checkpoints on the equal-compute trajectories. The last row gives the verdict on the midpoint model's lead against each control.}
+\label{tab:late}
 \end{table}

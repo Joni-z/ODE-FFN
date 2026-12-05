@@ -1,5 +1,5 @@
 {
-  "scope": "All empirical numbers from the end of the title to the first supporting heading, including the separate K1-4x paragraph and ranked table. Additional marked quantities in supporting prose and captions are verified separately. Formula constants and identifiers are excluded.",
+  "scope": "All empirical numbers from the end of the title to the appendices, including the separate K1-4x paragraph. Marked quantities in appendix prose, captions and tables are verified separately. Formula constants and identifiers are excluded.",
   "values": {
     "jit-patch": {
       "value": 16,
@@ -1447,10 +1447,6 @@
       "printed": "one"
     },
     {
-      "claim": "screen",
-      "printed": "100"
-    },
-    {
       "claim": "euler",
       "printed": "one"
     },
@@ -1525,86 +1521,6 @@
     {
       "claim": "flows",
       "printed": "24"
-    },
-    {
-      "claim": "final",
-      "printed": "160"
-    },
-    {
-      "claim": "scale",
-      "printed": "four"
-    },
-    {
-      "claim": "params-common",
-      "printed": "130.4"
-    },
-    {
-      "claim": "params-narrow",
-      "printed": "106.9"
-    },
-    {
-      "claim": "params-mlp",
-      "printed": "95.8"
-    },
-    {
-      "claim": "R1-4x-160",
-      "printed": "24.234"
-    },
-    {
-      "claim": "R1-160",
-      "printed": "27.038"
-    },
-    {
-      "claim": "native-160",
-      "printed": "24.304"
-    },
-    {
-      "claim": "M4-160",
-      "printed": "27.681"
-    },
-    {
-      "claim": "K1-4x-160",
-      "printed": "24.586"
-    },
-    {
-      "claim": "K1-160",
-      "printed": "27.789"
-    },
-    {
-      "claim": "G2-160",
-      "printed": "24.953"
-    },
-    {
-      "claim": "R4-160",
-      "printed": "28.001"
-    },
-    {
-      "claim": "W3-160",
-      "printed": "25.323"
-    },
-    {
-      "claim": "K8-160",
-      "printed": "28.083"
-    },
-    {
-      "claim": "T-160",
-      "printed": "25.502"
-    },
-    {
-      "claim": "W1-160",
-      "printed": "28.800"
-    },
-    {
-      "claim": "N1i-4x-160",
-      "printed": "25.721"
-    },
-    {
-      "claim": "N1-160",
-      "printed": "30.852"
-    },
-    {
-      "claim": "W2-160",
-      "printed": "26.253"
     },
     {
       "claim": "margin",
@@ -1691,6 +1607,30 @@
       "printed": "130.4"
     },
     {
+      "claim": "grid-low",
+      "printed": "0.9"
+    },
+    {
+      "claim": "grid-high",
+      "printed": "1.1"
+    },
+    {
+      "claim": "ring-confirm",
+      "printed": "0.848"
+    },
+    {
+      "claim": "ring-select",
+      "printed": "1.008"
+    },
+    {
+      "claim": "product-confirm",
+      "printed": "1.182"
+    },
+    {
+      "claim": "product-select",
+      "printed": "1.188"
+    },
+    {
       "claim": "seed-count",
       "printed": "one"
     },
@@ -1749,12 +1689,116 @@
   ],
   "supporting_occurrences": [
     {
+      "claim": "R1-4x-160",
+      "printed": "24.234"
+    },
+    {
+      "claim": "R1-160",
+      "printed": "27.038"
+    },
+    {
+      "claim": "native-160",
+      "printed": "24.304"
+    },
+    {
+      "claim": "M4-160",
+      "printed": "27.681"
+    },
+    {
+      "claim": "K1-4x-160",
+      "printed": "24.586"
+    },
+    {
+      "claim": "K1-160",
+      "printed": "27.789"
+    },
+    {
+      "claim": "G2-160",
+      "printed": "24.953"
+    },
+    {
+      "claim": "R4-160",
+      "printed": "28.001"
+    },
+    {
+      "claim": "W3-160",
+      "printed": "25.323"
+    },
+    {
+      "claim": "K8-160",
+      "printed": "28.083"
+    },
+    {
+      "claim": "T-160",
+      "printed": "25.502"
+    },
+    {
+      "claim": "W1-160",
+      "printed": "28.800"
+    },
+    {
+      "claim": "N1i-4x-160",
+      "printed": "25.721"
+    },
+    {
+      "claim": "N1-160",
+      "printed": "30.852"
+    },
+    {
+      "claim": "W2-160",
+      "printed": "26.253"
+    },
+    {
+      "claim": "final",
+      "printed": "160"
+    },
+    {
+      "claim": "scale",
+      "printed": "four"
+    },
+    {
+      "claim": "params-common",
+      "printed": "130.4"
+    },
+    {
+      "claim": "params-narrow",
+      "printed": "106.9"
+    },
+    {
+      "claim": "params-mlp",
+      "printed": "95.8"
+    },
+    {
       "claim": "K1-4x-160",
       "printed": "24.586"
     },
     {
       "claim": "R1-4x-160",
       "printed": "24.234"
+    },
+    {
+      "claim": "volume-K1",
+      "printed": "-1.208"
+    },
+    {
+      "claim": "volume-M4",
+      "printed": "-0.366"
+    },
+    {
+      "claim": "margin",
+      "printed": "1.000"
+    },
+    {
+      "claim": "K1-fit",
+      "printed": "54.693"
+    },
+    {
+      "claim": "M4-fit",
+      "printed": "81.346"
+    },
+    {
+      "claim": "screen",
+      "printed": "100"
     },
     {
       "claim": "R1-4x-minus-N1i-4x-120",
@@ -1801,26 +1845,6 @@
       "printed": "+0.352"
     },
     {
-      "claim": "volume-K1",
-      "printed": "-1.208"
-    },
-    {
-      "claim": "volume-M4",
-      "printed": "-0.366"
-    },
-    {
-      "claim": "margin",
-      "printed": "1.000"
-    },
-    {
-      "claim": "K1-fit",
-      "printed": "54.693"
-    },
-    {
-      "claim": "M4-fit",
-      "printed": "81.346"
-    },
-    {
       "claim": "screen",
       "printed": "100"
     },
@@ -1851,30 +1875,6 @@
     {
       "claim": "ladder-last",
       "printed": "20k"
-    },
-    {
-      "claim": "grid-low",
-      "printed": "0.9"
-    },
-    {
-      "claim": "grid-high",
-      "printed": "1.1"
-    },
-    {
-      "claim": "ring-confirm",
-      "printed": "0.848"
-    },
-    {
-      "claim": "ring-select",
-      "printed": "1.008"
-    },
-    {
-      "claim": "product-confirm",
-      "printed": "1.182"
-    },
-    {
-      "claim": "product-select",
-      "printed": "1.188"
     },
     {
       "claim": "sharing-threshold",

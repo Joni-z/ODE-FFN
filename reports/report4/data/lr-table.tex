@@ -1,0 +1,16 @@
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrrr}\toprule
+Arm & Reference & 80 & 100 & 120 & 140 & 160 \\
+\midrule
+N1 & R1 & +4.966 & +4.732 & +4.646 & +3.635 & +3.814 \\
+N1i & R1 & +10.478 & +8.146 & --- & --- & --- \\
+N1i-2x & R1 & +1.031 & $-$0.278 & --- & --- & --- \\
+N1i-4x & R1 & $-$2.071 & $-$1.495 & $-$1.530 & $-$1.373 & $-$1.317 \\
+S4 & native & --- & +0.559 & --- & --- & --- \\
+R1-4x & N1i-4x & +2.762 & +0.070 & $\ev{R1-4x-minus-N1i-4x-120}{-1.205}$ & $\ev{R1-4x-minus-N1i-4x-140}{-1.448}$ & $\ev{R1-4x-minus-N1i-4x-160}{-1.487}$ \\
+N2 & native & --- & $-$0.553 & --- & --- & --- \\
+K1-4x & N1i-4x & $-$2.221 & $-$0.936 & $\ev{K1-4x-minus-N1i-4x-120}{-1.322}$ & $\ev{K1-4x-minus-N1i-4x-140}{-1.131}$ & $\ev{K1-4x-minus-N1i-4x-160}{-1.135}$ \\
+K1-4x & R1-4x & $\ev{K1-4x-minus-R1-4x-80}{-4.983}$ & $\ev{K1-4x-minus-R1-4x-100}{-1.006}$ & $\ev{K1-4x-minus-R1-4x-120}{-0.117}$ & $\ev{K1-4x-minus-R1-4x-140}{+0.317}$ & $\ev{K1-4x-minus-R1-4x-160}{+0.352}$ \\
+\bottomrule\end{tabular}
+\caption{Training controls. Each entry is the arm's FID50k minus its reference at the same epoch. Negative values favor the arm.}\label{tab:lr}
+\end{table}

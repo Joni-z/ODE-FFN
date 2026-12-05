@@ -1,6 +1,4 @@
 \begin{table}[H]\centering\small
-\caption{Registered decision for the sharing question, Shared against each comparator. Q1 needs Shared lower on average and at \ev{sharing-threshold}{13} or more of \ev{checkpoints}{16} checkpoints. $D_o$/$D_p$: comparator minus Shared pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}
-\label{tab:sharing}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lcrrrrrr}
 \toprule
@@ -12,6 +10,8 @@ Free ISRU & mixed (11) & +0.022 & $-$0.005 & $-$0.021 & +0.024 & +0.020 & not su
 SwiGLU & supported (13) & +0.029 & $-$0.002 & $-$0.002 & +0.038 & +0.009 & W: one route; G: open \\
 \bottomrule
 \end{tabular}
+\caption{Registered decision for the sharing question, Shared against each comparator. Q1 needs Shared lower on average and at \ev{sharing-threshold}{13} or more of \ev{checkpoints}{16} checkpoints. $D_o$/$D_p$: comparator minus Shared pooled SW2 at 20k on original/C8-projected fields. Q3 entries are the 20k advantage on each law.}
+\label{tab:sharing}
 \end{table}
 
 {\small W25 and W50 shift mode weights. G30 moves the modes. The zero-sum stages
@@ -19,8 +19,6 @@ have independent offsets with fixed mean. SwiGLU used Muon, so its comparison
 also changes the optimizer. Its placement result falls outside the decision table.}
 
 \begin{table}[H]\centering\small
-\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared. H is the symmetry hypothesis.}
-\label{tab:sharing-late}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrll}
 \toprule
@@ -32,4 +30,6 @@ Free ISRU & $-$0.003 & +0.006 & $-$0.003 & +0.008 & not applicable & not applica
 SwiGLU & +0.017 & +0.025 & +0.021 & +0.025 & contradicts H (general) & not confirmed \\
 \bottomrule
 \end{tabular}
+\caption{Registered odd-checkpoint follow-up. $A_{\rm med}$ is the comparator's median original-field SW2 minus Shared's median at 15k, 17k and 19k. Positive values favor Shared. H is the symmetry hypothesis.}
+\label{tab:sharing-late}
 \end{table}
