@@ -2,7 +2,7 @@
 
 Updated 5 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** nothing. **Report4:** the [final report](reports/report4/report4.pdf), dated 5 December with Addendum 10, independently audited before that update ([audit](handoffs/20261203-report4-audit/report.md), [reviews](handoffs/20261205-addendum10-report/REVIEW.md)). Draft; the user has not finalized it. **Reports 1 to 3:** final, do not edit.
+**Running:** nothing. **Report4:** the [final report](reports/report4/report4.pdf), rewritten on 5 December to the professor's six requirements for the final bi-weekly report ([review](handoffs/20261205-report4-requirements/REVIEW.md)). Draft until the user finalizes it. **Reports 1 to 3:** final, do not edit.
 
 ## Conclusion so far
 
