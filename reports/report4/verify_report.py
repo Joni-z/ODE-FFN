@@ -1,5 +1,6 @@
 """Check printed values against committed measurements and rebuild the PDF in isolation."""
 import json
+import hashlib
 import math
 import os
 import re
@@ -28,6 +29,11 @@ SHARED = 'state_midpoint4'
 RING = 'gmm_ring8_2d'
 PROD = 'rotated_product_bimodal_16d'
 NAMES = dict(Stage='Independent stages', Stage0='Zero-sum stages', FreeISRU='Free ISRU', SwiGLU='SwiGLU')
+EXAMPLES = 'docs/report4/report4-figures/'
+BRIEF = 'handoffs/20261205-report4-requirements/BRIEF.md'
+REFERENCES = dict(arora='1802.06509', guo='1811.10495', ding='2101.03697',
+                  zhang='2411.09339', xu='2505.21847', ott='2007.15386',
+                  behrmann='1811.00995', rousseau='1805.09585', shazeer='2002.05202')
 WORDS = dict(zero=0, one=1, two=2, twice=2, three=3, four=4, five=5, six=6, seven=7, eight=8)
 
 
@@ -339,6 +345,7 @@ def main_values():
         if name in ["native", "N1", "N1i", "K1-4x"]:
             add(image_sources[name], f"{name}, measured FID50k", {f"{name}-100": history[100]})
     for key, a, b, e, paths in [
+        ("base-linear-gain", "N1", "R1", 160, [N1, ABLATION]),
         ("gain", "R1", "N1i-4x", 160, [ABLATION, INIT]),
         ("linear-gain-late", "N1i-4x", "R1-4x", 160, [INIT, LR]),
         ("linear-native-late", "R1-4x", "native", 160, [LR, WIDE]),
@@ -474,6 +481,12 @@ def main_values():
             "Evaluator spread is measured on the same K1 checkpoint across GPU types")
     add(replay_paths, "Absolute FID50k spread in the same-checkpoint E0 evaluations",
         {"gpu-spread": abs(replays[0]["fid"] - replays[1]["fid"])})
+    base_decision = data(N1 + "results.json")["decision"]
+    contrast = base_decision["N1"]["D"]
+    require(contrast["contrast"] == "N1 - R1" and contrast["verdict"] == "difference"
+            and contrast["sign_at_160"] == "positive" and base_decision["judged_epochs"] == plan["judged_epochs"]
+            and all(contrast["delta"][str(e)] == fid["N1"][e] - fid["R1"][e] for e in plan["judged_epochs"]),
+            "Registered base-rate N1/R1 verdict does not match the independent FIDs")
     for a, b in [("N1", "R1"), ("R1", "N1i-4x")]:
         require(all(fid[a][e] > fid[b][e] for e in plan["judged_epochs"]) and
                 fid[a][160] - fid[b][160] >= plan["margin"], "Registered difference " + a + " / " + b)
@@ -724,6 +737,32 @@ def main_values():
     changes = [abs(v["after"] - v["before"]) for r in data(PROP + "stepsize.json")["c"] for v in r["held"].values()]
     add(PROP + "stepsize.json", "Nearest power of ten to the median absolute post-reset held-out loss change",
         {"reset-order": 10 ** round(math.log10(statistics.median(changes)))})
+    add([PROP + "stepsize.json", K4 + "results.json"], "Rounded E7c multiplier and planned nominal rate times it",
+        {"approx-step": round(values["equivalent"]["value"]), "effective-target": round(values["equivalent"]["value"] * values["scale"]["value"])})
+    brief = (ROOT / BRIEF).read_text()
+    for key, pattern in [("prior-report", r"Response to the comments on Report (\d+)"),
+                         ("horizon", r"Hypothesis planned to test over the next (\w+) weeks")]:
+        token = re.search(pattern, brief)[1]
+        add(BRIEF, "Report metadata in the professor's brief", {key: int(printed_value(token))})
+    sharing = data(SH + "results.csv")
+    add(SH + "results.csv", "Final update in the rotation study", {"sharing-end": max(int(r["step"]) for r in sharing)})
+    add(SH_LATE + "decision.json", "Prespecified follow-up updates", dict(zip(
+        ["odd-first", "odd-middle", "odd-last"], data(SH_LATE + "decision.json")["decisive_steps"], strict=True)))
+    equal = data(EC)
+    add(EC, "Matched-compute sampler and pooled bank size",
+        {"compute-samples": equal["banks"] * equal["samples_per_bank"], "compute-heun": equal["outer_heun_steps"], "compute-seed": equal["seed"]})
+    ring = data(EXAMPLES + "ring-examples.json")
+    add(EXAMPLES + "ring-examples.json", "Size of the plotted consecutive slice of bank zero",
+        {"ring-cloud": ring["slice_stop"] - ring["slice_start"]})
+    add(EXAMPLES + "celeba-examples.json", "Images per row of the matched-noise panel",
+        {"face-count": data(EXAMPLES + "celeba-examples.json")["samples_per_model"]})
+    literature = (ROOT / (PROP + "literature.md")).read_text().split("## Not verified")[0]
+    for name, arxiv in REFERENCES.items():
+        url = "https://arxiv.org/abs/" + arxiv
+        line, = [line for line in literature.splitlines() if url in line]
+        # Cite the publication/preprint year recorded first, before any venue note in parentheses.
+        year = re.search(r"\b((?:19|20)\d{2})\b", line.split(url)[0])[1]
+        add(PROP + "literature.md", url, {name + "-year": int(year)})
     return values
 
 
@@ -731,7 +770,7 @@ def main_values():
 CLAIM = re.compile(r"\\ev\{([^{}]+)\}\{((?:[^{}]|\{[^{}]*\})*)\}")
 IDENTIFIERS = re.compile(r"\b(?:S2b?|E[1-7][abc]?|P[1-9]|S1|Ring8|Product16|CelebA128|float32|"
                          r"FID(?:10|50)k|SW2|N1i?-(?:2|4)x|[RK]1-4x|N1i?|S4|[GM]?[KMGRWT][1248]|T)\b")
-NUMBER = re.compile(r"(?<![\w])(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|twice)\b", re.I)
+NUMBER = re.compile(r"(?<![\w])(?:\d+(?:\.\d+)?k?|one|two|three|four|five|six|seven|eight|nine|ten|twice)\b", re.I)
 
 
 def verify_text(values):
@@ -750,11 +789,9 @@ def verify_text(values):
                                     "ring-euler-fine shell-ring shell-product g2-miss n1i2-miss k14-miss amp-low "
                                     "amp-high volume-K1 volume-M4 twin-gap".split())
     three_places.update(k for k in values if "-minus-" in k)
-    three_places.update({"linear-gain-late", "linear-native-late", "continuation-hours"})
+    three_places.update({"base-linear-gain", "linear-gain-late", "linear-native-late", "continuation-hours"})
     for area, bucket in [(main, entries), (support, supporting_entries)]:
         for key, token in CLAIM.findall(area):
-            if key in {"behrmann-year", "rousseau-year", "shazeer-year"} and bucket is supporting_entries:
-                continue  # Bibliographic years are checked against the literature in main().
             require(key in values, f"Unknown numeric claim {key}")
             if key in {"jit-patch", "image-size", "batch", "ema-decay", "model-seed", "weight-decay", "heun-steps",
                        "fid-interval", "sharing-threshold", "proof-reviewers", "invertibility-bound", "fold-pairs"}:
@@ -766,39 +803,64 @@ def verify_text(values):
     cited = set(re.findall(r"\\ref\{((?:tab|fig):[^}]+)\}", main + support))
     objects = re.findall(r"\\label\{((?:tab|fig):[^}]+)\}", main + support)
     require(len(objects) == len(set(objects)) and cited == set(objects), "Uncited or unresolved table or figure")
-    printed_keys = {e["claim"] for e in entries + supporting_entries}
-    require(set(values) == printed_keys, "Claim inventory differs from the manuscript: " + str(set(values) ^ printed_keys))
+    # A lost measurement must fail even if its entire sentence or caption was removed.
+    main_keys = set("""K1-4x-160 R1-4x-160 approx-step base-linear-gain checkpoints collapse-delta
+        collapsed-params effective-target ep120 ep140 equivalent fast-flows fid-count fid-interval fid-mini
+        final flows fold-pairs fold160 gain gpu-spread horizon image-size jit-patch linear-gain-late lower
+        margin max-velocity midpoint model-seed native-160 original-params prior-report product-confirm
+        proof-reviewers refined ring-confirm ring-euler-fine ring-euler-native ring-modes ring-select scale
+        screen seed-count sharing-end sharing-threshold stopped-arms twin-gap w2-folds gate-gap grid-high euler ladder-within grid-low""".split())
+    support_keys = {k for k in values if "-minus-" in k or k.endswith("-year")}
+    support_keys.update(f"{name}-160" for name in image_scores()[160])
+    support_keys.update("base-rate ep120 ep140 face-count final heun-steps margin ring-cloud lower screen checkpoints w1-maps sharing-end invertibility-bound".split())
+    for name, expected, group in (("main", main_keys, entries), ("appendix", support_keys, supporting_entries)):
+        actual = {e["claim"] for e in group}
+        require(actual == expected, f"Changed {name} claim inventory: {sorted(actual ^ expected)}")
     # Formula constants and subscripts are definitions in P1/P3/P8/P9. Metadata,
     # report/experiment/model names, labels and layout do not express measurements.
-    scan = CLAIM.sub("", main)
-    scan = re.sub(r"\\(?:ref|label|vspace)\{[^{}]+\}", "", scan)
-    scan = scan.replace(r"q(u)=u/\sqrt{1+cu^2}", "")
-    formulae = {
-        r"P_i=0", r"h>0", r"c>0", r"[0,1]", r"\det DF_h>0", "-1",
-    }
-    scan = re.sub(r"\$([^$]*)\$", lambda m: "" if m[1] in formulae else m[0], scan)
-    scan = re.sub(r"\bRK4\b", "", scan)
-    scan = IDENTIFIERS.sub("", scan).replace("time-one map", "")
-    stray = NUMBER.findall(scan)
-    require(not stray, f"Unbound main-text number(s): {stray}")
+    for text, name in ((main, "main"), (support, "appendix")):
+        # Printed table cells have their own source-level checks.
+        scan = re.sub(r"\\begin\{tabular\}.*?\\end\{tabular\}", "", text, flags=re.S)
+        scan = CLAIM.sub("", scan)
+        scan = re.sub(r"\\(?:ref|label|vspace|texttt)\{[^{}]+\}", "", scan)
+        scan = re.sub(r"\\includegraphics\[[^\]]*\]\{[^}]+\}|\\setlength\{[^}]+\}\{[^}]+\}", "", scan)
+        scan = re.sub(r"\\href\{[^}]+\}", "", scan)
+        scan = re.sub(r"p\{[.\d]+\\linewidth\}", "", scan)
+        scan = scan.replace(r"q(u)=u/\sqrt{1+cu^2}", "").replace("time-one", "")
+        formulae = {r"P_i=0", r"[0,1]", "-1"}
+        scan = re.sub(r"\$([^$]*)\$", lambda m: "" if m[1] in formulae else m[0], scan)
+        scan = IDENTIFIERS.sub("", scan)
+        stray = NUMBER.findall(scan)
+        require(not stray, f"Unbound {name} number(s): {stray}")
     require(not re.search(r"\\(?:begin\{(?:table|figure|tabularx?|longtable)\*?\}|includegraphics|caption)", main),
             "Table or figure in main text")
-    require(all(r"\ref{" + label + "}" in main for label in ("tab:rank", "fig:fold")),
+    experiments = main.split(r"\section{Experiments}", 1)[1].split(r"\section{Limitations}", 1)[0]
+    blocks = experiments.split(r"\subsection{")[1:]
+    require(len(blocks) == 4 and all(all(b.count(label) == 1 for label in
+            (r"\textbf{Purpose.}", r"\textbf{What we did.}", r"\textbf{Observation.}"))
+            and r"\ref{fig:" in b for b in blocks), "Every experiment needs purpose, method, observation and a figure")
+    require(all(r"\ref{" + label + "}" in main for label in ("fig:rank", "fig:fold")),
             "Main text must cite the ranking and fold scan")
-    rank_tables = []
     for kind, obj in re.findall(r"\\begin\{(table|figure)\}(.*?)\\end\{\1\}", support, re.S):
-        content = r"\end{tabular}" if kind == "table" else r"\includegraphics"
+        content = r"\end{tabular" if kind == "table" else r"\includegraphics"
         require(content in obj and obj.count(r"\caption{") == 1 and obj.rfind(content) < obj.index(r"\caption{"),
                 f"Missing or misplaced {kind} caption")
-        if r"\label{tab:rank}" in obj:
-            rank_tables.append(obj)
-    require(len(rank_tables) == 1, "Missing or duplicated appendix ranking")
-    rank = table_rows(rank_tables[0])[0][1:]
-    left = [(row[0], CLAIM.fullmatch(row[2])[1]) for row in rank]
-    right = [(row[3], CLAIM.fullmatch(row[5])[1]) for row in rank if row[3]]
-    order = sorted(image_scores()[160], key=image_scores()[160].get)
-    require([(n.lower() if n == "Native" else n, k) for n, k in left + right]
-            == [(n, n + "-160") for n in order], "Appendix rank table rows do not match the sorted FIDs")
+        data_body, caption = obj.split(r"\caption{", 1)
+        data_body = re.sub(r"\\(?:centering|small)\b|\[H\]", "", data_body).strip()
+        data_pattern = (r"\\includegraphics\[[^\]]*\]\{[^{}]*\}" if kind == "figure"
+                        else r"\\begin\{tabular\}.*\\end\{tabular\}")
+        require(re.fullmatch(data_pattern, data_body, re.S), f"Extra text in {kind} outside its caption")
+        require(re.fullmatch(r".*?\}\\label\{(?:fig|tab):[^}]+\}\s*", caption, re.S),
+                f"Unexpected material after {kind} caption")
+    before_refs, refs = support.split(r"\section{References}")
+    plain = re.sub(r"\\begin\{(figure|table)\}.*?\\end\{\1\}", "", before_refs, flags=re.S)
+    plain = re.sub(r"\\section\{[^{}]*\}|\\clearpage", "", plain)
+    require(not plain.strip(), "Appendix material outside a data exhibit: " + plain.strip()[:100])
+    reference_text = refs.strip().removesuffix(r"\end{document}").strip()
+    require(reference_text == (HERE / "data/references.tex").read_text().strip(),
+            "Unexpected material after the references heading")
+    require(refs.count(r"\evidenceindex{") == 1 and r"\evidenceindex{" not in main + before_refs
+            and r"\texttt{docs/report4/ode-properties/}" in refs, "Project evidence reference must appear once")
     return entries, supporting_entries
 
 
@@ -817,6 +879,52 @@ def verify_tables():
                                    else "---" for e in [80, 100, 120, 140, 160]]])
     expected["celeba-tables.tex"] = [all_images]
     expected["lr-table.tex"] = [deltas]
+
+    folds = [["Model", "Epoch", "Folded maps", "Maps tested"]]
+    geo = data(PROP + "geometry.csv")
+    for name in ("K1", "M4", "W1", "W2"):
+        summary, = matches(geo, experiment="E3", scope="model", model=name, epoch="160")
+        inputs_per_map = data(PROP + "geometry.json")["sampling"]["tokens_per_flow"]
+        tested, remainder = divmod(int(summary["n"]), inputs_per_map)
+        require(not remainder, f"Unexpected fold scan sample count for {name}")
+        folds.append([name, "160", summary["negative_step_flows"], str(tested)])
+    fast, = matches(data(PROP + "geometry-k14x.csv"), scope="epoch", epoch="100")
+    per_map = data(PROP + "geometry-k14x.json")["sampling"]["tokens_per_flow"]
+    tested, remainder = divmod(int(fast["tokens"]), per_map)
+    require(not remainder, "Unexpected higher-rate fold scan sample count")
+    folds.append(["K1-4x", "100", fast["k14x_folded_flows"], str(tested)])
+    expected["folds-table.tex"] = [folds]
+
+    ratio_rows = [["Ring8 solver", "Trained to refined depth", "Effect on median SW2"]]
+    legend = data(PROP + "ladder.json")
+    protocol = (ROOT / (PROP + "protocol.md")).read_text()
+    within = int(re.search(r"median SW2 at N = 32 is within (\d+)%", protocol)[1])
+    worse = int(re.search(r"SW2 at N = 32 is at least (\d+)% worse", protocol)[1])
+    for model, label in (("euler1", "Euler"), ("midpoint4", "Midpoint")):
+        records = [r for r in legend["rows"] if (r["task"], r["train"]) == ("Ring8", model)]
+        native, = [r for r in records if r["native"]]
+        refined = max(records, key=lambda r: r["inference_n"])
+        def score(row):
+            return statistics.median(row["sw2_" + str(e)] for e in legend["updates"])
+        percent = 100 * (score(refined) / score(native) - 1)
+        if label == "Euler":
+            require(percent >= worse, "Measured Ring8 Euler deterioration bound")
+            bound = f"{score(native):.3f}" + r" $\to$ " + f"{score(refined):.3f}"
+        else:
+            require(abs(percent) <= within, "Measured Ring8 midpoint consistency bound")
+            bound = rf"Within {within}\% of trained-depth SW2"
+        ratio_rows.append([label, rf"$ {native['inference_n']}\to {refined['inference_n']}$", bound])
+    ratio_rows.append(["Task", "Winner on selection", "Winner on confirmation"])
+    for task in ("Ring8", "Product16"):
+        chosen = {r["cell"]: r for r in data(PROP + "lrgrid-extended.json")["rows"]
+                  if r["task"] == task and r["chosen"]}
+        row = [task]
+        for stream in ("selection_median", "confirmation_median"):
+            ode = min((chosen[m] for m in ("midpoint4", "euler1")), key=lambda r: r[stream])
+            ordinary = min((chosen[m] for m in ("plain", "linear", "swiglu64")), key=lambda r: r[stream])
+            row.append(ode["confirmation_median"] / ordinary["confirmation_median"])
+        ratio_rows.append(row)
+    expected["ratios-table.tex"] = [ratio_rows]
 
     depth_headers = sorted({r["inference_n"] for r in data(PROP + "ladder.json")["rows"]})
     ladder_rows = [["Task", "Training", *map(str, depth_headers)]]
@@ -865,40 +973,228 @@ def verify_tables():
                         require(re.fullmatch(r"[+-]?\d+\.\d{" + str(places) + "}", token.split(r"\times")[0]),
                                 f"{file}: score precision for {cell}")
         counts[file] = count
-    return counts
+    includes = re.findall(r"\\input\{data/([^}]+)\}", (HERE / "report4.tex").read_text())
+    printed = set(includes) - {"references.tex"}
+    require(printed == {"celeba-tables.tex", "lr-table.tex", "folds-table.tex", "ratios-table.tex"},
+            "Unexpected printed data table inventory")
+    return ({name: counts[name] for name in includes if name in printed},
+            {name: n for name, n in counts.items() if name not in printed})
 
 
 def output(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
+def verify_figures():
+    """Read plotting artists before saving and compare them to the underlying run records."""
+    from unittest.mock import patch
+    import numpy as np
+    from matplotlib import pyplot as plt
+    from PIL import Image
+    import make_artifacts as art
+
+    counts = {}
+    histories = receipt_scores()
+    image = image_scores()
+    def series(line, x, y):
+        np.testing.assert_array_equal(line.get_xdata(), x)
+        np.testing.assert_allclose(line.get_ydata(), y, rtol=0, atol=1e-12)
+        return len(x)
+
+    def committed_clouds():
+        receipt = data(EXAMPLES + "ring-examples.json")
+        ledger = data(PROP + "ladder.json")
+        require((receipt["task"], receipt["update"], receipt["bank"], receipt["slice_start"], receipt["slice_stop"]) ==
+                ("Ring8", max(ledger["updates"]), 0, 0, 1024), "Ring8 example slice")
+        require(receipt["weights"] == ledger["weights"] and receipt["outer_heun_steps"] == ledger["outer_heun_steps"], "S1 sampler")
+        paths = ROOT / EXAMPLES / "ring-examples.csv"
+        require(sha(paths) == receipt["csv_sha256"], "Ring8 evidence checksum")
+        table = np.genfromtxt(paths, names=True, delimiter=",", dtype=np.float32)
+        np.testing.assert_array_equal(table["source_index"], np.arange(receipt["slice_stop"]))
+        require(receipt["replay_bank_size"] == ledger["samples_per_bank"], "Size of replayed S1 bank")
+        for row in receipt["rows"]:
+            original, = (r for r in ledger["checkpoints"] if (r["task"], r["train"], r["step"], r["inference_n"]) ==
+                         ("Ring8", row["cell"], receipt["update"], row["depth"]))
+            require(all(row[k] == original[k] for k in ("arrays", "arrays_sha256","checkpoint_sha256","confirmation_sha256")),
+                    "Ring8 checkpoint, bank and raw array provenance")
+            pts = np.column_stack([table[row["key"] + "_" + axis] for axis in ("x","y")])
+            require(pts.shape == (receipt["slice_stop"], 2) and np.isfinite(pts).all()
+                    and hashlib.sha256(pts.tobytes()).hexdigest() == row["coordinates_sha256"], "Ring8 coordinates")
+            yield pts
+
+    def audit(fig, out, name):
+        axes = fig.axes
+        count = 0
+        if name == "rank":
+            ax, = axes
+            final = {n: h[160] for n,h in histories.items() if 160 in h}
+            ordered = sorted(final, key=final.get)
+            require([t.get_text() for t in ax.get_yticklabels()] == ordered, "Sorted ranking model labels")
+            np.testing.assert_allclose([b.get_width() for b in ax.patches], [final[k] for k in ordered], rtol=0, atol=1e-12)
+            require([t.get_text() for t in ax.texts] == [f"{final[k]:.3f}" for k in ordered], "Visible ranking scores")
+            for line, delta in zip(ax.lines, (0, data(K4 + "results.json")["decision"]["margin"]), strict=True):
+                np.testing.assert_allclose(line.get_xdata(), final["native"] + delta, rtol=0, atol=1e-12)
+            count = len(final) + 2
+        elif name == "rate":
+            for line, pair in zip(axes[0].lines, [("N1","N1i-4x"), ("R1","R1-4x")], strict=True):
+                count += series(line, [1,4], [histories[m][160] for m in pair])
+            require(axes[0].lines[0].get_linestyle() == "None" and axes[0].lines[1].get_linestyle() == "-",
+                    "Only the same-initialization factor pair should have a joining line")
+            labels = {t.get_text(): t.xy for t in axes[0].texts}
+            require(labels == {"N1": (1, histories["N1"][160]), "N1i-4x": (4, histories["N1i-4x"][160])},
+                    "Label the two MLP points at their observed rate and FID")
+            for line in axes[1].lines:
+                h = histories[line.get_label()]
+                epochs = sorted(e for e in h if line.get_label() in image.get(e, {}))
+                count += series(line, epochs, [h[e] for e in epochs])
+        elif name == "folded-flows":
+            scan = matches(data(PROP + "geometry.csv"), experiment="E3", scope="flow", model="K1")
+            fast = matches(data(PROP + "geometry-k14x.csv"), scope="flow")
+            for i, rows, norm, neg in [(0, scan, "norm", "negative_step_tokens"), (1, fast, "k14x_norm", "k14x_folded_tokens")]:
+                by_epoch = {int(e): batch for (e,), batch in groups(rows, "epoch").items()}
+                epochs = sorted(by_epoch)
+                count += series(axes[0].lines[i], epochs, [sum(int(r[neg]) > 0 for r in by_epoch[e]) for e in epochs])
+                count += series(axes[1].lines[i], epochs, [statistics.median(float(r[norm]) for r in by_epoch[e]) for e in epochs])
+            cells = {(int(r["block"]), int(r["flow"])): int(r["negative_step_tokens"]) for r in scan if r["epoch"] == "160"}
+            for model_rows in (scan, fast):
+                by_block = groups(model_rows, "epoch", "block")
+                require(all({int(r["flow"]) for r in block} == {1, 2} for block in by_block.values()),
+                        "Every scanned block must have both hidden maps")
+            require(len(cells) == 24 and len(axes[2].texts) == 24, "Fold grid size")
+            np.testing.assert_array_equal(axes[2].images[0].get_array(),
+                    [[cells[b,f] > 0 for b in range(12)] for f in (1,2)])
+            for txt in axes[2].texts:
+                block, row = txt.get_position()
+                require(int(txt.get_text()) == cells[block,row + 1], "Per-block fold count")
+            count += len(cells)
+        elif name == "solver":
+            for ax, pts in zip(axes[:4], committed_clouds(), strict=True):
+                np.testing.assert_array_equal(ax.collections[0].get_offsets(), pts)
+                count += len(pts)
+            for task, ax in zip(("Ring8","Product16"), axes[4:], strict=True):
+                for cell, line in zip(("euler1","midpoint1","midpoint2","midpoint4","midpoint8"), ax.lines, strict=True):
+                    records = [r for r in data(PROP + "ladder.json")["checkpoints"] if (r["task"],r["train"]) == (task,cell)]
+                    depths = sorted({r["inference_n"] for r in records})
+                    count += series(line, depths, [statistics.median(r["pooled_sw2"] for r in records if r["inference_n"] == n) for n in depths])
+        elif name == "sharing":
+            rows = [r for r in data(SH + "results.csv") if r["law"] == "Ring8"]
+            for model, line in zip((SHARED, "stage_operator_midpoint4", "swiglu64"), axes[0].lines, strict=True):
+                tail = sorted((r for r in rows if r["model"] == model and int(r["step"]) >= 5000), key=lambda r: int(r["step"]))
+                count += series(line, [int(r["step"])/1000 for r in tail], [float(r["model_asymmetry"]) for r in tail])
+            projected = []
+            for i, model in enumerate((SHARED, "stage_operator_midpoint4","contrast_operator_midpoint4","free_isru","swiglu64")):
+                r, = [r for r in rows if r["model"] == model and r["step"] == "20000"]
+                original, proj = (float(r[k + "_pooled_sw2"]) for k in ("original","projected"))
+                require(proj < original, "Projection should improve every model")
+                projected.append(proj)
+                for j, val in enumerate((original, proj)):
+                    np.testing.assert_allclose(axes[1].collections[2*i+j].get_offsets(), [[val,i]], rtol=0, atol=1e-12)
+                    count += 1
+            require(max(projected) - min(projected) < .005, "Projected endpoint spread")
+            endpoints = data(SH + "results.json")["checkpoint_evaluations"]
+            laws = ("Ring8", "W25", "W50", "G30")
+            require([t.get_text().split(" ")[0] for t in axes[2].get_xticklabels()] == list(laws),
+                    "Broken-symmetry target labels")
+            for law, bar in zip(laws, axes[2].patches, strict=True):
+                scores = {r["model"]: r["sampling"]["original"]["pooled_sw2"] for r in endpoints
+                          if (r["law"], r["step"]) == (law, 20000)}
+                require(math.isclose(bar.get_height(), scores[SHARED] - scores["stage_operator_midpoint4"],
+                                     rel_tol=0, abs_tol=1e-12), "Shared minus independent endpoint SW2 on " + law)
+                count += 1
+        elif name == "rate-grid":
+            meta = data(PROP + "lrgrid-extended.json")
+            for task, ax in zip(("Ring8","Product16"), axes, strict=True):
+                for i, (cell, line) in enumerate(zip(("midpoint4","euler1","swiglu64","plain","linear","S-N1","S-R1"), ax.lines, strict=True)):
+                    rows = sorted((r for r in meta["rows"] if (r["task"], r["cell"]) == (task, cell)), key=lambda r:r["factor"])
+                    ys = [statistics.median(r["confirmation_" + str(e)] for e in meta["updates"]) for r in rows]
+                    count += series(line, [r["factor"] for r in rows], ys)
+                    best, = [r for r in rows if r["chosen"]]
+                    np.testing.assert_allclose(ax.collections[i].get_offsets(), [[best["factor"], best["confirmation_median"]]], rtol=0, atol=1e-12)
+        elif name == "faces":
+            receipt = data(EXAMPLES + "celeba-examples.json")
+            allocation = receipt["slurm_allocations"]
+            script = "scripts/report4_celeba_examples.py"
+            USED.add(script)
+            require(sha(ROOT / script) == receipt["sampling_script_sha256"], "Frozen sampling script")
+            require(1 <= len(allocation) <= 2 and len({r["JobIDRaw"] for r in allocation}) == len(allocation)
+                    and all(r["Account"] == "torch_pr_637_tandon_advanced" for r in allocation), "Sampling allocation count and account")
+            finished, = [r for r in allocation if r["State"] == "COMPLETED"]
+            require(finished["JobIDRaw"] == receipt["job_id"] and finished["ExitCode"] == "0:0", "Completed sampling job")
+            seconds = 0
+            for r in allocation:
+                count_gpu = sum(int(n) for n in re.findall(r"(?:^|,)gres/gpu=(\d+)", r["AllocTRES"]))
+                require(count_gpu == r["gpu_count"], "Allocated GPU count")
+                seconds += r["ElapsedRaw"] * count_gpu
+            require(0 < seconds / 3600 == receipt["total_gpu_hours"] <= .5, "Sampling GPU-hour cap")
+            require([r["model"] for r in receipt["rows"]] == ["native","K1-4x","R1-4x","N1"], "Face model inventory")
+            require(len({r["noise_sha256"] for r in receipt["rows"]}) == 1 and (receipt["seed"],receipt["samples_per_model"],
+                    receipt["epoch"],receipt["ema_key"],receipt["ema_decay"],receipt["heun_steps"],receipt["sampler"]) ==
+                    (0,8,160,"model_ema1",.9999,50,"Denoiser.generate"), "Common noise and image sampling recipe")
+            for ax,row in zip(axes, receipt["rows"], strict=True):
+                src = data(row["evidence"])["arms"][row["arm"]]
+                if "fid" in src and isinstance(src["fid"], dict):
+                    src = src["fid"]["160"]
+                require(all(row[k] == src[k] for k in ("checkpoint","checkpoint_sha256")), "Face checkpoint binding")
+                require(all(d == src["source_sha256"][p] for p,d in row["source_sha256"].items()), "Face runtime bindings")
+                path = ROOT / EXAMPLES / row["strip"]
+                require(sha(path) == row["strip_sha256"] and ax.get_ylabel() == row["model"], "Matched-noise row")
+                with Image.open(path) as im:
+                    require(im.size == (8*128,128) and im.mode == "RGB", "Matched-noise strip shape")
+                    np.testing.assert_array_equal(np.rint(np.asarray(ax.images[0].get_array()) * 255).astype(np.uint8), np.asarray(im))
+                count += receipt["samples_per_model"]
+        elif name == "celeba-fid":
+            for ax in axes:
+                for line in ax.lines:
+                    model = line.get_label()
+                    epochs = sorted(e for e in histories[model] if e >= 80 and model in image.get(e, {}))
+                    count += series(line, epochs, [histories[model][e] for e in epochs])
+        else:
+            raise ValueError("Figure has no independent check: " + name)
+        counts[name] = count
+        plt.close(fig)
+
+    with patch.object(art, "finish", audit):
+        art.figures(image, None)
+    return counts
+
+
 def check_pdf(path):
     pages = output("pdftotext", "-layout", path, "-").strip().split("\f")
     sections = [
-        ("1 Project and main progress", "2 Sharing and equal training compute"),
-        ("3 A linear operator changes training", "4 Is the trained hidden map an ODE flow?"),
-        ("5 Comparison with SwiGLU", "6 Limitations and conclusion"),
+        ("1 Project and final conclusion", "2 Response to the comments on Report 3"),
+        ("3 Experiments", "3.1 Image quality against SwiGLU", "3.2 What the linear operator does"),
+        ("3.3 Is the trained hidden map an ODE flow?", "3.4 Synthetic tasks with tuned learning rates",
+         "4 Limitations", "5 Hypotheses for the next two weeks"),
     ]
-    appendices = [
-        "A Image scores and comparisons",
-        "B Image trajectories and hidden maps",
-        "C Synthetic solver tests, rate grid and references",
-        "D Earlier sharing and compute tests",
+    exhibits = [
+        ("A Image quality and learning rate", ["Figure 1", "Figure 2"]),
+        ("B Folds in image models and solver refinement on Ring8", ["Figure 3", "Figure 4"]),
+        ("C Rotational symmetry and synthetic learning rates", ["Figure 5", "Figure 6"]),
+        ("D Image generation at matched checkpoints", ["Figure 7", "Figure 8"]),
+        ("E Image model glossary and complete scores", ["Table 1"]),
+        ("F Training contrasts, folded maps and tuned scores", ["Table 2", "Table 3", "Table 4"]),
+        ("G References", []),
     ]
-    require(len(pages) == len(sections) + len(appendices), "Expected three main pages and four appendix pages")
+    require(len(pages) == len(sections) + len(exhibits), "Expected three text pages, exhibits, then references")
     lines = [[" ".join(line.split()) for line in page.splitlines() if line.strip()] for page in pages]
     require(lines[0][:4] == ["ODE-FFN: Progress Report 4", "What does a hidden ODE add to an FFN?",
                              "Zhizhe Zhang | NYU Shanghai", "5 December 2026"], "PDF title block")
     for i, headings in enumerate(sections):
-        require(all(heading in lines[i] for heading in headings), f"Main section missing on page {i + 1}")
-        require(not any(re.match(r"(?:Figure|Table) \d+:", line) for line in lines[i]),
-                f"Caption on main page {i + 1}")
-    for i, heading in enumerate(appendices, len(sections)):
-        require(lines[i][0] == heading, f"Expected {heading!r} at the top of page {i + 1}")
-    captions = [re.findall(r"^\s*((?:Figure|Table) \d+):", page, re.M) for page in pages[3:]]
-    require(captions == [["Table 1", "Table 2"], ["Figure 1", "Figure 2", "Table 3"],
-                         ["Table 4", "Table 5"], ["Table 6", "Table 7", "Table 8", "Table 9"]],
-            "Appendix table and figure placement")
+        require(all(heading in lines[i] for heading in headings), f"Missing section on main page {i + 1}")
+        require(not any(re.match(r"(?:Figure|Table) \d+:", line) for line in lines[i]), f"Caption on main page {i + 1}")
+    final_prose = " ".join(lines[2][:-1])
+    require(final_prose.endswith("would refute this and show the ties were a learning-rate effect.")
+            and "H2. We hypothesize" in final_prose, "Falsifiable H2 must end the narrative")
+    require(len(exhibits) <= 8, "Too many supporting pages")
+    caption_lines = {}
+    for i, (heading, expected) in enumerate(exhibits, len(sections)):
+        require(lines[i][0] == heading, f"Expected {heading!r} at top of page {i + 1}")
+        captions = re.findall(r"^\s*((?:Figure|Table) \d+):", pages[i], re.M)
+        require(captions == expected, f"Captions on page {i + 1}: {captions}")
+        for label in captions:
+            match = re.search(rf"^[ \t]*{label}:[^\n]*(?:\n[ \t]*\S[^\n]*)*", pages[i], re.M)
+            caption_lines[label] = len(match[0].splitlines())
+            require(caption_lines[label] <= 3, f"{label} caption exceeds three lines")
     require(not any("??" in p or "\ufffd" in p for p in pages), "Unresolved PDF text")
     info = output("pdfinfo", path)
     for key, value in [("Title", "ODE-FFN: Progress Report 4"), ("Author", "Zhizhe Zhang")]:
@@ -917,22 +1213,25 @@ def check_pdf(path):
         fill.append(round(100 * (bottom - top) / (height - 2 * margin), 1))
     require(all(p >= 85 for p in fill[:2]), "Main pages before the last must be at least 85% full")
 
-    return {"main_pages": 3, "supporting_pages": 4, "embedded_fonts": len(fonts), "main_page_fill_percent": fill}
+    return {"main_pages": 3, "supporting_pages": len(exhibits), "embedded_fonts": len(fonts), "main_page_fill_percent": fill,
+            "caption_lines": caption_lines}
 
 
-def clean_build():
+def clean_build(page_count):
     """Rerun the normal build with fresh report outputs and compare all rendered pages."""
     proc = {"REPORT_PYTHON": sys.executable, "PYTHONDONTWRITEBYTECODE": "1"}
     generated = [*(Path("data") / name for name in ["celeba-tables.tex", "lr-table.tex", "synthetic-tables.tex", "sharing-table.tex",
-                                                    "compute-table.tex", "evidence.json"]),
+                                                    "compute-table.tex", "folds-table.tex", "ratios-table.tex", "evidence.json"]),
                  *(Path("figures") / name for name in ["celeba-fid.png", "celeba-fid.pdf", "folded-flows.pdf"])]
+    charts = ["rank", "rate", "solver", "sharing", "rate-grid", "faces"]
+    generated.extend(Path("figures") / (name + ".pdf") for name in charts)
     with tempfile.TemporaryDirectory(prefix=".verify-", dir=HERE) as temp:
         root = Path(temp)
         copy = root / "reports" / "report4"
         (root / "docs").symlink_to(ROOT / "docs", target_is_directory=True)
         (copy / "data").mkdir(parents=True)
         (copy / "figures").mkdir()
-        for src in ["build.sh", "report4.tex", "report_data.py", "make_artifacts.py", "data/k1-4x.tex", "data/references.tex"]:
+        for src in ["build.sh", "report4.tex", "report_data.py", "make_artifacts.py", "data/references.tex"]:
             shutil.copy2(HERE / src, copy / src)
         rebuilt = subprocess.run(["bash", copy / "build.sh"], cwd=copy, env=os.environ | proc,
                                  capture_output=True, text=True)
@@ -944,12 +1243,13 @@ def clean_build():
         for i, path in enumerate([HERE / "report4.pdf", copy / "report4.pdf"]):
             prefix = root / f"render-{i}"
             subprocess.run(["pdftoppm", "-r", "96", "-png", path, prefix], check=True, capture_output=True)
-        for page in range(1, 8):
-            require(sha(root / f"render-0-{page}.png") == sha(root / f"render-1-{page}.png"),
+        digits = len(str(page_count))
+        for page in range(1, page_count + 1):
+            require(sha(root / f"render-0-{page:0{digits}d}.png") == sha(root / f"render-1-{page:0{digits}d}.png"),
                     f"Clean PDF differs on page {page}")
         require(output("pdftotext", "-layout", HERE / "report4.pdf", "-") ==
                 output("pdftotext", "-layout", copy / "report4.pdf", "-"), "Clean PDF text differs")
-    return {"matching_generated_files": len(generated), "matching_rendered_pages": 7}
+    return {"matching_generated_files": len(generated), "matching_rendered_pages": page_count}
 
 
 def main():
@@ -971,33 +1271,32 @@ def main():
             and r"\jitcode{JiT-B/" in tex and r"\texttt{" + pin["commit"][:8] + "}" in bibliography,
             "Pinned JiT code reference")
     years = {key: year for key, year in CLAIM.findall(bibliography)}
-    added = {"behrmann-year": "https://arxiv.org/abs/1811.00995", "rousseau-year": "https://arxiv.org/abs/1805.09585",
-             "shazeer-year": "https://arxiv.org/abs/2002.05202"}
-    require(set(years) == set(added), "Reference-year inventory")
-    for key, url in added.items():
-        line, = [line for line in literature.splitlines() if url in line]
-        year = re.search(r"\b((?:19|20)\d{2})\b[^.]*\. https?://", line)[1]
-        require(years[key] == year and url in bibliography, "Reference year and URL: " + key)
+    require(set(years) == {name + "-year" for name in REFERENCES}, "Reference-year inventory")
+    for name, arxiv in REFERENCES.items():
+        require("https://arxiv.org/abs/" + arxiv in bibliography, "Reference URL: " + name)
     for url in re.findall(r"\\href\{([^}]+)\}", bibliography):
         require(url in literature.split("## Not verified")[0], "Reference outside checked literature: " + url)
     require("Textbook sources, unverified" in bibliography, "Textbook verification labels")
     values = main_values()
     occurrences, supporting = verify_text(values)
-    cells = verify_tables()
+    cells, archived_cells = verify_tables()
     pdf = check_pdf(HERE / "report4.pdf")
-    rebuild = clean_build()
+    plotted = verify_figures()
+    rebuild = clean_build(pdf["main_pages"] + pdf["supporting_pages"])
     sources = sorted({PROP + "literature.md", "UPSTREAM.md"} | USED | {p for claim in values.values() for p in claim["sources"]})
-    claims = {"scope": "All empirical numbers from the end of the title to the appendices, including the separate K1-4x paragraph. Marked quantities in appendix prose, captions and tables are verified separately. Formula constants and identifiers are excluded.",
-              "values": values, "occurrences": occurrences, "supporting_occurrences": supporting, "checked_reference_years": years}
+    printed_keys = sorted({e["claim"] for e in occurrences + supporting})
+    claims = {"scope": "Values include underlying measurements retained from earlier drafts. Printed claim keys identify all current narrative, caption, reference-year and explicitly bound table quantities. Table cells and plotted series have separate independent checks. Model names, section numbers, mathematical definitions and axis ticks are identifiers or scale markings.",
+              "values": values, "printed_claim_keys": printed_keys, "occurrences": occurrences, "supporting_occurrences": supporting, "checked_reference_years": years}
     (HERE / "data/claims.json").write_text(json.dumps(claims, indent=2) + "\n")
-    report = {"status": "passed", "main_numeric_occurrences": len(occurrences), "distinct_claim_keys": len(values),
+    report = {"status": "passed", "main_numeric_occurrences": len(occurrences), "distinct_claim_keys": len(printed_keys), "underlying_claim_keys": len(values),
               "supporting_numeric_occurrences": len(supporting),
-              "table_cells": cells, "pdf": pdf, "clean_build": rebuild, "pdf_sha256": sha(HERE / "report4.pdf"),
+              "table_cells": cells, "repository_only_table_cells": archived_cells, "plotted_observations": plotted, "pdf": pdf, "clean_build": rebuild, "pdf_sha256": sha(HERE / "report4.pdf"),
               "sources": {p: sha(ROOT / p) for p in sources}}
     (HERE / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{pdf['main_pages']} main + {pdf['supporting_pages']} supporting pages; {pdf['embedded_fonts']} embedded fonts")
     print("Main-page vertical fill: " + ", ".join(f"{p:.1f}%" for p in pdf["main_page_fill_percent"]))
-    print(f"{len(supporting)} appendix numeric occurrences match")
+    print(f"{len(plotted)} figures checked against the underlying observations and sample coordinates")
+    print(f"{len(supporting)} appendix numeric occurrences match; all {len(pdf['caption_lines'])} captions fit within three lines")
     print(f"{sum(cells.values())} supporting table cells match; {rebuild['matching_rendered_pages']} clean-build page renders match")
     print(f"{len(occurrences)} of {len(occurrences)} main-text numbers match.")
 

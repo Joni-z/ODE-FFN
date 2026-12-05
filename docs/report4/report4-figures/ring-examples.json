@@ -1,0 +1,59 @@
+{
+  "task": "Ring8",
+  "update": 20000,
+  "bank": 0,
+  "slice_start": 0,
+  "slice_stop": 1024,
+  "outer_heun_steps": 128,
+  "weights": "live",
+  "source": "docs/report4/ode-properties/ladder.json",
+  "rows": [
+    {
+      "key": "euler1_n1",
+      "cell": "euler1",
+      "depth": 1,
+      "arrays": "evaluation/Ring8/euler1/20000/1/arrays.npz",
+      "arrays_sha256": "2a70fb57e7acee5b53289c617507c78d5dbfb944594001e730895997aad14fb7",
+      "checkpoint_sha256": "d87dd4f0927975904f0e8a8ce5cfd22b9446109cb34953c3120c4e6fc1488378",
+      "confirmation_sha256": "75a3243833602e3f7a9e38b35a2ba1283f8c1d40dfed12e6589b441bf2fa9990",
+      "full_replay_sha256": "3fc8d9421924f2f94eb1d9f8473d75190296c67fca17d4b0c085129a0783d6b9",
+      "coordinates_sha256": "00e0e564c99bb63fb13a7b4c3cebf7229b55305c76c6984fd7708ee0c323e1c3"
+    },
+    {
+      "key": "euler1_n32",
+      "cell": "euler1",
+      "depth": 32,
+      "arrays": "evaluation/Ring8/euler1/20000/32/arrays.npz",
+      "arrays_sha256": "b5c39b1be80954251fef50e0fac27b2cb8775b7f5dec6e118605523fc9ff303f",
+      "checkpoint_sha256": "d87dd4f0927975904f0e8a8ce5cfd22b9446109cb34953c3120c4e6fc1488378",
+      "confirmation_sha256": "75a3243833602e3f7a9e38b35a2ba1283f8c1d40dfed12e6589b441bf2fa9990",
+      "full_replay_sha256": "3e54b2e404137ee181b8ea05c9cc908de3eced345e51c47712b7e1cda2457dee",
+      "coordinates_sha256": "af178fcfd9ee935e5bfb89e27571a643d26217139b549e5c2c945cb88dda7f71"
+    },
+    {
+      "key": "midpoint4_n4",
+      "cell": "midpoint4",
+      "depth": 4,
+      "arrays": "evaluation/Ring8/midpoint4/20000/4/arrays.npz",
+      "arrays_sha256": "0d34d5f0e62b0cf1b676f8ac195c3a121f1e843a06f288d9bfec4853f897d52f",
+      "checkpoint_sha256": "0d89b677b5f58bbd6b8bbffde95f449b7035b5e39639926ed93c65b0b5f0156f",
+      "confirmation_sha256": "75a3243833602e3f7a9e38b35a2ba1283f8c1d40dfed12e6589b441bf2fa9990",
+      "full_replay_sha256": "dca5a625a94a3a5c0dd4042b058555600326a0556b48726501a5df2e92cbfe9c",
+      "coordinates_sha256": "3f11ffd8fc983bd66a1d6b1aba70647ea7e8600c6137dfcbb2d7fe27ca5084ad"
+    },
+    {
+      "key": "midpoint4_n32",
+      "cell": "midpoint4",
+      "depth": 32,
+      "arrays": "evaluation/Ring8/midpoint4/20000/32/arrays.npz",
+      "arrays_sha256": "c9f7f0aa45158149b28edf72eb40336ddccbc706b179a39f1b86ba8117ad2bd5",
+      "checkpoint_sha256": "0d89b677b5f58bbd6b8bbffde95f449b7035b5e39639926ed93c65b0b5f0156f",
+      "confirmation_sha256": "75a3243833602e3f7a9e38b35a2ba1283f8c1d40dfed12e6589b441bf2fa9990",
+      "full_replay_sha256": "90b21d18d37cc1196a0724ec235e0934663aae306c46cc3a7afa536afea30875",
+      "coordinates_sha256": "308cecdbba4cd89556353eaa1be31d669213d17c3b04a091451b361e2ccfb0dd"
+    }
+  ],
+  "csv_sha256": "336ae3d4a69e0290fb9de3ae211a76c358fe4486ac88f9c6d4d7a1c5c93e4567",
+  "replay_bank_size": 4096,
+  "replay": "CPU, identical to original bank in every coordinate"
+}

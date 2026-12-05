@@ -1,15 +1,29 @@
-\textbf{Selected references.} On optimization with linear factors, see Arora, Cohen and Hazan,
-\href{https://arxiv.org/abs/1802.06509}{\emph{On the Optimization of Deep Networks}} (2018).
-Linear expansions collapse at inference in Guo, Alvarez and Salzmann’s \href{https://arxiv.org/abs/1811.10495}{\emph{ExpandNets}} (2018),
-Ding et al.’s \href{https://arxiv.org/abs/2101.03697}{\emph{RepVGG}} (2021), and the later transformer FFNs of Zhang et al.,
-\href{https://arxiv.org/abs/2411.09339}{\emph{Re-Parameterization of Lightweight Transformer}} (2024),
-and Xu et al., \href{https://arxiv.org/abs/2505.21847}{\emph{RePaViT}} (2025).
-On solver dependence, see Ott et al.,
-\href{https://arxiv.org/abs/2007.15386}{\emph{ResNet After All?}} (2020).
-The image model and gate references are the \jitcode{LTH14/JiT code at commit \texttt{cbc743a2}} and Shazeer,
-\href{https://arxiv.org/abs/2002.05202}{\emph{GLU Variants Improve Transformer}} (\ev{shazeer-year}{2020}).
-On invertibility and fold detection, see Behrmann et al.,
-\href{https://arxiv.org/abs/1811.00995}{\emph{Invertible Residual Networks}} (\ev{behrmann-year}{2019}), and Rousseau and Fablet,
-\href{https://arxiv.org/abs/1805.09585}{\emph{Residual Networks as Geodesic Flows of Diffeomorphisms}} (\ev{rousseau-year}{2018}).
+\textbf{Image model and gate}
 
-\textbf{Textbook sources, unverified.} No textbook source was verified for P3 (global inverse theorem, degree and isotopy) or the P5 order result in Hairer, Nørsett and Wanner, \emph{Solving Ordinary Differential Equations I}.
+\jitcode{LTH14/JiT}. Authors' code, commit \texttt{cbc743a2}.
+
+Shazeer (\ev{shazeer-year}{2020}). \href{https://arxiv.org/abs/2002.05202}{\emph{GLU Variants Improve Transformer}}.
+
+\textbf{Optimization and linear reparameterization}
+
+Arora, Cohen and Hazan (\ev{arora-year}{2018}). \href{https://arxiv.org/abs/1802.06509}{\emph{On the Optimization of Deep Networks}}.
+
+Guo, Alvarez and Salzmann (\ev{guo-year}{2018}). \href{https://arxiv.org/abs/1811.10495}{\emph{ExpandNets}}.
+
+Ding et al. (\ev{ding-year}{2021}). \href{https://arxiv.org/abs/2101.03697}{\emph{RepVGG}}.
+
+Zhang et al. (\ev{zhang-year}{2024}). \href{https://arxiv.org/abs/2411.09339}{\emph{Re-Parameterization of Lightweight Transformer for On-Device Speech Emotion Recognition}}.
+
+Xu et al. (\ev{xu-year}{2025}). \href{https://arxiv.org/abs/2505.21847}{\emph{RePaViT}}.
+
+\textbf{Solvers and invertibility}
+
+Ott et al. (\ev{ott-year}{2020}). \href{https://arxiv.org/abs/2007.15386}{\emph{ResNet After All? Neural ODEs and Their Numerical Solution}}.
+
+Behrmann et al. (\ev{behrmann-year}{2019}). \href{https://arxiv.org/abs/1811.00995}{\emph{Invertible Residual Networks}}.
+
+Rousseau and Fablet (\ev{rousseau-year}{2018}). \href{https://arxiv.org/abs/1805.09585}{\emph{Residual Networks as Geodesic Flows of Diffeomorphisms}}.
+
+\textbf{Textbook sources, unverified.} The textbook attributions for the global inverse theorem, degree and isotopy (P3) and for solver order (P5, Hairer, Nørsett and Wanner, \emph{Solving Ordinary Differential Equations I}) remain unverified.
+
+\textbf{Project evidence.} ODE-FFN, \evidenceindex{\texttt{docs/report4/ode-properties/}}. Derivations, protocols, measurements and qualifications.

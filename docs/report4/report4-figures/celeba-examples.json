@@ -1,0 +1,113 @@
+{
+  "job_id": "25723752",
+  "seed": 0,
+  "samples_per_model": 8,
+  "epoch": 160,
+  "ema_key": "model_ema1",
+  "ema_decay": 0.9999,
+  "sampler": "Denoiser.generate",
+  "heun_steps": 50,
+  "arithmetic": "CUDA bf16 autocast, eager",
+  "rows": [
+    {
+      "model": "native",
+      "arm": "swiglu",
+      "runtime": "/scratch/zz5070/ODE_FFN/operations/celeba-k1-4x-20261203/committed-edbbb63559084f6c9fdec5eec2e90dff5ed4a6fe",
+      "evidence": "docs/celeba128-k1-4x-20261203/E0.json",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261114-b16-swiglu-s0-to160/checkpoint-0160.pth",
+      "checkpoint_sha256": "ed7f0205adf69ae4185712b2b94cd860a4e57cc5defad4d4e9dd22481e9154ae",
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "ffn.py": "0928b012d62513a6841814cde5e13b0c231012dde2f26bdfcc7bad6e2a25613e"
+      },
+      "noise_sha256": "86bf49c03d03c1b9160cf2bd0af15f3a7c95710d1939cdc7427f67440260249a",
+      "strip_sha256": "3e0bb479e8e846600f06656da2300593b3664dc33aa4fd286f6418b00229b364",
+      "strip": "native.png",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch_version": "2.7.1+cu128"
+    },
+    {
+      "model": "K1-4x",
+      "arm": "isru_d_4x",
+      "runtime": "/scratch/zz5070/ODE_FFN/operations/celeba-k1-4x-20261203/committed-edbbb63559084f6c9fdec5eec2e90dff5ed4a6fe",
+      "evidence": "docs/celeba128-k1-4x-20261203/results.json",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-isrud-4x-w1200-k1-s0/checkpoint-0160.pth",
+      "checkpoint_sha256": "e501d1941b1370d9832948547b67f9c3dc0faa04c44b49f6d3c12f61c6a9a92d",
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "ffn.py": "0928b012d62513a6841814cde5e13b0c231012dde2f26bdfcc7bad6e2a25613e"
+      },
+      "noise_sha256": "86bf49c03d03c1b9160cf2bd0af15f3a7c95710d1939cdc7427f67440260249a",
+      "strip_sha256": "fc629c8d0074af89df8ca03854be524d3a1b5beee8d500ca315efa9d071566ab",
+      "strip": "K1-4x.png",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch_version": "2.7.1+cu128"
+    },
+    {
+      "model": "R1-4x",
+      "arm": "linear_shell_4x",
+      "runtime": "/scratch/zz5070/ODE_FFN/operations/celeba-lr-controls-20261203/committed-9f51f9d8e83e84644740e63045dae06b0111efe2",
+      "evidence": "docs/celeba128-lr-controls-20261203/results.json",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261203-linear-4x-w1200-s0/checkpoint-0160.pth",
+      "checkpoint_sha256": "3386d7936b4d0d4554fd8341947cbd67180a623fc06f26b8da02bf462036530c",
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "ffn.py": "0bdbe9070bbf418fcf28e1a46dd63c8ec4e48bf5dbbabb99af925ac71d909582"
+      },
+      "noise_sha256": "86bf49c03d03c1b9160cf2bd0af15f3a7c95710d1939cdc7427f67440260249a",
+      "strip_sha256": "7cf86345466eaf69761bd4a9de75a494b19236147b1fe3944f1900956889c912",
+      "strip": "R1-4x.png",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch_version": "2.7.1+cu128"
+    },
+    {
+      "model": "N1",
+      "arm": "mlp",
+      "runtime": "/scratch/zz5070/ODE_FFN/operations/celeba-n1-20261202/committed-e420d620653374869fa7c48f2cc025eda226f535",
+      "evidence": "docs/celeba128-n1-20261202/results.json",
+      "checkpoint": "/scratch/zz5070/ODE_FFN/runs/celeba/20261202-mlp-w1200-s0/checkpoint-0160.pth",
+      "checkpoint_sha256": "3ab93eb8dca0bf8cb8f5e3e37495495ae8c881a44b9172ed4aedb0f836f569b6",
+      "source_sha256": {
+        "denoiser.py": "5fb349bc2d84b5896300e86ff64738a832bb6631e713f8f881e0ae8fbc0416bd",
+        "model_jit.py": "7d1497dde55af6b34f991374c8aa54e0016b7eb5b3c5c127e1cc4a0514033296",
+        "ffn.py": "05a9ef8afdea05dfbcaa36677dc686136ad1d821fcbe99ad1e4f80f6c548da75"
+      },
+      "noise_sha256": "86bf49c03d03c1b9160cf2bd0af15f3a7c95710d1939cdc7427f67440260249a",
+      "strip_sha256": "654028bfb3b743df92d5e18b2e45ffb25386ce962b01168f33208025c55d47bc",
+      "strip": "N1.png",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "torch_version": "2.7.1+cu128"
+    }
+  ],
+  "sampling_script_sha256": "b8c331b37f9e1f33ab60916d26415aad13e490261416bf30219d946220f8f900",
+  "slurm_allocations": [
+    {
+      "JobIDRaw": "25723706",
+      "State": "CANCELLED by 4206200",
+      "ElapsedRaw": 0,
+      "AllocTRES": "",
+      "Account": "torch_pr_637_tandon_advanced",
+      "Partition": "a100_tandon",
+      "ExitCode": "0:0",
+      "Start": "None",
+      "End": "2026-12-05T02:14:41",
+      "gpu_count": 0
+    },
+    {
+      "JobIDRaw": "25723752",
+      "State": "COMPLETED",
+      "ElapsedRaw": 108,
+      "AllocTRES": "billing=4,cpu=4,gres/gpu=1,mem=24G,node=1",
+      "Account": "torch_pr_637_tandon_advanced",
+      "Partition": "a100_tandon",
+      "ExitCode": "0:0",
+      "Start": "2026-12-05T02:39:19",
+      "End": "2026-12-05T02:41:07",
+      "gpu_count": 1
+    }
+  ],
+  "total_gpu_hours": 0.03
+}

@@ -13,7 +13,6 @@
 \newcommand{\jitcode}[1]{\href{https://github.com/LTH14/JiT/tree/cbc743a2ada5e9762697da2c83f8c4f8379e8c17}{#1}}
 \newcommand{\evidenceindex}[1]{\href{https://github.com/Joni-z/ODE-FFN/blob/main/docs/report4/ode-properties/README.md}{#1}}
 \newcommand{\ev}[2]{#2}
-\newcommand{\prooflink}{\href{https://github.com/Joni-z/ODE-FFN/blob/main/docs/report4/ode-properties/derivations.md}{full proofs in the repository}}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries ODE-FFN: Progress Report 4}\par
@@ -25,121 +24,125 @@ Zhizhe Zhang\quad\textbar\quad NYU Shanghai\par
 \end{center}
 \vspace{3pt}
 
-\section{Project and main progress}
-This project studies feedforward networks (FFNs) that evolve hidden features with an ordinary differential equation (ODE). Flow matching itself generates images by solving an ODE. Does an ODE inside the FFN improve quality? Is the trained map an ODE flow? Native SwiGLU multiplies a value vector by a sigmoid linear unit (SiLU) gate.
+\section{Project and final conclusion}
+We replaced the feedforward network (FFN) in the authors' \jitcode{JiT-B/\ev{jit-patch}{16} flow-matching transformer} on \ev{image-size}{128}-pixel CelebA faces. The idea: if an FFN block is a step of an ODE, solver theory might give better blocks. We use Euler or midpoint steps for the ordinary differential equation (ODE) $y'=Pq(y)$, with learned matrix $P$ and nonlinear $q$. Synthetic tests use a Gaussian ring (Ring8) and a rotated bimodal product (Product16). Names used below: native is the unmodified Swish-gated linear unit (SwiGLU); K1 takes \ev{euler}{one} dense Euler step; R1 is K1 with its nonlinearity removed, a product of linear factors; N1 is a plain multilayer perceptron (MLP) of the same width; W3 and T are the same pair with diagonal matrices; the suffix -4x means \ev{scale}{four} times the FFN learning rate.
 
-We used the authors’ \jitcode{JiT-B/\ev{jit-patch}{16} code} on \ev{image-size}{128}-pixel CelebA images with AdamW, batch \ev{batch}{256}, \ev{weight-decay}{zero} weight decay and model seed \ev{model-seed}{0}. Every \ev{fid-interval}{20} epochs we evaluated the exponential moving average (decay \ev{ema-decay}{0.9999}) with \ev{heun-steps}{50} Heun steps and Fréchet Inception Distance on \ev{fid-count}{50k} images (FID50k). Lower is better. A difference requires an FID gap of at least \ev{margin}{1.000} at epoch \ev{final}{160} with the same sign at \ev{ep120}{120} and \ev{ep140}{140}. A contrast is negligible if every late gap is smaller in magnitude.
+\textbf{Final conclusion}
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Does it improve image quality?} No tested ODE beat native on Fréchet Inception Distance (FID, lower is better). Native scored \ev{native-160}{24.304} and K1-4x \ev{K1-4x-160}{24.586}, a registered tie (Figure~\ref{fig:rank}).
+\item \textbf{What does the ODE contribute?} Its nonlinearity gave no measurable gain. Linear factors improved training over the MLP by \ev{base-linear-gain}{3.814} FID at base rate and \ev{linear-gain-late}{1.487} at \ev{scale}{four} times that rate. They provably merge exactly into an MLP. A roughly \ev{approx-step}{three}fold larger effective step fits the gains. Its causal role remains open (Figure~\ref{fig:rate}).
+\item \textbf{Is the trained map an ODE flow?} A fold proves it cannot be a flow. We found \ev{fold160}{12}/\ev{flows}{24} folded maps in K1 at epoch \ev{final}{160} and \ev{fast-flows}{22}/\ev{flows}{24} in K1-4x at epoch \ev{screen}{100} despite good FID, and none for \ev{midpoint}{four}-step midpoint (Figure~\ref{fig:fold}).
+\item \textbf{Synthetic checks.} Tuned scores showed no robust ODE lead (Product16 ratio \ev{product-confirm}{1.182}). Registered Ring8 tests did not support the symmetry explanation for sharing (Figures~\ref{fig:sharing} and~\ref{fig:grid}).
+\end{enumerate}
 
-At the base FFN learning rate of $\ev{base-rate}{5\times10^{-5}}$, no tested ODE block beat native SwiGLU. K1-4x, the only ODE block tested at a larger rate, continued under a recorded deviation. Its difference from native was negligible across the late milestones (FID \ev{K1-4x-160}{24.586} against \ev{native-160}{24.304} at epoch \ev{final}{160}).
+\textbf{Decision rule.} At seed \ev{model-seed}{0} we measured FID on \ev{fid-count}{50k} images (FID50k) every \ev{fid-interval}{20} epochs. We call a difference real only if its magnitude is at least \ev{margin}{1.000} FID50k at epoch \ev{final}{160} with the same sign at epochs \ev{ep120}{120} and \ev{ep140}{140}; if every late gap is smaller, the models tie (negligible). A check at epoch \ev{screen}{100} decided whether a run continued.
 
-The epoch-\ev{screen}{100} screens governed compute. G2 missed its limit by \ev{g2-miss}{0.046}. T was within \ev{margin}{1.000} of W3 at epochs \ev{ep80}{80} and \ev{screen}{100}. Both continued under prior amendments. N1i-2x missed by \ev{n1i2-miss}{0.031} and stopped. K1-4x and R1-4x also missed, then continued under an amendment recorded before their later FIDs. The coordinator raised their joint cap from \ev{cap-original}{3.5} to \ev{cap-amended}{5.0} GPU-hours before reading any later FID. Together they used \ev{continuation-hours}{4.480} GPU-hours.
-
-R1’s linear factors preserve the function class of a multilayer perceptron (MLP). The higher-rate MLP beat base-rate R1 by \ev{gain}{1.317}. At the same nominal rate, R1-4x regained the lead by \ev{linear-gain-late}{1.487}. This order is consistent with the larger effective step measured in R1. Some trained Euler maps cannot be ODE flows. The midpoint scan found no fold. Neither synthetic task showed a robust ODE lead after rate tuning.
-
-\section{Sharing and equal training compute}
-On Ring8 (a \ev{ring-dim}{2}D ring of \ev{ring-modes}{eight} Gaussians), we tested width-\ev{syn-width}{64} velocity MLPs. Sharing a matrix across midpoint stages reduced symmetry error against independent stages at \ev{lower}{11} of \ev{checkpoints}{16} checkpoints, short of the required \ev{sharing-threshold}{13}. Post-hoc $C_{\ev{ring-modes}{8}}$ projection erased the endpoint advantage. At previously unscored checkpoints only the lead over SwiGLU persisted (Tables~\ref{tab:sharing} and~\ref{tab:sharing-late}). Under the registered rules the symmetry hypothesis is not supported.
-
-At equal compute, midpoint beat independent inverse square root units (Free ISRU) and SwiGLU on Ring8 by endpoint sliced Wasserstein distance (SW2). Late checkpoints were mixed against Free ISRU and favored SwiGLU, which used Muon. Both controls led on Product16, a rotated product of bimodal distributions (Tables~\ref{tab:compute} and~\ref{tab:late}).
+\section{Response to the comments on Report \ev{prior-report}{3}}
+\textbf{Answer: not supported.} The proposed mechanism is that sharing makes velocity rotate with its input (Figure~\ref{fig:sharing}). Sharing should lower rotation error during training; it beat independent stages on average but at only \ev{lower}{11} of \ev{checkpoints}{16} checkpoints (\ev{sharing-threshold}{13} required). If symmetry explains the lead, averaging over rotations ($C_{\ev{ring-modes}{8}}$ projection) should erase it; projection helped every model and erased the lead entirely, leaving no advantage beyond the error removed. Breaking symmetry should steadily shrink the lead; it did not at \ev{sharing-end}{20k}, and the shrinking trend in medians failed on unscored checkpoints. At matched compute, the Ring8 lead itself reversed against SwiGLU at late checkpoints.
 
 \newpage
-\section{A linear operator changes training}
-R1 places linear maps on either side of SiLU ($\sigma$). Its projections absorb them exactly, giving a bias-free, ungated MLP of the same width (P1).
+\section{Experiments}
+\subsection{Image quality against SwiGLU}
+\textbf{Purpose.} Does the hidden ODE improve images, and does its nonlinear response help? Native SwiGLU multiplies a value vector by a sigmoid linear unit (SiLU) gate. The ODE applies an inverse square root unit (ISRU) before the learned matrix.
+
+\textbf{What we did.} We trained dense (K1/R1) and diagonal (W3/T) pairs with ISRU or the identity, and repeated the dense pair at \ev{scale}{four} times the base FFN rate. Table~\ref{tab:all-images} identifies the models. Figures~\ref{fig:rank}, \ref{fig:faces} and~\ref{fig:controls} show final scores, matched-noise faces and trajectories.
+
+\textbf{Observation.} No ODE block beat native (best: K1-4x, \ev{K1-4x-160}{24.586} against \ev{native-160}{24.304}). Removing the response made a negligible difference in every pair. At the base rate the ungated twin T trailed native by \ev{twin-gap}{1.199} FID, a real difference; T lacks SwiGLU's gate but also differs in width, so the gate is the likely but not the only cause. The higher-rate linear twin scored \ev{R1-4x-160}{24.234}. Both higher-rate twins tied native. Native itself was not trained to epoch \ev{final}{160} at the higher rate. Only K1 reached that comparison among the ODE blocks. A gain over native and the rate-matched linear control at matched budgets would overturn this verdict.
+
+\subsection{What the linear operator does}
+\textbf{Purpose.} Why does a block with linear factors train differently from a plain MLP if both can represent exactly the same functions?
+
+\textbf{What we did.} With $q$ replaced by the identity, each Euler step is the linear map $y\mapsto(I+P)y$. The block applies \ev{euler}{one} such step before its SiLU activation $\sigma$ ($P_1$) and \ev{euler}{one} after it ($P_2$), so both are plain matrix factors that can be absorbed into the input and output matrices:
 \[
- \widetilde W_{\rm in}=(I+P_1)W_{\rm in},\qquad
- \widetilde W_{\rm out}=W_{\rm out}(I+P_2),\qquad
- f(x)=\widetilde W_{\rm out}\,\sigma(\widetilde W_{\rm in}x).
+ f(x)=\underbrace{W_{\rm out}(I+P_2)}_{\text{merged output matrix}}\,
+ \sigma\!\left(\underbrace{(I+P_1)W_{\rm in}}_{\text{merged input matrix}}x\right).
 \]
-Setting $P_i=0$ recovers any such MLP. Collapse cut each FFN from \ev{original-params}{4,723,200} to \ev{collapsed-params}{1,843,200} parameters (E1). Float32 relative velocity changed by at most $\ev{max-velocity}{2.605\times10^{-6}}$ and FID\ev{fid-mini}{10k} by $\ev{collapse-delta}{-0.044}$.
+We merged the factors, varied the MLP initialization and rate, and measured the output change per update (Figure~\ref{fig:rate}).
 
-At epoch \ev{final}{160}, the directly trained MLP (N1) scored \ev{N1-160}{30.852} against R1’s \ev{R1-160}{27.038}. Matching R1’s initial function alone worsened N1i’s screen FID versus N1 (\ev{N1i-100}{45.266} vs.\ \ev{N1-100}{41.852}). Raising only the MLP’s FFN rate \ev{scale}{four}fold gave N1i-4x \ev{N1i-4x-160}{25.721}, beating base-rate R1 by \ev{gain}{1.317}. At the same fourfold rate, R1-4x beat N1i-4x by \ev{linear-gain-late}{1.487}, a registered difference. The screen favored N1i-4x ($+\ev{linear-gap}{0.070}$ for R1-4x minus N1i-4x). S4 scored \ev{gate-gap}{0.559} above native at the screen (Table~\ref{tab:lr}).
+\textbf{Observation.} At the base rate, the linear-factor model R1 beat the plain MLP N1 by \ev{base-linear-gain}{3.814} FID at epoch \ev{final}{160}, a registered difference (Table~\ref{tab:lr}). Merging R1 cut its parameter count per block from \ev{original-params}{4,723,200} to \ev{collapsed-params}{1,843,200}. In single-precision arithmetic, the largest relative change in predicted velocity was $\ev{max-velocity}{2.605\times10^{-6}}$. FID on \ev{fid-mini}{10k} images changed by $\ev{collapse-delta}{-0.044}$.
 
-An idealized equal-rate sign step without decay predicts a loss-decrease ratio of $\kappa=(\|A^\top G\|_{\ev{entry-norm}{1}}+\|GW^\top\|_{\ev{entry-norm}{1}})/\|G\|_{\ev{entry-norm}{1}}$ for dense $A=I+P$, adjacent projection $W$ and nonzero gradient $G$ on $AW$ (P9, derived after the results). AdamW only approximates this step. The norms sum absolute entries. Median $\kappa$ was \ev{kappa-measured}{2.648} versus \ev{kappa-gaussian}{2.622} for Gaussian gradients at the same weights (paired ratio \ev{kappa}{1.027}, E7a). Factor shapes and norms explain the amplification. Direction changes too, and other $P$ can give $\kappa<\ev{kappa-unit}{1}$.
+At the base rate, initializing the plain MLP to the factored model's exact function (N1i) gave a worse screen score than the ordinary initialization (N1). Raising the matched-initialization MLP's rate \ev{scale}{four}fold beat base-rate R1 by \ev{gain}{1.317} FID. At that same higher nominal rate, the factors regained the lead by \ev{linear-gain-late}{1.487}.
 
-After \ev{probe-step}{eight} updates R1 changed its output \ev{amp-low}{2.662} to \ev{amp-high}{3.155} times as much as its collapsed MLP (median equivalent rate multiplier \ev{equivalent}{3.018}, E7c). N1, R1, N1i-4x and R1-4x improved in that order, consistent with their effective steps under this multiplier. No MLP was trained at R1-4x’s effective rate. In \ev{restart}{50}-update restarts R1 had no held-out loss advantage, and loss changes of order $\ev{reset-order}{10^{-4}}$ did not predict FID.
+In paired short runs, R1 moved the output as far as its merged MLP at a median of \ev{equivalent}{3.018} times the rate. At the same weights, measured and random gradients gave similar amplification in a separate calculation. Matrix shapes and norms explain that amplification. A larger effective step fits the FID ordering. The plain MLP has yet to be tested at R1-4x's effective rate.
 
-The CelebA128 pattern did not replicate in the synthetic pair with the same shell. S-N1 and S-R1 add free input and output projections, with extra linear factors only in S-R1. At the base rate, S-R1 scored \ev{shell-ring}{1.272} times S-N1 on Ring8 and \ev{shell-product}{0.991} times S-N1 on Product16 (S2, Table~\ref{tab:grid}).
+\newpage
+\subsection{Is the trained hidden map an ODE flow?}
+\textbf{Purpose.} An ODE flow keeps distinct inputs distinct. Does the trained step do so?
 
-\section{Is the trained hidden map an ODE flow?}
-For $h>0$, $c>0$ and elementwise $q$, the Euler map on $\mathbb R^w$ is
-\[
- F_h(y)=y+hPq(y),\qquad q(u)=u/\sqrt{1+cu^2}.
-\]
-It is the time-one map of a smooth, possibly time-dependent ODE on the same space with solutions on $[0,1]$ exactly when $\det DF_h>0$ everywhere (P3). With $D=\operatorname{diag}(q'(y))$, the determinant vanishes if $hPD$ has eigenvalue $-1$. Otherwise it is negative for an odd count of real eigenvalues below $-1$, with algebraic multiplicity (P8, derived after the results; \prooflink). Behrmann et al. give the sufficient condition $h\lVert P\rVert_{\ev{spectral-norm}{2}}<\ev{invertibility-bound}{1}$. Rousseau and Fablet mapped negative Jacobian determinants in trained residual networks.
+\textbf{What we did.} For an Euler step $F_h(y)=y+hPq(y)$, we computed the Jacobian determinant. Each Euler or midpoint step is the identity plus a bounded smooth map, so it is onto with the identity's overall orientation. A negative determinant proves that distinct inputs meet. Any composition of these steps containing that fold cannot be a same-space ODE flow. We also varied solver depth at fixed weights (Figures~\ref{fig:fold} and~\ref{fig:solver}).
 
-Each Euler or midpoint step is a bounded smooth perturbation of the identity, hence surjective. A negative step determinant at any sampled input proves the step is noninjective. Even a multi-step composition then cannot be the flow of any ODE on the same space.
+\textbf{Observation.} K1 first folded at epoch \ev{screen}{100} and reached \ev{fold160}{12} folded maps at the final epoch. M4 and W1 had no sampled fold. W2 folded in \ev{w2-folds}{1} of \ev{flows}{24} maps (Table~\ref{tab:geometry}). K1-4x had the most folds and the best screen FID. This \ev{fold-pairs}{one} comparison shows that good FID can coexist with folds. Whether folds help remains open. A second test asks whether the block behaves like an ODE solver: solving the hidden ODE more accurately at inference should leave the samples unchanged. On Ring8 the \ev{euler}{one}-step Euler model failed: its sliced Wasserstein distance (SW2, lower is better) rose from \ev{ring-euler-native}{0.109} to \ev{ring-euler-fine}{0.319} at \ev{refined}{32} hidden steps; the \ev{midpoint}{four}-step midpoint model stayed within \ev{ladder-within}{10}\% (Figure~\ref{fig:solver}, Table~\ref{tab:ratios}).
 
-K1 (\ev{euler}{one} dense Euler step) first folded at epoch \ev{screen}{100}. Counts were \ev{fold100}{3}, \ev{fold120}{9}, \ev{fold140}{12} and \ev{fold160}{12} at epochs \ev{screen}{100}, \ev{ep120}{120}, \ev{ep140}{140} and \ev{final}{160}. At epoch \ev{screen}{100}, K1-4x folded in \ev{fast-flows}{22} of \ev{flows}{24} maps on \ev{fast-tokens}{2,094} of \ev{tokens}{6,144} inputs (Figure~\ref{fig:fold}). M4 (\ev{midpoint}{four} midpoint steps) had no sampled fold. Neither did W1, which shares a dense matrix between the \ev{w1-maps}{two} maps of each block. W2 (rank \ev{w2-rank}{192}, \ev{euler}{one} Euler step) folded in \ev{w2-folds}{1} of \ev{flows}{24} maps at epoch \ev{final}{160}.
+\subsection{Synthetic tasks with tuned learning rates}
+\textbf{Purpose.} Does an ODE lead survive when ordinary networks can tune their learning rate?
 
-K1-4x had the lowest epoch-\ev{screen}{100} FID and the most folded maps in the scan. Good FID did not require every hidden map to be an ODE flow. This \ev{fold-pairs}{one} pair cannot show that folding helps.
+\textbf{What we did.} We chose each model’s rate on selection samples and scored it on separate confirmation samples (Figure~\ref{fig:grid}, Table~\ref{tab:ratios}).
 
-On both synthetic tasks, refining Euler and midpoint trained at \ev{euler}{one} step worsened SW2 by more than \ev{ladder-worse}{25}\%. Ring8 Euler rose from \ev{ring-euler-native}{0.109} to \ev{ring-euler-fine}{0.319} at \ev{refined}{32} steps. The \ev{midpoint}{four}- and \ev{mid-eight}{eight}-step midpoint models met the solver-consistency rule with no fold and refined SW2 within \ev{ladder-within}{10}\% of trained-depth SW2. All \ev{predictions}{eight} predictions held. The \ev{mid-two}{two}-step results were intermediate (Table~\ref{tab:ladder}), consistent with solver dependence studied by Ott et al.
+\textbf{Observation.} A best-ODE to best-ordinary SW2 ratio of at most \ev{grid-low}{0.9} counts as an ODE lead and above \ev{grid-high}{1.1} as an ordinary lead. On Ring8 the ratio was \ev{ring-confirm}{0.848} or \ev{ring-select}{1.008} depending on a choice the protocol had not fixed, so we claim no lead; on Product16 ordinary models led (\ev{product-confirm}{1.182}).
 
-Across K1 and M4 flows, median fitted orders were within \ev{order-tolerance}{0.3} of \ev{euler-order}{1} (Euler), \ev{mid-order}{2} (midpoint) and \ev{rk-order}{4} (RK4). At epoch \ev{final}{160}, \ev{out-mid}{3} of \ev{flows}{24} M4 flows fell outside the band for midpoint and \ev{out-rk}{10} of \ev{flows}{24} for RK4 (E5). Appendix~\ref{support:geometry} reports the volume and nonlinearity tests (E4, E2).
+\section{Limitations}
+Each run used \ev{seed-count}{one} seed. G2, T, K1-4x and R1-4x continued after failed epoch-\ev{screen}{100} checks, and the twins' compute cap was raised; we recorded each change before reading later scores. Both twins' epoch-\ev{screen}{100} checks reversed later, so the \ev{stopped-arms}{six} runs stopped at epoch \ev{screen}{100} have no final score. Native SwiGLU was trained to epoch \ev{final}{160} only at the base rate. FID varies by about \ev{gpu-spread}{0.05} across GPU types. We derived the eigenvalue and update-direction results (P8, P9) after measurement. \ev{proof-reviewers}{One} independent AI agent checked the proofs without formal verification. P3 and P5 rely on textbook theorems we did not re-derive.
 
-\section{Comparison with SwiGLU}
-At the base rate (Table~\ref{tab:rank}), replacing ISRU by the identity changed FID by less than \ev{margin}{1.000} at each late milestone (R1 against K1, T against W3). T trailed native by \ev{twin-gap}{1.199}, a registered difference. G2 integrated the gate with \ev{gate-steps}{two} Euler steps.
+\section{Hypotheses for the next \ev{horizon}{two} weeks}
+\textbf{H1.} We hypothesize that the factors help only by enlarging the effective step. We will train the plain MLP from R1's initial function (N1i) at about \ev{effective-target}{12} times the base FFN rate, combining the \ev{scale}{four}fold rate with the measured \ev{equivalent}{3.018} multiplier. At epoch \ev{final}{160} under the same recipe, we predict a negligible gap to R1-4x. A registered R1-4x lead of at least \ev{margin}{1.000} would implicate update direction as well as size. A non-finite loss will end the run as a failure.
 
-Dense-operator blocks changed their outputs about \ev{dense-low}{1.5} to \ev{dense-high}{2.5} times as much as native on restored updates. Diagonal blocks matched native (E7b). Effective step size therefore also differs across architectures (all scores in Table~\ref{tab:all-images}, trajectories in Figure~\ref{fig:celeba}).
+\textbf{H2.} We hypothesize that native SwiGLU does not gain from the \ev{scale}{four}fold rate (it trailed base-rate native by \ev{gate-gap}{0.559} at epoch \ev{screen}{100}), so K1-4x and R1-4x stay tied with it. A native-4x lead of at least \ev{margin}{1.000} at epoch \ev{final}{160} would refute this and show the ties were a learning-rate effect.
 
-\input{data/k1-4x.tex}
-
-S2/S2b chose rates on selection and scored models on confirmation. Its best-model ratios include Plain (ordinary MLP) and Linear (residual-linear MLP) and exclude the shell controls (Table~\ref{tab:grid}). The protocol left the stream for choosing each family’s best model unspecified. The ODE-to-ordinary SW2 ratio favors ODE at or below \ev{grid-low}{0.9} and ordinary above \ev{grid-high}{1.1}. The Ring8 ranking depended on selection. Choosing by confirmation gave \ev{ring-confirm}{0.848} and by selection \ev{ring-select}{1.008}, so we claim no lead. SwiGLU remained at the extended Ring8 grid’s lower edge. On Product16 ordinary models led either way (\ev{product-confirm}{1.182} and \ev{product-select}{1.188}).
-
-\section{Limitations and conclusion}
-Each run used \ev{seed-count}{one} seed. The epoch-\ev{screen}{100} comparisons for R1-4x and K1-4x reversed later. Epoch-\ev{final}{160} results remain unknown for \ev{stopped-arms}{six} stopped arms (N1i, N1i-2x, N2, S4, T2 and Gexp). CelebA tested FFN rate factors \ev{rate-one}{1}, \ev{rate-two}{2} and \ev{scale}{4} on selected arms. Native SwiGLU reached epoch \ev{final}{160} only at the base rate. FIDs ran on mixed GPU types (replay spread about \ev{gpu-spread}{0.05} FID). Matched epochs leave convergence open. FID10k standard deviations (native \ev{noise-native}{0.080}, M4 \ev{noise-M4}{0.195}) use \ev{noise-blocks}{five} blocks of \ev{noise-streams}{one} noise stream. The synthetic models were small. \ev{proof-reviewers}{One} independent AI agent checked the proofs, which have no formal verification.
-
-A larger effective step is consistent with the linear factors’ FID advantage. An R1-4x lead over an MLP from the same function at the same effective step would challenge it. No tested ODE beat native SwiGLU and the rate-matched linear control under the registered rule; a gain over both at matched budgets would overturn this.
+\clearpage\appendix
+\section{Image quality and learning rate}
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figures/rank.pdf}
+\caption{Final FID50k, lowest first. The dashed line marks native SwiGLU and the dotted line marks native plus \ev{margin}{1.000}. The registered verdict also uses epochs \ev{ep120}{120} and \ev{ep140}{140}.}\label{fig:rank}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figures/rate.pdf}
+\caption{Linear factors improved final FID at both rates. The plain MLP points also differ in initialization: N1 uses ordinary initialization and N1i-4x starts from R1's initial function. The higher-rate trajectories cross after the screen.}\label{fig:rate}
+\end{figure}
 
 \clearpage
-\appendix
-\section{Image scores and comparisons}\vspace{2pt}\label{support:geometry}
-\begin{table}[H]\centering\small
-\begin{tabular}{llr@{\qquad}llr}\toprule
-Model & Hidden block & FID50k & Model & Hidden block & FID50k \\
-\midrule
-R1-4x & Dense linear matrices & \ev{R1-4x-160}{24.234} & R1 & Dense linear matrices & \ev{R1-160}{27.038} \\
-Native & SwiGLU & \ev{native-160}{24.304} & M4 & Midpoint & \ev{M4-160}{27.681} \\
-K1-4x & Euler & \ev{K1-4x-160}{24.586} & K1 & Euler & \ev{K1-160}{27.789} \\
-G2 & Integrated gate & \ev{G2-160}{24.953} & R4 & Narrow SwiGLU & \ev{R4-160}{28.001} \\
-W3 & Diagonal matrix & \ev{W3-160}{25.323} & K8 & Frozen-response Taylor series & \ev{K8-160}{28.083} \\
-T & Linear W3 & \ev{T-160}{25.502} & W1 & Shared matrix & \ev{W1-160}{28.800} \\
-N1i-4x & Plain MLP & \ev{N1i-4x-160}{25.721} & N1 & Plain MLP & \ev{N1-160}{30.852} \\
-W2 & Low-rank matrix & \ev{W2-160}{26.253} & & & \\
-\bottomrule\end{tabular}
-\caption{CelebA128 FID50k at epoch \ev{final}{160}, ascending down each column. K1-4x, R1-4x and N1i-4x used \ev{scale}{four} times the base FFN rate. Inference parameters are about \ev{params-common}{130.4}M except R4 (\ev{params-narrow}{106.9}M), N1, N1i-4x and the collapsed R1 and R1-4x (\ev{params-mlp}{95.8}M).}
-\label{tab:rank}
-\end{table}
+\section{Folds in image models and solver refinement on Ring8}
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/folded-flows.pdf}
+\caption{Each block has \ev{w1-maps}{two} hidden maps. The grid counts negative determinants per K1 map at epoch \ev{final}{160}. The K1-4x scan stops at epoch \ev{screen}{100}. For Euler, an operator norm below $\ev{invertibility-bound}{1}/h$ rules out folds at step size $h$.}\label{fig:fold}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/solver.pdf}
+\caption{Each cloud uses the same \ev{ring-cloud}{1,024} starting points. Refinement shifts the Euler-trained samples and leaves the midpoint-trained samples nearly unchanged. Curves use full confirmation banks and late-checkpoint medians.}\label{fig:solver}
+\end{figure}
+
+\clearpage
+\section{Rotational symmetry and synthetic learning rates}
+\begin{figure}[H]\centering
+\includegraphics[width=.99\linewidth]{figures/sharing.pdf}
+\caption{Rotation error is the mean squared difference between each rotated copy of the field and their average, in common coordinates. Sharing had lower error at \ev{lower}{11} of \ev{checkpoints}{16} checkpoints. Projection erased the lead. At \ev{sharing-end}{20k} it did not shrink steadily with mass imbalance.}\label{fig:sharing}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.99\linewidth]{figures/rate-grid.pdf}
+\caption{An outline marks the rate chosen on the selection samples. Scores use confirmation samples. Ring8 SwiGLU selects the lowest tested rate. Dashed curves are projection-matched MLP controls (S-N1 and S-R1).}\label{fig:grid}
+\end{figure}
+
+\clearpage
+\section{Image generation at matched checkpoints}
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figures/faces.pdf}
+\caption{Each row shows \ev{face-count}{eight} consecutive epoch-\ev{final}{160} samples with exponential moving average weights and \ev{heun-steps}{50} Heun steps. Each column starts from identical noise. These illustrative samples cannot resolve the measured FID gaps by eye.}\label{fig:faces}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/celeba-fid.pdf}
+\caption{Measured FID50k for the learning-rate, width and gate controls. The panels use the same axes. A trace ends at the last measured score.}\label{fig:controls}
+\end{figure}
+
+\clearpage
+\section{Image model glossary and complete scores}
 \input{data/celeba-tables.tex}
 
-{\small Removing $\operatorname{diag}(P)$ makes the exact flow volume-preserving (P4). At inference, FID10k changed by $\ev{volume-K1}{-1.208}$ for K1 and $\ev{volume-M4}{-0.366}$ for M4, within E4’s ceiling of $+\ev{margin}{1.000}$.
-
-Best linear fits to the trained maps raised FID10k by \ev{K1-fit}{54.693} in K1 and \ev{M4-fit}{81.346} in M4 (E2). The trained weights rely on nonlinearity. A quality gain remains unestablished given linear R1’s similar FID (Table~\ref{tab:rank}).}
-
 \clearpage
-\section{Image trajectories and hidden maps}\vspace{2pt}
-\begin{figure}[H]\centering
-\includegraphics[width=0.90\linewidth]{figures/folded-flows.pdf}
-\caption{Folded hidden maps and median operator spectral norm. The K1-4x scan ends at epoch \ev{screen}{100}.}
-\label{fig:fold}\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.84\linewidth]{figures/celeba-fid.pdf}
-\caption{CelebA128 FID50k for the principal learning-rate comparisons and the width and gate controls. The panels share both axes. Each marker is a measured checkpoint.}
-\label{fig:celeba}\end{figure}
-
+\section{Training contrasts, folded maps and tuned scores}
 \input{data/lr-table.tex}
-{\small At the epoch-\ev{screen}{100} screen, K1-4x scored \ev{K1-4x-100}{34.688} against native’s \ev{native-100}{35.918}. Its \ev{screen-gain}{0.936} lead over the registered comparator N1i-4x missed the continuation threshold by \ev{k14-miss}{0.064}.}
+\input{data/folds-table.tex}
+\input{data/ratios-table.tex}
 
 \clearpage
-\section{Synthetic solver tests, rate grid and references}\vspace{2pt}
-\input{data/synthetic-tables.tex}
-
-{\small
+\section{References}
 \input{data/references.tex}
-}
-
-\clearpage
-\section{Earlier sharing and compute tests}\vspace{2pt}
-\input{data/sharing-table.tex}
-\input{data/compute-table.tex}
-{\small \evidenceindex{Derivations P1--P9 and experiments E1--E7, E3b, S1 and S2/S2b}. P8 and P9 followed the results.}
 \end{document}

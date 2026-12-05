@@ -1,0 +1,13 @@
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}\toprule
+Ring8 solver & Trained to refined depth & Effect on median SW2 \\
+\midrule
+Euler & $ 1\to 32$ & 0.109 $\to$ 0.319 \\
+Midpoint & $ 4\to 32$ & Within 10\% of trained-depth SW2 \\
+\addlinespace
+Task & Winner on selection & Winner on confirmation \\
+Ring8 & 1.008 & 0.848 \\
+Product16 & 1.188 & 1.182 \\
+\bottomrule\end{tabular}
+\caption{Top: Ring8 SW2 change at fixed weights, relative to the training depth. Bottom: confirmation SW2 of the best ODE divided by that of the best ordinary model. The columns give the stream used to choose each family winner; S-N1 and S-R1 are excluded.}\label{tab:ratios}
+\end{table}
