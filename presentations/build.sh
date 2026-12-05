@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY="${TALK_PYTHON:-../.venv/bin/python}"
 "$PY" make_data.py
+"$PY" make_summary.py
 compile() {  # compile one .tex file into the directory given as $2
     if command -v tectonic >/dev/null 2>&1; then
         tectonic -o "$2" "$1"
@@ -32,6 +33,7 @@ for tex in charts/*.tex; do
 done
 ls charts/png | wc -l | xargs echo "charts rendered:"
 "$PY" make_deck_spec.py
+"$PY" make_short_spec.py
 "$PY" check_numbers.py
 "$PY" check_layout.py
 # pptxgenjs (npm install in this folder) and the pptx skill's scripts/apply_theme.js (PPTX_SKILL=<skill dir>)

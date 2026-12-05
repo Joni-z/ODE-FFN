@@ -1,0 +1,11 @@
+% Main slide 4: one ablation per design axis against K1 on CelebA (epoch 160).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\input{\talkroot data/axes_summary_gaps.tex}
+\begin{document}\color{ink}
+\begin{tabular}{@{}l@{}}
+\celebachart{axes_summary.dat}{5.6}{1,2,3,4,5}{\axesgaps}\\[1pt]
+{\scriptsize\color{swiglu}\celebalegend}
+\end{tabular}
+\end{document}
