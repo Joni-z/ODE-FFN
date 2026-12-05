@@ -1,0 +1,1499 @@
+{
+ "macros": {
+  "patch": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "jit-patch"
+   },
+   "format": "int"
+  },
+  "image": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "image-size"
+   },
+   "format": "int"
+  },
+  "fidcount": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "fid-count"
+   },
+   "format": "k"
+  },
+  "interval": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "fid-interval"
+   },
+   "format": "int"
+  },
+  "seed": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "model-seed"
+   },
+   "format": "int"
+  },
+  "margin": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "margin"
+   },
+   "format": "f3"
+  },
+  "final": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "final"
+   },
+   "format": "int"
+  },
+  "ep120": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ep120"
+   },
+   "format": "int"
+  },
+  "ep140": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ep140"
+   },
+   "format": "int"
+  },
+  "screen": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "screen"
+   },
+   "format": "int"
+  },
+  "scale": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "scale"
+   },
+   "format": "int"
+  },
+  "native": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "native-160"
+   },
+   "format": "f3"
+  },
+  "k14x": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "K1-4x-160"
+   },
+   "format": "f3"
+  },
+  "nativeplus": {
+   "source": {
+    "kind": "sum",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "native-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "margin"
+    }
+   },
+   "format": "f3"
+  },
+  "gain-base": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "base-linear-gain"
+   },
+   "format": "f3"
+  },
+  "gain-fast": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "linear-gain-late"
+   },
+   "format": "f3"
+  },
+  "params-original": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "original-params"
+   },
+   "format": "comma"
+  },
+  "params-merged": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "collapsed-params"
+   },
+   "format": "comma"
+  },
+  "max-velocity": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "max-velocity"
+   },
+   "format": "sci"
+  },
+  "multiplier": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "equivalent"
+   },
+   "format": "f3"
+  },
+  "kappa-measured": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "kappa-measured"
+   },
+   "format": "f3"
+  },
+  "kappa-random": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "kappa-gaussian"
+   },
+   "format": "f3"
+  },
+  "flows": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "flows"
+   },
+   "format": "int"
+  },
+  "fold-final": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "fold160"
+   },
+   "format": "int"
+  },
+  "fold-fast": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "fast-flows"
+   },
+   "format": "int"
+  },
+  "euler-native": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ring-euler-native"
+   },
+   "format": "f3"
+  },
+  "euler-fine": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ring-euler-fine"
+   },
+   "format": "f3"
+  },
+  "midpoint": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "midpoint"
+   },
+   "format": "int"
+  },
+  "lower": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "lower"
+   },
+   "format": "int"
+  },
+  "checkpoints": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "checkpoints"
+   },
+   "format": "int"
+  },
+  "threshold": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "sharing-threshold"
+   },
+   "format": "int"
+  },
+  "sharing-end": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "sharing-end"
+   },
+   "format": "k"
+  },
+  "modes": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ring-modes"
+   },
+   "format": "int"
+  },
+  "lead-original": {
+   "source": {
+    "kind": "csv",
+    "file": "docs/report4/sharing-equivariance/results.csv",
+    "where": {
+     "law": "Ring8",
+     "model": "stage_operator_midpoint4",
+     "step": "20000"
+    },
+    "column": "original_pooled_sw2_minus_shared"
+   },
+   "format": "s3"
+  },
+  "lead-projected": {
+   "source": {
+    "kind": "csv",
+    "file": "docs/report4/sharing-equivariance/results.csv",
+    "where": {
+     "law": "Ring8",
+     "model": "stage_operator_midpoint4",
+     "step": "20000"
+    },
+    "column": "projected_pooled_sw2_minus_shared"
+   },
+   "format": "s3"
+  },
+  "lead-w25": {
+   "source": {
+    "kind": "csv",
+    "file": "docs/report4/sharing-equivariance/results.csv",
+    "where": {
+     "law": "W25",
+     "model": "stage_operator_midpoint4",
+     "step": "20000"
+    },
+    "column": "original_pooled_sw2_minus_shared"
+   },
+   "format": "s3"
+  },
+  "lead-w50": {
+   "source": {
+    "kind": "csv",
+    "file": "docs/report4/sharing-equivariance/results.csv",
+    "where": {
+     "law": "W50",
+     "model": "stage_operator_midpoint4",
+     "step": "20000"
+    },
+    "column": "original_pooled_sw2_minus_shared"
+   },
+   "format": "s3"
+  },
+  "ratio-low": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "grid-low"
+   },
+   "format": "raw"
+  },
+  "ratio-high": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "grid-high"
+   },
+   "format": "raw"
+  },
+  "target": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "effective-target"
+   },
+   "format": "int"
+  },
+  "stopped": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "stopped-arms"
+   },
+   "format": "int"
+  },
+  "faces": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "face-count"
+   },
+   "format": "int"
+  },
+  "heun": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "heun-steps"
+   },
+   "format": "int"
+  }
+ },
+ "tables": {
+  "rank.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{R1-4x$^{\\star}$}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{native}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{K1-4x$^{\\star}$}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "4",
+     "{G2}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "G2-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "G2-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "5",
+     "{W3}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "6",
+     "{T}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "7",
+     "{N1i-4x$^{\\star}$}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1i-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1i-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "8",
+     "{W2}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W2-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W2-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "9",
+     "{R1}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "10",
+     "{M4}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "M4-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "M4-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "11",
+     "{K1}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "12",
+     "{R4}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "13",
+     "{K8}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "14",
+     "{W1}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "15",
+     "{N1}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "pairs.dat": {
+   "header": "row label isru identity gap",
+   "rows": [
+    [
+     "1",
+     "{K1 / R1}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "diff",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "K1-160"
+       },
+       "b": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "R1-160"
+       }
+      },
+      "format": "s3"
+     }
+    ],
+    [
+     "2",
+     "{W3 / T}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "diff",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "W3-160"
+       },
+       "b": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "T-160"
+       }
+      },
+      "format": "s3"
+     }
+    ],
+    [
+     "3",
+     "{K1-4x / R1-4x}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-minus-R1-4x-160"
+      },
+      "format": "s3"
+     }
+    ]
+   ]
+  },
+  "pair_lines.dat": {
+   "header": "x y",
+   "rows": [
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     "1"
+    ],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     },
+     "1"
+    ],
+    [],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "raw"
+     },
+     "2"
+    ],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     "2"
+    ],
+    [],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "raw"
+     },
+     "3"
+    ],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     "3"
+    ],
+    [],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "raw"
+     },
+     "4"
+    ],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     "4"
+    ]
+   ]
+  },
+  "twin.dat": {
+   "header": "row native twin gap",
+   "rows": [
+    [
+     "4",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "twin-gap"
+      },
+      "format": "s3"
+     }
+    ]
+   ]
+  },
+  "rate_linear.dat": {
+   "header": "x fid label",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     },
+     "{R1}"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     "{R1-4x}"
+    ]
+   ]
+  },
+  "rate_plain.dat": {
+   "header": "x fid label",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1-160"
+      },
+      "format": "raw"
+     },
+     "{N1}"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1i-4x-160"
+      },
+      "format": "raw"
+     },
+     "{N1i-4x}"
+    ]
+   ]
+  },
+  "rate_gaps.dat": {
+   "header": "x y",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1-160"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     }
+    ],
+    [],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "N1i-4x-160"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     }
+    ]
+   ]
+  },
+  "folds_k1.dat": {
+   "header": "epoch folded",
+   "rows": [
+    [
+     "0",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "0",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "20",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "20",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "40",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "40",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "60",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "60",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "80",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "80",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "100",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "100",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "120",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "120",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "140",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "140",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ],
+    [
+     "160",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/geometry.csv",
+       "where": {
+        "experiment": "E3",
+        "scope": "model",
+        "model": "K1",
+        "epoch": "160",
+        "intervention": ""
+       },
+       "column": "negative_step_flows"
+      },
+      "format": "int"
+     }
+    ]
+   ]
+  },
+  "folds_k14x.dat": {
+   "header": "epoch folded",
+   "rows": [
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "screen"
+      },
+      "format": "int"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "fast-flows"
+      },
+      "format": "int"
+     }
+    ]
+   ]
+  },
+  "ladder.dat": {
+   "header": "steps euler midpoint",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "1"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "1"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "2"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "2"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "4"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "4"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "8"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "8"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "16",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "16"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "16"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "32",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "euler1",
+        "inference_n": "32"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "docs/report4/ode-properties/ladder.csv",
+       "where": {
+        "task": "Ring8",
+        "train": "midpoint4",
+        "inference_n": "32"
+       },
+       "column": "median_sw2"
+      },
+      "format": "raw"
+     }
+    ]
+   ]
+  },
+  "ratios.dat": {
+   "header": "row label ratio txt",
+   "rows": [
+    [
+     "1",
+     "{Ring8, picked on confirmation}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "ring-confirm"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "ring-confirm"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{Ring8, picked on selection}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "ring-select"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "ring-select"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{Product16, picked on confirmation}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "product-confirm"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "product-confirm"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "4",
+     "{Product16, picked on selection}",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "product-select"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "product-select"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  }
+ },
+ "strips": {
+  "figures/native.png": "docs/report4/report4-figures/native.png",
+  "figures/K1-4x.png": "docs/report4/report4-figures/K1-4x.png",
+  "figures/R1-4x.png": "docs/report4/report4-figures/R1-4x.png",
+  "figures/N1.png": "docs/report4/report4-figures/N1.png"
+ }
+}
