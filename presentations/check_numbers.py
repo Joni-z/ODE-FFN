@@ -15,7 +15,7 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parent
 ALLOWED = ("reports/report4/", "reports/report3/data/evidence.json", "docs/report4/sharing-equivariance/results.csv",
            "docs/report4/ode-properties/ladder.csv", "docs/report4/ode-properties/geometry.csv",
            "docs/report4/report4-figures/")

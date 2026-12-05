@@ -1,7 +1,7 @@
-"""Convert presentations/final-talk/deck-spec.json into Google Slides batchUpdate requests, one file per slide."""
+"""Convert presentations/deck-spec.json into Google Slides batchUpdate requests, one file per slide."""
 import json, sys, os
-SPEC = '/Users/mr.z/Projects/ODEFFN/presentations/final-talk/deck-spec.json'
-RAW = 'https://raw.githubusercontent.com/Joni-z/ODE-FFN/main/presentations/final-talk/'
+SPEC = '/Users/mr.z/Projects/ODEFFN/presentations/deck-spec.json'
+RAW = 'https://raw.githubusercontent.com/Joni-z/ODE-FFN/main/presentations/'
 OUT = os.environ.get('GSLIDES_OUT', '.')
 EMU = 914400
 d = json.load(open(SPEC)); FONT = d['font']

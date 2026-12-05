@@ -4,7 +4,7 @@
 # python-pptx and Pillow (default: the worktree's ignored .venv; override with TALK_PYTHON).
 set -euo pipefail
 cd "$(dirname "$0")"
-PY="${TALK_PYTHON:-../../.venv/bin/python}"
+PY="${TALK_PYTHON:-../.venv/bin/python}"
 "$PY" make_data.py
 compile() {  # compile one .tex file into the directory given as $2
     if command -v tectonic >/dev/null 2>&1; then

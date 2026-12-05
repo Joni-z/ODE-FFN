@@ -1,12 +1,12 @@
 # Final presentation (7 minutes)
 
-The talk on the storyline of [brief v2](../../handoffs/20261205-final-talk/BRIEF-v2.md): 11 main slides and 3 backup slides in `talk.pptx`. The beamer deck of rounds 1 and 2 was dropped; `slides/slide-NN.png` are Quick Look renders of the PowerPoint slides.
+The talk on the storyline of [brief v2](../handoffs/20261205-final-talk/BRIEF-v2.md): 11 main slides and 3 backup slides in `talk.pptx`. The beamer deck of rounds 1 and 2 was dropped; `slides/slide-NN.png` are Quick Look renders of the PowerPoint slides.
 
 ```sh
 ./build.sh    # data, charts, deck-spec.json, number check, layout check, talk.pptx
 ```
 
-It needs `tectonic` (or `latexmk`/`pdflatex`), `pdftoppm`, and a Python with torch, numpy, einops, python-pptx and Pillow. The default is the ignored `../../.venv`; set `TALK_PYTHON` for another.
+It needs `tectonic` (or `latexmk`/`pdflatex`), `pdftoppm`, and a Python with torch, numpy, einops, python-pptx and Pillow. The default is the ignored `../.venv`; set `TALK_PYTHON` for another.
 
 | File | Role |
 |---|---|

@@ -11,7 +11,7 @@ import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parent
 CLAIMS = "reports/report4/data/claims.json"
 GEOMETRY = "docs/report4/ode-properties/geometry.csv"
 LADDER = "docs/report4/ode-properties/ladder.csv"
