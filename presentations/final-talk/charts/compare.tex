@@ -1,0 +1,16 @@
+% Slide 10: merged R1-4x against native SwiGLU, each quantity relative to SwiGLU.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=240pt, height=96pt, xmin=0, xmax=9, ymax=1.38, ytick={0,0.5,1},
+  xtick={1.5,4.5,7.5}, xticklabels={inference\\parameters (M),FFN MACs per token\\per block (M),FID\N{fidcount}\\(epoch \N{final})},
+  ylabel={relative to SwiGLU}]
+  \renewcommand{\talkbarwidth}{20pt}
+  \talkbars{compare.dat}
+  \node[anchor=south west,font=\scriptsize] at (axis description cs:0.01,0.87) {\swatch{swiglu}\ native SwiGLU\quad \swatch{linear}\ ours: merged R1-4x};
+  \node[font=\scriptsize\bfseries,text=accent,anchor=south] at (axis cs:7.5,1.12) {matches};
+\end{axis}
+\end{tikzpicture}
+\end{document}

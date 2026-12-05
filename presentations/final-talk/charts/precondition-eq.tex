@@ -1,0 +1,12 @@
+% Slide 9: the factored parameterization preconditions gradient flow.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+{\small\renewcommand{\arraystretch}{1.7}%
+\begin{tabular}{@{}l@{\hspace{12pt}}l@{}}
+{\color{swiglu}Factored weight} & $V=(I+P)\,W=A\,W$\\
+{\color{swiglu}Gradient flow on $P, W$} & $\dot V=-\big(\nabla_{V}L\;W^{\top}W+A\,A^{\top}\,\nabla_{V}L\big)$\\
+{\color{ode}\bfseries Effect} & the same loss, a preconditioned and larger step
+\end{tabular}}
+\end{document}

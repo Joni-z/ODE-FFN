@@ -1,0 +1,19 @@
+% Slide 5: epoch-160 FID50k under operator constraints.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talk, xbar, bar width=8.5pt, bar shift=0pt, scale only axis, width=120pt, height=84pt,
+  y dir=reverse, ymin=0.4, ymax=6.6, xmin=0, xmax=9.6, enlarge x limits=false,
+  ytick={1,...,6}, yticklabels from table={\talkroot data/constraints.dat}{label}, y tick label style={font=\scriptsize},
+  ytick style={draw=none}, y axis line style={draw=none}, xtick={0,2,4,6}, xticklabels={22,24,26,28},
+  xlabel={CelebA FID\N{fidcount}, epoch \N{final}}, clip=false]
+  \addplot[fill=swiglu,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{0:0}]{\talkroot data/constraints.dat};
+  \addplot[fill=ode,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/constraints.dat};
+  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+    every node near coord/.append style={anchor=east,font=\scriptsize,inner sep=0pt}]
+    table[x expr=9.6,y=idx,meta=txt]{\talkroot data/constraints.dat};
+\end{axis}
+\end{tikzpicture}
+\end{document}

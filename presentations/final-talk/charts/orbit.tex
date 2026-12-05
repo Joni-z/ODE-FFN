@@ -1,0 +1,14 @@
+% Slide 6: Ring8 field error split into symmetry-preserving and symmetry-breaking parts.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=104pt, height=92pt, xmin=0, xmax=6, ymax=8.4, ytick={0,2,4,6},
+  xtick={1,2,4,5}, xticklabels={15k,20k,15k,20k}, ylabel={field error ($\times10^{-3}$)}, xlabel={training updates}]
+  \talkbars{orbit.dat}
+  \node[font=\scriptsize,align=center,anchor=south] at (axis cs:1.5,6.6) {symmetry-\\[-2pt]preserving};
+  \node[font=\scriptsize,align=center,anchor=south,text=accent] at (axis cs:4.5,7.2) {\bfseries symmetry-\\[-2pt]\bfseries breaking};
+\end{axis}
+\end{tikzpicture}
+\end{document}

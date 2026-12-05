@@ -88,6 +88,30 @@
    },
    "format": "int"
   },
+  "batch": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "batch"
+   },
+   "format": "int"
+  },
+  "ema": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ema-decay"
+   },
+   "format": "raw"
+  },
+  "heun": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "heun-steps"
+   },
+   "format": "int"
+  },
   "native": {
    "source": {
     "kind": "claim",
@@ -101,6 +125,14 @@
     "kind": "claim",
     "file": "reports/report4/data/claims.json",
     "key": "K1-4x-160"
+   },
+   "format": "f3"
+  },
+  "r14x": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "R1-4x-160"
    },
    "format": "f3"
   },
@@ -133,54 +165,6 @@
     "kind": "claim",
     "file": "reports/report4/data/claims.json",
     "key": "linear-gain-late"
-   },
-   "format": "f3"
-  },
-  "params-original": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "original-params"
-   },
-   "format": "comma"
-  },
-  "params-merged": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "collapsed-params"
-   },
-   "format": "comma"
-  },
-  "max-velocity": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "max-velocity"
-   },
-   "format": "sci"
-  },
-  "multiplier": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "equivalent"
-   },
-   "format": "f3"
-  },
-  "kappa-measured": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "kappa-measured"
-   },
-   "format": "f3"
-  },
-  "kappa-random": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "kappa-gaussian"
    },
    "format": "f3"
   },
@@ -229,6 +213,14 @@
     "kind": "claim",
     "file": "reports/report4/data/claims.json",
     "key": "midpoint"
+   },
+   "format": "int"
+  },
+  "within": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "ladder-within"
    },
    "format": "int"
   },
@@ -324,35 +316,11 @@
    },
    "format": "s3"
   },
-  "ratio-low": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "grid-low"
-   },
-   "format": "raw"
-  },
-  "ratio-high": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "grid-high"
-   },
-   "format": "raw"
-  },
   "target": {
    "source": {
     "kind": "claim",
     "file": "reports/report4/data/claims.json",
     "key": "effective-target"
-   },
-   "format": "int"
-  },
-  "stopped": {
-   "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "stopped-arms"
    },
    "format": "int"
   },
@@ -364,13 +332,131 @@
    },
    "format": "int"
   },
-  "heun": {
+  "c8-before": {
    "source": {
-    "kind": "claim",
-    "file": "reports/report4/data/claims.json",
-    "key": "heun-steps"
+    "kind": "r3row",
+    "file": "reports/report3/data/evidence.json",
+    "key": "symmetry_rows",
+    "row": [
+     "ISRU-D"
+    ],
+    "col": 1
    },
-   "format": "int"
+   "format": "f3"
+  },
+  "c8-after": {
+   "source": {
+    "kind": "r3row",
+    "file": "reports/report3/data/evidence.json",
+    "key": "symmetry_rows",
+    "row": [
+     "ISRU-D"
+    ],
+    "col": 2
+   },
+   "format": "f3"
+  },
+  "hidden-ratio": {
+   "source": {
+    "kind": "ratio",
+    "a": {
+     "kind": "r3item",
+     "file": "reports/report3/data/evidence.json",
+     "key": "solver_fidelity",
+     "where": {
+      "dataset": "gmm_ring8_2d",
+      "family": "state_midpoint4"
+     },
+     "field": "rho"
+    },
+    "b": {
+     "kind": "r3item",
+     "file": "reports/report3/data/evidence.json",
+     "key": "solver_fidelity",
+     "where": {
+      "dataset": "gmm_ring8_2d",
+      "family": "state_rk4_2"
+     },
+     "field": "rho"
+    }
+   },
+   "format": "x0"
+  },
+  "params-common": {
+   "source": {
+    "kind": "scale",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "params-common"
+    },
+    "factor": 1000000.0
+   },
+   "format": "M1"
+  },
+  "params-ours": {
+   "source": {
+    "kind": "scale",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "params-mlp"
+    },
+    "factor": 1000000.0
+   },
+   "format": "M1"
+  },
+  "params-cut": {
+   "source": {
+    "kind": "cut",
+    "a": {
+     "kind": "scale",
+     "a": {
+      "kind": "claim",
+      "file": "reports/report4/data/claims.json",
+      "key": "params-mlp"
+     },
+     "factor": 1000000.0
+    },
+    "b": {
+     "kind": "scale",
+     "a": {
+      "kind": "claim",
+      "file": "reports/report4/data/claims.json",
+      "key": "params-common"
+     },
+     "factor": 1000000.0
+    }
+   },
+   "format": "f1"
+  },
+  "macs-cut": {
+   "source": {
+    "kind": "cut",
+    "a": {
+     "kind": "computed",
+     "name": "merged-macs"
+    },
+    "b": {
+     "kind": "computed",
+     "name": "swiglu-macs"
+    }
+   },
+   "format": "f1"
+  },
+  "train-params-ours": {
+   "source": {
+    "kind": "computed",
+    "name": "factored-params"
+   },
+   "format": "comma"
+  },
+  "train-params-swiglu": {
+   "source": {
+    "kind": "computed",
+    "name": "swiglu-params"
+   },
+   "format": "comma"
   }
  },
  "tables": {
@@ -698,7 +784,7 @@
    "header": "row label isru identity gap",
    "rows": [
     [
-     "1",
+     "2",
      "{K1 / R1}",
      {
       "source": {
@@ -734,7 +820,7 @@
      }
     ],
     [
-     "2",
+     "3",
      "{W3 / T}",
      {
       "source": {
@@ -770,7 +856,7 @@
      }
     ],
     [
-     "3",
+     "4",
      "{K1-4x / R1-4x}",
      {
       "source": {
@@ -799,9 +885,60 @@
     ]
    ]
   },
+  "order.dat": {
+   "header": "row k8 k1 gap",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "diff",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "K8-160"
+       },
+       "b": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "K1-160"
+       }
+      },
+      "format": "s3"
+     }
+    ]
+   ]
+  },
   "pair_lines.dat": {
    "header": "x y",
    "rows": [
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "raw"
+     },
+     "1"
+    ],
     [
      {
       "source": {
@@ -813,6 +950,18 @@
      },
      "1"
     ],
+    [],
+    [
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     "2"
+    ],
     [
      {
       "source": {
@@ -822,7 +971,7 @@
       },
       "format": "raw"
      },
-     "1"
+     "2"
     ],
     [],
     [
@@ -834,7 +983,7 @@
       },
       "format": "raw"
      },
-     "2"
+     "3"
     ],
     [
      {
@@ -845,7 +994,7 @@
       },
       "format": "raw"
      },
-     "2"
+     "3"
     ],
     [],
     [
@@ -857,7 +1006,7 @@
       },
       "format": "raw"
      },
-     "3"
+     "4"
     ],
     [
      {
@@ -868,62 +1017,7 @@
       },
       "format": "raw"
      },
-     "3"
-    ],
-    [],
-    [
-     {
-      "source": {
-       "kind": "claim",
-       "file": "reports/report4/data/claims.json",
-       "key": "native-160"
-      },
-      "format": "raw"
-     },
      "4"
-    ],
-    [
-     {
-      "source": {
-       "kind": "claim",
-       "file": "reports/report4/data/claims.json",
-       "key": "T-160"
-      },
-      "format": "raw"
-     },
-     "4"
-    ]
-   ]
-  },
-  "twin.dat": {
-   "header": "row native twin gap",
-   "rows": [
-    [
-     "4",
-     {
-      "source": {
-       "kind": "claim",
-       "file": "reports/report4/data/claims.json",
-       "key": "native-160"
-      },
-      "format": "raw"
-     },
-     {
-      "source": {
-       "kind": "claim",
-       "file": "reports/report4/data/claims.json",
-       "key": "T-160"
-      },
-      "format": "raw"
-     },
-     {
-      "source": {
-       "kind": "claim",
-       "file": "reports/report4/data/claims.json",
-       "key": "twin-gap"
-      },
-      "format": "s3"
-     }
     ]
    ]
   },
@@ -1404,17 +1498,380 @@
     ]
    ]
   },
-  "ratios.dat": {
-   "header": "row label ratio txt",
+  "synthetic.dat": {
+   "header": "x val txt fam",
    "rows": [
     [
      "1",
-     "{Ring8, picked on confirmation}",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "7",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "10",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "11",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "4"
+    ]
+   ]
+  },
+  "sharing_bars.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "4"
+    ]
+   ]
+  },
+  "constraints.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{native SwiGLU}",
+     "0",
      {
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "ring-confirm"
+       "key": "native-160"
       },
       "format": "raw"
      },
@@ -1422,19 +1879,20 @@
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "ring-confirm"
+       "key": "native-160"
       },
       "format": "f3"
      }
     ],
     [
      "2",
-     "{Ring8, picked on selection}",
+     "{W3: diagonal P, widest}",
+     "1",
      {
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "ring-select"
+       "key": "W3-160"
       },
       "format": "raw"
      },
@@ -1442,19 +1900,20 @@
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "ring-select"
+       "key": "W3-160"
       },
       "format": "f3"
      }
     ],
     [
      "3",
-     "{Product16, picked on confirmation}",
+     "{W2: low-rank P, wider}",
+     "1",
      {
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "product-confirm"
+       "key": "W2-160"
       },
       "format": "raw"
      },
@@ -1462,19 +1921,20 @@
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "product-confirm"
+       "key": "W2-160"
       },
       "format": "f3"
      }
     ],
     [
      "4",
-     "{Product16, picked on selection}",
+     "{K1: dense P}",
+     "1",
      {
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "product-select"
+       "key": "K1-160"
       },
       "format": "raw"
      },
@@ -1482,9 +1942,1457 @@
       "source": {
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
-       "key": "product-select"
+       "key": "K1-160"
       },
       "format": "f3"
+     }
+    ],
+    [
+     "5",
+     "{R4: SwiGLU narrowed to K1's width}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "6",
+     "{W1: one shared dense P}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "volume.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "volume-K1"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "volume-K1"
+      },
+      "format": "s3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "volume-M4"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "volume-M4"
+      },
+      "format": "s3"
+     },
+     "1"
+    ]
+   ]
+  },
+  "orbit.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 15000
+        },
+        "field": "symmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 15000
+        },
+        "field": "symmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 20000
+        },
+        "field": "symmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 20000
+        },
+        "field": "symmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "f3"
+     },
+     "0"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 15000
+        },
+        "field": "asymmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 15000
+        },
+        "field": "asymmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 20000
+        },
+        "field": "asymmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "r3item",
+        "file": "reports/report3/data/evidence.json",
+        "key": "orbit_decomposition",
+        "where": {
+         "family": "pd_isru_k1",
+         "step": 20000
+        },
+        "field": "asymmetric_orbit_mse"
+       },
+       "factor": 1000
+      },
+      "format": "f3"
+     },
+     "3"
+    ]
+   ]
+  },
+  "c8.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "ISRU-D"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "ISRU-D"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "ISRU-D"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "ISRU-D"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Tanh-D"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Tanh-D"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Tanh-D"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Tanh-D"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "7",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Free ISRU"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Free ISRU"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Free ISRU"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "Free ISRU"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "10",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "SwiGLU64 / Muon"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "SwiGLU64 / Muon"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "11",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "SwiGLU64 / Muon"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "symmetry_rows",
+       "row": [
+        "SwiGLU64 / Muon"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "2"
+    ]
+   ]
+  },
+  "geometry.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "7",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 4
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / AdamW"
+       ],
+       "col": 4
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 4
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "rank_rows",
+       "row": [
+        "Free ISRU / Muon"
+       ],
+       "col": 4
+      },
+      "format": "f3"
+     },
+     "1"
+    ]
+   ]
+  },
+  "kappa.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "kappa-measured"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "kappa-measured"
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "3",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "kappa-gaussian"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "kappa-gaussian"
+      },
+      "format": "f3"
+     },
+     "4"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "equivalent"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "equivalent"
+      },
+      "format": "f3"
+     },
+     "3"
+    ]
+   ]
+  },
+  "compare.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     "1",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "params-common"
+       },
+       "factor": 1000000.0
+      },
+      "format": "M1"
+     },
+     "0"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "ratio",
+       "a": {
+        "kind": "scale",
+        "a": {
+         "kind": "claim",
+         "file": "reports/report4/data/claims.json",
+         "key": "params-mlp"
+        },
+        "factor": 1000000.0
+       },
+       "b": {
+        "kind": "scale",
+        "a": {
+         "kind": "claim",
+         "file": "reports/report4/data/claims.json",
+         "key": "params-common"
+        },
+        "factor": 1000000.0
+       }
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "params-mlp"
+       },
+       "factor": 1000000.0
+      },
+      "format": "M1"
+     },
+     "2"
+    ],
+    [
+     "4",
+     "1",
+     {
+      "source": {
+       "kind": "computed",
+       "name": "swiglu-macs"
+      },
+      "format": "M2"
+     },
+     "0"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "ratio",
+       "a": {
+        "kind": "computed",
+        "name": "merged-macs"
+       },
+       "b": {
+        "kind": "computed",
+        "name": "swiglu-macs"
+       }
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "computed",
+       "name": "merged-macs"
+      },
+      "format": "M2"
+     },
+     "2"
+    ],
+    [
+     "7",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "f3"
+     },
+     "0"
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "ratio",
+       "a": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "R1-4x-160"
+       },
+       "b": {
+        "kind": "claim",
+        "file": "reports/report4/data/claims.json",
+        "key": "native-160"
+       }
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "f3"
+     },
+     "2"
+    ]
+   ]
+  },
+  "rotation.dat": {
+   "header": "step shared independent",
+   "rows": [
+    [
+     "5",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "5000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "5000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "6",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "6000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "6000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "7",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "7000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "7000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "8",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "8000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "8000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "9",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "9000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "9000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "10",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "10000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "10000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "11",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "11000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "11000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "12",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "12000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "12000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "13",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "13000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "13000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "14",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "14000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "14000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "15",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "15000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "15000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "16",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "16000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "16000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "17",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "17000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "17000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "18",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "18000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "18000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "19",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "19000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "19000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     }
+    ],
+    [
+     "20",
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "state_midpoint4",
+         "step": "20000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "scale",
+       "a": {
+        "kind": "csv",
+        "file": "docs/report4/sharing-equivariance/results.csv",
+        "where": {
+         "law": "Ring8",
+         "model": "stage_operator_midpoint4",
+         "step": "20000"
+        },
+        "column": "model_asymmetry"
+       },
+       "factor": 1000
+      },
+      "format": "raw"
      }
     ]
    ]

@@ -1,0 +1,15 @@
+% Slide 8: optimizer geometry on Product16, Muon against AdamW (Report 3).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\tikzset{talklabel/.style={rotate=90,anchor=west}}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=118pt, height=88pt, xmin=0, xmax=9, ymode=log, ymin=1, ymax=60000, log origin=infty,
+  ytick={1,10,100,1000,10000}, xtick={1.5,4.5,7.5}, xticklabels={update\\rank,entropy\\rank,condition\\number},
+  ylabel={value (log scale)}]
+  \talkbars{geometry.dat}
+  \node[anchor=south west,font=\scriptsize] at (axis description cs:0.02,0.87) {\swatch{light}\ AdamW\quad \swatch{ode}\ Muon};
+\end{axis}
+\end{tikzpicture}
+\end{document}

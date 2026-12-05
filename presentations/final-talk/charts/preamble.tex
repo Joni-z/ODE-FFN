@@ -32,3 +32,18 @@
 \tikzset{
   box/.style={draw=#1,fill=#1!10,rounded corners=2pt,minimum height=19pt,inner xsep=6pt,font=\footnotesize,line width=0.7pt},
   box/.default=swiglu, arr/.style={-{Stealth[length=4.5pt]},line width=0.7pt,draw=swiglu}}
+
+% Generic bar charts: data files with columns "x val txt fam"; fam picks the color.
+\colorlet{light}{swiglu!32}
+\newcommand{\talkbarwidth}{12pt}
+\newcommand{\talkbars}[1]{%
+  \addplot[ybar,bar shift=0pt,bar width=\talkbarwidth,fill=swiglu,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{0:0}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=\talkbarwidth,fill=ode,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=\talkbarwidth,fill=linear,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{2:2}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=\talkbarwidth,fill=accent,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{3:3}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=\talkbarwidth,fill=light,draw=none] table[x=x,y=val,restrict expr to domain={\thisrow{fam}}{4:4}]{\talkroot data/#1};
+  \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
+    every node near coord/.append style={talklabel,font=\scriptsize,inner sep=1.5pt}] table[x=x,y=val,meta=txt]{\talkroot data/#1};}
+\tikzset{talklabel/.style={anchor=south}}
+\pgfplotsset{talkbar/.style={talk, scale only axis, ymin=0, ymajorgrids, grid style={draw=soft},
+  xtick style={draw=none}, x tick label style={font=\scriptsize,align=center}, clip=false, enlarge x limits=false}}

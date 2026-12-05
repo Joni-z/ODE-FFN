@@ -1,0 +1,13 @@
+% Slide 9: sign-step gain and effective step multiplier of the factored model.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=118pt, height=92pt, xmin=0, xmax=6, ymax=3.9, ytick={0,1,2,3},
+  xtick={1,3,5}, xticklabels={{$\kappa$\\measured},{$\kappa$, random\\gradients},{effective\\step}}, ylabel={gain over the merged MLP ($\times$)}]
+  \talkbars{kappa.dat}
+  \draw[dashed,draw=swiglu,line width=0.7pt] (axis cs:0,1)--(axis cs:6,1);
+\end{axis}
+\end{tikzpicture}
+\end{document}

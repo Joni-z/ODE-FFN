@@ -1,27 +1,24 @@
 # Final presentation (7 minutes)
 
-Beamer slides for the final talk: title, seven content slides, two backup slides. The storyline is in [the brief](../../handoffs/20261205-final-talk/BRIEF.md).
+The talk on the storyline of [brief v2](../../handoffs/20261205-final-talk/BRIEF-v2.md): 11 main slides and 3 backup slides in `talk.pptx`. The beamer deck of rounds 1 and 2 was dropped; `slides/slide-NN.png` are Quick Look renders of the PowerPoint slides.
+
+```sh
+./build.sh    # data, charts, deck-spec.json, number check, layout check, talk.pptx
+```
+
+It needs `tectonic` (or `latexmk`/`pdflatex`), `pdftoppm`, and a Python with torch, numpy, einops, python-pptx and Pillow. The default is the ignored `../../.venv`; set `TALK_PYTHON` for another.
 
 | File | Role |
 |---|---|
-| `talk.tex`, `talk.pdf` | Slides (16:9). Charts are pgfplots/TikZ, tables are booktabs. |
-| `make_data.py` | Writes every printed number (`data/numbers.tex`, used as `\N{key}`), every plotted value (`data/*.dat`) and their provenance (`data/manifest.json`) from the Report 4 sources, and copies the four CelebA strips to `figures/`. |
-| `check_numbers.py` | Re-reads the sources with its own code and fails if a macro, a table cell or an image copy differs, if `talk.tex` prints a three-decimal literal, or if a macro is undefined or unused. |
-| `build.sh` | Data, check, compile, slide PNGs, charts, deck spec and PowerPoint. |
-
-```sh
-./build.sh                # data, check, talk.pdf, slides/, charts/, deck-spec.json, talk.pptx
-TALK_DPI=150 ./build.sh   # smaller slide PNGs (default 300 dpi)
-```
-
-The build uses `tectonic`, else `latexmk`, else `pdflatex`, and needs `pdftoppm`. The PowerPoint step needs python-pptx and Pillow: `python3 -m venv ../../.venv && ../../.venv/bin/pip install python-pptx pillow` (`.venv` is ignored by Git), or set `TALK_PPTX_PYTHON`.
+| `make_data.py` | Writes every number (`data/numbers.tex`), every plotted value (`data/*.dat`) and their provenance (`data/manifest.json`) from the Report 3 and Report 4 sources; counts FFN parameters and MACs on the modules of `ffn.py` and `model_jit.py`. |
+| `check_numbers.py` | Re-reads the sources with its own code (FFN counts from the layer shapes) and fails on any difference, on a three-decimal literal in a chart or in `make_deck_spec.py`, and on an undefined or unused number. |
 
 ## Editable deck
 
 | File | Role |
 |---|---|
 | `charts/*.tex`, `charts/preamble.tex` | One standalone source per chart; `talk.tex` inputs the same files. `charts/pdf/` holds the vector output, `charts/png/` the 300 dpi images at their slide size. |
-| `make_deck_spec.py`, `deck-spec.json` | The 10 slides as text, tables and images in inches on a 10 x 5.625 in page, with speaker notes from the "Script." paragraphs of `script.html`. |
+| `make_deck_spec.py`, `deck-spec.json` | The 10 slides as text, tables and images in inches on a 10 x 5.625 in page, with speaker notes written in `make_deck_spec.py` (numbers as `[[key]]` tokens). |
 | `make_pptx.py`, `talk.pptx` | Checks the layout (page bounds, overlaps, text fit, font sizes), then writes the deck. Text and tables are editable; charts are images. |
 | `deck_text.py` | Arial text measurement used by both scripts. |
 
