@@ -1,13 +1,12 @@
-% Slide 2: the block as a truncated ODE solution.
+% Slide 2: the block as a truncated ODE solution (column-width version).
 \documentclass[11pt,border=4pt]{standalone}
 \providecommand{\talkroot}{../}
 \input{preamble.tex}
 \begin{document}\color{ink}
-{\small\renewcommand{\arraystretch}{1.9}%
-\begin{tabular}{@{}l@{\hspace{14pt}}l@{}}
-{\color{swiglu}Linear ODE, response frozen at the input} & $y' = P\,D(x)\,y,\qquad D(x)=\mathrm{diag}\!\big(1/\sqrt{1+1.2\,x^2}\big)$\\
-{\color{swiglu}Closed form} & $y(1)=\exp\!\big(P\,D(x)\big)\,x$\\
-{\color{ode}\bfseries The block computes} & $\displaystyle\sum_{k=0}^{K}\frac{(P\,D(x))^{k}}{k!}\,x$\qquad{\footnotesize $K{=}1$: one Euler step \quad $K{=}8$: close to the closed form}\\
-{\color{swiglu}State-flow variant (M4)} & $y' = P\,q(y)$, \ $q$ re-evaluated, midpoint steps\\
+{\small\renewcommand{\arraystretch}{1.45}%
+\begin{tabular}{@{}l@{\hspace{10pt}}l@{}}
+{\color{swiglu}Linear ODE} & $y' = P\,D(x)\,y,\quad D(x)=\mathrm{diag}\!\big(1/\sqrt{1+1.2\,x^2}\big)$\\
+{\color{ode}\bfseries The block} & $\displaystyle\sum_{k=0}^{K}\frac{(P\,D(x))^{k}}{k!}\,x\;\approx\;\exp\!\big(P\,D(x)\big)\,x$\\[2pt]
+{\color{swiglu}State flow (M4)} & $y' = P\,q(y)$, \ $q$ re-evaluated, midpoint steps\\
 \end{tabular}}
 \end{document}

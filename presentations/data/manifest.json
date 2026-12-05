@@ -457,6 +457,226 @@
     "name": "swiglu-params"
    },
    "format": "comma"
+  },
+  "gap-k8": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K8-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-k8": {
+   "source": {
+    "kind": "verdict",
+    "a": "K8",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-m4": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "M4-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-m4": {
+   "source": {
+    "kind": "verdict",
+    "a": "M4",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-r1": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "R1-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-r1": {
+   "source": {
+    "kind": "verdict",
+    "a": "R1",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-t": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "T-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "W3-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-t": {
+   "source": {
+    "kind": "verdict",
+    "a": "T",
+    "b": "W3"
+   },
+   "format": "verdict"
+  },
+  "gap-r14x": {
+   "source": {
+    "kind": "scale",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-4x-minus-R1-4x-160"
+    },
+    "factor": -1
+   },
+   "format": "s3"
+  },
+  "verdict-r14x": {
+   "source": {
+    "kind": "verdict",
+    "a": "R1-4x",
+    "b": "K1-4x"
+   },
+   "format": "verdict"
+  },
+  "gap-w2": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "W2-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-w2": {
+   "source": {
+    "kind": "verdict",
+    "a": "W2",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-w3": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "W3-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-w3": {
+   "source": {
+    "kind": "verdict",
+    "a": "W3",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-r4": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "R4-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-r4": {
+   "source": {
+    "kind": "verdict",
+    "a": "R4",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "gap-w1": {
+   "source": {
+    "kind": "diff",
+    "a": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "W1-160"
+    },
+    "b": {
+     "kind": "claim",
+     "file": "reports/report4/data/claims.json",
+     "key": "K1-160"
+    }
+   },
+   "format": "s3"
+  },
+  "verdict-w1": {
+   "source": {
+    "kind": "verdict",
+    "a": "W1",
+    "b": "K1"
+   },
+   "format": "verdict"
+  },
+  "w2-rank": {
+   "source": {
+    "kind": "claim",
+    "file": "reports/report4/data/claims.json",
+    "key": "w2-rank"
+   },
+   "format": "int"
   }
  },
  "tables": {
@@ -2793,6 +3013,828 @@
        "kind": "claim",
        "file": "reports/report4/data/claims.json",
        "key": "R1-4x-160"
+      },
+      "format": "f3"
+     },
+     "2"
+    ]
+   ]
+  },
+  "axis1_celeba.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{K1: Euler, order 1}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{K8: Taylor, order 8}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{M4: 4 midpoint steps}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "M4-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "M4-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "axis2_celeba.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{K1: ISRU}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{R1: identity}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3.6",
+     "{W3: ISRU}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "4.6",
+     "{T: identity}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "6.2",
+     "{K1-4x: ISRU}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "7.2",
+     "{R1-4x: identity}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "axis3_celeba.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{K1: dense, 1200}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{W2: low-rank, 2048}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W2-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W2-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{W3: diagonal, 3071}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W3-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "4",
+     "{R4: SwiGLU, 1200}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R4-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "axis4_celeba.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{K1: two P}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{W1: one shared P}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "axis1_syn.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "gmm_ring8_2d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "3.5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "4.5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "6.5",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "rotated_product_bimodal_16d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "rotated_product_bimodal_16d",
+        "family": "state_midpoint4",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "7.5",
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "rotated_product_bimodal_16d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3item",
+       "file": "reports/report3/data/evidence.json",
+       "key": "solver_metrics",
+       "where": {
+        "dataset": "rotated_product_bimodal_16d",
+        "family": "state_rk4_2",
+        "split": "confirmation"
+       },
+       "field": "pooled_sw2"
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "9",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Fixed Taylor K8"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "10",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "coefficient_rows",
+       "row": [
+        "Free Taylor coefficients"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "2"
+    ]
+   ]
+  },
+  "axis2_syn.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Ring8",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "ISRU"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "response_rows",
+       "row": [
+        "Product16",
+        "Scaled tanh"
+       ],
+       "col": 3
+      },
+      "format": "f3"
+     },
+     "2"
+    ]
+   ]
+  },
+  "axis4_syn.dat": {
+   "header": "x val txt fam",
+   "rows": [
+    [
+     "1",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "2",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 1
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 1
+      },
+      "format": "f3"
+     },
+     "2"
+    ],
+    [
+     "4",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Shared P"
+       ],
+       "col": 2
+      },
+      "format": "f3"
+     },
+     "1"
+    ],
+    [
+     "5",
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 2
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "r3row",
+       "file": "reports/report3/data/evidence.json",
+       "key": "sharing_rows",
+       "row": [
+        "Independent stages"
+       ],
+       "col": 2
       },
       "format": "f3"
      },

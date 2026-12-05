@@ -18,6 +18,7 @@ LADDER = "docs/report4/ode-properties/ladder.csv"
 SHARING = "docs/report4/sharing-equivariance/results.csv"
 FACES = "docs/report4/report4-figures"
 R3 = "reports/report3/data/evidence.json"
+R4 = "reports/report4/data/evidence.json"
 
 _cache = {}
 
@@ -63,6 +64,12 @@ def resolve(loc):
         return float(rows[0][loc["field"]])
     if kind == "computed":
         return float(module_counts()[loc["name"]])
+    if kind == "verdict":  # 1 if a - b is a real difference under the registered rule, else 0
+        fid_by_epoch = load(R4)["celeba_fid"]
+        margin = resolve(claim("margin"))
+        gaps = [fid_by_epoch[e][loc["a"]] - fid_by_epoch[e][loc["b"]] for e in ("120", "140")]
+        final = resolve(fid(loc["a"])) - resolve(fid(loc["b"]))
+        return float(abs(final) >= margin and all(g * final > 0 for g in gaps))
     if kind == "scale":
         return resolve(loc["a"]) * loc["factor"]
     a, b = resolve(loc["a"]), resolve(loc["b"])
@@ -144,6 +151,8 @@ def fmt(value, style):
         return f"{value / 1e6:.1f}"
     if style == "M2":
         return f"{value / 1e6:.2f}"
+    if style == "verdict":
+        return "real" if value else "tie"
     raise ValueError(style)
 
 
@@ -201,6 +210,17 @@ MACROS = {
     "train-params-ours": (computed("factored-params"), "comma"),
     "train-params-swiglu": (computed("swiglu-params"), "comma"),
 }
+# Part 1 pair gaps (a - b at epoch 160) and their verdicts under the registered rule
+PAIRS = {"k8": ("K8", "K1"), "m4": ("M4", "K1"), "r1": ("R1", "K1"), "t": ("T", "W3"),
+         "r14x": ("R1-4x", "K1-4x"), "w2": ("W2", "K1"), "w3": ("W3", "K1"), "r4": ("R4", "K1"),
+         "w1": ("W1", "K1")}
+for _key, (_a, _b) in PAIRS.items():
+    _gap = claim("K1-4x-minus-R1-4x-160") if _key == "r14x" else diff(fid(_a), fid(_b))
+    MACROS[f"gap-{_key}"] = (scale(_gap, -1) if _key == "r14x" else _gap, "s3")
+    MACROS[f"verdict-{_key}"] = ({"kind": "verdict", "a": _a, "b": _b}, "verdict")
+MACROS.update({
+    "w2-rank": (claim("w2-rank"), "int"),
+})
 
 # ---- plot tables: file -> (header, rows); a cell is a literal string or (source, format) ----
 FAMILIES = {0: ["native", "G2", "R4"],                       # SwiGLU family
@@ -225,6 +245,15 @@ def pair_rows():
 def bars(*items):
     """Rows 'x val txt fam' for the generic bar charts; an item is (x, source, format, family)."""
     return [[str(x), (src, "raw"), (src, style), str(fam)] for x, src, style, fam in items]
+
+
+def celeba_rows(models, gaps=()):
+    """Horizontal-bar rows; an index in gaps leaves an empty row slot before that model (pair spacing)."""
+    rows, idx = [], 0
+    for i, (model, label, fam) in enumerate(models):
+        idx += 1.6 if i in gaps else 1
+        rows.append([f"{idx:g}", "{%s}" % label, str(fam), raw(fid(model)), (fid(model), "f3")])
+    return rows
 
 
 def orbit(field, step):
@@ -302,6 +331,33 @@ TABLES = {
         ["4", "1", (computed("swiglu-macs"), "M2"), "0"],
         ["5", raw(op("ratio", computed("merged-macs"), computed("swiglu-macs"))), (computed("merged-macs"), "M2"), "2"],
         ["7", "1", (fid("native"), "f3"), "0"], ["8", raw(op("ratio", fid("R1-4x"), fid("native"))), (fid("R1-4x"), "f3"), "2"]]),
+    # Part 1, one CelebA chart per axis: rows "idx label fam fid txt"; fam 0 SwiGLU, 1 reference ODE, 2 ablation
+    "axis1_celeba.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1", "K1: Euler, order 1", 1), ("K8", "K8: Taylor, order 8", 2), ("M4", "M4: 4 midpoint steps", 2)])),
+    "axis2_celeba.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1", "K1: ISRU", 1), ("R1", "R1: identity", 2), ("W3", "W3: ISRU", 1), ("T", "T: identity", 2),
+         ("K1-4x", "K1-4x: ISRU", 1), ("R1-4x", "R1-4x: identity", 2)], gaps=(2, 4))),
+    "axis3_celeba.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1", "K1: dense, 1200", 1), ("W2", "W2: low-rank, 2048", 2), ("W3", "W3: diagonal, 3071", 2),
+         ("R4", "R4: SwiGLU, 1200", 0)])),
+    "axis4_celeba.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1", "K1: two P", 1), ("W1", "W1: one shared P", 2)])),
+    # Part 1 synthetic charts: rows "x val txt fam", fam 1 reference, 2 ablation
+    "axis1_syn.dat": ("x val txt fam", bars(
+        (1, r3item("solver_metrics", "pooled_sw2", dataset="gmm_ring8_2d", family="state_midpoint4", split="confirmation"), "f3", 1),
+        (2, r3item("solver_metrics", "pooled_sw2", dataset="gmm_ring8_2d", family="state_rk4_2", split="confirmation"), "f3", 2),
+        (3.5, r3row("coefficient_rows", ["Fixed Taylor K8"], 1), "f3", 1),
+        (4.5, r3row("coefficient_rows", ["Free Taylor coefficients"], 1), "f3", 2),
+        (6.5, r3item("solver_metrics", "pooled_sw2", dataset="rotated_product_bimodal_16d", family="state_midpoint4", split="confirmation"), "f3", 1),
+        (7.5, r3item("solver_metrics", "pooled_sw2", dataset="rotated_product_bimodal_16d", family="state_rk4_2", split="confirmation"), "f3", 2),
+        (9, r3row("coefficient_rows", ["Fixed Taylor K8"], 2), "f3", 1),
+        (10, r3row("coefficient_rows", ["Free Taylor coefficients"], 2), "f3", 2))),
+    "axis2_syn.dat": ("x val txt fam", bars(
+        (1, r3row("response_rows", ["Ring8", "ISRU"], 3), "f3", 1), (2, r3row("response_rows", ["Ring8", "Scaled tanh"], 3), "f3", 2),
+        (4, r3row("response_rows", ["Product16", "ISRU"], 3), "f3", 1), (5, r3row("response_rows", ["Product16", "Scaled tanh"], 3), "f3", 2))),
+    "axis4_syn.dat": ("x val txt fam", bars(
+        (1, r3row("sharing_rows", ["Shared P"], 1), "f3", 1), (2, r3row("sharing_rows", ["Independent stages"], 1), "f3", 2),
+        (4, r3row("sharing_rows", ["Shared P"], 2), "f3", 1), (5, r3row("sharing_rows", ["Independent stages"], 2), "f3", 2))),
     "rotation.dat": ("step shared independent", [
         [str(k), raw(asymmetry("state_midpoint4", 1000 * k)), raw(asymmetry("stage_operator_midpoint4", 1000 * k))]
         for k in range(5, 21)]),

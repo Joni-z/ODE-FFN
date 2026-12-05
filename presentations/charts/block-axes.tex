@@ -1,0 +1,28 @@
+% Slide 3: the ODE block with the part each design axis changes (markers 1-4).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\tikzset{axmark/.style={circle,fill=accent,text=white,font=\scriptsize\bfseries,inner sep=0.8pt,minimum size=10pt},
+  lab/.style={font=\scriptsize,anchor=west,inner sep=1pt}, vbox/.style={box=#1,minimum width=92pt}}
+\begin{tikzpicture}[node distance=7pt]
+  \node[font=\footnotesize] (x) {$x$};
+  \node[vbox=swiglu,below=of x] (win) {$W_{\rm in}$};
+  \node[vbox=ode,below=of win] (f1) {solve $y'=P_1\,q(y)$};
+  \node[vbox=swiglu,below=of f1] (silu) {SiLU};
+  \node[vbox=ode,below=of silu] (f2) {solve $y'=P_2\,q(y)$};
+  \node[vbox=swiglu,below=of f2] (wout) {$W_{\rm out}$};
+  \foreach \a/\b in {x/win,win/f1,f1/silu,silu/f2,f2/wout} \draw[arr] (\a)--(\b);
+  % markers on the right: solver, nonlinearity, operator
+  \node[axmark] (m1) at ($(f1.east)+(10pt,13pt)$) {1}; \node[lab] at (m1.east) {order $K$, solver steps};
+  \node[axmark] (m2) at ($(f1.east)+(10pt,0pt)$) {2}; \node[lab] at (m2.east) {nonlinearity $q$};
+  \node[axmark] (m3) at ($(f1.east)+(10pt,-13pt)$) {3}; \node[lab] at (m3.east) {structure of $P$};
+  \draw[ode!70,line width=0.5pt] (f1.east)--(m2.west);
+  \draw[ode!70,line width=0.5pt] ($(f1.east)+(0,4pt)$)--(m1.west);
+  \draw[ode!70,line width=0.5pt] ($(f1.east)+(0,-4pt)$)--(m3.west);
+  % sharing: a bracket joining the two operators on the left
+  \draw[accent,line width=0.7pt] ($(f1.west)+(-4pt,0)$) -- ++(-8pt,0) |- ($(f2.west)+(-4pt,0)$);
+  \node[axmark] (m4) at ($(f1.west)!0.5!(f2.west)+(-12pt,0)$) {4};
+  \node[font=\scriptsize,anchor=east,align=right,inner sep=1pt] at (m4.west) {share\\[-1pt]$P_1{=}P_2$};
+\end{tikzpicture}
+\end{document}

@@ -1,25 +1,16 @@
-% Slide 2: SwiGLU block against the ODE block.
+% Slide 2: the ODE block (column-width version).
 \documentclass[11pt,border=4pt]{standalone}
 \providecommand{\talkroot}{../}
 \input{preamble.tex}
 \begin{document}\color{ink}
 \begin{tikzpicture}[node distance=11pt]
-  % SwiGLU row
-  \node[font=\footnotesize\bfseries,text=swiglu,anchor=west] (la) at (0,0) {SwiGLU (native)};
-  \node[font=\footnotesize] (xa) at (3.15,0) {$x$};
-  \node[box,right=of xa] (wa) {$W_{\rm in}$};
-  \node[box,right=of wa] (ga) {SiLU gate $\odot$ value};
-  \node[box,right=of ga] (oa) {$W_{\rm out}$};
-  \draw[arr] (xa)--(wa); \draw[arr] (wa)--(ga); \draw[arr] (ga)--(oa);
-  % ODE row
-  \node[font=\footnotesize\bfseries,text=ode,anchor=west] (lb) at (0,-1.3) {ODE block};
-  \node[font=\footnotesize] (xb) at (3.15,-1.3) {$x$};
+  \node[font=\footnotesize] (xb) at (0,0) {$x$};
   \node[box,right=of xb] (wb) {$W_{\rm in}$};
   \node[box=ode,right=of wb] (f1) {solve $y'=P_1\,q(y)$};
   \node[box,right=of f1] (sb) {SiLU};
   \node[box=ode,right=of sb] (f2) {solve $y'=P_2\,q(y)$};
   \node[box,right=of f2] (ob) {$W_{\rm out}$};
   \draw[arr] (xb)--(wb); \draw[arr] (wb)--(f1); \draw[arr] (f1)--(sb); \draw[arr] (sb)--(f2); \draw[arr] (f2)--(ob);
-  \node[font=\scriptsize,text=ode,below=2pt of sb] {Euler or midpoint steps, learned $P$, nonlinear $q$ (ISRU)};
+  \node[font=\scriptsize,text=ode,below=2pt of sb] {ODE block: Euler or midpoint steps, learned $P$, nonlinear $q$ (ISRU)};
 \end{tikzpicture}
 \end{document}
