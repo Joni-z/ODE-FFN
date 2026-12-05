@@ -1,0 +1,15 @@
+% Slide 10: train the factored block, deploy the merged plain MLP.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}[node distance=38pt]
+  \node[box=linear,minimum height=30pt,align=center,font=\small] (train)
+    {$W_{\rm out}\,(I+P_2)\;\sigma\big((I+P_1)\,W_{\rm in}\,x\big)$};
+  \node[box=swiglu,minimum height=30pt,align=center,font=\small,right=of train] (deploy)
+    {$\widetilde W_{\rm out}\;\sigma\big(\widetilde W_{\rm in}\,x\big)$};
+  \draw[arr,line width=1pt] (train)--node[above,font=\scriptsize]{merge} node[below,font=\scriptsize]{(exact)} (deploy);
+  \node[font=\footnotesize\bfseries,text=linear,above=3pt of train] {Train: linear factors around SiLU};
+  \node[font=\footnotesize\bfseries,text=swiglu,above=3pt of deploy] {Deploy: a plain MLP};
+\end{tikzpicture}
+\end{document}

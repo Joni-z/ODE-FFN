@@ -1,0 +1,15 @@
+% Slide 5: shared against independent stages (Report 3, pooled SW2).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\tikzset{talklabel/.style={rotate=90,anchor=west}}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=92pt, height=84pt, xmin=0, xmax=6, ymax=0.25, ytick={0,0.05,0.1,0.15},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  xtick={1.5,4.5}, xticklabels={Ring8,Product16}, ylabel={synthetic SW2}]
+  \talkbars{sharing_bars.dat}
+  \node[anchor=south west,font=\scriptsize,align=left] at (axis description cs:0.03,0.74) {\swatch{ode}\ shared\\\swatch{light}\ independent};
+\end{axis}
+\end{tikzpicture}
+\end{document}

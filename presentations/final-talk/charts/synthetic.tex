@@ -1,0 +1,19 @@
+% Slide 4: Report 3 synthetic comparisons as paired bars (pooled SW2).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\tikzset{talklabel/.style={rotate=90,anchor=west}}
+\begin{tikzpicture}
+\begin{axis}[talkbar, width=170pt, height=88pt, xmin=0, xmax=12, ymax=0.26, ytick={0,0.05,0.1,0.15},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  xtick={1.5,4.5,7.5,10.5}, xticklabels={midpoint\\vs RK4,fixed\\vs free,ISRU\\vs tanh,ISRU\\vs tanh}, ylabel={synthetic SW2}]
+  \talkbars{synthetic.dat}
+  \node[font=\scriptsize,align=center,anchor=south] at (axis cs:1.5,0.19) {solver\\[-2pt]order};
+  \node[font=\scriptsize,align=center,anchor=south] at (axis cs:4.5,0.19) {Taylor\\[-2pt]coeff.};
+  \node[font=\scriptsize,align=center,anchor=south] at (axis cs:7.5,0.21) {response\\[-2pt]Ring8};
+  \node[font=\scriptsize,align=center,anchor=south] at (axis cs:10.5,0.19) {response\\[-2pt]Product16};
+  \node[font=\scriptsize,text=accent,anchor=north] at (axis description cs:0.42,-0.36) {\bfseries RK4: \N{hidden-ratio}\x{} lower hidden error, same SW2};
+\end{axis}
+\end{tikzpicture}
+\end{document}

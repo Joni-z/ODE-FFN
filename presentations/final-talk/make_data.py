@@ -17,6 +17,7 @@ GEOMETRY = "docs/report4/ode-properties/geometry.csv"
 LADDER = "docs/report4/ode-properties/ladder.csv"
 SHARING = "docs/report4/sharing-equivariance/results.csv"
 FACES = "docs/report4/report4-figures"
+R3 = "reports/report3/data/evidence.json"
 
 _cache = {}
 
@@ -52,8 +53,66 @@ def resolve(loc):
         rows = [r for r in load(loc["file"]) if all(r[k] == v for k, v in loc["where"].items())]
         assert len(rows) == 1, (loc, len(rows))
         return float(rows[0][loc["column"]])
+    if kind == "r3row":  # a row of a Report 3 table, found by its leading labels
+        rows = [r for r in load(loc["file"])[loc["key"]] if r[:len(loc["row"])] == loc["row"]]
+        assert len(rows) == 1, loc
+        return float(rows[0][loc["col"]])
+    if kind == "r3item":
+        rows = [r for r in load(loc["file"])[loc["key"]] if all(r[k] == v for k, v in loc["where"].items())]
+        assert len(rows) == 1, loc
+        return float(rows[0][loc["field"]])
+    if kind == "computed":
+        return float(module_counts()[loc["name"]])
+    if kind == "scale":
+        return resolve(loc["a"]) * loc["factor"]
     a, b = resolve(loc["a"]), resolve(loc["b"])
+    if kind == "ratio":
+        return a / b
+    if kind == "cut":  # percentage by which a is below b
+        return 100 * (1 - a / b)
     return a - b if kind == "diff" else a + b
+
+
+_counts = {}
+
+
+def module_counts():
+    """FFN parameters and multiply-accumulates per token per block, counted on the modules."""
+    if not _counts:
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from torch import nn
+        from ffn import LinearLayer, TwoFlowFFN
+        from model_jit import SwiGLUFFN
+        dim, width = 768, 1200  # JiT-B hidden size; internal width of R1
+        native = SwiGLUFFN(dim, int(dim * 4.0))
+        factored = TwoFlowFFN(dim, width, LinearLayer)
+        merged = TwoFlowFFN(dim, width, LinearLayer)
+        merged.ode1 = merged.ode2 = nn.Identity()
+        for name, module in (("swiglu", native), ("factored", factored), ("merged", merged)):
+            _counts[name + "-params"] = sum(p.numel() for p in module.parameters())
+            _counts[name + "-macs"] = sum(m.weight.numel() for m in module.modules() if isinstance(m, nn.Linear))
+    return _counts
+
+
+def r3row(key, row, col):
+    return {"kind": "r3row", "file": R3, "key": key, "row": row, "col": col}
+
+
+def r3item(key, field, **where):
+    return {"kind": "r3item", "file": R3, "key": key, "where": where, "field": field}
+
+
+def computed(name):
+    return {"kind": "computed", "name": name}
+
+
+def op(kind, a, b):
+    return {"kind": kind, "a": a, "b": b}
+
+
+def scale(a, factor):
+    return {"kind": "scale", "a": a, "factor": factor}
 
 
 def fmt(value, style):
@@ -75,6 +134,16 @@ def fmt(value, style):
         return f"{mantissa}\\times10^{{{int(exponent)}}}"
     if style == "raw":
         return repr(value)
+    if style == "x0":
+        return f"{value:.0f}"
+    if style == "f1":
+        return f"{value:.1f}"
+    if style == "f2":
+        return f"{value:.2f}"
+    if style == "M1":  # a count in millions
+        return f"{value / 1e6:.1f}"
+    if style == "M2":
+        return f"{value / 1e6:.2f}"
     raise ValueError(style)
 
 
@@ -96,27 +165,25 @@ def ladder(train, steps):
 
 
 # ---- printed numbers: macro key -> (source, format) ----
+MILLION = 1e6
+PARAMS_OURS, PARAMS_NATIVE = scale(claim("params-mlp"), MILLION), scale(claim("params-common"), MILLION)
+RHO = {name: r3item("solver_fidelity", "rho", dataset="gmm_ring8_2d", family=name)
+       for name in ("state_midpoint4", "state_rk4_2")}
 MACROS = {
     "patch": (claim("jit-patch"), "int"), "image": (claim("image-size"), "int"),
     "fidcount": (claim("fid-count"), "k"), "interval": (claim("fid-interval"), "int"),
     "seed": (claim("model-seed"), "int"), "margin": (claim("margin"), "f3"),
     "final": (claim("final"), "int"), "ep120": (claim("ep120"), "int"),
     "ep140": (claim("ep140"), "int"), "screen": (claim("screen"), "int"),
-    "scale": (claim("scale"), "int"),
-    "native": (fid("native"), "f3"), "k14x": (fid("K1-4x"), "f3"),
+    "scale": (claim("scale"), "int"), "batch": (claim("batch"), "int"),
+    "ema": (claim("ema-decay"), "raw"), "heun": (claim("heun-steps"), "int"),
+    "native": (fid("native"), "f3"), "k14x": (fid("K1-4x"), "f3"), "r14x": (fid("R1-4x"), "f3"),
     "nativeplus": (add(fid("native"), claim("margin")), "f3"),
     "gain-base": (claim("base-linear-gain"), "f3"), "gain-fast": (claim("linear-gain-late"), "f3"),
-    "params-original": (claim("original-params"), "comma"),
-    "params-merged": (claim("collapsed-params"), "comma"),
-    "max-velocity": (claim("max-velocity"), "sci"),
-    "multiplier": (claim("equivalent"), "f3"),
-    "kappa-measured": (claim("kappa-measured"), "f3"),
-    "kappa-random": (claim("kappa-gaussian"), "f3"),
     "flows": (claim("flows"), "int"), "fold-final": (claim("fold160"), "int"),
     "fold-fast": (claim("fast-flows"), "int"),
-    "euler-native": (claim("ring-euler-native"), "f3"),
-    "euler-fine": (claim("ring-euler-fine"), "f3"),
-    "midpoint": (claim("midpoint"), "int"),
+    "euler-native": (claim("ring-euler-native"), "f3"), "euler-fine": (claim("ring-euler-fine"), "f3"),
+    "midpoint": (claim("midpoint"), "int"), "within": (claim("ladder-within"), "int"),
     "lower": (claim("lower"), "int"), "checkpoints": (claim("checkpoints"), "int"),
     "threshold": (claim("sharing-threshold"), "int"), "sharing-end": (claim("sharing-end"), "k"),
     "modes": (claim("ring-modes"), "int"),
@@ -124,9 +191,15 @@ MACROS = {
     "lead-projected": (shared_gap("Ring8", "projected_pooled_sw2_minus_shared"), "s3"),
     "lead-w25": (shared_gap("W25", "original_pooled_sw2_minus_shared"), "s3"),
     "lead-w50": (shared_gap("W50", "original_pooled_sw2_minus_shared"), "s3"),
-    "ratio-low": (claim("grid-low"), "raw"), "ratio-high": (claim("grid-high"), "raw"),
-    "target": (claim("effective-target"), "int"), "stopped": (claim("stopped-arms"), "int"),
-    "faces": (claim("face-count"), "int"), "heun": (claim("heun-steps"), "int"),
+    "target": (claim("effective-target"), "int"),
+    "faces": (claim("face-count"), "int"),
+    "c8-before": (r3row("symmetry_rows", ["ISRU-D"], 1), "f3"), "c8-after": (r3row("symmetry_rows", ["ISRU-D"], 2), "f3"),
+    "hidden-ratio": (op("ratio", RHO["state_midpoint4"], RHO["state_rk4_2"]), "x0"),
+    "params-common": (PARAMS_NATIVE, "M1"), "params-ours": (PARAMS_OURS, "M1"),
+    "params-cut": (op("cut", PARAMS_OURS, PARAMS_NATIVE), "f1"),
+    "macs-cut": (op("cut", computed("merged-macs"), computed("swiglu-macs")), "f1"),
+    "train-params-ours": (computed("factored-params"), "comma"),
+    "train-params-swiglu": (computed("swiglu-params"), "comma"),
 }
 
 # ---- plot tables: file -> (header, rows); a cell is a literal string or (source, format) ----
@@ -146,7 +219,24 @@ def pair_rows():
     pairs = [("K1", "R1", "{K1 / R1}"), ("W3", "T", "{W3 / T}"), ("K1-4x", "R1-4x", "{K1-4x / R1-4x}")]
     gaps = [diff(fid("K1"), fid("R1")), diff(fid("W3"), fid("T")), claim("K1-4x-minus-R1-4x-160")]
     return [[str(i), label, (fid(a), "raw"), (fid(b), "raw"), (gap, "s3")]
-            for i, ((a, b, label), gap) in enumerate(zip(pairs, gaps), 1)]
+            for i, ((a, b, label), gap) in enumerate(zip(pairs, gaps), 2)]
+
+
+def bars(*items):
+    """Rows 'x val txt fam' for the generic bar charts; an item is (x, source, format, family)."""
+    return [[str(x), (src, "raw"), (src, style), str(fam)] for x, src, style, fam in items]
+
+
+def orbit(field, step):
+    return scale(r3item("orbit_decomposition", field, family="pd_isru_k1", step=step), 1000)
+
+
+def sw2(family):
+    return r3item("solver_metrics", "pooled_sw2", dataset="gmm_ring8_2d", family=family, split="confirmation")
+
+
+def asymmetry(model, step):
+    return scale(cell(SHARING, "model_asymmetry", law="Ring8", model=model, step=str(step)), 1000)
 
 
 def segments(pairs):
@@ -161,12 +251,11 @@ raw = lambda loc: (loc, "raw")  # noqa: E731
 TABLES = {
     "rank.dat": ("idx label fam fid txt", rank_rows()),
     "pairs.dat": ("row label isru identity gap", pair_rows()),
-    "pair_lines.dat": ("x y", segments([((raw(fid("K1")), "1"), (raw(fid("R1")), "1")),
-                                        ((raw(fid("W3")), "2"), (raw(fid("T")), "2")),
-                                        ((raw(fid("K1-4x")), "3"), (raw(fid("R1-4x")), "3")),
-                                        ((raw(fid("native")), "4"), (raw(fid("T")), "4"))])),
-    "twin.dat": ("row native twin gap", [["4", raw(fid("native")), raw(fid("T")),
-                                          (claim("twin-gap"), "s3")]]),
+    "order.dat": ("row k8 k1 gap", [["1", raw(fid("K8")), raw(fid("K1")), (diff(fid("K8"), fid("K1")), "s3")]]),
+    "pair_lines.dat": ("x y", segments([((raw(fid("K8")), "1"), (raw(fid("K1")), "1")),
+                                        ((raw(fid("K1")), "2"), (raw(fid("R1")), "2")),
+                                        ((raw(fid("W3")), "3"), (raw(fid("T")), "3")),
+                                        ((raw(fid("K1-4x")), "4"), (raw(fid("R1-4x")), "4"))])),
     "rate_linear.dat": ("x fid label", [["1", raw(fid("R1")), "{R1}"],
                                         ["2", raw(fid("R1-4x")), "{R1-4x}"]]),
     "rate_plain.dat": ("x fid label", [["1", raw(fid("N1")), "{N1}"],
@@ -177,11 +266,45 @@ TABLES = {
     "folds_k14x.dat": ("epoch folded", [[(claim("screen"), "int"), (claim("fast-flows"), "int")]]),
     "ladder.dat": ("steps euler midpoint", [[str(n), raw(ladder("euler1", n)), raw(ladder("midpoint4", n))]
                                             for n in (1, 2, 4, 8, 16, 32)]),
-    "ratios.dat": ("row label ratio txt", [
-        ["1", "{Ring8, picked on confirmation}", raw(claim("ring-confirm")), (claim("ring-confirm"), "f3")],
-        ["2", "{Ring8, picked on selection}", raw(claim("ring-select")), (claim("ring-select"), "f3")],
-        ["3", "{Product16, picked on confirmation}", raw(claim("product-confirm")), (claim("product-confirm"), "f3")],
-        ["4", "{Product16, picked on selection}", raw(claim("product-select")), (claim("product-select"), "f3")]]),
+    # Report 3 synthetic comparisons (Ring8 unless stated), pooled SW2
+    "synthetic.dat": ("x val txt fam", bars(
+        (1, sw2("state_midpoint4"), "f3", 1), (2, sw2("state_rk4_2"), "f3", 4),
+        (4, r3row("coefficient_rows", ["Fixed Taylor K8"], 1), "f3", 1),
+        (5, r3row("coefficient_rows", ["Free Taylor coefficients"], 1), "f3", 4),
+        (7, r3row("response_rows", ["Ring8", "ISRU"], 3), "f3", 1),
+        (8, r3row("response_rows", ["Ring8", "Scaled tanh"], 3), "f3", 4),
+        (10, r3row("response_rows", ["Product16", "ISRU"], 3), "f3", 1),
+        (11, r3row("response_rows", ["Product16", "Scaled tanh"], 3), "f3", 4))),
+    "sharing_bars.dat": ("x val txt fam", bars(
+        (1, r3row("sharing_rows", ["Shared P"], 1), "f3", 1), (2, r3row("sharing_rows", ["Independent stages"], 1), "f3", 4),
+        (4, r3row("sharing_rows", ["Shared P"], 2), "f3", 1), (5, r3row("sharing_rows", ["Independent stages"], 2), "f3", 4))),
+    "constraints.dat": ("idx label fam fid txt", [
+        [str(i), "{%s}" % label, str(fam), raw(fid(m)), (fid(m), "f3")] for i, (m, label, fam) in enumerate([
+            ("native", "native SwiGLU", 0), ("W3", "W3: diagonal P, widest", 1), ("W2", "W2: low-rank P, wider", 1),
+            ("K1", "K1: dense P", 1), ("R4", "R4: SwiGLU narrowed to K1's width", 0),
+            ("W1", "W1: one shared dense P", 1)], 1)]),
+    "volume.dat": ("x val txt fam", bars((1, claim("volume-K1"), "s3", 1), (2, claim("volume-M4"), "s3", 1))),
+    "orbit.dat": ("x val txt fam", bars(
+        (1, orbit("symmetric_orbit_mse", 15000), "f3", 4), (2, orbit("symmetric_orbit_mse", 20000), "f3", 0),
+        (4, orbit("asymmetric_orbit_mse", 15000), "f3", 4), (5, orbit("asymmetric_orbit_mse", 20000), "f3", 3))),
+    "c8.dat": ("x val txt fam", bars(*[
+        item for name, i in [("ISRU-D", 0), ("Tanh-D", 1), ("Free ISRU", 2), ("SwiGLU64 / Muon", 3)]
+        for item in ((3 * i + 1, r3row("symmetry_rows", [name], 1), "f3", 4),
+                     (3 * i + 2, r3row("symmetry_rows", [name], 2), "f3", 2))])),
+    "geometry.dat": ("x val txt fam", bars(*[
+        item for i, col in enumerate((1, 3, 4))
+        for item in ((3 * i + 1, r3row("rank_rows", ["Free ISRU / AdamW"], col), "f3", 4),
+                     (3 * i + 2, r3row("rank_rows", ["Free ISRU / Muon"], col), "f3", 1))])),
+    "kappa.dat": ("x val txt fam", bars(
+        (1, claim("kappa-measured"), "f3", 2), (3, claim("kappa-gaussian"), "f3", 4), (5, claim("equivalent"), "f3", 3))),
+    "compare.dat": ("x val txt fam", [
+        ["1", "1", (PARAMS_NATIVE, "M1"), "0"], ["2", raw(op("ratio", PARAMS_OURS, PARAMS_NATIVE)), (PARAMS_OURS, "M1"), "2"],
+        ["4", "1", (computed("swiglu-macs"), "M2"), "0"],
+        ["5", raw(op("ratio", computed("merged-macs"), computed("swiglu-macs"))), (computed("merged-macs"), "M2"), "2"],
+        ["7", "1", (fid("native"), "f3"), "0"], ["8", raw(op("ratio", fid("R1-4x"), fid("native"))), (fid("R1-4x"), "f3"), "2"]]),
+    "rotation.dat": ("step shared independent", [
+        [str(k), raw(asymmetry("state_midpoint4", 1000 * k)), raw(asymmetry("stage_operator_midpoint4", 1000 * k))]
+        for k in range(5, 21)]),
 }
 STRIPS = ["native", "K1-4x", "R1-4x", "N1"]
 

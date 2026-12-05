@@ -1,0 +1,13 @@
+% Slide 2: the block as a truncated ODE solution.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+{\small\renewcommand{\arraystretch}{1.9}%
+\begin{tabular}{@{}l@{\hspace{14pt}}l@{}}
+{\color{swiglu}Linear ODE, response frozen at the input} & $y' = P\,D(x)\,y,\qquad D(x)=\mathrm{diag}\!\big(1/\sqrt{1+1.2\,x^2}\big)$\\
+{\color{swiglu}Closed form} & $y(1)=\exp\!\big(P\,D(x)\big)\,x$\\
+{\color{ode}\bfseries The block computes} & $\displaystyle\sum_{k=0}^{K}\frac{(P\,D(x))^{k}}{k!}\,x$\qquad{\footnotesize $K{=}1$: one Euler step \quad $K{=}8$: close to the closed form}\\
+{\color{swiglu}State-flow variant (M4)} & $y' = P\,q(y)$, \ $q$ re-evaluated, midpoint steps\\
+\end{tabular}}
+\end{document}

@@ -4,34 +4,27 @@
 \input{preamble.tex}
 \begin{document}\color{ink}
 \begin{tikzpicture}
-\begin{axis}[talk, scale only axis, width=205pt, height=108pt, y dir=reverse, ymin=0.45, ymax=4.75,
-  xmin=23.7, xmax=28.3, xtick={24,25,26,27,28}, ytick={1,2,3,4},
-  yticklabels={{K1 / R1 \ (dense)},{W3 / T \ (diagonal)},{K1-4x / R1-4x \ (\N{scale}\x{} rate)},{T / native \ (no gate)}},
+\begin{axis}[talk, scale only axis, width=150pt, height=104pt, y dir=reverse, ymin=0.45, ymax=4.75,
+  xmin=23.7, xmax=28.6, xtick={24,25,26,27,28}, ytick={1,2,3,4},
+  yticklabels={{K8 / K1 \ (higher order)},{K1 / R1 \ (dense)},{W3 / T \ (diagonal)},{K1-4x / R1-4x \ (\N{scale}\x{} rate)}},
   ytick style={draw=none}, y axis line style={draw=none},
-  xmajorgrids, grid style={draw=soft}, xlabel={FID\N{fidcount} at epoch \N{final}}, clip=false]
+  xmajorgrids, grid style={draw=soft}, xlabel={CelebA FID\N{fidcount} at epoch \N{final}}, clip=false]
   \addplot[draw=swiglu!45,line width=2.4pt,empty line=jump] table[x=x,y=y]{\talkroot data/pair_lines.dat};
+  \addplot[only marks,mark=*,mark size=3.6pt,color=ode] table[x=k8,y=row]{\talkroot data/order.dat};
+  \addplot[only marks,mark=o,mark size=3.2pt,line width=1.2pt,color=ode] table[x=k1,y=row]{\talkroot data/order.dat};
   \addplot[only marks,mark=*,mark size=3.6pt,color=ode] table[x=isru,y=row]{\talkroot data/pairs.dat};
   \addplot[only marks,mark=*,mark size=3.6pt,color=linear] table[x=identity,y=row]{\talkroot data/pairs.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=swiglu] table[x=native,y=row]{\talkroot data/twin.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=linear] table[x=twin,y=row]{\talkroot data/twin.dat};
-  % gap column
   \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,inner sep=0pt}] table[x expr=29.55,y=row,meta=gap]{\talkroot data/pairs.dat};
-  \addplot[only marks,mark=none,nodes near coords={\pgfplotspointmeta},point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,inner sep=0pt,font=\footnotesize\bfseries,text=accent}] table[x expr=29.55,y=row,meta=gap]{\talkroot data/twin.dat};
-  \node[anchor=east,font=\scriptsize,text=swiglu,inner sep=0pt] at (axis cs:29.55,0.35) {FID gap (first $-$ second)};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,1) {tie};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,2) {tie};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,3) {tie};
-  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:29.75,4) {real};
-  \draw[draw=soft,line width=0.6pt] (axis cs:23.7,3.5)--(axis cs:30.5,3.5);
-  % the registered margin, to scale
-  \pgfmathsetmacro{\barend}{26.9+\N{margin}}
-  \draw[|-|,line width=0.7pt,draw=swiglu] (axis cs:26.9,4.45)--(axis cs:\barend,4.45);
-  \node[anchor=west,font=\scriptsize,text=swiglu] at (axis cs:\barend,4.45) {margin \N{margin}};
-  % legend
-  \node[anchor=north,font=\footnotesize] at (axis description cs:0.5,-0.36)
-    {\tikz\fill[ode](0,0)circle(3pt);\ ISRU (ODE)\qquad \tikz\fill[linear](0,0)circle(3pt);\ identity (linear twin)\qquad \tikz\fill[swiglu](0,0)circle(3pt);\ native SwiGLU};
+    every node near coord/.append style={anchor=east,inner sep=0pt}] table[x expr=30.3,y=row,meta=gap]{\talkroot data/order.dat};
+  \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
+    every node near coord/.append style={anchor=east,inner sep=0pt}] table[x expr=30.3,y=row,meta=gap]{\talkroot data/pairs.dat};
+  \node[anchor=east,font=\scriptsize,text=swiglu,inner sep=0pt] at (axis cs:30.3,0.3) {gap (first $-$ second)};
+  \draw[draw=soft,line width=0.6pt] (axis cs:23.7,1.5)--(axis cs:30.3,1.5);
+  \pgfmathsetmacro{\barend}{24.2+\N{margin}}
+  \draw[|-|,line width=0.7pt,draw=swiglu] (axis cs:24.2,1.05)--(axis cs:\barend,1.05);
+  \node[anchor=west,font=\scriptsize,text=swiglu] at (axis cs:\barend,1.05) {margin \N{margin}};
+  \node[anchor=north,font=\scriptsize] at (axis description cs:0.35,-0.36)
+    {\tikz\fill[ode](0,0)circle(3pt);\ with nonlinearity\quad \tikz\fill[linear](0,0)circle(3pt);\ nonlinearity removed};
 \end{axis}
 \end{tikzpicture}
 \end{document}
