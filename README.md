@@ -2,11 +2,15 @@
 
 Does evolving each token under a shared ODE improve generation in a flow-matching model? This repository tests feedforward layers inside the [JiT authors’ image model](https://github.com/LTH14/JiT/tree/cbc743a2ada5e9762697da2c83f8c4f8379e8c17), with native SwiGLU as the baseline.
 
-## Findings
+## Final findings
 
-- **CelebA128.** At the common FFN learning rate, no ODE variant tested beats native SwiGLU at epoch 160 and matched parameters. At epoch 160, SwiGLU reaches FID50k 24.304. The best block with a learned operator P reaches 25.323, and it behaves like a plain wide MLP. Four-step midpoint reaches 27.681. [All models](STATUS.md#celeba128-epoch-160)
-- **Synthetic data.** With the same bounded readout and training budget, SwiGLU has lower SW2 than four-step midpoint on Ring8 (0.054 vs. 0.076) and Product16 (0.023 vs. 0.028). [Matched comparisons](docs/report4/midpoint-refresh/README.md)
-- **Inside the trained blocks.** The one-step ODE block fails under a finer hidden solve. The block trained with four midpoint steps stays consistent, because four midpoint steps resolve any such trained P well. [ODE insight](docs/report4/ode-insight/README.md)
+The project is complete. The final report is [Report 4](reports/report4/report4.pdf) (draft until the user finalizes it). It answers three questions on CelebA128, with seed 0 and a registered decision rule (a difference needs 1.000 FID50k at epoch 160 with the same sign at 120 and 140).
+
+1. **Does an ODE block improve image quality?** No. Native SwiGLU scored 24.304. The best ODE block, the one-step Euler block K1 at four times the FFN learning rate, scored 24.586: negligible by the rule. [All models](STATUS.md#celeba128-epoch-160)
+2. **What does the ODE part contribute?** Its nonlinear response nothing measurable, at the base and at the fourfold rate. The useful part is linear: factors that merge exactly into an ordinary MLP after training, yet improve training (3.814 FID at the base rate, 1.487 at four times the rate). They enlarge the effective training step about threefold; whether that explains the whole benefit is not established. [Evidence](docs/report4/ode-properties/README.md)
+3. **Is the trained hidden map an ODE flow?** One-step blocks often are provably not: 12 of 24 maps fold in K1 at epoch 160, without hurting FID. The four-step midpoint model showed no fold.
+
+On the synthetic tasks no ODE advantage survives learning-rate tuning, and the professor's equivariance explanation for weight sharing is not supported. [Plan and registered readings](refine-logs/EXPERIMENT_PLAN.md)
 
 ## Code
 
@@ -19,6 +23,6 @@ Does evolving each token under a shared ODE improve generation in a flow-matchin
 
 ## Reports and records
 
-[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Final report (draft)](reports/report4/report4.pdf) · [Project status](STATUS.md) · [Research index](docs/README.md) · [Development paths](docs/development.md)
+[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Report 4, final (draft)](reports/report4/report4.pdf) · [Project status](STATUS.md) · [Research index](docs/README.md) · [Development paths](docs/development.md)
 
 [Upstream provenance](UPSTREAM.md) records the JiT source revision and local changes. The [research archive branch](https://github.com/Joni-z/ODE-FFN/tree/research-archive-20261101) preserves the earlier framework.
