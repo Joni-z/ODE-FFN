@@ -3,19 +3,10 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[scaled=0.95]{helvet}
-\usepackage{amsmath,booktabs,array,graphicx}
-\usepackage{pgfplots,pgfplotstable}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\input{data/numbers.tex}
-
-% Colors as in Report 4 Figure 1.
-\definecolor{swiglu}{HTML}{363E47}
-\definecolor{ode}{HTML}{2D6492}
-\definecolor{linear}{HTML}{007E78}
-\definecolor{accent}{HTML}{B55B21}
-\definecolor{soft}{HTML}{DCE1E6}
-\definecolor{ink}{HTML}{1E2329}
+\usepackage{booktabs,array}
+\usepackage{standalone}
+\newcommand{\talkroot}{}
+\input{charts/preamble.tex}  % packages, colors, plot style, numbers
 
 \usetheme{default}
 \setbeamertemplate{navigation symbols}{}
@@ -30,21 +21,7 @@
 \setlength{\leftmargini}{12pt}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcommand{\x}{$\times$}
 \newcommand{\key}[1]{{\color{accent}\bfseries #1}}
-\newcommand{\swatch}[1]{{\color{#1}\rule{7pt}{7pt}}}
-\pgfplotsset{
-  talk/.style={
-    tick label style={font=\footnotesize}, label style={font=\footnotesize},
-    axis line style={draw=swiglu!60}, tick style={draw=swiglu!60},
-    axis lines=left, axis line style={-}, tick align=outside,
-    every node near coord/.append style={font=\footnotesize},
-  },
-}
-
-\tikzset{
-  box/.style={draw=#1,fill=#1!10,rounded corners=2pt,minimum height=19pt,inner xsep=6pt,font=\footnotesize,line width=0.7pt},
-  box/.default=swiglu, arr/.style={-{Stealth[length=4.5pt]},line width=0.7pt,draw=swiglu}}
 \setbeamercolor{callout}{bg=soft!60,fg=ink}
 
 \title{What does a hidden ODE add to an FFN?}
@@ -70,25 +47,7 @@ Zhizhe Zhang\par
 \begin{frame}{We test ODE solver steps as the FFN against SwiGLU}
 \vspace{8pt}
 \centering
-\begin{tikzpicture}[node distance=11pt]
-  % SwiGLU row
-  \node[font=\footnotesize\bfseries,text=swiglu,anchor=west] (la) at (0,0) {SwiGLU (native)};
-  \node[font=\footnotesize] (xa) at (3.15,0) {$x$};
-  \node[box,right=of xa] (wa) {$W_{\rm in}$};
-  \node[box,right=of wa] (ga) {SiLU gate $\odot$ value};
-  \node[box,right=of ga] (oa) {$W_{\rm out}$};
-  \draw[arr] (xa)--(wa); \draw[arr] (wa)--(ga); \draw[arr] (ga)--(oa);
-  % ODE row
-  \node[font=\footnotesize\bfseries,text=ode,anchor=west] (lb) at (0,-1.3) {ODE block};
-  \node[font=\footnotesize] (xb) at (3.15,-1.3) {$x$};
-  \node[box,right=of xb] (wb) {$W_{\rm in}$};
-  \node[box=ode,right=of wb] (f1) {solve $y'=P_1\,q(y)$};
-  \node[box,right=of f1] (sb) {SiLU};
-  \node[box=ode,right=of sb] (f2) {solve $y'=P_2\,q(y)$};
-  \node[box,right=of f2] (ob) {$W_{\rm out}$};
-  \draw[arr] (xb)--(wb); \draw[arr] (wb)--(f1); \draw[arr] (f1)--(sb); \draw[arr] (sb)--(f2); \draw[arr] (f2)--(ob);
-  \node[font=\scriptsize,text=ode,below=2pt of sb] {Euler or midpoint steps, learned $P$, nonlinear $q$ (ISRU)};
-\end{tikzpicture}
+\input{charts/block-diagram.tex}
 
 \vspace{14pt}
 \begin{columns}[T,totalwidth=\textwidth]
@@ -112,33 +71,10 @@ Q3 & Is the trained map an ODE flow?
 \begin{frame}{Q1: No ODE block beats native SwiGLU}
 \vspace{-3pt}
 \begin{columns}[c,totalwidth=\textwidth]
-\begin{column}{0.74\textwidth}
-\begin{tikzpicture}
-\begin{axis}[talk, xbar, bar width=7.4pt, bar shift=0pt, scale only axis, width=262pt, height=172pt,
-  y dir=reverse, ymin=0.35, ymax=15.65, xmin=0, xmax=12, enlarge x limits=false,
-  ytick={1,...,15}, yticklabels from table={data/rank.dat}{label}, y tick label style={font=\scriptsize},
-  ytick style={draw=none}, y axis line style={draw=none}, xtick={0,2,4,6,8,10}, xticklabels={22,24,26,28,30,32},
-  xlabel={FID\N{fidcount} at epoch \N{final} (lower is better)}, clip=false]
-  \addplot[fill=swiglu,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{0:0}]{data/rank.dat};
-  \addplot[fill=ode,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{1:1}]{data/rank.dat};
-  \addplot[fill=linear,draw=none] table[x expr={\thisrow{fid}-22},y=idx,restrict expr to domain={\thisrow{fam}}{2:2}]{data/rank.dat};
-  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,font=\scriptsize,inner sep=0pt}]
-    table[x expr=12,y=idx,meta=txt]{data/rank.dat};
-  \draw[dashed,line width=0.8pt,draw=black] (axis cs:{\N{native}-22},0.35)--(axis cs:{\N{native}-22},15.65);
-  \draw[densely dotted,line width=1.1pt,draw=black] (axis cs:{\N{nativeplus}-22},0.35)--(axis cs:{\N{nativeplus}-22},15.65);
-\end{axis}
-\end{tikzpicture}
+\begin{column}{0.72\textwidth}
+\input{charts/rank.tex}
 \end{column}
 \begin{column}{0.26\textwidth}
-{\footnotesize
-\swatch{swiglu}\ SwiGLU family\\[2pt]
-\swatch{ode}\ ODE\\[2pt]
-\swatch{linear}\ Linear factors / MLP\\[6pt]
-\tikz[baseline=-0.6ex]\draw[dashed,line width=0.8pt](0,0)--(14pt,0);\ native\\[2pt]
-\tikz[baseline=-0.6ex]\draw[densely dotted,line width=1.1pt](0,0)--(14pt,0);\ native $+$ \N{margin}\\[2pt]
-$^{\star}$\ \N{scale}\x{} FFN learning rate\par}
-\vspace{10pt}
 \begin{beamercolorbox}[wd=\linewidth,sep=5pt,rounded=true]{callout}
 {\small Best ODE: K1-4x \textbf{\N{k14x}}\\ native \textbf{\N{native}}\\[3pt] \key{A tie.}}
 \end{beamercolorbox}
@@ -150,37 +86,8 @@ $^{\star}$\ \N{scale}\x{} FFN learning rate\par}
 \begin{frame}{Q2a: The ODE's nonlinearity adds nothing}
 \vspace{-2pt}
 \centering
-\begin{tikzpicture}
-\begin{axis}[talk, scale only axis, width=205pt, height=118pt, y dir=reverse, ymin=0.45, ymax=4.75,
-  xmin=23.7, xmax=28.3, xtick={24,25,26,27,28}, ytick={1,2,3,4},
-  yticklabels={{K1 / R1 \ (dense)},{W3 / T \ (diagonal)},{K1-4x / R1-4x \ (\N{scale}\x{} rate)},{T / native \ (no gate)}},
-  ytick style={draw=none}, y axis line style={draw=none},
-  xmajorgrids, grid style={draw=soft}, xlabel={FID\N{fidcount} at epoch \N{final}}, clip=false]
-  \addplot[draw=swiglu!45,line width=2.4pt,empty line=jump] table[x=x,y=y]{data/pair_lines.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=ode] table[x=isru,y=row]{data/pairs.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=linear] table[x=identity,y=row]{data/pairs.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=swiglu] table[x=native,y=row]{data/twin.dat};
-  \addplot[only marks,mark=*,mark size=3.6pt,color=linear] table[x=twin,y=row]{data/twin.dat};
-  % gap column
-  \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,inner sep=0pt}] table[x expr=29.55,y=row,meta=gap]{data/pairs.dat};
-  \addplot[only marks,mark=none,nodes near coords={$\pgfplotspointmeta$},point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,inner sep=0pt,font=\footnotesize\bfseries\boldmath,text=accent}] table[x expr=29.55,y=row,meta=gap]{data/twin.dat};
-  \node[anchor=east,font=\scriptsize,text=swiglu,inner sep=0pt] at (axis cs:29.55,0.35) {FID gap (first $-$ second)};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,1) {tie};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,2) {tie};
-  \node[anchor=west,font=\footnotesize] at (axis cs:29.75,3) {tie};
-  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:29.75,4) {real};
-  \draw[draw=soft,line width=0.6pt] (axis cs:23.7,3.5)--(axis cs:30.5,3.5);
-  % the registered margin, to scale
-  \pgfmathsetmacro{\barend}{26.9+\N{margin}}
-  \draw[|-|,line width=0.7pt,draw=swiglu] (axis cs:26.9,4.45)--(axis cs:\barend,4.45);
-  \node[anchor=west,font=\scriptsize,text=swiglu] at (axis cs:\barend,4.45) {margin \N{margin}};
-\end{axis}
-\end{tikzpicture}
+\input{charts/dumbbell.tex}
 
-\vspace{1pt}
-{\footnotesize\tikz\fill[ode](0,0)circle(3pt);\ ISRU (ODE)\qquad \tikz\fill[linear](0,0)circle(3pt);\ identity (linear twin)\qquad \tikz\fill[swiglu](0,0)circle(3pt);\ native SwiGLU\par}
 \vspace{6pt}
 {\small Removing the nonlinearity changes FID by less than \N{margin} in all three pairs.\\
 The ungated twin T trails native: the gate is the likely cause (T also differs in width).\par}
@@ -189,31 +96,17 @@ The ungated twin T trails native: the gate is the likely cause (T also differs i
 % ---------------------------------------------------------------- 4 Q2b
 \begin{frame}{Q2b: The linear factors help training, like a larger step}
 \vspace{-9pt}
-{\small\[
- f(x)=\underbrace{W_{\rm out}(I+P_2)}_{\text{merged output matrix}}\;\sigma\big(\underbrace{(I+P_1)W_{\rm in}}_{\text{merged input matrix}}\,x\big)
- \qquad\text{\footnotesize the factors merge exactly into a plain MLP}
-\]}
+\vspace{12pt}
+{\centering\input{charts/merge-equation.tex}\qquad{\footnotesize the factors merge exactly into a plain MLP}\par}
+\vspace{9pt}
 \vspace{-9pt}
 \begin{columns}[c,totalwidth=\textwidth]
 \begin{column}{0.44\textwidth}
-\begin{tikzpicture}
-\begin{axis}[talk, scale only axis, width=128pt, height=104pt, xmin=0.55, xmax=2.75, ymin=23, ymax=32.2,
-  xtick={1,2}, xticklabels={base rate, \N{scale}\x{} rate}, ytick={24,26,28,30,32},
-  ylabel={FID\N{fidcount}, epoch \N{final}}, xlabel={FFN learning rate}, ymajorgrids, grid style={draw=soft}, clip=false]
-  \addplot[draw=swiglu!55,line width=0.9pt,empty line=jump] table[x=x,y=y]{data/rate_gaps.dat};
-  \addplot[color=linear,line width=1.2pt,mark=*,mark size=3.2pt,nodes near coords,point meta=explicit symbolic,
-    every node near coord/.append style={anchor=north east,text=linear,inner sep=3pt}] table[x=x,y=fid,meta=label]{data/rate_linear.dat};
-  \addplot[only marks,color=linear,mark=square,mark size=3pt,line width=1.1pt,nodes near coords,point meta=explicit symbolic,
-    every node near coord/.append style={anchor=south east,text=linear,inner sep=3pt}] table[x=x,y=fid,meta=label]{data/rate_plain.dat};
-  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:1.05,28.9) {\N{gain-base}};
-  \node[anchor=west,font=\footnotesize\bfseries,text=accent] at (axis cs:2.05,25) {\N{gain-fast}};
-\end{axis}
-\end{tikzpicture}
+\input{charts/rate.tex}
 \end{column}
 \begin{column}{0.56\textwidth}
 {\footnotesize
-\tikz\draw[linear,line width=1.1pt](0,0)rectangle(5pt,5pt);\ plain MLP (N1 and N1i-4x differ in initialization)\\[1pt]
-\tikz\fill[linear](0,0)circle(2.8pt);\ linear factors (R1)\par
+N1 and N1i-4x differ in initialization.\par
 \vspace{5pt}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabular}{@{}l@{\hspace{6pt}}r@{}}\toprule
@@ -235,48 +128,15 @@ Gradient gain $\kappa$, measured & \N{kappa-measured}\\
 \vspace{2pt}
 \begin{columns}[b,totalwidth=\textwidth]
 \begin{column}{0.25\textwidth}\centering
-\begin{tikzpicture}
-\begin{axis}[scale only axis, width=84pt, height=108pt, axis lines=left, xtick=\empty, ytick=\empty,
-  xmin=0, xmax=3.3, ymin=0, ymax=3.5, xlabel={input $y$}, ylabel={output $F(y)$},
-  label style={font=\footnotesize}, axis line style={draw=swiglu!60}, clip=false, ylabel style={yshift=5pt}, xlabel style={yshift=2pt}]
-  \addplot[domain=0.05:3.09,samples=80,line width=1.3pt,color=ode] {x+0.9*sin(deg(2*x))};
-  \addplot[domain=1.09:2.05,samples=30,line width=2pt,color=accent] {x+0.9*sin(deg(2*x))};
-  \draw[dashed,draw=swiglu!70] (axis cs:0,1.5708)--(axis cs:2.45,1.5708);
-  \draw[dashed,draw=swiglu!70] (axis cs:0.69,0)--(axis cs:0.69,1.5708);
-  \draw[dashed,draw=swiglu!70] (axis cs:2.45,0)--(axis cs:2.45,1.5708);
-  \fill[ink] (axis cs:0.69,1.5708) circle (2.2pt) (axis cs:2.45,1.5708) circle (2.2pt);
-  \node[font=\scriptsize,text=accent,anchor=south] at (axis cs:1.45,2.6) {$\det<0$};
-  \draw[accent,line width=0.5pt] (axis cs:1.47,2.6)--(axis cs:1.55,1.72);
-\end{axis}
-\end{tikzpicture}\\[1pt]
+\input{charts/fold-sketch.tex}\\[1pt]
 {\footnotesize A fold: two inputs,\\ one output\par}
 \end{column}
 \begin{column}{0.36\textwidth}\centering
-\begin{tikzpicture}
-\begin{axis}[talk, scale only axis, width=112pt, height=108pt, xmin=-6, xmax=172, ymin=0, ymax=27,
-  xtick={0,40,80,120,160}, ytick={0,6,12,18,24}, xlabel={training epoch},
-  ylabel={folded maps (of \N{flows})}, ymajorgrids, grid style={draw=soft}, clip=false]
-  \addplot[color=ode,line width=1.2pt,mark=*,mark size=2.6pt] table[x=epoch,y=folded]{data/folds_k1.dat};
-  \addplot[only marks,color=ode,mark=diamond*,mark size=4.6pt] table[x=epoch,y=folded]{data/folds_k14x.dat};
-  \node[anchor=south east,font=\footnotesize,text=ode] at (axis cs:170,13) {K1: \N{fold-final}};
-  \node[anchor=east,font=\footnotesize,text=ode] at (axis cs:92,22.3) {K1-4x: \N{fold-fast}};
-\end{axis}
-\end{tikzpicture}\\[1pt]
+\input{charts/fold-counts.tex}\\[1pt]
 {\footnotesize Folds in the image models\par}
 \end{column}
 \begin{column}{0.38\textwidth}\centering
-\begin{tikzpicture}
-\begin{axis}[talk, scale only axis, width=110pt, height=108pt, xmode=log, log basis x=2, xmin=0.8, xmax=40,
-  ymin=0, ymax=0.37, xtick={1,2,4,8,16,32}, xticklabels={1,2,4,8,16,32}, ytick={0,0.1,0.2,0.3},
-  yticklabel style={/pgf/number format/fixed}, xlabel={hidden solver steps at inference},
-  ylabel={Ring8 SW2}, ymajorgrids, grid style={draw=soft}, clip=false, minor tick style={draw=none}]
-  \addplot[color=ode,line width=1.2pt,mark=*,mark size=2.6pt] table[x=steps,y=euler]{data/ladder.dat};
-  \addplot[color=swiglu,line width=1.2pt,dashed,mark=square*,mark size=2.4pt,mark options={solid}] table[x=steps,y=midpoint]{data/ladder.dat};
-  \node[anchor=south west,font=\footnotesize,text=ode,inner sep=2pt] at (axis cs:1.15,0.02) {\N{euler-native}};
-  \node[anchor=south east,font=\footnotesize,text=ode,inner sep=2pt] at (axis cs:36,0.33) {Euler-1 model: \N{euler-fine}};
-  \node[anchor=north east,font=\footnotesize,text=swiglu,inner sep=2pt] at (axis cs:36,0.07) {midpoint-\N{midpoint} model};
-\end{axis}
-\end{tikzpicture}\\[1pt]
+\input{charts/solver.tex}\\[1pt]
 {\footnotesize Refining the solver at fixed weights\par}
 \end{column}
 \end{columns}
@@ -297,21 +157,7 @@ Broken symmetry (Ring8, W25, W50) & lead shrinks steadily & $\N{lead-original}$,
 \vspace{7pt}
 \begin{columns}[c,totalwidth=\textwidth]
 \begin{column}{0.66\textwidth}
-\begin{tikzpicture}
-\begin{axis}[talk, xbar, bar width=8.5pt, bar shift=0pt, scale only axis, width=132pt, height=58pt, y dir=reverse,
-  ymin=0.4, ymax=4.6, xmin=0, xmax=1.62, xtick={0,0.5,1}, ytick={1,2,3,4},
-  yticklabels from table={data/ratios.dat}{label}, ytick style={draw=none}, y axis line style={draw=none},
-  xlabel={best ODE / best ordinary SW2}, clip=false]
-  \fill[soft] (axis cs:\N{ratio-low},0.4) rectangle (axis cs:\N{ratio-high},4.6);
-  \addplot[fill=ode,draw=none] table[x=ratio,y=row]{data/ratios.dat};
-  \draw[dashed,line width=0.7pt] (axis cs:\N{ratio-low},0.4)--(axis cs:\N{ratio-low},4.6);
-  \draw[dashed,line width=0.7pt] (axis cs:\N{ratio-high},0.4)--(axis cs:\N{ratio-high},4.6);
-  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
-    every node near coord/.append style={anchor=east,inner sep=0pt}] table[x expr=1.62,y=row,meta=txt]{data/ratios.dat};
-  \node[anchor=south,font=\scriptsize,inner sep=1.5pt] at (axis cs:\N{ratio-low},0.4) {\N{ratio-low}};
-  \node[anchor=south,font=\scriptsize,inner sep=1.5pt] at (axis cs:\N{ratio-high},0.4) {\N{ratio-high}};
-\end{axis}
-\end{tikzpicture}
+\input{charts/ratios.tex}
 \end{column}
 \begin{column}{0.34\textwidth}
 {\small Sharing: \key{not supported.}\\[5pt]

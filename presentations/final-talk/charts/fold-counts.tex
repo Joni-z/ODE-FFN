@@ -1,0 +1,16 @@
+% Slide 6: folded hidden maps over training.
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[talk, scale only axis, width=112pt, height=104pt, xmin=-6, xmax=172, ymin=0, ymax=27,
+  xtick={0,40,80,120,160}, ytick={0,6,12,18,24}, xlabel={training epoch},
+  ylabel={folded maps (of \N{flows})}, ymajorgrids, grid style={draw=soft}, clip=false]
+  \addplot[color=ode,line width=1.2pt,mark=*,mark size=2.6pt] table[x=epoch,y=folded]{\talkroot data/folds_k1.dat};
+  \addplot[only marks,color=ode,mark=diamond*,mark size=4.6pt] table[x=epoch,y=folded]{\talkroot data/folds_k14x.dat};
+  \node[anchor=south east,font=\footnotesize,text=ode] at (axis cs:170,13) {K1: \N{fold-final}};
+  \node[anchor=east,font=\footnotesize,text=ode] at (axis cs:92,22.3) {K1-4x: \N{fold-fast}};
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,34 @@
+% Shared by talk.tex and the standalone charts: colors, plot style and the verified numbers.
+% \talkroot is the path from the compiled file to presentations/final-talk/ ("" or "../").
+\usepackage{amsmath,graphicx}
+\usepackage{pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\input{\talkroot data/numbers.tex}
+\makeatletter
+\@ifclassloaded{beamer}{}{% a standalone chart: same sans-serif text and math as the slides
+  \usepackage[T1]{fontenc}\usepackage[scaled=0.95]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}\usepackage{sansmath}\sansmath}
+\makeatother
+
+% Colors as in Report 4 Figure 1.
+\definecolor{swiglu}{HTML}{363E47}
+\definecolor{ode}{HTML}{2D6492}
+\definecolor{linear}{HTML}{007E78}
+\definecolor{accent}{HTML}{B55B21}
+\definecolor{soft}{HTML}{DCE1E6}
+\definecolor{ink}{HTML}{1E2329}
+
+\newcommand{\x}{$\times$}
+\newcommand{\swatch}[1]{{\color{#1}\rule{7pt}{7pt}}}
+\pgfplotsset{
+  talk/.style={
+    tick label style={font=\footnotesize}, label style={font=\footnotesize},
+    axis line style={draw=swiglu!60}, tick style={draw=swiglu!60},
+    axis lines=left, axis line style={-}, tick align=outside,
+    every node near coord/.append style={font=\footnotesize},
+  },
+}
+\tikzset{
+  box/.style={draw=#1,fill=#1!10,rounded corners=2pt,minimum height=19pt,inner xsep=6pt,font=\footnotesize,line width=0.7pt},
+  box/.default=swiglu, arr/.style={-{Stealth[length=4.5pt]},line width=0.7pt,draw=swiglu}}

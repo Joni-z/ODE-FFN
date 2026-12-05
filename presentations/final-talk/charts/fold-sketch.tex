@@ -1,0 +1,20 @@
+% Slide 6: sketch of a fold (illustrative, not data).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\begin{tikzpicture}
+\begin{axis}[scale only axis, width=84pt, height=104pt, axis lines=left, xtick=\empty, ytick=\empty,
+  xmin=0, xmax=3.3, ymin=0, ymax=3.5, xlabel={input $y$}, ylabel={output $F(y)$},
+  label style={font=\footnotesize}, axis line style={draw=swiglu!60}, clip=false, ylabel style={yshift=5pt}, xlabel style={yshift=2pt}]
+  \addplot[domain=0.05:3.09,samples=80,line width=1.3pt,color=ode] {x+0.9*sin(deg(2*x))};
+  \addplot[domain=1.09:2.05,samples=30,line width=2pt,color=accent] {x+0.9*sin(deg(2*x))};
+  \draw[dashed,draw=swiglu!70] (axis cs:0,1.5708)--(axis cs:2.45,1.5708);
+  \draw[dashed,draw=swiglu!70] (axis cs:0.69,0)--(axis cs:0.69,1.5708);
+  \draw[dashed,draw=swiglu!70] (axis cs:2.45,0)--(axis cs:2.45,1.5708);
+  \fill[ink] (axis cs:0.69,1.5708) circle (2.2pt) (axis cs:2.45,1.5708) circle (2.2pt);
+  \node[font=\scriptsize,text=accent,anchor=south] at (axis cs:1.45,2.6) {$\det<0$};
+  \draw[accent,line width=0.5pt] (axis cs:1.47,2.6)--(axis cs:1.55,1.72);
+\end{axis}
+\end{tikzpicture}
+\end{document}
