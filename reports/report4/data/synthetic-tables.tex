@@ -1,5 +1,4 @@
 \begin{table}[H]\centering\small
-\caption{S1. Median pooled SW2 at the \ev{ladder-first}{16k}, \ev{ladder-middle}{18k} and \ev{ladder-last}{20k} checkpoints, by training solver and inference step count. Bold marks the trained depth. Euler-trained models use Euler throughout. The midpoint models use midpoint throughout.}\label{tab:ladder}
 \begin{tabular}{llrrrrrr}\toprule
 Task & Training & 1 & 2 & 4 & 8 & 16 & 32 \\
 \midrule
@@ -14,10 +13,11 @@ Product16 & Euler 1 & \textbf{0.058} & 0.382 & 0.517 & 0.578 & 0.607 & 0.621 \\
  & Midpoint 2 & 0.093 & \textbf{0.058} & 0.063 & 0.065 & 0.066 & 0.066 \\
  & Midpoint 4 & 0.107 & 0.067 & \textbf{0.061} & 0.060 & 0.059 & 0.059 \\
  & Midpoint 8 & 0.113 & 0.070 & 0.062 & \textbf{0.060} & 0.060 & 0.060 \\
-\bottomrule\end{tabular}\end{table}
+\bottomrule\end{tabular}
+\caption{S1. Median pooled SW2 at the \ev{ladder-first}{16k}, \ev{ladder-middle}{18k} and \ev{ladder-last}{20k} checkpoints, by training solver and inference step count. Bold marks the trained depth. Euler-trained models use Euler throughout. The midpoint models use midpoint throughout.}\label{tab:ladder}
+\end{table}
 
 \begin{table}[H]\centering\small
-\caption{S2b. Confirmation SW2 at each learning-rate multiplier. Bold marks the rate chosen on the selection stream for each model. Scores use the same checkpoints as the solver table.}\label{tab:grid}
 \begin{tabular}{llrrrrrrrr}\toprule
 Task & Model & 0.0625 & 0.125 & 0.25 & 0.5 & 1 & 2 & 4 & 8 \\
 \midrule
@@ -36,9 +36,6 @@ Product16 & S-N1 & 0.058 & \textbf{0.055} & 0.057 & 0.060 & 0.071 & 0.072 & 0.06
  & Linear & 0.119 & 0.069 & \textbf{0.053} & 0.067 & 0.058 & 0.087 & 0.076 & 0.067 \\
  & Plain & 0.055 & 0.052 & \textbf{0.051} & 0.064 & 0.067 & 0.070 & 0.057 & 0.062 \\
  & SwiGLU & 0.046 & 0.039 & \textbf{0.038} & 0.042 & 0.049 & 0.051 & 0.048 & 0.054 \\
-\bottomrule\end{tabular}\end{table}
-
-{\small Plain and Linear are the ordinary MLP and its residual-linear version. The separate
-synthetic shell controls S-N1 and S-R1 add free input and output projections, with
-extra linear factors only in S-R1. They do not enter the best-model ratios.
-Ring8 SwiGLU selected the lower edge of the extended grid.}
+\bottomrule\end{tabular}
+\caption{S2b. Confirmation SW2 at each learning-rate multiplier. Bold marks the rate chosen on the selection stream for each model. Scores use the same checkpoints as the solver table.}\label{tab:grid}
+\end{table}

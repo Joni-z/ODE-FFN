@@ -1,5 +1,4 @@
 \begin{table}[H]\centering\small
-\caption{FID50k for every trained image model at the screen and final comparison. A dash means no measured FID at that epoch.}\label{tab:all-images}
 \begin{tabular}{llrr}\toprule
 Model & FFN & Epoch 100 & Epoch 160 \\
 \midrule
@@ -24,20 +23,6 @@ S4 & Native SwiGLU with four times its FFN learning rate & 36.476 & --- \\
 R1-4x & R1 with four times its FFN learning rate & 35.694 & \ev{R1-4x-160}{24.234} \\
 T2 & W2 with linear low-rank operators & 36.761 & --- \\
 Gexp & SwiGLU gate integrated by the exact exponential & 36.701 & --- \\
-\bottomrule\end{tabular}\end{table}
-
-\begin{table}[H]\centering\small
-\caption{Training controls. Each entry is the arm's FID50k minus its reference at the same epoch. Negative values favor the arm.}\label{tab:lr}
-\begin{tabular}{llrrrrr}\toprule
-Arm & Reference & 80 & 100 & 120 & 140 & 160 \\
-\midrule
-N1 & R1 & +4.966 & +4.732 & +4.646 & +3.635 & +3.814 \\
-N1i & R1 & +10.478 & +8.146 & --- & --- & --- \\
-N1i-2x & R1 & +1.031 & $-$0.278 & --- & --- & --- \\
-N1i-4x & R1 & $-$2.071 & $-$1.495 & $-$1.530 & $-$1.373 & $-$1.317 \\
-S4 & native & --- & +0.559 & --- & --- & --- \\
-R1-4x & N1i-4x & +2.762 & +0.070 & $\ev{R1-4x-minus-N1i-4x-120}{-1.205}$ & $\ev{R1-4x-minus-N1i-4x-140}{-1.448}$ & $\ev{R1-4x-minus-N1i-4x-160}{-1.487}$ \\
-N2 & native & --- & $-$0.553 & --- & --- & --- \\
-K1-4x & N1i-4x & $-$2.221 & $-$0.936 & $\ev{K1-4x-minus-N1i-4x-120}{-1.322}$ & $\ev{K1-4x-minus-N1i-4x-140}{-1.131}$ & $\ev{K1-4x-minus-N1i-4x-160}{-1.135}$ \\
-K1-4x & R1-4x & $\ev{K1-4x-minus-R1-4x-80}{-4.983}$ & $\ev{K1-4x-minus-R1-4x-100}{-1.006}$ & $\ev{K1-4x-minus-R1-4x-120}{-0.117}$ & $\ev{K1-4x-minus-R1-4x-140}{+0.317}$ & $\ev{K1-4x-minus-R1-4x-160}{+0.352}$ \\
-\bottomrule\end{tabular}\end{table}
+\bottomrule\end{tabular}
+\caption{FID50k for every trained image model at the screen and final comparison. A dash means no measured FID at that epoch.}\label{tab:all-images}
+\end{table}
