@@ -34,3 +34,7 @@ Sources: `reports/report4/data/claims.json`, `docs/report4/ode-properties/{ladde
 `slide-01.png` is the title; `slide-02` to `slide-08` are storyline slides 1 to 7; `slide-09` and `slide-10` are Backup A and B.
 
 Fonts: the page is 160 mm wide, so 8 pt here equals 17 pt on a standard 13.33 in widescreen slide. Body text is 10 to 11 pt and the smallest chart label is 8 pt.
+
+## Google Slides
+
+The deck was also built in Google Slides from `deck-spec.json` with `make_gslides_requests.py` (one Slides API batch per slide; images load from the public GitHub copies under `charts/png/`). In Google Slides, three elements were then moved by hand after a render check: the slide-5 table and its footnote, and the slide-7 ratio chart and text, because Google tables render taller than requested. Speaker notes hold the script of the Google Doc draft.
