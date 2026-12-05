@@ -837,7 +837,7 @@
      "x": 6.05,
      "y": 1.6,
      "w": 3.45,
-     "h": 2.75,
+     "h": 2.0,
      "text": "Synthetic tasks\nSharing wins: SW2 0.091 vs 0.111 (Ring8), 0.064 vs 0.073 (Product16).\nAccuracy and nonlinearity: no change here either.",
      "size": 14,
      "bold": false,
@@ -1108,7 +1108,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.277,
-     "text": "Without q the block is W_out (I+P2) σ((I+P1) W_in x): a plain MLP after merging. Why does it train better?",
+     "text": "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1117,7 +1117,7 @@
      "runs": [
       [
        {
-        "text": "Without q the block is W_out (I+P2) σ((I+P1) W_in x): a plain MLP after merging. Why does it train better?"
+        "text": "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?"
        }
       ]
      ],
@@ -1164,7 +1164,8 @@
        {
         "text": "×3",
         "bold": true,
-        "color": "B55B21"
+        "color": "B55B21",
+        "size": 30
        }
       ],
       [
@@ -1185,7 +1186,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Same function class, a larger effective step: FID improves in the order N1, R1, N1i-4x, R1-4x.",
+     "text": "Same function class after merging, but a ×3 larger effective step during training.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1194,10 +1195,10 @@
      "runs": [
       [
        {
-        "text": "Same function class, "
+        "text": "Same function class after merging, "
        },
        {
-        "text": "a larger effective step: FID improves in the order N1, R1, N1i-4x, R1-4x.",
+        "text": "but a ×3 larger effective step during training.",
         "bold": true,
         "color": "B55B21"
        }
@@ -1290,26 +1291,18 @@
     },
     {
      "type": "image",
-     "x": 0.5,
-     "y": 1.5,
-     "w": 5.2,
-     "h": 1.125,
+     "x": 1.8,
+     "y": 1.55,
+     "w": 6.4,
+     "h": 1.384,
      "path": "charts/png/scheme-diagram.png"
     },
     {
-     "type": "image",
-     "x": 0.5,
-     "y": 2.8,
-     "w": 3.6,
-     "h": 1.712,
-     "path": "charts/png/compare.png"
-    },
-    {
      "type": "round_rect",
-     "x": 6.25,
-     "y": 1.5,
-     "w": 3.25,
-     "h": 0.82,
+     "x": 0.5,
+     "y": 3.15,
+     "w": 2.8,
+     "h": 1.25,
      "text": "−26.5%\ninference parameters",
      "size": 14,
      "bold": false,
@@ -1321,7 +1314,8 @@
        {
         "text": "−26.5%",
         "bold": true,
-        "color": "B55B21"
+        "color": "B55B21",
+        "size": 28
        }
       ],
       [
@@ -1338,10 +1332,10 @@
     },
     {
      "type": "round_rect",
-     "x": 6.25,
-     "y": 2.47,
-     "w": 3.25,
-     "h": 0.82,
+     "x": 3.6,
+     "y": 3.15,
+     "w": 2.8,
+     "h": 1.25,
      "text": "−60.9%\nFFN MACs per token",
      "size": 14,
      "bold": false,
@@ -1353,7 +1347,8 @@
        {
         "text": "−60.9%",
         "bold": true,
-        "color": "B55B21"
+        "color": "B55B21",
+        "size": 28
        }
       ],
       [
@@ -1370,11 +1365,11 @@
     },
     {
      "type": "round_rect",
-     "x": 6.25,
-     "y": 3.44,
-     "w": 3.25,
-     "h": 0.82,
-     "text": "24.234 vs 24.304\nFID-50K: matches SwiGLU",
+     "x": 6.7,
+     "y": 3.15,
+     "w": 2.8,
+     "h": 1.25,
+     "text": "24.234\nFID-50K, SwiGLU 24.304",
      "size": 14,
      "bold": false,
      "color": "1E2329",
@@ -1383,14 +1378,15 @@
      "runs": [
       [
        {
-        "text": "24.234 vs 24.304",
+        "text": "24.234",
         "bold": true,
-        "color": "B55B21"
+        "color": "B55B21",
+        "size": 28
        }
       ],
       [
        {
-        "text": "FID-50K: matches SwiGLU"
+        "text": "FID-50K, SwiGLU 24.304"
        }
       ]
      ],

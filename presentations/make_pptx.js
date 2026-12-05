@@ -43,6 +43,7 @@ function runs(e) {
   e.runs.forEach((para, i) => {
     para.forEach((r, j) => {
       const o = { bold: r.bold ?? e.bold, color: col(r.color || e.color) };
+      if (r.size) o.fontSize = r.size;
       if (j === 0 && e.bullets) o.bullet = { code: "25A0", indent: 18 };
       if (j === para.length - 1 && i < e.runs.length - 1) o.breakLine = true;
       out.push({ text: r.text, options: o });

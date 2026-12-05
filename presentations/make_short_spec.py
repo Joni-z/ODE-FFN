@@ -95,7 +95,7 @@ slides.append(frame(
     "axes", "PART 1 · TAKING THE BLOCK APART", "Only width and sharing matter",
     "Each axis against the one-step Euler block K1, CelebA FID-50K at epoch 160 (lower is better).",
     [image("charts/png/axes-summary.png", 0.5, 1.5, h=2.95),
-     box(6.05, 1.6, 3.45, 2.75,
+     box(6.05, 1.6, 3.45, 2.0,
          "Synthetic tasks\nSharing wins: SW2 0.091 vs 0.111 (Ring8), 0.064 vs 0.073 (Product16).\n"
          "Accuracy and nonlinearity: no change here either.", size=14, valign="top",
          runs=[[{"text": "Synthetic tasks", "bold": True}],
@@ -124,13 +124,13 @@ slides.append(frame(
 
 slides.append(frame(
     "factors", "PART 3 · WHAT THE ODE LEAVES", "The linear factors enlarge the training step",
-    "Without q the block is W_out (I+P2) σ((I+P1) W_in x): a plain MLP after merging. Why does it train better?",
+    "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
     [image("charts/png/rate.png", 0.5, 1.5, h=2.95),
      image("charts/png/kappa.png", 4.55, 1.5, h=2.95),
      box(7.95, 1.6, 1.55, 2.75, "Effective step ×3\nshape, not learning", size=14, align="center",
-         runs=[[{"text": "Effective step", "bold": True}], [{"text": "×3", "bold": True, "color": C["accent"]}],
+         runs=[[{"text": "Effective step", "bold": True}], [{"text": "×3", "bold": True, "color": C["accent"], "size": 30}],
                [{"text": "random gradients give the same gain"}]])],
-    ("Same function class, ", "a larger effective step: FID improves in the order N1, R1, N1i-4x, R1-4x."),
+    ("Same function class after merging, ", "but a ×3 larger effective step during training."),
     "Without the nonlinearity, each ODE step is a matrix I plus P, so the block is a product of matrices that merges "
     "exactly into a plain MLP after training. Yet it trains better than the same MLP trained directly. The factors "
     "precondition the gradient: one update moves the output about three times as far, and random gradients give the "
@@ -140,14 +140,13 @@ slides.append(frame(
 slides.append(frame(
     "scheme", "PART 3 · WHAT THE ODE LEAVES", "Our scheme: train factored, deploy a plain MLP",
     "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block.",
-    [image("charts/png/scheme-diagram.png", 0.5, 1.5, w=5.2),
-     image("charts/png/compare.png", 0.5, 2.8, w=3.6),
-     box(6.25, 1.5, 3.25, 0.82, "−26.5%\ninference parameters", size=14, align="center",
-         runs=[[{"text": "−26.5%", "bold": True, "color": C["accent"]}], [{"text": "inference parameters"}]]),
-     box(6.25, 2.47, 3.25, 0.82, "−60.9%\nFFN MACs per token", size=14, align="center",
-         runs=[[{"text": "−60.9%", "bold": True, "color": C["accent"]}], [{"text": "FFN MACs per token"}]]),
-     box(6.25, 3.44, 3.25, 0.82, "24.234 vs 24.304\nFID-50K: matches SwiGLU", size=14, align="center",
-         runs=[[{"text": "24.234 vs 24.304", "bold": True, "color": C["accent"]}], [{"text": "FID-50K: matches SwiGLU"}]])],
+    [image("charts/png/scheme-diagram.png", 1.8, 1.55, w=6.4),
+     box(0.5, 3.15, 2.8, 1.25, "−26.5%\ninference parameters", size=14, align="center",
+         runs=[[{"text": "−26.5%", "bold": True, "color": C["accent"], "size": 28}], [{"text": "inference parameters"}]]),
+     box(3.6, 3.15, 2.8, 1.25, "−60.9%\nFFN MACs per token", size=14, align="center",
+         runs=[[{"text": "−60.9%", "bold": True, "color": C["accent"], "size": 28}], [{"text": "FFN MACs per token"}]]),
+     box(6.7, 3.15, 2.8, 1.25, "24.234\nFID-50K, SwiGLU 24.304", size=14, align="center",
+         runs=[[{"text": "24.234", "bold": True, "color": C["accent"], "size": 28}], [{"text": "FID-50K, SwiGLU 24.304"}]])],
     ("An ODE-derived MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
     "This gives a simple scheme. Train the block with its linear factors, at four times the FFN learning rate, then "
     "merge them into a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, "
