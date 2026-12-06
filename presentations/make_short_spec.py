@@ -96,10 +96,10 @@ slides.append(ablation(
 slides.append(ablation(
     "ab-nonlin", 2, "Nonlinearity: no response wins",
     "Does the response q matter? ISRU vs none on CelebA; eight responses on two synthetic tasks.",
-    [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160", **CAP),
-     image("charts/png/ab-nonlin.png", 5.0, 1.75, h=1.2),
-     text(5.0, 2.97, 4.5, 0.23, "Synthetic · SW2, order 1 (lower is better)", **CAP),
-     image("charts/png/ab-syn-responses.png", 5.0, 3.24, h=1.0)],
+    [text(5.0, 1.5, 1.8, 0.23, "CelebA · FID-50K", **CAP),
+     image("charts/png/ab-nonlin.png", 5.0, 1.95, h=1.85),
+     text(7.0, 1.5, 2.5, 0.23, "Synthetic · SW2, 8 responses", **CAP),
+     image("charts/png/ab-syn-responses.png", 7.0, 1.95, h=1.85)],
     ("No response wins on both tasks, and none ties on images: ", "drop q."),
     "Second, the response q. On images the block without q ties with ISRU and with SwiGLU. On the synthetic tasks "
     "we tried eight responses: bounded ones like tanh, arctan, softsign and erf, unbounded SiLU and GELU, and none. "
@@ -124,20 +124,23 @@ slides.append(ablation(
     "Fourth, sharing. One P for both maps is worse than two. Combining the four choices, one Euler step, no "
     "response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."))
 
+eq = image("charts/png/factors-eq.png", 0.5, 1.45, h=0.95)
+rate = image("charts/png/rate.png", 0.5, 2.5, h=2.0)
+kappa = image("charts/png/kappa.png", rate["x"] + rate["w"] + 0.3, 2.5, h=2.0)
+bx = round(kappa["x"] + kappa["w"] + 0.25, 2)
 slides.append(frame(
     "factors", "PART 2 · OUR BLOCK", "The linear factors enlarge the training step",
-    "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
-    [image("charts/png/rate.png", 0.5, 1.5, h=2.95),
-     image("charts/png/kappa.png", 4.55, 1.5, h=2.95),
-     box(7.95, 1.6, 1.55, 2.75, "Effective step ×3\nshape, not learning", size=14, align="center",
-         runs=[[{"text": "Effective step", "bold": True}], [{"text": "×3", "bold": True, "color": C["accent"], "size": 30}],
+    "After merging it is the same function as a plain MLP. Why do the factors train better?",
+    [eq, rate, kappa,
+     box(bx, 2.55, round(9.5 - bx, 2), 1.9, "Effective step ×3\nrandom gradients give the same gain", size=13, align="center",
+         runs=[[{"text": "Effective step", "bold": True}], [{"text": "×3", "bold": True, "color": C["accent"], "size": 28}],
                [{"text": "random gradients give the same gain"}]])],
     ("Same function class after merging, ", "but a ×3 larger effective step during training."),
-    "Without the nonlinearity, each ODE step is a matrix I plus P, so the block is a product of matrices that merges "
-    "exactly into a plain MLP after training. Yet it trains better than the same MLP trained directly. The factors "
-    "precondition the gradient: one update moves the output about three times as far, and random gradients give the "
-    "same gain, so this comes from the matrix shapes. Raising the plain MLP's rate closes most of the gap, and at "
-    "equal rate the factors still lead.", "Part 2"))
+    "Removing q leaves one Euler step of y prime equals P y, which is I plus P times y. So the block is W out, I plus "
+    "P two, SiLU, I plus P one, W in: linear factors around SiLU. Multiplying them out gives a plain MLP with the "
+    "same function. Yet the factored form trains better than that MLP trained directly. One update of the factors "
+    "moves the output about three times as far, and random gradients give the same gain, so it comes from the "
+    "matrix shapes.", "Part 2"))
 
 slides.append(frame(
     "scheme", "PART 2 · OUR BLOCK", "Our scheme: train factored, deploy a plain MLP",

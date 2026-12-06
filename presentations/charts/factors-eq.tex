@@ -1,0 +1,13 @@
+% Slide 7: what the block is once q is removed, and the exact merge into a plain MLP.
+\documentclass[11pt,border=3pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+{\renewcommand{\arraystretch}{1.6}%
+\begin{tabular}{@{}r@{\hspace{8pt}}l@{}}
+{\color{swiglu}without $q$, one Euler step} & $y + P\,y = (I+P)\,y$\\
+{\color{linear}\bfseries linear factors (train)} & $W_{\mathrm{out}}\,(I+P_2)\;\sigma\big((I+P_1)\,W_{\mathrm{in}}\,x\big)
+  \;=\; \widetilde W_{\mathrm{out}}\,\sigma\big(\widetilde W_{\mathrm{in}}\,x\big)$ \ {\color{linear}\bfseries plain MLP}\\
+{\color{swiglu}exact merge} & $\widetilde W_{\mathrm{in}} = (I+P_1)\,W_{\mathrm{in}},\quad \widetilde W_{\mathrm{out}} = W_{\mathrm{out}}\,(I+P_2)$\\
+\end{tabular}}
+\end{document}

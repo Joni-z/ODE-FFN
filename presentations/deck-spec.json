@@ -500,9 +500,9 @@
      "type": "text",
      "x": 5.0,
      "y": 1.5,
-     "w": 4.5,
+     "w": 1.8,
      "h": 0.23,
-     "text": "CelebA · FID-50K at epoch 160",
+     "text": "CelebA · FID-50K",
      "size": 11,
      "bold": true,
      "color": "363E47",
@@ -511,7 +511,7 @@
      "runs": [
       [
        {
-        "text": "CelebA · FID-50K at epoch 160"
+        "text": "CelebA · FID-50K"
        }
       ]
      ],
@@ -522,18 +522,18 @@
     {
      "type": "image",
      "x": 5.0,
-     "y": 1.75,
-     "w": 1.635,
-     "h": 1.2,
+     "y": 1.95,
+     "w": 1.94,
+     "h": 1.85,
      "path": "charts/png/ab-nonlin.png"
     },
     {
      "type": "text",
-     "x": 5.0,
-     "y": 2.97,
-     "w": 4.5,
+     "x": 7.0,
+     "y": 1.5,
+     "w": 2.5,
      "h": 0.23,
-     "text": "Synthetic · SW2, order 1 (lower is better)",
+     "text": "Synthetic · SW2, 8 responses",
      "size": 11,
      "bold": true,
      "color": "363E47",
@@ -542,7 +542,7 @@
      "runs": [
       [
        {
-        "text": "Synthetic · SW2, order 1 (lower is better)"
+        "text": "Synthetic · SW2, 8 responses"
        }
       ]
      ],
@@ -552,10 +552,10 @@
     },
     {
      "type": "image",
-     "x": 5.0,
-     "y": 3.24,
-     "w": 2.449,
-     "h": 1.0,
+     "x": 7.0,
+     "y": 1.95,
+     "w": 2.421,
+     "h": 1.85,
      "path": "charts/png/ab-syn-responses.png"
     },
     {
@@ -1015,7 +1015,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
+     "text": "After merging it is the same function as a plain MLP. Why do the factors train better?",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1024,7 +1024,7 @@
      "runs": [
       [
        {
-        "text": "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?"
+        "text": "After merging it is the same function as a plain MLP. Why do the factors train better?"
        }
       ]
      ],
@@ -1035,27 +1035,35 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 1.5,
-     "w": 3.715,
-     "h": 2.95,
+     "y": 1.45,
+     "w": 5.332,
+     "h": 0.95,
+     "path": "charts/png/factors-eq.png"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 2.5,
+     "w": 2.518,
+     "h": 2.0,
      "path": "charts/png/rate.png"
     },
     {
      "type": "image",
-     "x": 4.55,
-     "y": 1.5,
-     "w": 3.247,
-     "h": 2.95,
+     "x": 3.318,
+     "y": 2.5,
+     "w": 2.201,
+     "h": 2.0,
      "path": "charts/png/kappa.png"
     },
     {
      "type": "round_rect",
-     "x": 7.95,
-     "y": 1.6,
-     "w": 1.55,
-     "h": 2.75,
-     "text": "Effective step ×3\nshape, not learning",
-     "size": 14,
+     "x": 5.77,
+     "y": 2.55,
+     "w": 3.73,
+     "h": 1.9,
+     "text": "Effective step ×3\nrandom gradients give the same gain",
+     "size": 13,
      "bold": false,
      "color": "1E2329",
      "align": "center",
@@ -1072,7 +1080,7 @@
         "text": "×3",
         "bold": true,
         "color": "B55B21",
-        "size": 30
+        "size": 28
        }
       ],
       [
@@ -1118,7 +1126,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Without the nonlinearity, each ODE step is a matrix I plus P, so the block is a product of matrices that merges exactly into a plain MLP after training. Yet it trains better than the same MLP trained directly. The factors precondition the gradient: one update moves the output about three times as far, and random gradients give the same gain, so this comes from the matrix shapes. Raising the plain MLP's rate closes most of the gap, and at equal rate the factors still lead."
+   "notes": "Removing q leaves one Euler step of y prime equals P y, which is I plus P times y. So the block is W out, I plus P two, SiLU, I plus P one, W in: linear factors around SiLU. Multiplying them out gives a plain MLP with the same function. Yet the factored form trains better than that MLP trained directly. One update of the factors moves the output about three times as far, and random gradients give the same gain, so it comes from the matrix shapes."
   },
   {
    "id": "scheme",
