@@ -66,7 +66,7 @@ slides.append(frame(
     "motivation", "INTRODUCTION", "Motivation",
     "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?",
     [image("charts/png/ffn-derivation.png", 1.0, 1.6, h=2.85)],
-    ("Question: ", "which ODE ingredient actually improves generation?"),
+    ("Question: ", "which ODE ingredient possibly improves generation?"),
     "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should "
     "be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE "
     "flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix "
