@@ -3381,6 +3381,64 @@
     ],
     [
      "2",
+     "{order 2}",
+     "2",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "presentations/data/taylor_order_fid.csv",
+       "where": {
+        "order": "2",
+        "epoch": "160"
+       },
+       "column": "fid50k"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "presentations/data/taylor_order_fid.csv",
+       "where": {
+        "order": "2",
+        "epoch": "160"
+       },
+       "column": "fid50k"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{order 4}",
+     "2",
+     {
+      "source": {
+       "kind": "csv",
+       "file": "presentations/data/taylor_order_fid.csv",
+       "where": {
+        "order": "4",
+        "epoch": "160"
+       },
+       "column": "fid50k"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "csv",
+       "file": "presentations/data/taylor_order_fid.csv",
+       "where": {
+        "order": "4",
+        "epoch": "160"
+       },
+       "column": "fid50k"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "4",
      "{order 8}",
      "2",
      {

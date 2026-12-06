@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ALLOWED = ("reports/report4/", "reports/report3/data/evidence.json", "docs/report4/sharing-equivariance/results.csv",
            "docs/report4/ode-properties/ladder.csv", "docs/report4/ode-properties/geometry.csv",
-           "docs/report4/report4-figures/")
+           "docs/report4/report4-figures/", "presentations/data/taylor_order_fid.csv")
 errors = []
 LAYOUT = {"5.625", "0.035", "0.045"}  # page height and rule thickness in inches, not results
 

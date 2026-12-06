@@ -157,6 +157,8 @@ def fmt(value, style):
 
 
 def fid(model):
+    if model in ("K2", "K4"):
+        return cell("presentations/data/taylor_order_fid.csv", "fid50k", order=model[1:], epoch="160")
     return claim(f"{model}-160")
 
 
@@ -343,7 +345,8 @@ TABLES = {
     "axis4_celeba.dat": ("idx label fam fid txt", celeba_rows(
         [("K1", "K1: two P", 1), ("W1", "W1: one shared P", 2)])),
     # Slide 3 ablation panels, one decision each; fam 1 the chosen setting, 2 the alternative, 0 SwiGLU
-    "ab_accuracy.dat": ("idx label fam fid txt", celeba_rows([("K1", "order 1", 1), ("K8", "order 8", 2)])),
+    "ab_accuracy.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1", "order 1", 1), ("K2", "order 2", 2), ("K4", "order 4", 2), ("K8", "order 8", 2)])),
     "ab_nonlin.dat": ("idx label fam fid txt", celeba_rows(
         [("K1-4x", "ISRU", 2), ("R1-4x", "none", 1), ("native", "SwiGLU", 0)])),
     "ab_structure.dat": ("idx label fam fid txt", celeba_rows(

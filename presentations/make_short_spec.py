@@ -86,9 +86,9 @@ CAP = dict(size=11, bold=True, color=C["gray"])
 
 slides.append(ablation(
     "ab-accuracy", 1, "Accuracy: order 1 is enough",
-    "Does solving the ODE more accurately help? Taylor order 1 vs 8, everything else fixed.",
+    "Does solving the ODE more accurately help? Taylor orders 1, 2, 4, and 8, everything else fixed.",
     [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
-     image("charts/png/ab-accuracy.png", 5.6, 1.85, h=2.3)],
+     image("charts/png/ab-accuracy.png", 5.11, 1.85, h=2.3)],
     ("Higher order adds nothing: ", "keep one Euler step."),
     "First, accuracy. Eight Taylor terms approximate the exact solution far better than one Euler step, yet FID "
     "does not improve. So we keep the cheapest choice, a single Euler step."))
