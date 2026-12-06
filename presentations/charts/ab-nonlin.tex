@@ -1,0 +1,7 @@
+% Slide 3 ablation panel (ab-nonlin), verified CelebA FID-50K at epoch 160 from data/axis2_celeba.dat (K1/R1 and K1-4x/R1-4x pairs).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\begin{document}\color{ink}
+\fidcols{axis2_celeba.dat}{4.8}{1,2,3.4,4.4}{{ISRU},{none},{ISRU\\$4\times$ LR},{none\\$4\times$ LR}}{x filter/.expression={x>5 ? x-2.8 : (x>3 ? nan : x)}}
+\end{document}

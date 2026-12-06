@@ -74,33 +74,33 @@ slides.append(frame(
     "terms are close to the exact solution. Which of these ODE ingredients actually helps?",
     "Introduction"))
 
-def axis(y, i, name, varied, verdict, color, bold=False, choices=None):
-    lines = [[{"text": name, "bold": True}, {"text": varied}]]
-    if choices:
-        lines.append([{"text": choices, "color": C["gray"], "size": 12}])
-    lines.append([{"text": verdict, "color": color, "bold": bold, "size": 13}])
-    return [chip(4.6, y, i),
-            text(5.1, y - 0.04, 4.4, 0.6 + 0.3 * bool(choices), "\n".join("".join(r["text"] for r in l) for l in lines),
-                 size=14, runs=lines)]
+def panel(x, w, i, name, varied, png, verdict):
+    """One ablation: number and name, what varies, the chart, the verdict."""
+    return [chip(x, 1.5, i),
+            text(x + 0.47, 1.5, w - 0.47, 0.3, name, size=15, bold=True, valign="middle"),
+            text(x, 1.9, w, 0.4, varied, size=11, color=C["gray"]),
+            image(png, x, 2.32, h=1.5),
+            text(x, 3.84, w, 0.45, verdict, size=13, color=C["ink"])]
 
 
 slides.append(frame(
-    "test", "PART 1 · TAKING THE BLOCK APART", "Four ingredients, one ablation each",
-    "The full block solves y′ = P q(y). Each ablation changes one marked part and keeps the rest fixed.",
-    [image("charts/png/block-axes.png", 0.5, 1.5, h=2.55)]
-    + axis(1.5, 1, "Accuracy: ", "order 8 vs 1, more solver steps", f"→ no change ({n['gap-k8']} FID)", C["gray"])
-    + axis(2.12, 2, "Nonlinearity q: ", "which response, or none?", f"→ no consistent winner; q can be dropped ({n['gap-r1']})",
-           C["gray"], choices="ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none")
-    + axis(3.02, 3, "Structure of P: ", "dense, low-rank, diagonal", f"→ diagonal wins ({n['gap-w3']}), only through width", C["gray"])
-    + axis(3.62, 4, "Sharing: ", "one P vs independent matrices", "→ worse on images, better on synthetic data", C["accent"], True)
-    + [text(0.5, 4.2, 9.0, 0.25, "Images: CelebA 128, the authors' JiT-B/16 recipe, same budget and evaluation (FID-50K).  "
-            "Synthetic: Ring8, Product16 (SW2).", size=11, color=C["gray"])],
-    ("Accuracy, nonlinearity and structure give no ODE gain; ", "sharing is the one lead."),
-    "The full block adds a response q, so it solves y prime equals P q of y. We tested four ingredients, one "
-    "controlled ablation each, on CelebA with the authors' own JiT recipe and the same budget and evaluation for "
-    "every model, and on two synthetic tasks. Eight Taylor terms instead of one change nothing. On the synthetic "
-    "tasks we compared eight responses; none wins on both tasks, and on images removing q changes nothing. A "
-    "diagonal P helps only because the saved parameters make the block wider. ""Sharing is different.", "Part 1"))
+    "test", "PART 1 · TAKING THE BLOCK APART", "Accuracy, nonlinearity, structure: no ODE gain",
+    "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better.",
+    panel(0.5, 2.75, 1, "Accuracy", "Taylor order 1 vs 8, and 4 midpoint steps",
+          "charts/png/ab-accuracy.png", "→ tie: all within 1 FID")
+    + panel(3.5, 2.75, 2, "Nonlinearity q", "tried ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
+            "charts/png/ab-nonlin.png", "→ no winner on synthetic data; tie on images")
+    + panel(6.5, 3.0, 3, "Structure of P", "dense, low-rank, diagonal P at equal parameters (width below)",
+            "charts/png/ab-structure.png", "→ gains track width; equal width ≈ SwiGLU")
+    + [text(0.5, 4.32, 9.0, 0.25, "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
+            size=11, color=C["gray"])],
+    ("No ODE-specific gain from these three; ", "the fourth ingredient, sharing, is next."),
+    "We take the block y prime equals P q of y apart, one ingredient at a time, with the same recipe, budget and "
+    "evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps instead of one Euler step stay "
+    "within one FID. The response q: on the synthetic tasks we compared eight choices and none wins on both; on "
+    "images, removing q is a tie at both learning rates. The structure of P: cheaper operators help only because the "
+    "saved parameters buy width, and at equal width the dense ODE block ties a plain SwiGLU. Sharing is next.",
+    "Part 1"))
 
 slides.append(frame(
     "sharing4", "PART 1 · TAKING THE BLOCK APART", "Sharing hurts on images, helps on synthetic data",

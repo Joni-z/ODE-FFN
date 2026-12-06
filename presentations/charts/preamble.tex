@@ -93,3 +93,19 @@
 \end{axis}
 \end{tikzpicture}}
 \newcommand{\synlegend}[2]{\swatch{ode}\ #1\quad\swatch{linear}\ #2}
+
+% Slide 3 ablation panels: vertical FID-50K bars on one 20-30 scale, value labels on top.
+% #1 data file (idx label fam fid txt), #2 xmax, #3 xtick positions, #4 xtick labels, #5 extra axis options.
+\newcommand{\fidcols}[5]{%
+\begin{tikzpicture}
+\begin{axis}[talk, scale only axis, width=125pt, height=72pt, xmin=0.4, xmax=#2, ymin=20, ymax=30, ytick={20,25,30},
+  ymajorgrids, grid style={draw=soft}, xtick style={draw=none}, xtick={#3}, xticklabels={#4},
+  x tick label style={font=\scriptsize,align=center}, yticklabel style={font=\scriptsize},
+  ylabel={FID-50K}, ylabel style={font=\scriptsize}, clip=false, enlarge x limits=false, #5]
+  \addplot[ybar,bar shift=0pt,bar width=15pt,fill=swiglu,draw=none] table[x=idx,y=fid,restrict expr to domain={\thisrow{fam}}{0:0}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=15pt,fill=ode,draw=none] table[x=idx,y=fid,restrict expr to domain={\thisrow{fam}}{1:1}]{\talkroot data/#1};
+  \addplot[ybar,bar shift=0pt,bar width=15pt,fill=linear,draw=none] table[x=idx,y=fid,restrict expr to domain={\thisrow{fam}}{2:2}]{\talkroot data/#1};
+  \addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+    nodes near coords style={font=\scriptsize,anchor=south,inner sep=1.5pt}] table[x=idx,y=fid,meta=txt]{\talkroot data/#1};
+\end{axis}
+\end{tikzpicture}}
