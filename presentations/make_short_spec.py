@@ -169,23 +169,16 @@ syn = image("charts/png/axis4-syn.png", ring["x"] + ring["w"] + 0.25, 1.8, h=2.4
 bx = round(syn["x"] + syn["w"] + 0.25, 2)
 slides.append(frame(
     "sharing-side", "PART 3 · SIDE FINDING: SHARING", "On synthetic data, sharing wins",
-    "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage.",
-    [text(0.5, 1.5, ring["w"] + 2.9, 0.23, "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)",
-          size=11, bold=True, color=C["gray"]),
+    "One matrix for all four solver stages, as in a true ODE, vs one matrix per stage.",
+    [text(0.5, 1.5, ring["w"] + 2.9, 0.23, "Ring8 samples · SW2 (lower is better)", size=11, bold=True, color=C["gray"]),
      ring,
-     text(0.5, 4.05, ring["w"], 0.4, "Ring8: eight equal Gaussian modes on a circle", size=11, color=C["gray"]),
+     text(0.5, 4.05, ring["w"], 0.25, "Ring8: 8 Gaussians on a circle", size=11, color=C["gray"]),
      syn,
-     box(bx, 1.6, round(9.5 - bx, 2), 2.85,
-         "Shared wins on both tasks, in all eight sample banks.\n"
-         "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.\n"
-         "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
-         size=14, valign="top",
-         runs=[[{"text": "Shared wins on both tasks, in all eight sample banks."}],
-               [{"text": "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the "
-                         "stages of one ODE.", "color": C["gray"]}],
-               [{"text": "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block "
-                         "equivariant?", "bold": True}]])],
-    ("Question after Report 3: ", "is the gain of sharing a symmetry effect?"),
+     box(bx, 1.9, round(9.5 - bx, 2), 1.9, "Shared wins on both tasks.\nRing8 is rotation-symmetric: is that why?",
+         size=16, valign="middle",
+         runs=[[{"text": "Shared wins on both tasks."}],
+               [{"text": "Ring8 is rotation-symmetric: is that why?", "bold": True}]])],
+    ("Question: ", "is the gain of sharing a symmetry effect?"),
     "Beyond the main line, we found something about sharing. On two synthetic tasks, a four-step ODE block that uses "
     "one matrix at every solver stage, as a true ODE does, beats one matrix per stage, on both tasks and in all eight "
     "sample banks. This is a different kind of sharing from the image ablation. Ring8, eight Gaussians on a circle, "
@@ -193,26 +186,19 @@ slides.append(frame(
     "makes the block equivariant.", "Part 3"))
 
 
-def finding(y, i, head, body, h):
-    return [chip(4.9, y, i), text(5.4, y - 0.03, 4.1, h, head + " " + body, size=13,
-                                  runs=[[{"text": head + " ", "bold": True}, {"text": body}]])]
+def finding(y, i, head, body):
+    return [chip(4.9, y, i), text(5.4, y - 0.03, 4.1, 0.62, head + "\n" + body, size=15,
+                                  runs=[[{"text": head, "bold": True}], [{"text": body, "color": C["gray"], "size": 13}]])]
 
 
 slides.append(frame(
     "ring8", "PART 3 · SIDE FINDING: SHARING", "On Ring8, the error is symmetry breaking",
-    "Where does Ring8's generation error come from, and does sharing fix it?",
-    [text(0.5, 1.5, 4.2, 0.23, "Ring8 SW2: trained field vs field averaged over the 8 rotations",
-          size=11, bold=True, color=C["gray"]),
+    "Where does the error come from, and does sharing fix it?",
+    [text(0.5, 1.5, 4.2, 0.23, "Ring8 SW2: trained vs averaged over 8 rotations", size=11, bold=True, color=C["gray"]),
      image("charts/png/c8.png", 0.5, 1.8, w=4.2)]
-    + finding(1.55, 1, "Training breaks the symmetry.",
-              "From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) "
-              "while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³).", 0.92)
-    + finding(2.6, 2, "Restoring it fixes every model.",
-              f"Averaging the field over the 8 rotations cuts SW2 from {n['c8-before']} to {n['c8-after']}, "
-              "and every model, ODE or not, lands at 0.052–0.053.", 0.85)
-    + finding(3.6, 3, "Sharing is not the cause.",
-              f"Lower rotation error at only {n['lower']} of {n['checkpoints']} checkpoints ({n['threshold']} needed); "
-              "its lead disappears after averaging.", 0.7),
+    + finding(1.65, 1, "Training breaks the symmetry", "symmetry-breaking error grows late in training")
+    + finding(2.55, 2, "Restoring it fixes every model", f"SW2 {n['c8-before']} → {n['c8-after']}, ODE or not")
+    + finding(3.45, 3, "Sharing is not the cause", "its lead vanishes after averaging"),
     ("Symmetry breaking, common to every model, limits Ring8; ", "sharing does not fix it."),
     "Here is what we found. Late in training the models fit the symmetric part of the field better but break the "
     "45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight "

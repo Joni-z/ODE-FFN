@@ -1442,7 +1442,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage.",
+     "text": "One matrix for all four solver stages, as in a true ODE, vs one matrix per stage.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1451,7 +1451,7 @@
      "runs": [
       [
        {
-        "text": "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage."
+        "text": "One matrix for all four solver stages, as in a true ODE, vs one matrix per stage."
        }
       ]
      ],
@@ -1465,7 +1465,7 @@
      "y": 1.5,
      "w": 5.515000000000001,
      "h": 0.23,
-     "text": "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)",
+     "text": "Ring8 samples · SW2 (lower is better)",
      "size": 11,
      "bold": true,
      "color": "363E47",
@@ -1474,7 +1474,7 @@
      "runs": [
       [
        {
-        "text": "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)"
+        "text": "Ring8 samples · SW2 (lower is better)"
        }
       ]
      ],
@@ -1495,8 +1495,8 @@
      "x": 0.5,
      "y": 4.05,
      "w": 2.615,
-     "h": 0.4,
-     "text": "Ring8: eight equal Gaussian modes on a circle",
+     "h": 0.25,
+     "text": "Ring8: 8 Gaussians on a circle",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -1505,7 +1505,7 @@
      "runs": [
       [
        {
-        "text": "Ring8: eight equal Gaussian modes on a circle"
+        "text": "Ring8: 8 Gaussians on a circle"
        }
       ]
      ],
@@ -1524,11 +1524,11 @@
     {
      "type": "round_rect",
      "x": 6.27,
-     "y": 1.6,
+     "y": 1.9,
      "w": 3.23,
-     "h": 2.85,
-     "text": "Shared wins on both tasks, in all eight sample banks.\nOn images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.\nRing8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
-     "size": 14,
+     "h": 1.9,
+     "text": "Shared wins on both tasks.\nRing8 is rotation-symmetric: is that why?",
+     "size": 16,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -1536,25 +1536,19 @@
      "runs": [
       [
        {
-        "text": "Shared wins on both tasks, in all eight sample banks."
+        "text": "Shared wins on both tasks."
        }
       ],
       [
        {
-        "text": "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.",
-        "color": "363E47"
-       }
-      ],
-      [
-       {
-        "text": "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
+        "text": "Ring8 is rotation-symmetric: is that why?",
         "bold": true
        }
       ]
      ],
      "space_after": 6,
      "font": "body",
-     "valign": "top",
+     "valign": "middle",
      "fill": "EEF3F7",
      "pad": 0.12
     },
@@ -1564,7 +1558,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Question after Report 3: is the gain of sharing a symmetry effect?",
+     "text": "Question: is the gain of sharing a symmetry effect?",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1573,7 +1567,7 @@
      "runs": [
       [
        {
-        "text": "Question after Report 3: "
+        "text": "Question: "
        },
        {
         "text": "is the gain of sharing a symmetry effect?",
@@ -1650,7 +1644,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Where does Ring8's generation error come from, and does sharing fix it?",
+     "text": "Where does the error come from, and does sharing fix it?",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1659,7 +1653,7 @@
      "runs": [
       [
        {
-        "text": "Where does Ring8's generation error come from, and does sharing fix it?"
+        "text": "Where does the error come from, and does sharing fix it?"
        }
       ]
      ],
@@ -1673,7 +1667,7 @@
      "y": 1.5,
      "w": 4.2,
      "h": 0.23,
-     "text": "Ring8 SW2: trained field vs field averaged over the 8 rotations",
+     "text": "Ring8 SW2: trained vs averaged over 8 rotations",
      "size": 11,
      "bold": true,
      "color": "363E47",
@@ -1682,7 +1676,7 @@
      "runs": [
       [
        {
-        "text": "Ring8 SW2: trained field vs field averaged over the 8 rotations"
+        "text": "Ring8 SW2: trained vs averaged over 8 rotations"
        }
       ]
      ],
@@ -1701,7 +1695,7 @@
     {
      "type": "round_rect",
      "x": 4.9,
-     "y": 1.55,
+     "y": 1.65,
      "w": 0.36,
      "h": 0.36,
      "text": "1",
@@ -1726,11 +1720,11 @@
     {
      "type": "text",
      "x": 5.4,
-     "y": 1.52,
+     "y": 1.6199999999999999,
      "w": 4.1,
-     "h": 0.92,
-     "text": "Training breaks the symmetry. From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³).",
-     "size": 13,
+     "h": 0.62,
+     "text": "Training breaks the symmetry\nsymmetry-breaking error grows late in training",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -1738,22 +1732,26 @@
      "runs": [
       [
        {
-        "text": "Training breaks the symmetry. ",
+        "text": "Training breaks the symmetry",
         "bold": true
-       },
+       }
+      ],
+      [
        {
-        "text": "From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³)."
+        "text": "symmetry-breaking error grows late in training",
+        "color": "363E47",
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "round_rect",
      "x": 4.9,
-     "y": 2.6,
+     "y": 2.55,
      "w": 0.36,
      "h": 0.36,
      "text": "2",
@@ -1778,11 +1776,11 @@
     {
      "type": "text",
      "x": 5.4,
-     "y": 2.5700000000000003,
+     "y": 2.52,
      "w": 4.1,
-     "h": 0.85,
-     "text": "Restoring it fixes every model. Averaging the field over the 8 rotations cuts SW2 from 0.133 to 0.053, and every model, ODE or not, lands at 0.052–0.053.",
-     "size": 13,
+     "h": 0.62,
+     "text": "Restoring it fixes every model\nSW2 0.133 → 0.053, ODE or not",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -1790,22 +1788,26 @@
      "runs": [
       [
        {
-        "text": "Restoring it fixes every model. ",
+        "text": "Restoring it fixes every model",
         "bold": true
-       },
+       }
+      ],
+      [
        {
-        "text": "Averaging the field over the 8 rotations cuts SW2 from 0.133 to 0.053, and every model, ODE or not, lands at 0.052–0.053."
+        "text": "SW2 0.133 → 0.053, ODE or not",
+        "color": "363E47",
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "round_rect",
      "x": 4.9,
-     "y": 3.6,
+     "y": 3.45,
      "w": 0.36,
      "h": 0.36,
      "text": "3",
@@ -1830,11 +1832,11 @@
     {
      "type": "text",
      "x": 5.4,
-     "y": 3.5700000000000003,
+     "y": 3.4200000000000004,
      "w": 4.1,
-     "h": 0.7,
-     "text": "Sharing is not the cause. Lower rotation error at only 11 of 16 checkpoints (13 needed); its lead disappears after averaging.",
-     "size": 13,
+     "h": 0.62,
+     "text": "Sharing is not the cause\nits lead vanishes after averaging",
+     "size": 15,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -1842,15 +1844,19 @@
      "runs": [
       [
        {
-        "text": "Sharing is not the cause. ",
+        "text": "Sharing is not the cause",
         "bold": true
-       },
+       }
+      ],
+      [
        {
-        "text": "Lower rotation error at only 11 of 16 checkpoints (13 needed); its lead disappears after averaging."
+        "text": "its lead vanishes after averaging",
+        "color": "363E47",
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
