@@ -74,36 +74,55 @@ slides.append(frame(
     "terms are close to the exact solution. Which of these ODE ingredients actually helps?",
     "Introduction"))
 
-def panel(x, w, i, name, varied, png, verdict):
-    """One ablation: number and name, what varies, the chart, the decision."""
-    return [chip(x, 1.5, i),
-            text(x + 0.45, 1.5, w - 0.45, 0.36, name, size=14, bold=True, valign="middle"),
-            text(x, 1.92, w, 0.4, varied, size=11, color=C["gray"]),
-            image(png, x, 2.35, h=1.32),
-            text(x, 3.72, w, 0.45, verdict, size=13)]
+def ablation(sid, i, title, lead, charts, takeaway, notes):
+    """One ablation slide: the block diagram on the left, the evidence on the right."""
+    body = [image("charts/png/block-axes.png", 0.5, 1.5, h=2.7)] + charts
+    body.append(text(0.5, 4.3, 9.0, 0.25, FAIR, size=11, color=C["gray"]))
+    return frame(sid, "PART 1 · ABLATIONS", title, lead, body, takeaway, notes, "Part 1")
 
 
-slides.append(frame(
-    "test", "PART 1 · ABLATIONS", "Four ablations, no ODE gain",
-    "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better.",
-    panel(0.5, 2.0, 1, "Accuracy", "Taylor order 1 vs 8", "charts/png/ab-accuracy.png",
-          "→ order 1: higher order adds nothing")
-    + panel(2.65, 2.1, 2, "Nonlinearity q", "ISRU vs none; 6 more responses on synthetic data",
-            "charts/png/ab-nonlin.png", "→ none: q adds nothing")
-    + panel(4.9, 2.45, 3, "Structure of P", "without q, equal training parameters; width below",
-            "charts/png/ab-structure.png", "→ dense P: lowest, and it merges away")
-    + panel(7.5, 2.0, 4, "Sharing", "one P for both maps vs two", "charts/png/ab-sharing.png",
-            "→ two P: sharing hurts")
-    + [image("charts/png/ab-legend.png", 0.5, 4.27, h=0.2),
-       text(4.4, 4.24, 5.1, 0.25, "All models: authors' JiT-B/16 recipe, same budget and evaluation.",
-            size=11, color=C["gray"], align="right")],
-    ("Combine the four choices: ", "one Euler step, no q, two dense P = linear factors around SiLU."),
-    "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model, "
-    "and keep the best setting of each. Accuracy: eight Taylor terms do no better than one Euler step. The response "
-    "q: the block without q is best, level with ISRU and SwiGLU, and on the synthetic tasks none of the other "
-    "responses wins on both. Structure: a dense P is lowest and merges into the projections after training. "
-    "Sharing one P hurts. Combining the four choices gives "
-    "one Euler step with two dense matrices: linear factors around SiLU.", "Part 1"))
+FAIR = "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
+CAP = dict(size=11, bold=True, color=C["gray"])
+
+slides.append(ablation(
+    "ab-accuracy", 1, "Accuracy: order 1 is enough",
+    "Does solving the ODE more accurately help? Taylor order 1 vs 8, everything else fixed.",
+    [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
+     image("charts/png/ab-accuracy.png", 5.6, 1.85, h=2.3)],
+    ("Higher order adds nothing: ", "keep one Euler step."),
+    "First, accuracy. Eight Taylor terms approximate the exact solution far better than one Euler step, yet FID "
+    "does not improve. So we keep the cheapest choice, a single Euler step."))
+
+slides.append(ablation(
+    "ab-nonlin", 2, "Nonlinearity: no response wins",
+    "Does the response q matter? ISRU vs none on CelebA; eight responses on two synthetic tasks.",
+    [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160", **CAP),
+     image("charts/png/ab-nonlin.png", 5.0, 1.75, h=1.2),
+     text(5.0, 2.97, 4.5, 0.23, "Synthetic · SW2, order 1 (lower is better)", **CAP),
+     image("charts/png/ab-syn-responses.png", 5.0, 3.24, h=1.0)],
+    ("No response wins on both tasks, and none ties on images: ", "drop q."),
+    "Second, the response q. On images the block without q ties with ISRU and with SwiGLU. On the synthetic tasks "
+    "we tried eight responses: bounded ones like tanh, arctan, softsign and erf, unbounded SiLU and GELU, and none. "
+    "Softsign is best on Ring8, none is best on Product16, and no response wins on both. So we drop q."))
+
+slides.append(ablation(
+    "ab-structure", 3, "Structure: dense P",
+    "Which structure of P? Without q, at equal training parameters; hidden width under each bar.",
+    [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
+     image("charts/png/ab-structure.png", 5.4, 1.85, h=2.3)],
+    ("Dense P is lowest, and it merges away after training: ", "keep dense P."),
+    "Third, the structure of P, now without q and at the same number of training parameters. A cheaper diagonal "
+    "operator buys a wider block, yet the dense operator gives the lowest FID, level with SwiGLU. A dense P also "
+    "merges into the projections after training, so it costs nothing at inference."))
+
+slides.append(ablation(
+    "ab-sharing", 4, "Sharing: keep two P",
+    "Should the two maps share one P? One shared P vs two, everything else fixed.",
+    [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
+     image("charts/png/ab-sharing.png", 5.6, 1.85, h=2.3)],
+    ("Combined: ", "one Euler step, no q, two dense P = linear factors around SiLU."),
+    "Fourth, sharing. One P for both maps is worse than two. Combining the four choices, one Euler step, no "
+    "response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."))
 
 slides.append(frame(
     "factors", "PART 2 · OUR BLOCK", "The linear factors enlarge the training step",

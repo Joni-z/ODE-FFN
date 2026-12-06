@@ -242,8 +242,8 @@
    "notes": "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix exponential. Our block computes the first K terms of its Taylor series: one term is a single Euler step, eight terms are close to the exact solution. Which of these ODE ingredients actually helps?"
   },
   {
-   "id": "test",
-   "title": "Four ablations, no ODE gain",
+   "id": "ab-accuracy",
+   "title": "Accuracy: order 1 is enough",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -276,7 +276,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Four ablations, no ODE gain",
+     "text": "Accuracy: order 1 is enough",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -285,7 +285,7 @@
      "runs": [
       [
        {
-        "text": "Four ablations, no ODE gain"
+        "text": "Accuracy: order 1 is enough"
        }
       ]
      ],
@@ -300,7 +300,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better.",
+     "text": "Does solving the ODE more accurately help? Taylor order 1 vs 8, everything else fixed.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -309,78 +309,7 @@
      "runs": [
       [
        {
-        "text": "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 1.5,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "1",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "1"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 0.95,
-     "y": 1.5,
-     "w": 1.55,
-     "h": 0.36,
-     "text": "Accuracy",
-     "size": 14,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Accuracy"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 1.92,
-     "w": 2.0,
-     "h": 0.4,
-     "text": "Taylor order 1 vs 8",
-     "size": 11,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Taylor order 1 vs 8"
+        "text": "Does solving the ODE more accurately help? Taylor order 1 vs 8, everything else fixed."
        }
       ]
      ],
@@ -391,364 +320,58 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 2.35,
-     "w": 1.545,
-     "h": 1.32,
+     "y": 1.5,
+     "w": 4.105,
+     "h": 2.7,
+     "path": "charts/png/block-axes.png"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 1.5,
+     "w": 4.5,
+     "h": 0.23,
+     "text": "CelebA · FID-50K at epoch 160 (lower is better)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160 (lower is better)"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 5.6,
+     "y": 1.85,
+     "w": 2.692,
+     "h": 2.3,
      "path": "charts/png/ab-accuracy.png"
     },
     {
      "type": "text",
      "x": 0.5,
-     "y": 3.72,
-     "w": 2.0,
-     "h": 0.45,
-     "text": "→ order 1: higher order adds nothing",
-     "size": 13,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "→ order 1: higher order adds nothing"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 2.65,
-     "y": 1.5,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "2",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "2"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 3.1,
-     "y": 1.5,
-     "w": 1.6500000000000001,
-     "h": 0.36,
-     "text": "Nonlinearity q",
-     "size": 14,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Nonlinearity q"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle"
-    },
-    {
-     "type": "text",
-     "x": 2.65,
-     "y": 1.92,
-     "w": 2.1,
-     "h": 0.4,
-     "text": "ISRU vs none; 6 more responses on synthetic data",
-     "size": 11,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "ISRU vs none; 6 more responses on synthetic data"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 2.65,
-     "y": 2.35,
-     "w": 1.799,
-     "h": 1.32,
-     "path": "charts/png/ab-nonlin.png"
-    },
-    {
-     "type": "text",
-     "x": 2.65,
-     "y": 3.72,
-     "w": 2.1,
-     "h": 0.45,
-     "text": "→ none: q adds nothing",
-     "size": 13,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "→ none: q adds nothing"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 4.9,
-     "y": 1.5,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "3",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "3"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 5.3500000000000005,
-     "y": 1.5,
-     "w": 2.0,
-     "h": 0.36,
-     "text": "Structure of P",
-     "size": 14,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Structure of P"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle"
-    },
-    {
-     "type": "text",
-     "x": 4.9,
-     "y": 1.92,
-     "w": 2.45,
-     "h": 0.4,
-     "text": "without q, equal training parameters; width below",
-     "size": 11,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "without q, equal training parameters; width below"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 4.9,
-     "y": 2.35,
-     "w": 1.646,
-     "h": 1.32,
-     "path": "charts/png/ab-structure.png"
-    },
-    {
-     "type": "text",
-     "x": 4.9,
-     "y": 3.72,
-     "w": 2.45,
-     "h": 0.45,
-     "text": "→ dense P: lowest, and it merges away",
-     "size": 13,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "→ dense P: lowest, and it merges away"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 7.5,
-     "y": 1.5,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "4",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "4"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 7.95,
-     "y": 1.5,
-     "w": 1.55,
-     "h": 0.36,
-     "text": "Sharing",
-     "size": 14,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Sharing"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle"
-    },
-    {
-     "type": "text",
-     "x": 7.5,
-     "y": 1.92,
-     "w": 2.0,
-     "h": 0.4,
-     "text": "one P for both maps vs two",
-     "size": 11,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "one P for both maps vs two"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 7.5,
-     "y": 2.35,
-     "w": 1.598,
-     "h": 1.32,
-     "path": "charts/png/ab-sharing.png"
-    },
-    {
-     "type": "text",
-     "x": 7.5,
-     "y": 3.72,
-     "w": 2.0,
-     "h": 0.45,
-     "text": "→ two P: sharing hurts",
-     "size": 13,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "→ two P: sharing hurts"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 0.5,
-     "y": 4.27,
-     "w": 3.208,
-     "h": 0.2,
-     "path": "charts/png/ab-legend.png"
-    },
-    {
-     "type": "text",
-     "x": 4.4,
-     "y": 4.24,
-     "w": 5.1,
+     "y": 4.3,
+     "w": 9.0,
      "h": 0.25,
-     "text": "All models: authors' JiT-B/16 recipe, same budget and evaluation.",
+     "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation.",
      "size": 11,
      "bold": false,
      "color": "363E47",
-     "align": "right",
+     "align": "left",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "All models: authors' JiT-B/16 recipe, same budget and evaluation."
+        "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
        }
       ]
      ],
@@ -762,7 +385,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Combine the four choices: one Euler step, no q, two dense P = linear factors around SiLU.",
+     "text": "Higher order adds nothing: keep one Euler step.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -771,7 +394,551 @@
      "runs": [
       [
        {
-        "text": "Combine the four choices: "
+        "text": "Higher order adds nothing: "
+       },
+       {
+        "text": "keep one Euler step.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ],
+   "notes": "First, accuracy. Eight Taylor terms approximate the exact solution far better than one Euler step, yet FID does not improve. So we keep the cheapest choice, a single Euler step."
+  },
+  {
+   "id": "ab-nonlin",
+   "title": "Nonlinearity: no response wins",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "PART 1 · ABLATIONS",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · ABLATIONS"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "Nonlinearity: no response wins",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Nonlinearity: no response wins"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "Does the response q matter? ISRU vs none on CelebA; eight responses on two synthetic tasks.",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Does the response q matter? ISRU vs none on CelebA; eight responses on two synthetic tasks."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.105,
+     "h": 2.7,
+     "path": "charts/png/block-axes.png"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 1.5,
+     "w": 4.5,
+     "h": 0.23,
+     "text": "CelebA · FID-50K at epoch 160",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 5.0,
+     "y": 1.75,
+     "w": 1.635,
+     "h": 1.2,
+     "path": "charts/png/ab-nonlin.png"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 2.97,
+     "w": 4.5,
+     "h": 0.23,
+     "text": "Synthetic · SW2, order 1 (lower is better)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2, order 1 (lower is better)"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 5.0,
+     "y": 3.24,
+     "w": 2.449,
+     "h": 1.0,
+     "path": "charts/png/ab-syn-responses.png"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 4.3,
+     "w": 9.0,
+     "h": 0.25,
+     "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation.",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "No response wins on both tasks, and none ties on images: drop q.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "No response wins on both tasks, and none ties on images: "
+       },
+       {
+        "text": "drop q.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ],
+   "notes": "Second, the response q. On images the block without q ties with ISRU and with SwiGLU. On the synthetic tasks we tried eight responses: bounded ones like tanh, arctan, softsign and erf, unbounded SiLU and GELU, and none. Softsign is best on Ring8, none is best on Product16, and no response wins on both. So we drop q."
+  },
+  {
+   "id": "ab-structure",
+   "title": "Structure: dense P",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "PART 1 · ABLATIONS",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · ABLATIONS"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "Structure: dense P",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Structure: dense P"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "Which structure of P? Without q, at equal training parameters; hidden width under each bar.",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Which structure of P? Without q, at equal training parameters; hidden width under each bar."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.105,
+     "h": 2.7,
+     "path": "charts/png/block-axes.png"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 1.5,
+     "w": 4.5,
+     "h": 0.23,
+     "text": "CelebA · FID-50K at epoch 160 (lower is better)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160 (lower is better)"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 5.4,
+     "y": 1.85,
+     "w": 2.869,
+     "h": 2.3,
+     "path": "charts/png/ab-structure.png"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 4.3,
+     "w": 9.0,
+     "h": 0.25,
+     "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation.",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Dense P is lowest, and it merges away after training: keep dense P.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Dense P is lowest, and it merges away after training: "
+       },
+       {
+        "text": "keep dense P.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ],
+   "notes": "Third, the structure of P, now without q and at the same number of training parameters. A cheaper diagonal operator buys a wider block, yet the dense operator gives the lowest FID, level with SwiGLU. A dense P also merges into the projections after training, so it costs nothing at inference."
+  },
+  {
+   "id": "ab-sharing",
+   "title": "Sharing: keep two P",
+   "section": "Part 1",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "PART 1 · ABLATIONS",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 1 · ABLATIONS"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "Sharing: keep two P",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing: keep two P"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "Should the two maps share one P? One shared P vs two, everything else fixed.",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Should the two maps share one P? One shared P vs two, everything else fixed."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.105,
+     "h": 2.7,
+     "path": "charts/png/block-axes.png"
+    },
+    {
+     "type": "text",
+     "x": 5.0,
+     "y": 1.5,
+     "w": 4.5,
+     "h": 0.23,
+     "text": "CelebA · FID-50K at epoch 160 (lower is better)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160 (lower is better)"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 5.6,
+     "y": 1.85,
+     "w": 2.784,
+     "h": 2.3,
+     "path": "charts/png/ab-sharing.png"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 4.3,
+     "w": 9.0,
+     "h": 0.25,
+     "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation.",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Combined: one Euler step, no q, two dense P = linear factors around SiLU.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Combined: "
        },
        {
         "text": "one Euler step, no q, two dense P = linear factors around SiLU.",
@@ -787,7 +954,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model, and keep the best setting of each. Accuracy: eight Taylor terms do no better than one Euler step. The response q: the block without q is best, level with ISRU and SwiGLU, and on the synthetic tasks none of the other responses wins on both. Structure: a dense P is lowest and merges into the projections after training. Sharing one P hurts. Combining the four choices gives one Euler step with two dense matrices: linear factors around SiLU."
+   "notes": "Fourth, sharing. One P for both maps is worse than two. Combining the four choices, one Euler step, no response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."
   },
   {
    "id": "factors",
