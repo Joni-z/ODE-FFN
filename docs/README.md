@@ -17,7 +17,7 @@ Current results are in [STATUS.md](../STATUS.md). This page maps questions to ev
 | How does four-step midpoint do on CelebA128? | [Results and timings](report4/celeba128-midpoint/README.md) |
 | Which synthetic solver and state variants were tried? | [Midpoint refresh](report4/midpoint-refresh/README.md), [reduced state](report4/reduced-state/README.md), [efficient solvers](report4/efficient-solvers/README.md), [tied residual](report4/tied-residual/README.md) |
 
-CelebA experiments are registered in the [experiment plan](../refine-logs/EXPERIMENT_PLAN.md). The [final report](../reports/report4/README.md) is a draft until the user finalizes it.
+CelebA experiments are registered in the [experiment plan](../refine-logs/EXPERIMENT_PLAN.md). The [final report](../reports/report4/README.md) was finalized by the user on 6 December 2026 ([record](../reports/report4/finalization.json)).
 
 ## CelebA128 baseline, K1 and K8
 

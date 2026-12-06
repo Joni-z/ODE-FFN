@@ -2,7 +2,7 @@
 
 Updated 5 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** nothing. **Report4:** the [final report](reports/report4/report4.pdf), rewritten on 5 December to the professor's six requirements for the final bi-weekly report ([review](handoffs/20261205-report4-requirements/REVIEW.md)). Draft until the user finalizes it. **Reports 1 to 3:** final, do not edit.
+**Running:** nothing. **Report4:** the [final report](reports/report4/report4.pdf), rewritten on 5 December to the professor's six requirements for the final bi-weekly report ([review](handoffs/20261205-report4-requirements/REVIEW.md)). Finalized by the user on 6 December 2026 ([record](reports/report4/finalization.json)). **Talk:** [presentations/talk.pptx](presentations/talk.pptx), final. **Reports 1 to 4:** final, do not edit.
 
 ## Conclusion so far
 
@@ -47,6 +47,6 @@ Stopped at the epoch-100 screen, epoch-160 result unknown: N1i, N1i-2x, N2, S4 (
 
 ## Waiting for the user
 
-**Finalize Report4?** Also decide whether its sentence "One independent AI agent checked the proofs" stays. Optional last control, not launched: a plain MLP at about 12 times the FFN rate to epoch 160 (about 6 GPU-h) would test whether R1-4x's lead is only its effective step.
+Nothing. Report4 and the talk are final. Optional last control, not launched: a plain MLP at about 12 times the FFN rate to epoch 160 (about 6 GPU-h) would test whether R1-4x's lead is only its effective step.
 
 Earlier status text: [2 December snapshot](docs/history/2026-12-02-before-compaction/STATUS.md).

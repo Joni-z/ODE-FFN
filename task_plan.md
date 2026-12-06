@@ -1,6 +1,6 @@
 # Task plan
 
-Updated 5 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
+Updated 6 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are registered in [EXPERIMENT_PLAN.md](refine-logs/EXPERIMENT_PLAN.md) (CelebA) or in a `protocol.md` beside the evidence, before launch.
 
 ## Now
 
@@ -8,7 +8,7 @@ Updated 5 December 2026. Results are in [STATUS.md](STATUS.md). Experiments are 
 
 - [x] Report4 rewrite and audit corrections ([review](handoffs/20261203-report4-final/REVIEW.md)).
 - [x] Independent claim audit of the draft ([report](handoffs/20261203-report4-audit/report.md)).
-- [ ] User: finalize. Then freeze Report4 like Reports 1 to 3 (`finalization.json`, note in AGENTS.md).
+- [x] User finalized the talk and Report4 on 6 December; Report4 frozen like Reports 1 to 3 ([record](reports/report4/finalization.json), note in AGENTS.md).
 - [x] Addendum 10, 5 December: K1-4x and R1-4x continued to 160 under a registered deviation. A and C negligible, R1-4x beats N1i-4x by 1.487 ([plan](refine-logs/EXPERIMENT_PLAN.md#addendum-10-5-december-continue-k1-4x-and-r1-4x-to-epoch-160-deviation)); Report4 updated ([review](handoffs/20261205-addendum10-report/REVIEW.md)).
 - [ ] User: optional MLP at about 12x the FFN rate (about 6 GPU-h), not launched.
 

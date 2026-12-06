@@ -4,7 +4,7 @@ Does evolving each token under a shared ODE improve generation in a flow-matchin
 
 ## Final findings
 
-The project is complete. The final report is [Report 4](reports/report4/report4.pdf) (draft until the user finalizes it). It answers three questions on CelebA128, with seed 0 and a registered decision rule (a difference needs 1.000 FID50k at epoch 160 with the same sign at 120 and 140).
+The project is complete. The final report is [Report 4](reports/report4/report4.pdf), finalized on 6 December 2026; the talk deck is [presentations/talk.pptx](presentations/talk.pptx). It answers three questions on CelebA128, with seed 0 and a registered decision rule (a difference needs 1.000 FID50k at epoch 160 with the same sign at 120 and 140).
 
 1. **Does an ODE block improve image quality?** No. Native SwiGLU scored 24.304. The best ODE block, the one-step Euler block K1 at four times the FFN learning rate, scored 24.586: negligible by the rule. [All models](STATUS.md#celeba128-epoch-160)
 2. **What does the ODE part contribute?** Its nonlinear response nothing measurable, at the base and at the fourfold rate. The useful part is linear: factors that merge exactly into an ordinary MLP after training, yet improve training (3.814 FID at the base rate, 1.487 at four times the rate). They enlarge the effective training step about threefold; whether that explains the whole benefit is not established. [Evidence](docs/report4/ode-properties/README.md)
@@ -23,6 +23,6 @@ On the synthetic tasks no ODE advantage survives learning-rate tuning, and the p
 
 ## Reports and records
 
-[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Report 4, final (draft)](reports/report4/report4.pdf) · [Project status](STATUS.md) · [Research index](docs/README.md) · [Development paths](docs/development.md)
+[Report 1](reports/report1/report1.pdf) · [Report 2](reports/report2/report2.pdf) · [Report 3](reports/report3/report3.pdf) · [Report 4 (final)](reports/report4/report4.pdf) · [Project status](STATUS.md) · [Research index](docs/README.md) · [Development paths](docs/development.md)
 
 [Upstream provenance](UPSTREAM.md) records the JiT source revision and local changes. The [research archive branch](https://github.com/Joni-z/ODE-FFN/tree/research-archive-20261101) preserves the earlier framework.
