@@ -135,7 +135,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "INTRODUCTION",
      "size": 11,
      "bold": true,
@@ -158,7 +158,7 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
+     "h": 0.52,
      "text": "Motivation",
      "size": 28,
      "bold": true,
@@ -182,7 +182,7 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
+     "h": 0.28,
      "text": "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?",
      "size": 14,
      "bold": false,
@@ -243,7 +243,7 @@
   },
   {
    "id": "test",
-   "title": "How we test the ODE-FFN",
+   "title": "Four ingredients, one ablation each",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -252,7 +252,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "PART 1 · TAKING THE BLOCK APART",
      "size": 11,
      "bold": true,
@@ -275,8 +275,8 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
-     "text": "How we test the ODE-FFN",
+     "h": 0.52,
+     "text": "Four ingredients, one ablation each",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -285,7 +285,7 @@
      "runs": [
       [
        {
-        "text": "How we test the ODE-FFN"
+        "text": "Four ingredients, one ablation each"
        }
       ]
      ],
@@ -299,8 +299,8 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
-     "text": "Four design axes, each a controlled ablation: change one ingredient, keep the rest.",
+     "h": 0.28,
+     "text": "The full block solves y′ = P q(y). Each ablation changes one marked part and keeps the rest fixed.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -309,7 +309,7 @@
      "runs": [
       [
        {
-        "text": "Four design axes, each a controlled ablation: change one ingredient, keep the rest."
+        "text": "The full block solves y′ = P q(y). Each ablation changes one marked part and keeps the rest fixed."
        }
       ]
      ],
@@ -320,7 +320,7 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 1.55,
+     "y": 1.5,
      "w": 3.877,
      "h": 2.55,
      "path": "charts/png/block-axes.png"
@@ -328,7 +328,7 @@
     {
      "type": "round_rect",
      "x": 4.6,
-     "y": 1.62,
+     "y": 1.55,
      "w": 0.36,
      "h": 0.36,
      "text": "1",
@@ -353,11 +353,11 @@
     {
      "type": "text",
      "x": 5.1,
-     "y": 1.6,
+     "y": 1.51,
      "w": 4.4,
-     "h": 0.56,
-     "text": "Accuracy: order 1 vs 8, more solver steps",
-     "size": 15,
+     "h": 0.6,
+     "text": "Accuracy: order 8 vs 1, more solver steps\n→ no change (+0.295 FID)",
+     "size": 14,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -365,18 +365,30 @@
      "runs": [
       [
        {
-        "text": "Accuracy: order 1 vs 8, more solver steps"
+        "text": "Accuracy: ",
+        "bold": true
+       },
+       {
+        "text": "order 8 vs 1, more solver steps"
+       }
+      ],
+      [
+       {
+        "text": "→ no change (+0.295 FID)",
+        "color": "363E47",
+        "bold": false,
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "round_rect",
      "x": 4.6,
-     "y": 2.22,
+     "y": 2.2,
      "w": 0.36,
      "h": 0.36,
      "text": "2",
@@ -401,11 +413,11 @@
     {
      "type": "text",
      "x": 5.1,
-     "y": 2.2,
+     "y": 2.16,
      "w": 4.4,
-     "h": 0.56,
-     "text": "Nonlinearity: ISRU response vs none",
-     "size": 15,
+     "h": 0.6,
+     "text": "Nonlinearity q: with vs without\n→ no change (−0.751): q can be dropped",
+     "size": 14,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -413,18 +425,30 @@
      "runs": [
       [
        {
-        "text": "Nonlinearity: ISRU response vs none"
+        "text": "Nonlinearity q: ",
+        "bold": true
+       },
+       {
+        "text": "with vs without"
+       }
+      ],
+      [
+       {
+        "text": "→ no change (−0.751): q can be dropped",
+        "color": "363E47",
+        "bold": false,
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "round_rect",
      "x": 4.6,
-     "y": 2.8200000000000003,
+     "y": 2.85,
      "w": 0.36,
      "h": 0.36,
      "text": "3",
@@ -449,11 +473,11 @@
     {
      "type": "text",
      "x": 5.1,
-     "y": 2.8000000000000003,
+     "y": 2.81,
      "w": 4.4,
-     "h": 0.56,
-     "text": "Structure of P: dense, low-rank, diagonal",
-     "size": 15,
+     "h": 0.6,
+     "text": "Structure of P: dense, low-rank, diagonal\n→ diagonal wins (−2.465), only through width",
+     "size": 14,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -461,18 +485,30 @@
      "runs": [
       [
        {
-        "text": "Structure of P: dense, low-rank, diagonal"
+        "text": "Structure of P: ",
+        "bold": true
+       },
+       {
+        "text": "dense, low-rank, diagonal"
+       }
+      ],
+      [
+       {
+        "text": "→ diagonal wins (−2.465), only through width",
+        "color": "363E47",
+        "bold": false,
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "round_rect",
      "x": 4.6,
-     "y": 3.42,
+     "y": 3.5,
      "w": 0.36,
      "h": 0.36,
      "text": "4",
@@ -497,11 +533,11 @@
     {
      "type": "text",
      "x": 5.1,
-     "y": 3.4,
+     "y": 3.46,
      "w": 4.4,
-     "h": 0.56,
-     "text": "Sharing: one P vs independent matrices",
-     "size": 15,
+     "h": 0.6,
+     "text": "Sharing: one P vs independent matrices\n→ worse on images, better on synthetic data",
+     "size": 14,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -509,22 +545,34 @@
      "runs": [
       [
        {
-        "text": "Sharing: one P vs independent matrices"
+        "text": "Sharing: ",
+        "bold": true
+       },
+       {
+        "text": "one P vs independent matrices"
+       }
+      ],
+      [
+       {
+        "text": "→ worse on images, better on synthetic data",
+        "color": "B55B21",
+        "bold": true,
+        "size": 13
        }
       ]
      ],
-     "space_after": 0,
+     "space_after": 6,
      "font": "body",
      "valign": "top"
     },
     {
      "type": "text",
      "x": 0.5,
-     "y": 4.12,
+     "y": 4.17,
      "w": 9.0,
-     "h": 0.44,
+     "h": 0.4,
      "text": "Images: CelebA 128, the authors' JiT-B/16 recipe, same budget and evaluation for every model (FID-50K).  Synthetic: Ring8 and Product16 (SW2).",
-     "size": 12,
+     "size": 11,
      "bold": false,
      "color": "363E47",
      "align": "left",
@@ -546,7 +594,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Every comparison is one ingredient against the same baseline.",
+     "text": "Accuracy, nonlinearity and structure give no ODE gain; sharing is the one lead.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -555,10 +603,10 @@
      "runs": [
       [
        {
-        "text": "Every comparison is "
+        "text": "Accuracy, nonlinearity and structure give no ODE gain; "
        },
        {
-        "text": "one ingredient against the same baseline.",
+        "text": "sharing is the one lead.",
         "bold": true,
         "color": "B55B21"
        }
@@ -571,11 +619,11 @@
      "pad": 0.12
     }
    ],
-   "notes": "We tested the block along four axes, each as one controlled ablation. First, accuracy: does a higher order or more solver steps help? Second, the nonlinearity: does the ISRU response matter? Third, the structure of the operator P. Fourth, sharing one operator. On images we use the authors' own JiT recipe on CelebA, with the same budget and evaluation for every model; on two synthetic tasks we measure distribution error directly."
+   "notes": "The full block adds a response q, so it solves y prime equals P q of y. We tested its four ingredients with one controlled ablation each: on CelebA with the authors' own JiT recipe and the same budget and evaluation for every model, and on two synthetic tasks. Three give no ODE gain. Eight Taylor terms instead of one change nothing, removing q changes nothing, and a diagonal P helps only because the saved parameters make the block wider. Sharing is different."
   },
   {
-   "id": "axes",
-   "title": "Only width and sharing matter",
+   "id": "sharing4",
+   "title": "Sharing hurts on images, helps on synthetic data",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -584,7 +632,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "PART 1 · TAKING THE BLOCK APART",
      "size": 11,
      "bold": true,
@@ -607,8 +655,8 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
-     "text": "Only width and sharing matter",
+     "h": 0.52,
+     "text": "Sharing hurts on images, helps on synthetic data",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -617,7 +665,7 @@
      "runs": [
       [
        {
-        "text": "Only width and sharing matter"
+        "text": "Sharing hurts on images, helps on synthetic data"
        }
       ]
      ],
@@ -631,8 +679,8 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
-     "text": "Each axis against the one-step Euler block K1, CelebA FID-50K at epoch 160 (lower is better).",
+     "h": 0.28,
+     "text": "Images: one P for both flows. Synthetic: one matrix at every solver stage, as in a true ODE.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -641,7 +689,30 @@
      "runs": [
       [
        {
-        "text": "Each axis against the one-step Euler block K1, CelebA FID-50K at epoch 160 (lower is better)."
+        "text": "Images: one P for both flows. Synthetic: one matrix at every solver stage, as in a true ODE."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.6,
+     "h": 0.23,
+     "text": "CelebA · FID-50K at epoch 160 (lower is better)",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "CelebA · FID-50K at epoch 160 (lower is better)"
        }
       ]
      ],
@@ -652,18 +723,18 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 1.5,
-     "w": 5.326,
-     "h": 2.95,
-     "path": "charts/png/axes-summary.png"
+     "y": 1.8,
+     "w": 4.6,
+     "h": 1.674,
+     "path": "charts/png/axis4-celeba.png"
     },
     {
      "type": "round_rect",
-     "x": 6.05,
-     "y": 1.6,
-     "w": 3.45,
-     "h": 2.0,
-     "text": "Synthetic tasks\nSharing wins: SW2 0.091 vs 0.111 (Ring8), 0.064 vs 0.073 (Product16).\nAccuracy and nonlinearity: no change here either.",
+     "x": 0.5,
+     "y": 3.65,
+     "w": 4.6,
+     "h": 0.75,
+     "text": "Ring8 is rotation-symmetric: does sharing help because of the symmetry?",
      "size": 14,
      "bold": false,
      "color": "1E2329",
@@ -672,26 +743,50 @@
      "runs": [
       [
        {
-        "text": "Synthetic tasks",
+        "text": "Ring8 is rotation-symmetric: "
+       },
+       {
+        "text": "does sharing help because of the symmetry?",
         "bold": true
-       }
-      ],
-      [
-       {
-        "text": "Sharing wins: SW2 0.091 vs 0.111 (Ring8), 0.064 vs 0.073 (Product16)."
-       }
-      ],
-      [
-       {
-        "text": "Accuracy and nonlinearity: no change here either."
        }
       ]
      ],
-     "space_after": 6,
+     "space_after": 0,
      "font": "body",
-     "valign": "top",
+     "valign": "middle",
      "fill": "EEF3F7",
      "pad": 0.12
+    },
+    {
+     "type": "text",
+     "x": 5.9,
+     "y": 1.5,
+     "w": 3.6,
+     "h": 0.23,
+     "text": "Synthetic · SW2, four midpoint stages",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2, four midpoint stages"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 6.1,
+     "y": 1.8,
+     "w": 2.813,
+     "h": 2.6,
+     "path": "charts/png/axis4-syn.png"
     },
     {
      "type": "round_rect",
@@ -699,7 +794,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Two leads: sharing on symmetric data (Part 2), and the linear factors left without q (Part 3).",
+     "text": "Lead: sharing wins on both synthetic tasks. Is it symmetry? (Part 2)",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -708,10 +803,10 @@
      "runs": [
       [
        {
-        "text": "Two leads: "
+        "text": "Lead: "
        },
        {
-        "text": "sharing on symmetric data (Part 2), and the linear factors left without q (Part 3).",
+        "text": "sharing wins on both synthetic tasks. Is it symmetry? (Part 2)",
         "bold": true,
         "color": "B55B21"
        }
@@ -724,7 +819,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Here is the answer of all four axes in one chart, each against the one-step Euler block. A higher order changes nothing, and removing the nonlinearity changes nothing either. A diagonal operator helps, but only because it frees parameters for a wider block. Sharing one operator hurts on images, yet on both synthetic tasks it wins. That leaves two leads: why sharing helps on symmetric data, and why the linear factors that remain without the nonlinearity still train well."
+   "notes": "Sharing is the one ingredient with a positive signal. A true ODE uses the same vector field at every step, so we tied the matrices. On both synthetic tasks one matrix for all four solver stages has lower error than independent matrices. On images, one P for both flows is worse by about one FID. Ring8 is symmetric under rotation by 45 degrees, so the natural question is whether sharing helps because of that symmetry. That is Part 2."
   },
   {
    "id": "ring8",
@@ -737,7 +832,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "PART 2 · SHARING AND SYMMETRY",
      "size": 11,
      "bold": true,
@@ -760,7 +855,7 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
+     "h": 0.52,
      "text": "On Ring8, the error is symmetry breaking",
      "size": 28,
      "bold": true,
@@ -784,7 +879,7 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
+     "h": 0.28,
      "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
      "size": 14,
      "bold": false,
@@ -885,7 +980,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "PART 3 · WHAT THE ODE LEAVES",
      "size": 11,
      "bold": true,
@@ -908,7 +1003,7 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
+     "h": 0.52,
      "text": "The linear factors enlarge the training step",
      "size": 28,
      "bold": true,
@@ -932,7 +1027,7 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
+     "h": 0.28,
      "text": "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
      "size": 14,
      "bold": false,
@@ -1049,7 +1144,7 @@
      "x": 0.5,
      "y": 0.3,
      "w": 9.0,
-     "h": 0.226,
+     "h": 0.23,
      "text": "PART 3 · WHAT THE ODE LEAVES",
      "size": 11,
      "bold": true,
@@ -1072,7 +1167,7 @@
      "x": 0.5,
      "y": 0.56,
      "w": 9.0,
-     "h": 0.514,
+     "h": 0.52,
      "text": "Our scheme: train factored, deploy a plain MLP",
      "size": 28,
      "bold": true,
@@ -1096,7 +1191,7 @@
      "x": 0.5,
      "y": 1.1,
      "w": 9.0,
-     "h": 0.277,
+     "h": 0.28,
      "text": "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block.",
      "size": 14,
      "bold": false,
@@ -1369,6 +1464,122 @@
     }
    ],
    "notes": "To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. On symmetric data, symmetry breaking dominates the error, and sharing does not fix it. The useful ingredient is a mergeable reparameterization that enlarges the effective training step and yields a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. The next test is a plain MLP at about twelve times the FFN learning rate, which tells us whether step size is the whole story. Thank you."
+  },
+  {
+   "id": "bk-summary",
+   "title": "All four axes against K1",
+   "section": "Backup",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "BACKUP",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "BACKUP"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "All four axes against K1",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "All four axes against K1"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "Each axis against the one-step Euler block K1, CelebA FID-50K at epoch 160 (lower is better).",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Each axis against the one-step Euler block K1, CelebA FID-50K at epoch 160 (lower is better)."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 5.326,
+     "h": 2.95,
+     "path": "charts/png/axes-summary.png"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Only width and, on synthetic data, sharing change the result.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Only width and, on synthetic data, "
+       },
+       {
+        "text": "sharing change the result.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ]
   },
   {
    "id": "bk-axis1",

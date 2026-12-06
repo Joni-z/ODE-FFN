@@ -141,7 +141,7 @@ def main():
         if digest[0] != digest[1]:
             errors.append(f"{copy} differs from {source}")
     tex = "\n".join(p.read_text() for p in sorted((HERE / "charts").glob("*.tex")))
-    spec_source = (HERE / "make_deck_spec.py").read_text()
+    spec_source = (HERE / "make_deck_spec.py").read_text() + (HERE / "make_short_spec.py").read_text()
     tex = "\n".join(line.split("%")[0] if not line.lstrip().startswith("%") else "" for line in tex.splitlines())
     used = set(re.findall(r"\\N\{([^}]+)\}", tex)) | set(re.findall(r"\[\[([a-z0-9-]+)\]\]", spec_source)) | set(re.findall(r"""\bn\[['"]([a-z0-9-]+)['"]\]""", spec_source))
     for key in sorted(used - set(written)):
