@@ -142,52 +142,83 @@ slides.append(frame(
     "moves the output about three times as far, and random gradients give the same gain, so it comes from the "
     "matrix shapes.", "Part 2"))
 
-slides.append(frame(
-    "scheme", "PART 2 · OUR BLOCK", "Our scheme: train factored, deploy a plain MLP",
-    "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block.",
-    [image("charts/png/scheme-diagram.png", 1.8, 1.55, w=6.4),
-     box(0.5, 3.15, 2.8, 1.25, f"−{n['params-cut']}%\ninference parameters", size=14, align="center",
-         runs=[[{"text": f"−{n['params-cut']}%", "bold": True, "color": C["accent"], "size": 28}], [{"text": "inference parameters"}]]),
-     box(3.6, 3.15, 2.8, 1.25, f"−{n['macs-cut']}%\nFFN MACs per token", size=14, align="center",
-         runs=[[{"text": f"−{n['macs-cut']}%", "bold": True, "color": C["accent"], "size": 28}], [{"text": "FFN MACs per token"}]]),
-     box(6.7, 3.15, 2.8, 1.25, f"{n['r14x']}\nFID-50K, SwiGLU {n['native']}", size=14, align="center",
-         runs=[[{"text": n["r14x"], "bold": True, "color": C["accent"], "size": 28}], [{"text": f"FID-50K, SwiGLU {n['native']}"}]])],
-    ("An ODE-derived MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
-    "This gives a simple scheme. Train the block with its linear factors, at four times the FFN learning rate, then "
-    "merge them into a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, "
-    f"and the same number of training parameters per block. The deployed model has {n['params-cut']} percent fewer "
-    "inference parameters and 61 percent fewer FFN operations per token, and it matches SwiGLU's FID.", "Part 2"))
+def stat(x, big, label, compare):
+    return box(x, 3.0, 2.8, 1.25, f"{big}\n{label}\n{compare}", size=13, align="center",
+               runs=[[{"text": big, "bold": True, "color": C["accent"], "size": 28}], [{"text": label}],
+                     [{"text": compare, "color": C["gray"], "size": 12}]])
+
 
 slides.append(frame(
+    "scheme", "PART 2 · OUR BLOCK", "Our scheme: train factored, deploy a plain MLP",
+    "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block.",
+    [image("charts/png/scheme-diagram.png", 1.8, 1.5, w=6.4),
+     stat(0.5, f"−{n['params-cut']}%", "inference parameters", f"{n['params-ours']}M vs {n['params-common']}M"),
+     stat(3.6, f"−{n['macs-cut']}%", "FFN MACs per token", "1.84M vs 4.72M per block"),
+     stat(6.7, n["r14x"], "FID-50K: matches SwiGLU", f"SwiGLU {n['native']}"),
+     text(0.5, 4.3, 9.0, 0.25, f"Training parameters per block: {n['train-params-ours']} (ours) vs "
+          f"{n['train-params-swiglu']} (SwiGLU).", size=11, color=C["gray"])],
+    ("An ODE-derived MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
+    "This gives our scheme. We train the block with its linear factors, then multiply them into the input and "
+    "output matrices and deploy a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and "
+    "evaluation, and the same number of training parameters per block. The deployed model has about a quarter fewer "
+    "inference parameters and about sixty percent fewer FFN operations per token, and its FID matches SwiGLU.",
+    "Part 2"))
+
+ring = image("figures/ring8-panel.png", 0.5, 1.8, h=2.2)
+syn = image("charts/png/axis4-syn.png", ring["x"] + ring["w"] + 0.25, 1.8, h=2.45)
+bx = round(syn["x"] + syn["w"] + 0.25, 2)
+slides.append(frame(
     "sharing-side", "PART 3 · SIDE FINDING: SHARING", "On synthetic data, sharing wins",
-    "One matrix at every solver stage, as in a true ODE, against independent stage matrices.",
-    [text(0.5, 1.5, 3.6, 0.23, "Synthetic · SW2, four midpoint stages", size=11, bold=True, color=C["gray"]),
-     image("charts/png/axis4-syn.png", 0.6, 1.8, h=2.65),
-     box(4.4, 1.6, 5.1, 2.75,
-         "Sharing wins on both tasks, unlike on images (Part 1).\nRing8 is rotation-symmetric.\n"
-         "Does sharing help because it makes the block equivariant?", size=15, valign="top",
-         runs=[[{"text": "Sharing wins on both tasks, unlike on images (Part 1)."}],
-               [{"text": "Ring8 is rotation-symmetric."}],
-               [{"text": "Does sharing help because it makes the block equivariant?", "bold": True}]])],
-    ("Question after Report 3: ", "is sharing's gain a symmetry effect?"),
-    "We also found something about sharing. On images it hurts, but on both synthetic tasks one matrix shared by all "
-    "four solver stages, as in a true ODE, has lower error than independent stage matrices. Ring8 is symmetric under "
-    "rotation by 45 degrees. After Report 3 the question was whether sharing helps because it biases the block "
-    "toward rotational equivariance. We tested this directly.", "Part 3"))
+    "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage.",
+    [text(0.5, 1.5, ring["w"] + 2.9, 0.23, "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)",
+          size=11, bold=True, color=C["gray"]),
+     ring,
+     text(0.5, 4.05, ring["w"], 0.4, "Ring8: eight equal Gaussian modes on a circle", size=11, color=C["gray"]),
+     syn,
+     box(bx, 1.6, round(9.5 - bx, 2), 2.85,
+         "Shared wins on both tasks, in all eight sample banks.\n"
+         "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.\n"
+         "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
+         size=14, valign="top",
+         runs=[[{"text": "Shared wins on both tasks, in all eight sample banks."}],
+               [{"text": "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the "
+                         "stages of one ODE.", "color": C["gray"]}],
+               [{"text": "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block "
+                         "equivariant?", "bold": True}]])],
+    ("Question after Report 3: ", "is the gain of sharing a symmetry effect?"),
+    "Beyond the main line, we found something about sharing. On two synthetic tasks, a four-step ODE block that uses "
+    "one matrix at every solver stage, as a true ODE does, beats one matrix per stage, on both tasks and in all eight "
+    "sample banks. This is a different kind of sharing from the image ablation. Ring8, eight Gaussians on a circle, "
+    "is symmetric under rotation by 45 degrees, so the question after Report 3 was whether sharing helps because it "
+    "makes the block equivariant.", "Part 3"))
+
+
+def finding(y, i, head, body, h):
+    return [chip(4.9, y, i), text(5.4, y - 0.03, 4.1, h, head + " " + body, size=13,
+                                  runs=[[{"text": head + " ", "bold": True}, {"text": body}]])]
+
 
 slides.append(frame(
     "ring8", "PART 3 · SIDE FINDING: SHARING", "On Ring8, the error is symmetry breaking",
-    "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
-    [image("figures/ring8-samples.png", 0.5, 1.5, h=2.95),
-     image("charts/png/c8.png", 3.95, 1.55, w=4.6),
-     text(3.95, 4.15, 5.55, 0.3, f"Sharing is lower in equivariance error at only {n['lower']} of {n['checkpoints']} checkpoints ({n['threshold']} needed).",
-          size=12, color=C["gray"])],
+    "Where does Ring8's generation error come from, and does sharing fix it?",
+    [text(0.5, 1.5, 4.2, 0.23, "Ring8 SW2: trained field vs field averaged over the 8 rotations",
+          size=11, bold=True, color=C["gray"]),
+     image("charts/png/c8.png", 0.5, 1.8, w=4.2)]
+    + finding(1.55, 1, "Training breaks the symmetry.",
+              "From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) "
+              "while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³).", 0.92)
+    + finding(2.6, 2, "Restoring it fixes every model.",
+              f"Averaging the field over the 8 rotations cuts SW2 from {n['c8-before']} to {n['c8-after']}, "
+              "and every model, ODE or not, lands at 0.052–0.053.", 0.85)
+    + finding(3.6, 3, "Sharing is not the cause.",
+              f"Lower rotation error at only {n['lower']} of {n['checkpoints']} checkpoints ({n['threshold']} needed); "
+              "its lead disappears after averaging.", 0.7),
     ("Symmetry breaking, common to every model, limits Ring8; ", "sharing does not fix it."),
-    "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better "
-    "but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations "
-    "repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an "
-    "equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead.",
-    "Part 2"))
+    "Here is what we found. Late in training the models fit the symmetric part of the field better but break the "
+    "45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight "
+    "rotations repairs most of the error, and it does so for every model, ODE or ordinary. Sharing does not create "
+    "this symmetry: its rotation error is lower at only 11 of 16 checkpoints, short of the 13 we required, and its "
+    "lead disappears after averaging. So sharing's gain is not a symmetry effect.", "Part 3"))
 
 conclusion = json.loads(json.dumps(full["conclusion"]))
 points = [("On images, the ODE's accuracy, nonlinearity and sharing add nothing.", None),

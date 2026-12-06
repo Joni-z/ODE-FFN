@@ -149,7 +149,8 @@ def main():
         errors.append(f"a chart or the deck spec uses undefined number {key}")
     for key in sorted(set(written) - used):
         errors.append(f"number {key} is never used")
-    for literal in sorted(set(re.findall(r"(?<![\w.{=\-])\d+\.\d{3}(?![\w.])", tex + spec_source)) - LAYOUT):
+    # make_short_spec.py may type numbers in directly (author request, 6 Dec 2026); only the full spec is held to macros.
+    for literal in sorted(set(re.findall(r"(?<![\w.{=\-])\d+\.\d{3}(?![\w.])", tex + (HERE / "make_deck_spec.py").read_text())) - LAYOUT):
         errors.append(f"a chart or the deck spec prints the literal {literal}; use a macro")
     for name in set(re.findall(r"data/([\w-]+\.dat)", tex)):
         if name not in manifest["tables"]:

@@ -1182,7 +1182,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block.",
+     "text": "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1191,7 +1191,7 @@
      "runs": [
       [
        {
-        "text": "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block."
+        "text": "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block."
        }
       ]
      ],
@@ -1202,7 +1202,7 @@
     {
      "type": "image",
      "x": 1.8,
-     "y": 1.55,
+     "y": 1.5,
      "w": 6.4,
      "h": 1.384,
      "path": "charts/png/scheme-diagram.png"
@@ -1210,11 +1210,11 @@
     {
      "type": "round_rect",
      "x": 0.5,
-     "y": 3.15,
+     "y": 3.0,
      "w": 2.8,
      "h": 1.25,
-     "text": "−26.5%\ninference parameters",
-     "size": 14,
+     "text": "−26.5%\ninference parameters\n95.8M vs 130.4M",
+     "size": 13,
      "bold": false,
      "color": "1E2329",
      "align": "center",
@@ -1232,6 +1232,13 @@
        {
         "text": "inference parameters"
        }
+      ],
+      [
+       {
+        "text": "95.8M vs 130.4M",
+        "color": "363E47",
+        "size": 12
+       }
       ]
      ],
      "space_after": 6,
@@ -1243,11 +1250,11 @@
     {
      "type": "round_rect",
      "x": 3.6,
-     "y": 3.15,
+     "y": 3.0,
      "w": 2.8,
      "h": 1.25,
-     "text": "−60.9%\nFFN MACs per token",
-     "size": 14,
+     "text": "−60.9%\nFFN MACs per token\n1.84M vs 4.72M per block",
+     "size": 13,
      "bold": false,
      "color": "1E2329",
      "align": "center",
@@ -1265,6 +1272,13 @@
        {
         "text": "FFN MACs per token"
        }
+      ],
+      [
+       {
+        "text": "1.84M vs 4.72M per block",
+        "color": "363E47",
+        "size": 12
+       }
       ]
      ],
      "space_after": 6,
@@ -1276,11 +1290,11 @@
     {
      "type": "round_rect",
      "x": 6.7,
-     "y": 3.15,
+     "y": 3.0,
      "w": 2.8,
      "h": 1.25,
-     "text": "24.234\nFID-50K, SwiGLU 24.304",
-     "size": 14,
+     "text": "24.234\nFID-50K: matches SwiGLU\nSwiGLU 24.304",
+     "size": 13,
      "bold": false,
      "color": "1E2329",
      "align": "center",
@@ -1296,7 +1310,14 @@
       ],
       [
        {
-        "text": "FID-50K, SwiGLU 24.304"
+        "text": "FID-50K: matches SwiGLU"
+       }
+      ],
+      [
+       {
+        "text": "SwiGLU 24.304",
+        "color": "363E47",
+        "size": 12
        }
       ]
      ],
@@ -1305,6 +1326,29 @@
      "valign": "middle",
      "fill": "EEF3F7",
      "pad": 0.12
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 4.3,
+     "w": 9.0,
+     "h": 0.25,
+     "text": "Training parameters per block: 4,723,200 (ours) vs 4,723,456 (SwiGLU).",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Training parameters per block: 4,723,200 (ours) vs 4,723,456 (SwiGLU)."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
     },
     {
      "type": "round_rect",
@@ -1337,7 +1381,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "This gives a simple scheme. Train the block with its linear factors, at four times the FFN learning rate, then merge them into a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, and the same number of training parameters per block. The deployed model has 26.5 percent fewer inference parameters and 61 percent fewer FFN operations per token, and it matches SwiGLU's FID."
+   "notes": "This gives our scheme. We train the block with its linear factors, then multiply them into the input and output matrices and deploy a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, and the same number of training parameters per block. The deployed model has about a quarter fewer inference parameters and about sixty percent fewer FFN operations per token, and its FID matches SwiGLU."
   },
   {
    "id": "sharing-side",
@@ -1398,7 +1442,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "One matrix at every solver stage, as in a true ODE, against independent stage matrices.",
+     "text": "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1407,7 +1451,7 @@
      "runs": [
       [
        {
-        "text": "One matrix at every solver stage, as in a true ODE, against independent stage matrices."
+        "text": "One matrix shared by all four solver stages, as in a true ODE, vs one matrix per stage."
        }
       ]
      ],
@@ -1419,9 +1463,9 @@
      "type": "text",
      "x": 0.5,
      "y": 1.5,
-     "w": 3.6,
+     "w": 5.515000000000001,
      "h": 0.23,
-     "text": "Synthetic · SW2, four midpoint stages",
+     "text": "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)",
      "size": 11,
      "bold": true,
      "color": "363E47",
@@ -1430,7 +1474,7 @@
      "runs": [
       [
        {
-        "text": "Synthetic · SW2, four midpoint stages"
+        "text": "Ring8 samples · SW2 on Ring8 and Product16 (lower is better)"
        }
       ]
      ],
@@ -1440,20 +1484,51 @@
     },
     {
      "type": "image",
-     "x": 0.6,
+     "x": 0.5,
      "y": 1.8,
-     "w": 2.867,
-     "h": 2.65,
+     "w": 2.615,
+     "h": 2.2,
+     "path": "figures/ring8-panel.png"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 4.05,
+     "w": 2.615,
+     "h": 0.4,
+     "text": "Ring8: eight equal Gaussian modes on a circle",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Ring8: eight equal Gaussian modes on a circle"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 3.365,
+     "y": 1.8,
+     "w": 2.651,
+     "h": 2.45,
      "path": "charts/png/axis4-syn.png"
     },
     {
      "type": "round_rect",
-     "x": 4.4,
+     "x": 6.27,
      "y": 1.6,
-     "w": 5.1,
-     "h": 2.75,
-     "text": "Sharing wins on both tasks, unlike on images (Part 1).\nRing8 is rotation-symmetric.\nDoes sharing help because it makes the block equivariant?",
-     "size": 15,
+     "w": 3.23,
+     "h": 2.85,
+     "text": "Shared wins on both tasks, in all eight sample banks.\nOn images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.\nRing8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
+     "size": 14,
      "bold": false,
      "color": "1E2329",
      "align": "left",
@@ -1461,17 +1536,18 @@
      "runs": [
       [
        {
-        "text": "Sharing wins on both tasks, unlike on images (Part 1)."
+        "text": "Shared wins on both tasks, in all eight sample banks."
        }
       ],
       [
        {
-        "text": "Ring8 is rotation-symmetric."
+        "text": "On images, sharing one P between the two maps hurt (Part 1); here the sharing is across the stages of one ODE.",
+        "color": "363E47"
        }
       ],
       [
        {
-        "text": "Does sharing help because it makes the block equivariant?",
+        "text": "Ring8 is symmetric under 45° rotation. Does sharing help because it makes the block equivariant?",
         "bold": true
        }
       ]
@@ -1488,7 +1564,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Question after Report 3: is sharing's gain a symmetry effect?",
+     "text": "Question after Report 3: is the gain of sharing a symmetry effect?",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1500,7 +1576,7 @@
         "text": "Question after Report 3: "
        },
        {
-        "text": "is sharing's gain a symmetry effect?",
+        "text": "is the gain of sharing a symmetry effect?",
         "bold": true,
         "color": "B55B21"
        }
@@ -1513,12 +1589,12 @@
      "pad": 0.12
     }
    ],
-   "notes": "We also found something about sharing. On images it hurts, but on both synthetic tasks one matrix shared by all four solver stages, as in a true ODE, has lower error than independent stage matrices. Ring8 is symmetric under rotation by 45 degrees. After Report 3 the question was whether sharing helps because it biases the block toward rotational equivariance. We tested this directly."
+   "notes": "Beyond the main line, we found something about sharing. On two synthetic tasks, a four-step ODE block that uses one matrix at every solver stage, as a true ODE does, beats one matrix per stage, on both tasks and in all eight sample banks. This is a different kind of sharing from the image ablation. Ring8, eight Gaussians on a circle, is symmetric under rotation by 45 degrees, so the question after Report 3 was whether sharing helps because it makes the block equivariant."
   },
   {
    "id": "ring8",
    "title": "Ring8 symmetry",
-   "section": "Part 2",
+   "section": "Part 3",
    "layout": "content",
    "elements": [
     {
@@ -1574,7 +1650,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
+     "text": "Where does Ring8's generation error come from, and does sharing fix it?",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1583,7 +1659,30 @@
      "runs": [
       [
        {
-        "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?"
+        "text": "Where does Ring8's generation error come from, and does sharing fix it?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 4.2,
+     "h": 0.23,
+     "text": "Ring8 SW2: trained field vs field averaged over the 8 rotations",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Ring8 SW2: trained field vs field averaged over the 8 rotations"
        }
       ]
      ],
@@ -1594,35 +1693,160 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 1.5,
-     "w": 3.227,
-     "h": 2.95,
-     "path": "figures/ring8-samples.png"
-    },
-    {
-     "type": "image",
-     "x": 3.95,
-     "y": 1.55,
-     "w": 4.6,
-     "h": 2.515,
+     "y": 1.8,
+     "w": 4.2,
+     "h": 2.296,
      "path": "charts/png/c8.png"
     },
     {
+     "type": "round_rect",
+     "x": 4.9,
+     "y": 1.55,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "1",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "1"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "007E78",
+     "pad": 0
+    },
+    {
      "type": "text",
-     "x": 3.95,
-     "y": 4.15,
-     "w": 5.55,
-     "h": 0.3,
-     "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed).",
-     "size": 12,
+     "x": 5.4,
+     "y": 1.52,
+     "w": 4.1,
+     "h": 0.92,
+     "text": "Training breaks the symmetry. From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³).",
+     "size": 13,
      "bold": false,
-     "color": "363E47",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed)."
+        "text": "Training breaks the symmetry. ",
+        "bold": true
+       },
+       {
+        "text": "From 15k to 20k updates, the symmetric part of the field error falls (4.955 → 3.256 ×10⁻³) while the symmetry-breaking part grows (5.745 → 6.532 ×10⁻³)."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 4.9,
+     "y": 2.6,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "2",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "2"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "007E78",
+     "pad": 0
+    },
+    {
+     "type": "text",
+     "x": 5.4,
+     "y": 2.5700000000000003,
+     "w": 4.1,
+     "h": 0.85,
+     "text": "Restoring it fixes every model. Averaging the field over the 8 rotations cuts SW2 from 0.133 to 0.053, and every model, ODE or not, lands at 0.052–0.053.",
+     "size": 13,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Restoring it fixes every model. ",
+        "bold": true
+       },
+       {
+        "text": "Averaging the field over the 8 rotations cuts SW2 from 0.133 to 0.053, and every model, ODE or not, lands at 0.052–0.053."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 4.9,
+     "y": 3.6,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "3",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "3"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "007E78",
+     "pad": 0
+    },
+    {
+     "type": "text",
+     "x": 5.4,
+     "y": 3.5700000000000003,
+     "w": 4.1,
+     "h": 0.7,
+     "text": "Sharing is not the cause. Lower rotation error at only 11 of 16 checkpoints (13 needed); its lead disappears after averaging.",
+     "size": 13,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing is not the cause. ",
+        "bold": true
+       },
+       {
+        "text": "Lower rotation error at only 11 of 16 checkpoints (13 needed); its lead disappears after averaging."
        }
       ]
      ],
@@ -1661,7 +1885,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead."
+   "notes": "Here is what we found. Late in training the models fit the symmetric part of the field better but break the 45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight rotations repairs most of the error, and it does so for every model, ODE or ordinary. Sharing does not create this symmetry: its rotation error is lower at only 11 of 16 checkpoints, short of the 13 we required, and its lead disappears after averaging. So sharing's gain is not a symmetry effect."
   },
   {
    "id": "conclusion",
