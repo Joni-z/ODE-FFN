@@ -60,19 +60,15 @@ slides = [full["title"]]
 
 slides.append(frame(
     "motivation", "INTRODUCTION", "Motivation",
-    "Why put an ODE inside the feedforward network?",
-    rows(0.5, 1.6, ["Flow matching generates images by solving an ODE.",
-                    "A residual block y + f(y) is one Euler step of an ODE.",
-                    "Idea: make the FFN's hidden map an ODE flow and borrow solver theory."], w=3.9, gap=0.86)
-    + [text(5.0, 1.5, 4.5, 0.25, "Design: a truncated ODE solution", size=13, bold=True, color=C["gray"]),
-       image("charts/png/ode-equations.png", 5.0, 1.85, w=4.5),
-       image("charts/png/block-diagram.png", 5.0, 3.35, w=4.5)],
+    "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?",
+    [image("charts/png/ffn-derivation.png", 0.5, 1.55, w=9.0)],
     ("Question: ", "which ODE ingredient actually improves generation?"),
-    "Flow matching generates images by solving an ODE, and a residual block is already one Euler step of an ODE. "
-    "So we asked whether the feedforward network itself should be an ODE flow. Our block solves a linear ODE whose "
-    "matrix is a learned P times a fixed response, and computes the first K terms of its matrix exponential: one term "
-    "is a single Euler step, eight terms are close to the exact solution. The question is which of these ODE "
-    "ingredients actually helps.", "Introduction"))
+    "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should "
+    "be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by flows "
+    "h prime equals P q of h. Writing q as D times h and freezing D at the input makes the ODE linear, so it has a "
+    "closed form, the matrix exponential. Our block computes the first K terms of its Taylor series: one term is a "
+    "single Euler step, eight terms are close to exact. The response q is ISRU. Which ingredient helps?",
+    "Introduction"))
 
 slides.append(frame(
     "test", "PART 1 · TAKING THE BLOCK APART", "How we test the ODE-FFN",

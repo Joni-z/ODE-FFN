@@ -183,7 +183,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.277,
-     "text": "Why put an ODE inside the feedforward network?",
+     "text": "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -192,174 +192,7 @@
      "runs": [
       [
        {
-        "text": "Why put an ODE inside the feedforward network?"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 1.6,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "1",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "1"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 1.0,
-     "y": 1.58,
-     "w": 3.9,
-     "h": 0.56,
-     "text": "Flow matching generates images by solving an ODE.",
-     "size": 15,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Flow matching generates images by solving an ODE."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 2.46,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "2",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "2"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 1.0,
-     "y": 2.44,
-     "w": 3.9,
-     "h": 0.56,
-     "text": "A residual block y + f(y) is one Euler step of an ODE.",
-     "size": 15,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "A residual block y + f(y) is one Euler step of an ODE."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 3.3200000000000003,
-     "w": 0.36,
-     "h": 0.36,
-     "text": "3",
-     "size": 14,
-     "bold": true,
-     "color": "FFFFFF",
-     "align": "center",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "3"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "007E78",
-     "pad": 0
-    },
-    {
-     "type": "text",
-     "x": 1.0,
-     "y": 3.3000000000000003,
-     "w": 3.9,
-     "h": 0.56,
-     "text": "Idea: make the FFN's hidden map an ODE flow and borrow solver theory.",
-     "size": 15,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Idea: make the FFN's hidden map an ODE flow and borrow solver theory."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "text",
-     "x": 5.0,
-     "y": 1.5,
-     "w": 4.5,
-     "h": 0.25,
-     "text": "Design: a truncated ODE solution",
-     "size": 13,
-     "bold": true,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Design: a truncated ODE solution"
+        "text": "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?"
        }
       ]
      ],
@@ -369,19 +202,11 @@
     },
     {
      "type": "image",
-     "x": 5.0,
-     "y": 1.85,
-     "w": 4.5,
-     "h": 1.261,
-     "path": "charts/png/ode-equations.png"
-    },
-    {
-     "type": "image",
-     "x": 5.0,
-     "y": 3.35,
-     "w": 4.5,
-     "h": 0.618,
-     "path": "charts/png/block-diagram.png"
+     "x": 0.5,
+     "y": 1.55,
+     "w": 9.0,
+     "h": 2.815,
+     "path": "charts/png/ffn-derivation.png"
     },
     {
      "type": "round_rect",
@@ -414,7 +239,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Flow matching generates images by solving an ODE, and a residual block is already one Euler step of an ODE. So we asked whether the feedforward network itself should be an ODE flow. Our block solves a linear ODE whose matrix is a learned P times a fixed response, and computes the first K terms of its matrix exponential: one term is a single Euler step, eight terms are close to the exact solution. The question is which of these ODE ingredients actually helps."
+   "notes": "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by flows h prime equals P q of h. Writing q as D times h and freezing D at the input makes the ODE linear, so it has a closed form, the matrix exponential. Our block computes the first K terms of its Taylor series: one term is a single Euler step, eight terms are close to exact. The response q is ISRU. Which ingredient helps?"
   },
   {
    "id": "test",

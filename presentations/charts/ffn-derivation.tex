@@ -1,0 +1,17 @@
+% Slide 2: the ODE-FFN derived step by step, from the ordinary FFN to the truncated Taylor block (ffn.py, ISRU_DLayer).
+\documentclass[11pt,border=4pt]{standalone}
+\providecommand{\talkroot}{../}
+\input{preamble.tex}
+\newcommand{\stepn}[1]{\tikz[baseline=(n.base)]\node[circle,fill=linear,text=white,inner sep=1.3pt,minimum size=13pt,font=\scriptsize\bfseries](n){#1};}
+\newcommand{\note}[1]{{\color{swiglu!80}\footnotesize #1}}
+\begin{document}\color{ink}
+{\renewcommand{\arraystretch}{2.05}%
+\begin{tabular}{@{}c@{\hspace{7pt}}l@{\hspace{12pt}}l@{\hspace{12pt}}l@{}}
+\stepn{1} & Ordinary FFN & $\mathrm{FFN}(x) = W_{\mathrm{out}}\,\sigma(W_{\mathrm{in}}\,x)$ & \note{$\sigma$ = SiLU; JiT's own FFN is SwiGLU}\\
+\stepn{2} & Hidden maps as ODE flows & $W_{\mathrm{out}}\,F_2\big(\sigma(F_1(W_{\mathrm{in}}\,x))\big),\quad F_i:\ h' = P_i\,q(h)$ & \note{flow for unit time; M4 solves it directly}\\
+\stepn{3} & Freeze the response: linear ODE & $q(h) = D(h)\,h \;\;\Rightarrow\;\; h' = P\,D(h_0)\,h$ & \note{$D$ fixed at the input $h_0$}\\
+\stepn{4} & Closed-form solution & $h(1) = \exp\!\big(P\,D(h_0)\big)\,h_0$ & \\
+\stepn{5} & {\color{ode}\bfseries Our block: truncate the Taylor series} & {\color{ode}$\displaystyle F^{K}(h_0) = \sum_{k=0}^{K}\frac{\big(P\,D(h_0)\big)^{k}}{k!}\,h_0$} & \note{\begin{tabular}[c]{@{}l@{}}$K{=}1$: $h_0 + P\,q(h_0)$, one Euler step\\[-6pt]$K{=}8$: close to exact\end{tabular}}\\
+\stepn{6} & Response $q$: ISRU & $q(h) = \dfrac{h}{\sqrt{1+1.2\,h^2}},\quad D(h)=\mathrm{diag}\big(1/\sqrt{1+1.2\,h^2}\big)$ & \note{bounded, elementwise}\\
+\end{tabular}}
+\end{document}
