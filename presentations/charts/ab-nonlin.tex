@@ -1,7 +1,9 @@
-% Slide 3 ablation panel (ab-nonlin), verified CelebA FID-50K at epoch 160 from data/axis2_celeba.dat (K1/R1 and K1-4x/R1-4x pairs).
+% Slide 3 ablation panel (ab-nonlin): with and without q (data/axis2_celeba.dat, idx 6.2 and 7.2) and native SwiGLU.
 \documentclass[11pt,border=4pt]{standalone}
 \providecommand{\talkroot}{../}
 \input{preamble.tex}
 \begin{document}\color{ink}
-\fidcols{axis2_celeba.dat}{4.8}{1,2,3.4,4.4}{{ISRU},{none},{ISRU\\$4\times$ LR},{none\\$4\times$ LR}}{x filter/.expression={x>5 ? x-2.8 : (x>3 ? nan : x)}}
+\fidcolsx{axis2_celeba.dat}{3.6}{1,2,3}{{ISRU},{none},{SwiGLU}}{width=100pt, x filter/.expression={x>6 ? x-5.2 : (x==3 ? 3 : nan)}}{%
+  \addplot[ybar,bar shift=0pt,bar width=15pt,fill=swiglu,draw=none] coordinates {(3,\N{native})};
+  \node[anchor=south,font=\scriptsize,inner sep=1.5pt] at (axis cs:3,\N{native}) {\N{native}};}
 \end{document}

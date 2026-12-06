@@ -87,20 +87,22 @@ slides.append(frame(
     "test", "PART 1 · ABLATIONS", "Four ablations, no ODE gain",
     "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better.",
     panel(0.5, 2.0, 1, "Accuracy", "Taylor order 1 vs 8; 4 midpoint steps", "charts/png/ab-accuracy.png",
-          "→ tie: keep one Euler step")
+          "→ all tie: keep the cheapest, one Euler step")
     + panel(2.65, 2.1, 2, "Nonlinearity q", "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
-            "charts/png/ab-nonlin.png", "→ no winner: drop q")
+            "charts/png/ab-nonlin.png", "→ no response wins: drop q")
     + panel(4.9, 2.45, 3, "Structure of P", "dense, low-rank, diagonal; width below", "charts/png/ab-structure.png",
-            "→ gains track width; keep dense P")
+            "→ diagonal only buys width; dense P merges away")
     + panel(7.5, 2.0, 4, "Sharing", "one P for both maps vs two", "charts/png/ab-sharing.png",
-            f"→ hurts ({n['gap-w1']}): keep two P")
-    + [text(0.5, 4.24, 9.0, 0.25, "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
-            size=11, color=C["gray"])],
+            "→ sharing hurts: keep two P")
+    + [image("charts/png/ab-legend.png", 0.5, 4.27, h=0.2),
+       text(4.4, 4.24, 5.1, 0.25, "All models: authors' JiT-B/16 recipe, same budget and evaluation.",
+            size=11, color=C["gray"], align="right")],
     ("What is left: ", "one Euler step, no q, two dense P, i.e. linear factors around SiLU."),
     "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. "
-    "Accuracy: eight Taylor terms or four midpoint steps stay within one FID of a single Euler step, so we keep one "
-    "step. The response q: on the synthetic tasks none of eight choices wins on both, and on images removing q is a "
-    "tie, so we drop it. Cheaper structures for P help only through width, and sharing one P hurts. What is left is "
+    "Accuracy: eight Taylor terms or four midpoint steps tie with a single Euler step, so we keep the cheapest. The "
+    "response q: on the synthetic tasks none of eight choices wins on both, and on images the block without q ties "
+    "with ISRU and with SwiGLU, so we drop it. A diagonal P is better only because the saved parameters buy width; "
+    "a dense P merges into the projections after training. Sharing one P hurts. What is left is "
     "one Euler step with two dense matrices: linear factors around SiLU.", "Part 1"))
 
 slides.append(frame(

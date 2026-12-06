@@ -402,7 +402,7 @@
      "y": 3.72,
      "w": 2.0,
      "h": 0.45,
-     "text": "→ tie: keep one Euler step",
+     "text": "→ all tie: keep the cheapest, one Euler step",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -411,7 +411,7 @@
      "runs": [
       [
        {
-        "text": "→ tie: keep one Euler step"
+        "text": "→ all tie: keep the cheapest, one Euler step"
        }
       ]
      ],
@@ -494,7 +494,7 @@
      "type": "image",
      "x": 2.65,
      "y": 2.35,
-     "w": 1.966,
+     "w": 1.799,
      "h": 1.32,
      "path": "charts/png/ab-nonlin.png"
     },
@@ -504,7 +504,7 @@
      "y": 3.72,
      "w": 2.1,
      "h": 0.45,
-     "text": "→ no winner: drop q",
+     "text": "→ no response wins: drop q",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -513,7 +513,7 @@
      "runs": [
       [
        {
-        "text": "→ no winner: drop q"
+        "text": "→ no response wins: drop q"
        }
       ]
      ],
@@ -606,7 +606,7 @@
      "y": 3.72,
      "w": 2.45,
      "h": 0.45,
-     "text": "→ gains track width; keep dense P",
+     "text": "→ diagonal only buys width; dense P merges away",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -615,7 +615,7 @@
      "runs": [
       [
        {
-        "text": "→ gains track width; keep dense P"
+        "text": "→ diagonal only buys width; dense P merges away"
        }
       ]
      ],
@@ -708,7 +708,7 @@
      "y": 3.72,
      "w": 2.0,
      "h": 0.45,
-     "text": "→ hurts (+1.012): keep two P",
+     "text": "→ sharing hurts: keep two P",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -717,7 +717,7 @@
      "runs": [
       [
        {
-        "text": "→ hurts (+1.012): keep two P"
+        "text": "→ sharing hurts: keep two P"
        }
       ]
      ],
@@ -726,21 +726,29 @@
      "valign": "top"
     },
     {
-     "type": "text",
+     "type": "image",
      "x": 0.5,
+     "y": 4.27,
+     "w": 3.789,
+     "h": 0.2,
+     "path": "charts/png/ab-legend.png"
+    },
+    {
+     "type": "text",
+     "x": 4.4,
      "y": 4.24,
-     "w": 9.0,
+     "w": 5.1,
      "h": 0.25,
-     "text": "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
+     "text": "All models: authors' JiT-B/16 recipe, same budget and evaluation.",
      "size": 11,
      "bold": false,
      "color": "363E47",
-     "align": "left",
+     "align": "right",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation."
+        "text": "All models: authors' JiT-B/16 recipe, same budget and evaluation."
        }
       ]
      ],
@@ -779,7 +787,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps stay within one FID of a single Euler step, so we keep one step. The response q: on the synthetic tasks none of eight choices wins on both, and on images removing q is a tie, so we drop it. Cheaper structures for P help only through width, and sharing one P hurts. What is left is one Euler step with two dense matrices: linear factors around SiLU."
+   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps tie with a single Euler step, so we keep the cheapest. The response q: on the synthetic tasks none of eight choices wins on both, and on images the block without q ties with ISRU and with SwiGLU, so we drop it. A diagonal P is better only because the saved parameters buy width; a dense P merges into the projections after training. Sharing one P hurts. What is left is one Euler step with two dense matrices: linear factors around SiLU."
   },
   {
    "id": "factors",
