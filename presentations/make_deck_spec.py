@@ -155,13 +155,14 @@ def build():
             entry["notes"] = re.sub(r"\[\[([^\]]+)\]\]", lambda m: n[m.group(1)], NOTES[sid])
         slides.append(entry)
 
-    # 1 title (dark)
-    slide("title", "What Does a Hidden ODE Add to an FFN?", [
-        text(LEFT, 1.35, WIDTH, ["What Does a Hidden ODE", "Add to an FFN?"], size=40, bold=True, color=WHITE,
+    # 1 cover
+    title = "FFN for DIffusion Model"
+    slide("title", title, [
+        text(LEFT, 1.35, WIDTH, [title], size=40, bold=True, color=INK,
              font="heading", role="title"),
-        text(LEFT, 2.95, WIDTH, ["ODE-FFN · Independent Study"], size=20, color="CADCFC"),
-        text(LEFT, 3.95, WIDTH, ["Zhizhe Zhang"], size=16, color=WHITE),
-        text(LEFT, 4.3, WIDTH, ["NYU Shanghai  ·  December 2026"], size=16, color="CADCFC")], "Introduction", "dark")
+        text(LEFT, 2.95, WIDTH, ["ODE-FFN · Independent Study"], size=20, color=ODE),
+        text(LEFT, 3.95, WIDTH, ["Zhizhe Zhang"], size=16, color=INK),
+        text(LEFT, 4.3, WIDTH, ["NYU Shanghai  ·  December 2026"], size=16, color=GRAY)], "Introduction", "cover")
 
     # 2 motivation
     els = head("INTRODUCTION", "Motivation", "Can ODE solver theory make the feedforward network better?")
@@ -377,19 +378,19 @@ def build():
             takeaway("Merge the factors after training: ", ("a plain MLP that matches SwiGLU.", "b" + ACCENT))]
     slide("scheme", title, els, "Part 3")
 
-    # 14 conclusion (dark)
+    # 14 conclusion
     title = "A hidden ODE adds a trainable shell, not accuracy"
-    els = [text(LEFT, 0.55, WIDTH, [title], size=TITLE, bold=True, color=WHITE, font="heading", role="title")]
+    els = [text(LEFT, 0.55, WIDTH, [title], size=TITLE, bold=True, color=INK, font="heading", role="title")]
     answers = text(LEFT, 1.75, WIDTH, [
-        para(("1  ", "b" + "E8A87C"), "On images, the ODE's accuracy, nonlinearity and sharing add nothing."),
-        para(("2  ", "b" + "E8A87C"), "On symmetric data, symmetry breaking dominates; sharing does not fix it."),
-        para(("3  ", "b" + "E8A87C"), "The useful part is a mergeable reparameterization with a larger effective step: "
+        para(("1  ", "b" + ACCENT), "On images, the ODE's accuracy, nonlinearity and sharing add nothing."),
+        para(("2  ", "b" + ACCENT), "On symmetric data, symmetry breaking dominates; sharing does not fix it."),
+        para(("3  ", "b" + ACCENT), "The useful part is a mergeable reparameterization with a larger effective step: "
              "an MLP that ", ("matches SwiGLU", "b"), " with about a quarter fewer inference parameters.")],
-        size=17, color=WHITE, space_after=12)
+        size=17, color=INK, space_after=12)
     els += [answers, text(LEFT, bottom(answers) + 0.45, WIDTH, [
-        para(("Next: ", "b" + "CADCFC"), f"a plain MLP at about {n['target']}× the FFN rate tests whether step size is the whole story.")],
-        size=16, color=WHITE)]
-    slide("conclusion", title, els, "Conclusion", "dark")
+        para(("Next: ", "b" + ODE), f"a plain MLP at about {n['target']}× the FFN rate tests whether step size is the whole story.")],
+        size=16, color=INK)]
+    slide("conclusion", title, els, "Conclusion", "closing")
 
     # backup A
     title = "Backup A: Limitations"

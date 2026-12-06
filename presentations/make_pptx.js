@@ -30,12 +30,18 @@ const number = (color) => ({ x: 8.9, y: 5.2, w: 0.6, h: 0.25, fontSize: 11, colo
 pres.defineSlideMaster({ title: "CONTENT", background: { color: C.background1 }, slideNumber: number(C.text2),
   objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.56, w: 9.0, h: 0.5, fontSize: 28,
     bold: true, color: C.text1, valign: "top", margin: 0, fontFace: "+mj-lt" }, text: "" } }] });
-pres.defineSlideMaster({ title: "TITLE_DARK", background: { color: C.text1 },
-  objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 1.35, w: 9.0, h: 1.4, fontSize: 40,
-    bold: true, color: C.background1, valign: "top", margin: 0, fontFace: "+mj-lt" }, text: "" } }] });
-pres.defineSlideMaster({ title: "CLOSING_DARK", background: { color: C.text1 }, slideNumber: number(C.accent5),
-  objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.55, w: 9.0, h: 1.0, fontSize: 28,
-    bold: true, color: C.background1, valign: "top", margin: 0, fontFace: "+mj-lt" }, text: "" } }] });
+const specialLayouts = {
+  title: { name: "COVER", y: 1.35, h: 1.4, size: 40 },
+  conclusion: { name: "CLOSING", y: 0.55, h: 1.0, size: 28 },
+};
+for (const [id, layout] of Object.entries(specialLayouts)) {
+  const dark = spec.slides.find(slide => slide.id === id)?.layout === "dark";
+  pres.defineSlideMaster({ title: layout.name, background: { color: dark ? C.text1 : C.background1 },
+    ...(id === "conclusion" ? { slideNumber: number(dark ? C.accent5 : C.text2) } : {}),
+    objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: layout.y, w: 9.0, h: layout.h,
+      fontSize: layout.size, bold: true, color: dark ? C.background1 : C.text1, valign: "top", margin: 0,
+      fontFace: "+mj-lt" }, text: "" } }] });
+}
 
 const PT = 72;
 function runs(e) {
@@ -75,11 +81,10 @@ function addTable(slide, e, i) {
     margin: [0.04 * PT, 0.07 * PT, 0.04 * PT, 0.07 * PT], valign: "top", objectName: `table-${i}` });
 }
 
-const LAYOUT = { content: "CONTENT", dark: null };
 let section = null;
 for (const s of spec.slides) {
   if (s.section !== section) { pres.addSection({ title: s.section }); section = s.section; }
-  const master = s.layout === "dark" ? (s.id === "title" ? "TITLE_DARK" : "CLOSING_DARK") : "CONTENT";
+  const master = specialLayouts[s.id]?.name || "CONTENT";
   const slide = pres.addSlide({ masterName: master, sectionTitle: s.section });
   s.elements.forEach((e, i) => {
     if (e.role === "title") {

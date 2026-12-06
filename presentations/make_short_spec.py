@@ -213,11 +213,11 @@ points = [("On images, the ODE's accuracy, nonlinearity and sharing add nothing.
           ("Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.", None)]
 for e in conclusion["elements"]:
     if e["text"].startswith("1  "):
-        e["runs"] = [[{"text": f"{i}  ", "bold": True, "color": "E8A87C"}, {"text": a}]
+        e["runs"] = [[{"text": f"{i}  ", "bold": True, "color": C["accent"]}, {"text": a}]
                      + ([{"text": b, "bold": True}] if b else []) for i, (a, b) in enumerate(points, 1)]
         e["text"] = "\n".join(f"{i}  {a}{b or ''}" for i, (a, b) in enumerate(points, 1))
     if e["text"].startswith("Next:"):
-        e["runs"] = [[{"text": "Next: ", "bold": True, "color": "CADCFC"},
+        e["runs"] = [[{"text": "Next: ", "bold": True, "color": C["ode"]},
                       {"text": "test whether the larger step alone explains the gain of the factors."}]]
         e["text"] = "Next: test whether the larger step alone explains the gain of the factors."
 conclusion["notes"] = ("To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. "
@@ -248,7 +248,7 @@ for bid in backup_ids:
     slides.append(s)
 
 # Short titles from the author's PowerPoint edit (6 Dec 2026).
-TITLES = {"title": "ODE-FFN", "ab-accuracy": "Taylor order", "ab-nonlin": "Nonlinearity",
+TITLES = {"ab-accuracy": "Taylor order", "ab-nonlin": "Nonlinearity",
           "ab-structure": "Operator structure", "ab-sharing": "Parameter sharing", "factors": "Effective step",
           "scheme": "Factored MLP", "sharing-side": "Stage sharing", "ring8": "Ring8 symmetry", "conclusion": "Findings",
           "bk-summary": "Ablation results", "bk-axis1": "Solver accuracy", "bk-axis2": "Response functions",

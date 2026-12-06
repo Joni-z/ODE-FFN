@@ -19,26 +19,26 @@
  "slides": [
   {
    "id": "title",
-   "title": "ODE-FFN",
+   "title": "FFN for DIffusion Model",
    "section": "Introduction",
-   "layout": "dark",
+   "layout": "cover",
    "elements": [
     {
      "type": "text",
      "x": 0.5,
      "y": 1.35,
      "w": 9.0,
-     "h": 1.396,
-     "text": "ODE-FFN",
+     "h": 0.718,
+     "text": "FFN for DIffusion Model",
      "size": 40,
      "bold": true,
-     "color": "FFFFFF",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
       [
        {
-        "text": "ODE-FFN"
+        "text": "FFN for DIffusion Model"
        }
       ]
      ],
@@ -56,7 +56,7 @@
      "text": "ODE-FFN · Independent Study",
      "size": 20,
      "bold": false,
-     "color": "CADCFC",
+     "color": "2D6492",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -79,7 +79,7 @@
      "text": "Zhizhe Zhang",
      "size": 16,
      "bold": false,
-     "color": "FFFFFF",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -102,7 +102,7 @@
      "text": "NYU Shanghai  ·  December 2026",
      "size": 16,
      "bold": false,
-     "color": "CADCFC",
+     "color": "363E47",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1897,7 +1897,7 @@
    "id": "conclusion",
    "title": "Findings",
    "section": "Conclusion",
-   "layout": "dark",
+   "layout": "closing",
    "elements": [
     {
      "type": "text",
@@ -1908,7 +1908,7 @@
      "text": "Findings",
      "size": 28,
      "bold": true,
-     "color": "FFFFFF",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1932,7 +1932,7 @@
      "text": "1  On images, the ODE's accuracy, nonlinearity and sharing add nothing.\n2  What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that matches SwiGLU with a quarter fewer inference parameters.\n3  Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.",
      "size": 17,
      "bold": false,
-     "color": "FFFFFF",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1940,7 +1940,7 @@
        {
         "text": "1  ",
         "bold": true,
-        "color": "E8A87C"
+        "color": "B55B21"
        },
        {
         "text": "On images, the ODE's accuracy, nonlinearity and sharing add nothing."
@@ -1950,7 +1950,7 @@
        {
         "text": "2  ",
         "bold": true,
-        "color": "E8A87C"
+        "color": "B55B21"
        },
        {
         "text": "What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that "
@@ -1964,7 +1964,7 @@
        {
         "text": "3  ",
         "bold": true,
-        "color": "E8A87C"
+        "color": "B55B21"
        },
        {
         "text": "Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it."
@@ -1984,7 +1984,7 @@
      "text": "Next: test whether the larger step alone explains the gain of the factors.",
      "size": 16,
      "bold": false,
-     "color": "FFFFFF",
+     "color": "1E2329",
      "align": "left",
      "bullets": false,
      "runs": [
@@ -1992,7 +1992,7 @@
        {
         "text": "Next: ",
         "bold": true,
-        "color": "CADCFC"
+        "color": "2D6492"
        },
        {
         "text": "test whether the larger step alone explains the gain of the factors."
