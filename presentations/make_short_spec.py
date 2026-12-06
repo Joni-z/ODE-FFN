@@ -61,13 +61,13 @@ slides = [full["title"]]
 slides.append(frame(
     "motivation", "INTRODUCTION", "Motivation",
     "A residual block is already one Euler step of an ODE: can the FFN's hidden map be an ODE flow?",
-    [image("charts/png/ffn-derivation.png", 0.5, 1.55, w=9.0)],
+    [image("charts/png/ffn-derivation.png", 1.0, 1.6, h=2.85)],
     ("Question: ", "which ODE ingredient actually improves generation?"),
     "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should "
-    "be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by flows "
-    "h prime equals P q of h. Writing q as D times h and freezing D at the input makes the ODE linear, so it has a "
-    "closed form, the matrix exponential. Our block computes the first K terms of its Taylor series: one term is a "
-    "single Euler step, eight terms are close to exact. The response q is ISRU. Which ingredient helps?",
+    "be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE "
+    "flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix "
+    "exponential. Our block computes the first K terms of its Taylor series: one term is a single Euler step, eight "
+    "terms are close to the exact solution. Which of these ODE ingredients actually helps?",
     "Introduction"))
 
 slides.append(frame(
