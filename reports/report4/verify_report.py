@@ -808,7 +808,7 @@ def verify_text(values):
         collapsed-params effective-target ep120 ep140 equivalent fast-flows fid-count fid-interval fid-mini
         final flows fold-pairs fold160 gain gpu-spread horizon image-size jit-patch linear-gain-late lower
         margin max-velocity midpoint model-seed native-160 original-params prior-report product-confirm
-        proof-reviewers refined ring-confirm ring-euler-fine ring-euler-native ring-modes ring-select scale
+        refined ring-confirm ring-euler-fine ring-euler-native ring-modes ring-select scale
         screen seed-count sharing-end sharing-threshold stopped-arms twin-gap w2-folds gate-gap grid-high euler ladder-within grid-low""".split())
     support_keys = {k for k in values if "-minus-" in k or k.endswith("-year")}
     support_keys.update(f"{name}-160" for name in image_scores()[160])

@@ -11,19 +11,19 @@
   "main_pages": 3,
   "supporting_pages": 7,
   "total_pages": 10,
-  "pdf_recompiled": false,
-  "report_content_changed": false,
+  "pdf_recompiled": true,
+  "report_content_changed": true,
   "verification_rerun": {
     "date": "2026-12-06",
     "command": "python3 -B reports/report4/verify_report.py",
-    "result": "passed: 86 of 86 main-text numbers, 50 appendix numbers, 200 supporting table cells, 8 figures, 10 clean-build page renders"
+    "result": "passed: 85 of 85 main-text numbers, 50 appendix numbers, 200 supporting table cells, 8 figures, 10 clean-build page renders"
   },
   "protected_files": {
     "EVIDENCE.md": "ff029c6c80b9f9d840165063d672461fb3179365fd4980eddec7050e489df887",
     "README.md": "bd037578812813fc4ce2988ebbb99573a8b107aa090064c4560c941df9a67f1f",
     "build.sh": "815391e60c4c308bae2ba10521eb30537995dbb54bdcbac34845cdad216bfddf",
     "data/celeba-tables.tex": "fcd94ecc92f2b351283ffb78ddb280ccf4284c87f6d09abf79104763fe5f2e2d",
-    "data/claims.json": "9883e6162871df374a0608b395bb580a42c9938d0f25849c016609f8d0fbafe6",
+    "data/claims.json": "c3f9ed961612a582f3627086a7328e30d414b22f9e179a0bec2b65e810815fd2",
     "data/compute-table.tex": "d1dcc77d9f3ff15948995e3ef54dc67330540ab4694589cb1c64a30b14f66edd",
     "data/evidence.json": "a8faa8e347921d434b179c264fab51f2d89cd31d7b633641e634fa5862068296",
     "data/folds-table.tex": "807949a76fd62cf159efb82b887a7f5f2c1a8be426c0d6a74b259005fa7016cd",
@@ -46,11 +46,11 @@
     "figures/sharing.pdf": "37dcfa22794b738df571dab2037a5d840d89877f685ae6c8ed212316fbf6d31e",
     "figures/solver.pdf": "6cc29a746e6409b95152482bdec61394134eb73744ee48f8b248e68c667dac6e",
     "make_artifacts.py": "26a93eb42956e1f1147861beebbb7b67c65ba363798e4bc3db8347ebbe23997b",
-    "report4.pdf": "2dad8bb417402584590e0bf61a4d5226a920b6d881e501d2e7d4434e23bbb051",
-    "report4.tex": "2494309a72a56730b6f0c3e5cbaf667a16d2e56a6c404cf95cbf7b8082f07157",
+    "report4.pdf": "d87ca4bf11014cf266b4268a91b474acefa8ac979a726870ccf4c63d087e3b84",
+    "report4.tex": "ab13e26d28ad4ea6cd73f7fb23acf4abd7e120bb2b7e464c2274fa500522207f",
     "report_data.py": "2117221ba5b4263085bd245de8e9b755a139bdb984d06bc2302ac9c65f7cb81a",
-    "verification.json": "8d1ba4a93b1bd950fca2a399a718b5e1498e7f3f86febaa0f0f2e1cc9fedd59f",
-    "verify_report.py": "94a9886a3951a4ce83d52f68cc516006ebfa9c860f21d2dfe3c36b1c8bcc4f7e"
+    "verification.json": "40e2d9b17f857774c3cc828372784d074846d107f0faddf6c61344b0506af227",
+    "verify_report.py": "ff28747022ff33122af3e05a3be7f373134213e4d71ef0b2792ab997a37868f9"
   },
   "bound_source_sha256": {
     "UPSTREAM.json": "564668f5761939e95ffe987030dd7ab0c9c7699a1f13cd203ad865ddeaf6b113",
@@ -123,5 +123,10 @@
     "handoffs/20261205-report4-requirements/BRIEF.md": "1dbfa1e7dafb6cc10fa93ee9675ea910520c11417cd53f422dd850c6593ebcee",
     "refine-logs/EXPERIMENT_PLAN.md": "1653e92a1bf3abcc096b7f1f2b802ef96a5f773a263b517c2c09bf5de1f8c10e",
     "scripts/report4_celeba_examples.py": "b8c331b37f9e1f33ab60916d26415aad13e490261416bf30219d946220f8f900"
+  },
+  "latest_amendment": {
+    "date": "2026-12-06",
+    "scope": "Author-requested wording change in section 4 (Limitations).",
+    "previous_finalization_commit": "deef5a3"
   }
 }
