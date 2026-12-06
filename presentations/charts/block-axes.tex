@@ -8,9 +8,9 @@
 \begin{tikzpicture}[node distance=7pt]
   \node[font=\footnotesize] (x) {$x$};
   \node[vbox=swiglu,below=of x] (win) {$W_{\rm in}$};
-  \node[vbox=ode,below=of win] (f1) {solve $y'=P_1\,q(y)$};
+  \node[vbox=ode,below=of win] (f1) {ODE map $F_1(y;P_1,q)$};
   \node[vbox=swiglu,below=of f1] (silu) {SiLU};
-  \node[vbox=ode,below=of silu] (f2) {solve $y'=P_2\,q(y)$};
+  \node[vbox=ode,below=of silu] (f2) {ODE map $F_2(y;P_2,q)$};
   \node[vbox=swiglu,below=of f2] (wout) {$W_{\rm out}$};
   \foreach \a/\b in {x/win,win/f1,f1/silu,silu/f2,f2/wout} \draw[arr] (\a)--(\b);
   % markers on the right: solver, nonlinearity, operator

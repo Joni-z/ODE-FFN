@@ -156,13 +156,11 @@ def build():
         slides.append(entry)
 
     # 1 cover
-    title = "FFN for DIffusion Model"
+    title = "FFN for Diffusion Model"
     slide("title", title, [
         text(LEFT, 1.35, WIDTH, [title], size=40, bold=True, color=INK,
              font="heading", role="title"),
-        text(LEFT, 2.95, WIDTH, ["ODE-FFN · Independent Study"], size=20, color=ODE),
-        text(LEFT, 3.95, WIDTH, ["Zhizhe Zhang"], size=16, color=INK),
-        text(LEFT, 4.3, WIDTH, ["NYU Shanghai  ·  December 2026"], size=16, color=GRAY)], "Introduction", "cover")
+        text(LEFT, 3.95, WIDTH, ["Zhizhe Zhang"], size=16, color=INK)], "Introduction", "cover")
 
     # 2 motivation
     els = head("INTRODUCTION", "Motivation", "Can ODE solver theory make the feedforward network better?")

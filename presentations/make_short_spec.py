@@ -70,8 +70,8 @@ slides.append(frame(
     "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should "
     "be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE "
     "flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix "
-    "exponential. Our block computes the first K terms of its Taylor series: one term is a single Euler step, eight "
-    "terms are close to the exact solution. Which of these ODE ingredients actually helps?",
+    "exponential. We truncate the Taylor series at order K. Order one gives a single Euler step. We compare it "
+    "with higher orders. Which of these ODE ingredients actually helps?",
     "Introduction"))
 
 def ablation(sid, i, title, lead, charts, takeaway, notes):
@@ -86,12 +86,12 @@ CAP = dict(size=11, bold=True, color=C["gray"])
 
 slides.append(ablation(
     "ab-accuracy", 1, "Accuracy: order 1 is enough",
-    "Does solving the ODE more accurately help? Taylor orders 1, 2, 4, and 8, everything else fixed.",
+    "Taylor orders 1, 2, 4, and 8 with the response frozen at the input.",
     [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
      image("charts/png/ab-accuracy.png", 5.11, 1.85, h=2.3)],
     ("Higher order adds nothing: ", "keep one Euler step."),
-    "First, accuracy. Eight Taylor terms approximate the exact solution far better than one Euler step, yet FID "
-    "does not improve. So we keep the cheapest choice, a single Euler step."))
+    "First, accuracy. We freeze the diagonal response at the input and vary the Taylor order. A higher order "
+    "does not improve FID. So we keep the cheapest choice, a single Euler step."))
 
 slides.append(ablation(
     "ab-nonlin", 2, "Nonlinearity: no response wins",
@@ -100,28 +100,28 @@ slides.append(ablation(
      image("charts/png/ab-nonlin.png", 5.0, 1.95, h=1.85),
      text(7.0, 1.5, 2.5, 0.23, "Synthetic · SW2, 8 responses", **CAP),
      image("charts/png/ab-syn-responses.png", 7.0, 1.95, h=1.85)],
-    ("No response wins on both tasks, and none ties on images: ", "drop q."),
+    ("ISRU gave no FID gain on CelebA: ", "drop q."),
     "Second, the response q. On images the block without q ties with ISRU and with SwiGLU. On the synthetic tasks "
     "we tried eight responses: bounded ones like tanh, arctan, softsign and erf, unbounded SiLU and GELU, and none. "
     "Softsign is best on Ring8, none is best on Product16, and no response wins on both. So we drop q."))
 
 slides.append(ablation(
     "ab-structure", 3, "Structure: dense P",
-    "Which structure of P? Without q, at equal training parameters; hidden width under each bar.",
+    "FFN learning rates are 4× base for dense P and 1× for diagonal P and SwiGLU.",
     [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
      image("charts/png/ab-structure.png", 5.4, 1.85, h=2.3)],
-    ("Dense P is lowest, and it merges away after training: ", "keep dense P."),
-    "Third, the structure of P, now without q and at the same number of training parameters. A cheaper diagonal "
-    "operator buys a wider block, yet the dense operator gives the lowest FID, level with SwiGLU. A dense P also "
-    "merges into the projections after training, so it costs nothing at inference."))
+    ("Our choice is ", "dense P, which merges into the projections."),
+    "Third, we compare configurations at matched parameter budgets. The dense model uses four times the base FFN "
+    "learning rate. At base rate the diagonal model scores better. We use the dense model at the higher rate and "
+    "merge its factors into the projections after training."))
 
 slides.append(ablation(
     "ab-sharing", 4, "Sharing: keep two P",
-    "Should the two maps share one P? One shared P vs two, everything else fixed.",
+    "At matched budgets, hidden width is 1200 with two matrices and 1536 with one.",
     [text(5.0, 1.5, 4.5, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", **CAP),
      image("charts/png/ab-sharing.png", 5.6, 1.85, h=2.3)],
     ("Combined: ", "one Euler step, no q, two dense P = linear factors around SiLU."),
-    "Fourth, sharing. One P for both maps is worse than two. Combining the four choices, one Euler step, no "
+    "Fourth, sharing. At matched parameter budgets, the two-matrix configuration has lower FID. Combining the four choices, one Euler step, no "
     "response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."))
 
 eq = image("charts/png/factors-eq.png", 0.5, 1.45, h=0.95)
@@ -132,15 +132,15 @@ slides.append(frame(
     "factors", "PART 2 · OUR BLOCK", "The linear factors enlarge the training step",
     "After merging it is the same function as a plain MLP. Why do the factors train better?",
     [eq, rate, kappa,
-     box(bx, 2.55, round(9.5 - bx, 2), 1.9, "Effective step ×3\nrandom gradients give the same gain", size=13, align="center",
+     box(bx, 2.55, round(9.5 - bx, 2), 1.9, "Effective step ×3\nSimilar amplification for random gradients", size=13, align="center",
          runs=[[{"text": "Effective step", "bold": True}], [{"text": "×3", "bold": True, "color": C["accent"], "size": 28}],
-               [{"text": "random gradients give the same gain"}]])],
+               [{"text": "Similar amplification for random gradients"}]])],
     ("Same function class after merging, ", "but a ×3 larger effective step during training."),
     "Removing q leaves one Euler step of y prime equals P y, which is I plus P times y. So the block is W out, I plus "
     "P two, SiLU, I plus P one, W in: linear factors around SiLU. Multiplying them out gives a plain MLP with the "
-    "same function. Yet the factored form trains better than that MLP trained directly. One update of the factors "
-    "moves the output about three times as far, and random gradients give the same gain, so it comes from the "
-    "matrix shapes.", "Part 2"))
+    "same function. Yet the factored form trains better than that MLP trained directly. Short restarts give a threefold effective step. "
+    "A separate calculation gives similar amplification for measured and random gradients. We are testing whether "
+    "step size explains the FID gain.", "Part 2"))
 
 def stat(x, big, label, compare):
     return box(x, 3.0, 2.8, 1.25, f"{big}\n{label}\n{compare}", size=13, align="center",
@@ -150,7 +150,7 @@ def stat(x, big, label, compare):
 
 slides.append(frame(
     "scheme", "PART 2 · OUR BLOCK", "Our scheme: train factored, deploy a plain MLP",
-    "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block.",
+    "Matched training budgets. FFN learning rate is 4× base for our model and 1× for SwiGLU.",
     [image("charts/png/scheme-diagram.png", 1.8, 1.5, w=6.4),
      stat(0.5, f"−{n['params-cut']}%", "inference parameters", f"{n['params-ours']}M vs {n['params-common']}M"),
      stat(3.6, f"−{n['macs-cut']}%", "FFN MACs per token", "1.84M vs 4.72M per block"),
@@ -159,8 +159,8 @@ slides.append(frame(
           f"{n['train-params-swiglu']} (SwiGLU).", size=11, color=C["gray"])],
     ("An ODE-derived MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
     "This gives our scheme. We train the block with its linear factors, then multiply them into the input and "
-    "output matrices and deploy a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and "
-    "evaluation, and the same number of training parameters per block. The deployed model has about a quarter fewer "
+    "output matrices and deploy a plain MLP. We match the training budget and evaluation. The FFN uses four times the base "
+    "learning rate in our model and the base rate in SwiGLU. The deployed model has about a quarter fewer "
     "inference parameters and about sixty percent fewer FFN operations per token, and its FID matches SwiGLU.",
     "Part 2"))
 
@@ -197,20 +197,20 @@ slides.append(frame(
     [text(0.5, 1.5, 4.2, 0.23, "Ring8 SW2: trained vs averaged over 8 rotations", size=11, bold=True, color=C["gray"]),
      image("charts/png/c8.png", 0.5, 1.8, w=4.2)]
     + finding(1.65, 1, "Training breaks the symmetry", "symmetry-breaking error grows late in training")
-    + finding(2.55, 2, "Restoring it fixes every model", f"SW2 {n['c8-before']} → {n['c8-after']}, ODE or not")
-    + finding(3.45, 3, "Sharing is not the cause", "its lead vanishes after averaging"),
-    ("Symmetry breaking, common to every model, limits Ring8; ", "sharing does not fix it."),
+    + finding(2.55, 2, "Averaging lowers SW2 for all four", f"ISRU-D improves from {n['c8-before']} to {n['c8-after']}")
+    + finding(3.45, 3, "No consistent symmetry gain", "lower rotation error at 11 of 16 checks"),
+    ("On Ring8, rotation averaging helps ", "all four models."),
     "Here is what we found. Late in training the models fit the symmetric part of the field better but break the "
     "45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight "
-    "rotations repairs most of the error, and it does so for every model, ODE or ordinary. Sharing does not create "
-    "this symmetry: its rotation error is lower at only 11 of 16 checkpoints, short of the 13 we required, and its "
-    "lead disappears after averaging. So sharing's gain is not a symmetry effect.", "Part 3"))
+    "rotations reduces SW2, and it does so for every model, ODE or ordinary. The shared model has lower rotation error "
+    "at 11 of 16 checkpoints, short of the 13 we required, and its "
+    "lead disappears after averaging. The tests give mixed evidence for a symmetry effect.", "Part 3"))
 
 conclusion = json.loads(json.dumps(full["conclusion"]))
-points = [("On images, the ODE's accuracy, nonlinearity and sharing add nothing.", None),
+points = [("On CelebA, higher Taylor order, ISRU and sharing gave no FID gain.", None),
           ("What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain "
            "MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
-          ("Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.", None)]
+          ("On Ring8, rotation averaging lowered SW2 for all four models.", None)]
 for e in conclusion["elements"]:
     if e["text"].startswith("1  "):
         e["runs"] = [[{"text": f"{i}  ", "bold": True, "color": C["accent"]}, {"text": a}]
@@ -220,10 +220,10 @@ for e in conclusion["elements"]:
         e["runs"] = [[{"text": "Next: ", "bold": True, "color": C["ode"]},
                       {"text": "test whether the larger step alone explains the gain of the factors."}]]
         e["text"] = "Next: test whether the larger step alone explains the gain of the factors."
-conclusion["notes"] = ("To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. "
+conclusion["notes"] = ("To conclude. On CelebA, higher Taylor order, ISRU and sharing gave no FID gain. "
     "What remains is linear factors around SiLU. They train with a larger effective step and merge into a plain MLP "
-    "that matches SwiGLU with about a quarter fewer inference parameters. As a side finding, on symmetric data the "
-    "error is symmetry breaking, common to every model, and sharing does not fix it. Next we test whether the larger "
+    "that matches SwiGLU with about a quarter fewer inference parameters. On Ring8, rotation averaging "
+    "lowered SW2 for all four models. Next we test whether the larger "
     "step alone explains the gain of the factors. Thank you.")
 slides.append(conclusion)
 

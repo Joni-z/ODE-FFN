@@ -19,7 +19,7 @@
  "slides": [
   {
    "id": "title",
-   "title": "FFN for DIffusion Model",
+   "title": "FFN for Diffusion Model",
    "section": "Introduction",
    "layout": "cover",
    "elements": [
@@ -29,7 +29,7 @@
      "y": 1.35,
      "w": 9.0,
      "h": 0.718,
-     "text": "FFN for DIffusion Model",
+     "text": "FFN for Diffusion Model",
      "size": 40,
      "bold": true,
      "color": "1E2329",
@@ -38,7 +38,7 @@
      "runs": [
       [
        {
-        "text": "FFN for DIffusion Model"
+        "text": "FFN for Diffusion Model"
        }
       ]
      ],
@@ -46,29 +46,6 @@
      "font": "heading",
      "valign": "top",
      "role": "title"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 2.95,
-     "w": 9.0,
-     "h": 0.379,
-     "text": "ODE-FFN · Independent Study",
-     "size": 20,
-     "bold": false,
-     "color": "2D6492",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "ODE-FFN · Independent Study"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
     },
     {
      "type": "text",
@@ -86,29 +63,6 @@
       [
        {
         "text": "Zhizhe Zhang"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 4.3,
-     "w": 9.0,
-     "h": 0.311,
-     "text": "NYU Shanghai  ·  December 2026",
-     "size": 16,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "NYU Shanghai  ·  December 2026"
        }
       ]
      ],
@@ -234,7 +188,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix exponential. Our block computes the first K terms of its Taylor series: one term is a single Euler step, eight terms are close to the exact solution. Which of these ODE ingredients actually helps?"
+   "notes": "A residual block is already one Euler step of an ODE, so we asked whether the feedforward network itself should be an ODE flow. Start from the ordinary FFN and replace the hidden maps before and after the activation by ODE flows. Take a linear ODE, y prime equals P y, with a learned matrix P. Its exact solution is the matrix exponential. We truncate the Taylor series at order K. Order one gives a single Euler step. We compare it with higher orders. Which of these ODE ingredients actually helps?"
   },
   {
    "id": "ab-accuracy",
@@ -295,7 +249,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Does solving the ODE more accurately help? Taylor orders 1, 2, 4, and 8, everything else fixed.",
+     "text": "Taylor orders 1, 2, 4, and 8 with the response frozen at the input.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -304,7 +258,7 @@
      "runs": [
       [
        {
-        "text": "Does solving the ODE more accurately help? Taylor orders 1, 2, 4, and 8, everything else fixed."
+        "text": "Taylor orders 1, 2, 4, and 8 with the response frozen at the input."
        }
       ]
      ],
@@ -316,7 +270,7 @@
      "type": "image",
      "x": 0.5,
      "y": 1.5,
-     "w": 4.105,
+     "w": 4.142,
      "h": 2.7,
      "path": "charts/png/block-axes.png"
     },
@@ -405,7 +359,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "First, accuracy. Eight Taylor terms approximate the exact solution far better than one Euler step, yet FID does not improve. So we keep the cheapest choice, a single Euler step."
+   "notes": "First, accuracy. We freeze the diagonal response at the input and vary the Taylor order. A higher order does not improve FID. So we keep the cheapest choice, a single Euler step."
   },
   {
    "id": "ab-nonlin",
@@ -487,7 +441,7 @@
      "type": "image",
      "x": 0.5,
      "y": 1.5,
-     "w": 4.105,
+     "w": 4.142,
      "h": 2.7,
      "path": "charts/png/block-axes.png"
     },
@@ -582,7 +536,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "No response wins on both tasks, and none ties on images: drop q.",
+     "text": "ISRU gave no FID gain on CelebA: drop q.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -591,7 +545,7 @@
      "runs": [
       [
        {
-        "text": "No response wins on both tasks, and none ties on images: "
+        "text": "ISRU gave no FID gain on CelebA: "
        },
        {
         "text": "drop q.",
@@ -668,7 +622,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Which structure of P? Without q, at equal training parameters; hidden width under each bar.",
+     "text": "FFN learning rates are 4× base for dense P and 1× for diagonal P and SwiGLU.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -677,7 +631,7 @@
      "runs": [
       [
        {
-        "text": "Which structure of P? Without q, at equal training parameters; hidden width under each bar."
+        "text": "FFN learning rates are 4× base for dense P and 1× for diagonal P and SwiGLU."
        }
       ]
      ],
@@ -689,7 +643,7 @@
      "type": "image",
      "x": 0.5,
      "y": 1.5,
-     "w": 4.105,
+     "w": 4.142,
      "h": 2.7,
      "path": "charts/png/block-axes.png"
     },
@@ -753,7 +707,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Dense P is lowest, and it merges away after training: keep dense P.",
+     "text": "Our choice is dense P, which merges into the projections.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -762,10 +716,10 @@
      "runs": [
       [
        {
-        "text": "Dense P is lowest, and it merges away after training: "
+        "text": "Our choice is "
        },
        {
-        "text": "keep dense P.",
+        "text": "dense P, which merges into the projections.",
         "bold": true,
         "color": "B55B21"
        }
@@ -778,7 +732,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Third, the structure of P, now without q and at the same number of training parameters. A cheaper diagonal operator buys a wider block, yet the dense operator gives the lowest FID, level with SwiGLU. A dense P also merges into the projections after training, so it costs nothing at inference."
+   "notes": "Third, we compare configurations at matched parameter budgets. The dense model uses four times the base FFN learning rate. At base rate the diagonal model scores better. We use the dense model at the higher rate and merge its factors into the projections after training."
   },
   {
    "id": "ab-sharing",
@@ -839,7 +793,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Should the two maps share one P? One shared P vs two, everything else fixed.",
+     "text": "At matched budgets, hidden width is 1200 with two matrices and 1536 with one.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -848,7 +802,7 @@
      "runs": [
       [
        {
-        "text": "Should the two maps share one P? One shared P vs two, everything else fixed."
+        "text": "At matched budgets, hidden width is 1200 with two matrices and 1536 with one."
        }
       ]
      ],
@@ -860,7 +814,7 @@
      "type": "image",
      "x": 0.5,
      "y": 1.5,
-     "w": 4.105,
+     "w": 4.142,
      "h": 2.7,
      "path": "charts/png/block-axes.png"
     },
@@ -949,7 +903,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Fourth, sharing. One P for both maps is worse than two. Combining the four choices, one Euler step, no response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."
+   "notes": "Fourth, sharing. At matched parameter budgets, the two-matrix configuration has lower FID. Combining the four choices, one Euler step, no response, a dense operator and two of them, leaves linear factors around SiLU. That is our block."
   },
   {
    "id": "factors",
@@ -1057,7 +1011,7 @@
      "y": 2.55,
      "w": 3.73,
      "h": 1.9,
-     "text": "Effective step ×3\nrandom gradients give the same gain",
+     "text": "Effective step ×3\nSimilar amplification for random gradients",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -1080,7 +1034,7 @@
       ],
       [
        {
-        "text": "random gradients give the same gain"
+        "text": "Similar amplification for random gradients"
        }
       ]
      ],
@@ -1121,7 +1075,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Removing q leaves one Euler step of y prime equals P y, which is I plus P times y. So the block is W out, I plus P two, SiLU, I plus P one, W in: linear factors around SiLU. Multiplying them out gives a plain MLP with the same function. Yet the factored form trains better than that MLP trained directly. One update of the factors moves the output about three times as far, and random gradients give the same gain, so it comes from the matrix shapes."
+   "notes": "Removing q leaves one Euler step of y prime equals P y, which is I plus P times y. So the block is W out, I plus P two, SiLU, I plus P one, W in: linear factors around SiLU. Multiplying them out gives a plain MLP with the same function. Yet the factored form trains better than that MLP trained directly. Short restarts give a threefold effective step. A separate calculation gives similar amplification for measured and random gradients. We are testing whether step size explains the FID gain."
   },
   {
    "id": "scheme",
@@ -1182,7 +1136,7 @@
      "y": 1.1,
      "w": 9.0,
      "h": 0.28,
-     "text": "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block.",
+     "text": "Matched training budgets. FFN learning rate is 4× base for our model and 1× for SwiGLU.",
      "size": 14,
      "bold": false,
      "color": "363E47",
@@ -1191,7 +1145,7 @@
      "runs": [
       [
        {
-        "text": "Same recipe, epochs, seed and evaluation as SwiGLU, and the same training parameters per block."
+        "text": "Matched training budgets. FFN learning rate is 4× base for our model and 1× for SwiGLU."
        }
       ]
      ],
@@ -1381,7 +1335,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "This gives our scheme. We train the block with its linear factors, then multiply them into the input and output matrices and deploy a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, and the same number of training parameters per block. The deployed model has about a quarter fewer inference parameters and about sixty percent fewer FFN operations per token, and its FID matches SwiGLU."
+   "notes": "This gives our scheme. We train the block with its linear factors, then multiply them into the input and output matrices and deploy a plain MLP. We match the training budget and evaluation. The FFN uses four times the base learning rate in our model and the base rate in SwiGLU. The deployed model has about a quarter fewer inference parameters and about sixty percent fewer FFN operations per token, and its FID matches SwiGLU."
   },
   {
    "id": "sharing-side",
@@ -1779,7 +1733,7 @@
      "y": 2.52,
      "w": 4.1,
      "h": 0.62,
-     "text": "Restoring it fixes every model\nSW2 0.133 → 0.053, ODE or not",
+     "text": "Averaging lowers SW2 for all four\nISRU-D improves from 0.133 to 0.053",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1788,13 +1742,13 @@
      "runs": [
       [
        {
-        "text": "Restoring it fixes every model",
+        "text": "Averaging lowers SW2 for all four",
         "bold": true
        }
       ],
       [
        {
-        "text": "SW2 0.133 → 0.053, ODE or not",
+        "text": "ISRU-D improves from 0.133 to 0.053",
         "color": "363E47",
         "size": 13
        }
@@ -1835,7 +1789,7 @@
      "y": 3.4200000000000004,
      "w": 4.1,
      "h": 0.62,
-     "text": "Sharing is not the cause\nits lead vanishes after averaging",
+     "text": "No consistent symmetry gain\nlower rotation error at 11 of 16 checks",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1844,13 +1798,13 @@
      "runs": [
       [
        {
-        "text": "Sharing is not the cause",
+        "text": "No consistent symmetry gain",
         "bold": true
        }
       ],
       [
        {
-        "text": "its lead vanishes after averaging",
+        "text": "lower rotation error at 11 of 16 checks",
         "color": "363E47",
         "size": 13
        }
@@ -1866,7 +1820,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "Symmetry breaking, common to every model, limits Ring8; sharing does not fix it.",
+     "text": "On Ring8, rotation averaging helps all four models.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -1875,10 +1829,10 @@
      "runs": [
       [
        {
-        "text": "Symmetry breaking, common to every model, limits Ring8; "
+        "text": "On Ring8, rotation averaging helps "
        },
        {
-        "text": "sharing does not fix it.",
+        "text": "all four models.",
         "bold": true,
         "color": "B55B21"
        }
@@ -1891,7 +1845,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "Here is what we found. Late in training the models fit the symmetric part of the field better but break the 45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight rotations repairs most of the error, and it does so for every model, ODE or ordinary. Sharing does not create this symmetry: its rotation error is lower at only 11 of 16 checkpoints, short of the 13 we required, and its lead disappears after averaging. So sharing's gain is not a symmetry effect."
+   "notes": "Here is what we found. Late in training the models fit the symmetric part of the field better but break the 45-degree symmetry more, so the eight modes become unbalanced. Averaging the trained field over the eight rotations reduces SW2, and it does so for every model, ODE or ordinary. The shared model has lower rotation error at 11 of 16 checkpoints, short of the 13 we required, and its lead disappears after averaging. The tests give mixed evidence for a symmetry effect."
   },
   {
    "id": "conclusion",
@@ -1929,7 +1883,7 @@
      "y": 1.75,
      "w": 9.0,
      "h": 1.526,
-     "text": "1  On images, the ODE's accuracy, nonlinearity and sharing add nothing.\n2  What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that matches SwiGLU with a quarter fewer inference parameters.\n3  Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.",
+     "text": "1  On CelebA, higher Taylor order, ISRU and sharing gave no FID gain.\n2  What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that matches SwiGLU with a quarter fewer inference parameters.\n3  On Ring8, rotation averaging lowered SW2 for all four models.",
      "size": 17,
      "bold": false,
      "color": "1E2329",
@@ -1943,7 +1897,7 @@
         "color": "B55B21"
        },
        {
-        "text": "On images, the ODE's accuracy, nonlinearity and sharing add nothing."
+        "text": "On CelebA, higher Taylor order, ISRU and sharing gave no FID gain."
        }
       ],
       [
@@ -1967,7 +1921,7 @@
         "color": "B55B21"
        },
        {
-        "text": "Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it."
+        "text": "On Ring8, rotation averaging lowered SW2 for all four models."
        }
       ]
      ],
@@ -2004,7 +1958,7 @@
      "valign": "top"
     }
    ],
-   "notes": "To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. What remains is linear factors around SiLU. They train with a larger effective step and merge into a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. As a side finding, on symmetric data the error is symmetry breaking, common to every model, and sharing does not fix it. Next we test whether the larger step alone explains the gain of the factors. Thank you."
+   "notes": "To conclude. On CelebA, higher Taylor order, ISRU and sharing gave no FID gain. What remains is linear factors around SiLU. They train with a larger effective step and merge into a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. On Ring8, rotation averaging lowered SW2 for all four models. Next we test whether the larger step alone explains the gain of the factors. Thank you."
   },
   {
    "id": "bk-summary",
