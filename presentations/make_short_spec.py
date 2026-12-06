@@ -89,8 +89,8 @@ slides.append(frame(
     + axis(2.2, 2, "Nonlinearity q: ", "with vs without", f"→ no change ({n['gap-r1']}): q can be dropped", C["gray"])
     + axis(2.85, 3, "Structure of P: ", "dense, low-rank, diagonal", f"→ diagonal wins ({n['gap-w3']}), only through width", C["gray"])
     + axis(3.5, 4, "Sharing: ", "one P vs independent matrices", "→ worse on images, better on synthetic data", C["accent"], True)
-    + [text(0.5, 4.17, 9.0, 0.4, "Images: CelebA 128, the authors' JiT-B/16 recipe, same budget and evaluation for every model "
-            "(FID-50K).  Synthetic: Ring8 and Product16 (SW2).", size=11, color=C["gray"])],
+    + [text(0.5, 4.2, 9.0, 0.25, "Images: CelebA 128, the authors' JiT-B/16 recipe, same budget and evaluation (FID-50K).  "
+            "Synthetic: Ring8, Product16 (SW2).", size=11, color=C["gray"])],
     ("Accuracy, nonlinearity and structure give no ODE gain; ", "sharing is the one lead."),
     "The full block adds a response q, so it solves y prime equals P q of y. We tested its four ingredients with one "
     "controlled ablation each: on CelebA with the authors' own JiT recipe and the same budget and evaluation for every "
