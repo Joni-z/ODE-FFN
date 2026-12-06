@@ -230,6 +230,23 @@ for bid in backup_ids:
     s.pop("notes", None)
     slides.append(s)
 
+# Short titles from the author's PowerPoint edit (6 Dec 2026).
+TITLES = {"title": "ODE-FFN", "ab-accuracy": "Taylor order", "ab-nonlin": "Nonlinearity",
+          "ab-structure": "Operator structure", "ab-sharing": "Parameter sharing", "factors": "Effective step",
+          "scheme": "Factored MLP", "sharing-side": "Stage sharing", "ring8": "Ring8 symmetry", "conclusion": "Findings",
+          "bk-summary": "Ablation results", "bk-axis1": "Solver accuracy", "bk-axis2": "Response functions",
+          "bk-axis3": "Matrix structure", "bk-axis4": "Operator sharing", "bk-bridge": "Ablation summary",
+          "bk-sharing": "Equivariance", "bk-learned": "ODE behaviour", "backup-a": "Limitations",
+          "backup-b": "Image samples", "backup-c": "FID-50K", "backup-d": "Model rankings"}
+for sl in slides:
+    if sl["id"] in TITLES:
+        new = TITLES[sl["id"]]
+        el = next(e for e in sl["elements"] if e.get("role") == "title" or e.get("text") == sl.get("title")
+                  or (sl["id"] == "title" and e["type"] == "text" and e.get("size", 0) >= 36))
+        el["text"], el["runs"], sl["title"] = new, [[{"text": new}]], new
+missing = set(TITLES) - {sl["id"] for sl in slides}
+assert not missing, missing
+
 d["slides"] = slides
 SPEC.write_text(json.dumps(d, indent=1, ensure_ascii=False))
 print("wrote", len(slides), "slides:", [s["id"] for s in slides])

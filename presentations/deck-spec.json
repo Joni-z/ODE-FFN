@@ -19,7 +19,7 @@
  "slides": [
   {
    "id": "title",
-   "title": "What Does a Hidden ODE Add to an FFN?",
+   "title": "ODE-FFN",
    "section": "Introduction",
    "layout": "dark",
    "elements": [
@@ -29,7 +29,7 @@
      "y": 1.35,
      "w": 9.0,
      "h": 1.396,
-     "text": "What Does a Hidden ODE\nAdd to an FFN?",
+     "text": "ODE-FFN",
      "size": 40,
      "bold": true,
      "color": "FFFFFF",
@@ -38,12 +38,7 @@
      "runs": [
       [
        {
-        "text": "What Does a Hidden ODE"
-       }
-      ],
-      [
-       {
-        "text": "Add to an FFN?"
+        "text": "ODE-FFN"
        }
       ]
      ],
@@ -243,7 +238,7 @@
   },
   {
    "id": "ab-accuracy",
-   "title": "Accuracy: order 1 is enough",
+   "title": "Taylor order",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -276,7 +271,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Accuracy: order 1 is enough",
+     "text": "Taylor order",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -285,7 +280,7 @@
      "runs": [
       [
        {
-        "text": "Accuracy: order 1 is enough"
+        "text": "Taylor order"
        }
       ]
      ],
@@ -414,7 +409,7 @@
   },
   {
    "id": "ab-nonlin",
-   "title": "Nonlinearity: no response wins",
+   "title": "Nonlinearity",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -447,7 +442,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Nonlinearity: no response wins",
+     "text": "Nonlinearity",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -456,7 +451,7 @@
      "runs": [
       [
        {
-        "text": "Nonlinearity: no response wins"
+        "text": "Nonlinearity"
        }
       ]
      ],
@@ -616,7 +611,7 @@
   },
   {
    "id": "ab-structure",
-   "title": "Structure: dense P",
+   "title": "Operator structure",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -649,7 +644,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Structure: dense P",
+     "text": "Operator structure",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -658,7 +653,7 @@
      "runs": [
       [
        {
-        "text": "Structure: dense P"
+        "text": "Operator structure"
        }
       ]
      ],
@@ -787,7 +782,7 @@
   },
   {
    "id": "ab-sharing",
-   "title": "Sharing: keep two P",
+   "title": "Parameter sharing",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -820,7 +815,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Sharing: keep two P",
+     "text": "Parameter sharing",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -829,7 +824,7 @@
      "runs": [
       [
        {
-        "text": "Sharing: keep two P"
+        "text": "Parameter sharing"
        }
       ]
      ],
@@ -958,7 +953,7 @@
   },
   {
    "id": "factors",
-   "title": "The linear factors enlarge the training step",
+   "title": "Effective step",
    "section": "Part 2",
    "layout": "content",
    "elements": [
@@ -991,7 +986,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "The linear factors enlarge the training step",
+     "text": "Effective step",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1000,7 +995,7 @@
      "runs": [
       [
        {
-        "text": "The linear factors enlarge the training step"
+        "text": "Effective step"
        }
       ]
      ],
@@ -1130,7 +1125,7 @@
   },
   {
    "id": "scheme",
-   "title": "Our scheme: train factored, deploy a plain MLP",
+   "title": "Factored MLP",
    "section": "Part 2",
    "layout": "content",
    "elements": [
@@ -1163,7 +1158,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Our scheme: train factored, deploy a plain MLP",
+     "text": "Factored MLP",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1172,7 +1167,7 @@
      "runs": [
       [
        {
-        "text": "Our scheme: train factored, deploy a plain MLP"
+        "text": "Factored MLP"
        }
       ]
      ],
@@ -1346,7 +1341,7 @@
   },
   {
    "id": "sharing-side",
-   "title": "On synthetic data, sharing wins",
+   "title": "Stage sharing",
    "section": "Part 3",
    "layout": "content",
    "elements": [
@@ -1379,7 +1374,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "On synthetic data, sharing wins",
+     "text": "Stage sharing",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1388,7 +1383,7 @@
      "runs": [
       [
        {
-        "text": "On synthetic data, sharing wins"
+        "text": "Stage sharing"
        }
       ]
      ],
@@ -1522,7 +1517,7 @@
   },
   {
    "id": "ring8",
-   "title": "On Ring8, the error is symmetry breaking",
+   "title": "Ring8 symmetry",
    "section": "Part 2",
    "layout": "content",
    "elements": [
@@ -1555,7 +1550,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "On Ring8, the error is symmetry breaking",
+     "text": "Ring8 symmetry",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1564,7 +1559,7 @@
      "runs": [
       [
        {
-        "text": "On Ring8, the error is symmetry breaking"
+        "text": "Ring8 symmetry"
        }
       ]
      ],
@@ -1670,7 +1665,7 @@
   },
   {
    "id": "conclusion",
-   "title": "A hidden ODE adds a trainable shell, not accuracy",
+   "title": "Findings",
    "section": "Conclusion",
    "layout": "dark",
    "elements": [
@@ -1680,7 +1675,7 @@
      "y": 0.55,
      "w": 9.0,
      "h": 0.989,
-     "text": "A hidden ODE adds a trainable shell, not accuracy",
+     "text": "Findings",
      "size": 28,
      "bold": true,
      "color": "FFFFFF",
@@ -1689,7 +1684,7 @@
      "runs": [
       [
        {
-        "text": "A hidden ODE adds a trainable shell, not accuracy"
+        "text": "Findings"
        }
       ]
      ],
@@ -1783,7 +1778,7 @@
   },
   {
    "id": "bk-summary",
-   "title": "All four axes against K1",
+   "title": "Ablation results",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -1816,7 +1811,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "All four axes against K1",
+     "text": "Ablation results",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1825,7 +1820,7 @@
      "runs": [
       [
        {
-        "text": "All four axes against K1"
+        "text": "Ablation results"
        }
       ]
      ],
@@ -1899,7 +1894,7 @@
   },
   {
    "id": "bk-axis1",
-   "title": "Axis 1: order and accuracy",
+   "title": "Solver accuracy",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -1934,7 +1929,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Axis 1: order and accuracy",
+     "text": "Solver accuracy",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -1943,7 +1938,7 @@
      "runs": [
       [
        {
-        "text": "Axis 1: order and accuracy"
+        "text": "Solver accuracy"
        }
       ]
      ],
@@ -2158,7 +2153,7 @@
   },
   {
    "id": "bk-axis2",
-   "title": "Axis 2: the nonlinearity q",
+   "title": "Response functions",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -2193,7 +2188,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Axis 2: the nonlinearity q",
+     "text": "Response functions",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -2202,7 +2197,7 @@
      "runs": [
       [
        {
-        "text": "Axis 2: the nonlinearity q"
+        "text": "Response functions"
        }
       ]
      ],
@@ -2417,7 +2412,7 @@
   },
   {
    "id": "bk-axis3",
-   "title": "Axis 3: structure of the operator P",
+   "title": "Matrix structure",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -2452,7 +2447,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Axis 3: structure of the operator P",
+     "text": "Matrix structure",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -2461,7 +2456,7 @@
      "runs": [
       [
        {
-        "text": "Axis 3: structure of the operator P"
+        "text": "Matrix structure"
        }
       ]
      ],
@@ -2679,7 +2674,7 @@
   },
   {
    "id": "bk-axis4",
-   "title": "Axis 4: sharing the operator",
+   "title": "Operator sharing",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -2714,7 +2709,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Axis 4: sharing the operator",
+     "text": "Operator sharing",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -2723,7 +2718,7 @@
      "runs": [
       [
        {
-        "text": "Axis 4: sharing the operator"
+        "text": "Operator sharing"
        }
       ]
      ],
@@ -2938,7 +2933,7 @@
   },
   {
    "id": "bk-bridge",
-   "title": "What the four axes leave us with",
+   "title": "Ablation summary",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -2973,7 +2968,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "What the four axes leave us with",
+     "text": "Ablation summary",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -2982,7 +2977,7 @@
      "runs": [
       [
        {
-        "text": "What the four axes leave us with"
+        "text": "Ablation summary"
        }
       ]
      ],
@@ -3345,7 +3340,7 @@
   },
   {
    "id": "bk-sharing",
-   "title": "Sharing does not create an equivariance bias",
+   "title": "Equivariance",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -3380,7 +3375,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Sharing does not create an equivariance bias",
+     "text": "Equivariance",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -3389,7 +3384,7 @@
      "runs": [
       [
        {
-        "text": "Sharing does not create an equivariance bias"
+        "text": "Equivariance"
        }
       ]
      ],
@@ -3522,7 +3517,7 @@
   },
   {
    "id": "bk-learned",
-   "title": "ODE behaviour is learned, not built in",
+   "title": "ODE behaviour",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -3557,7 +3552,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "ODE behaviour is learned, not built in",
+     "text": "ODE behaviour",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -3566,7 +3561,7 @@
      "runs": [
       [
        {
-        "text": "ODE behaviour is learned, not built in"
+        "text": "ODE behaviour"
        }
       ]
      ],
@@ -3727,7 +3722,7 @@
   },
   {
    "id": "backup-a",
-   "title": "Backup A: Limitations",
+   "title": "Limitations",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -3762,7 +3757,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Backup A: Limitations",
+     "text": "Limitations",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -3771,7 +3766,7 @@
      "runs": [
       [
        {
-        "text": "Backup A: Limitations"
+        "text": "Limitations"
        }
       ]
      ],
@@ -3846,7 +3841,7 @@
   },
   {
    "id": "backup-b",
-   "title": "Backup B: Matched-noise samples look alike",
+   "title": "Image samples",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -3881,7 +3876,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Backup B: Matched-noise samples look alike",
+     "text": "Image samples",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -3890,7 +3885,7 @@
      "runs": [
       [
        {
-        "text": "Backup B: Matched-noise samples look alike"
+        "text": "Image samples"
        }
       ]
      ],
@@ -4074,7 +4069,7 @@
   },
   {
    "id": "backup-c",
-   "title": "Backup C: FID50k at epoch 160, all image models",
+   "title": "FID-50K",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -4109,7 +4104,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Backup C: FID50k at epoch 160, all image models",
+     "text": "FID-50K",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -4118,7 +4113,7 @@
      "runs": [
       [
        {
-        "text": "Backup C: FID50k at epoch 160, all image models"
+        "text": "FID-50K"
        }
       ]
      ],
@@ -4305,7 +4300,7 @@
   },
   {
    "id": "backup-d",
-   "title": "Backup D: The best ODE block ties SwiGLU",
+   "title": "Model rankings",
    "section": "Backup",
    "layout": "content",
    "elements": [
@@ -4340,7 +4335,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.514,
-     "text": "Backup D: The best ODE block ties SwiGLU",
+     "text": "Model rankings",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -4349,7 +4344,7 @@
      "runs": [
       [
        {
-        "text": "Backup D: The best ODE block ties SwiGLU"
+        "text": "Model rankings"
        }
       ]
      ],
