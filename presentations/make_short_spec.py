@@ -75,65 +75,36 @@ slides.append(frame(
     "Introduction"))
 
 def panel(x, w, i, name, varied, png, verdict):
-    """One ablation: number and name, what varies, the chart, the verdict."""
+    """One ablation: number and name, what varies, the chart, the decision."""
     return [chip(x, 1.5, i),
-            text(x + 0.47, 1.5, w - 0.47, 0.3, name, size=15, bold=True, valign="middle"),
-            text(x, 1.9, w, 0.4, varied, size=11, color=C["gray"]),
-            image(png, x, 2.32, h=1.5),
-            text(x, 3.84, w, 0.45, verdict, size=13, color=C["ink"])]
+            text(x + 0.45, 1.5, w - 0.45, 0.36, name, size=14, bold=True, valign="middle"),
+            text(x, 1.92, w, 0.4, varied, size=11, color=C["gray"]),
+            image(png, x, 2.35, h=1.32),
+            text(x, 3.72, w, 0.45, verdict, size=13)]
 
 
 slides.append(frame(
-    "test", "PART 1 · TAKING THE BLOCK APART", "Accuracy, nonlinearity, structure: no ODE gain",
+    "test", "PART 1 · ABLATIONS", "Four ablations, no ODE gain",
     "Each panel changes one part of the block y′ = P q(y). CelebA FID-50K at epoch 160, lower is better.",
-    panel(0.5, 2.75, 1, "Accuracy", "Taylor order 1 vs 8, and 4 midpoint steps",
-          "charts/png/ab-accuracy.png", "→ tie: all within 1 FID")
-    + panel(3.5, 2.75, 2, "Nonlinearity q", "tried ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
-            "charts/png/ab-nonlin.png", "→ no winner on synthetic data; tie on images")
-    + panel(6.5, 3.0, 3, "Structure of P", "dense, low-rank, diagonal P at equal parameters (width below)",
-            "charts/png/ab-structure.png", "→ gains track width; equal width ≈ SwiGLU")
-    + [text(0.5, 4.32, 9.0, 0.25, "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
+    panel(0.5, 2.0, 1, "Accuracy", "Taylor order 1 vs 8; 4 midpoint steps", "charts/png/ab-accuracy.png",
+          "→ tie: keep one Euler step")
+    + panel(2.65, 2.1, 2, "Nonlinearity q", "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
+            "charts/png/ab-nonlin.png", "→ no winner: drop q")
+    + panel(4.9, 2.45, 3, "Structure of P", "dense, low-rank, diagonal; width below", "charts/png/ab-structure.png",
+            "→ gains track width; keep dense P")
+    + panel(7.5, 2.0, 4, "Sharing", "one P for both maps vs two", "charts/png/ab-sharing.png",
+            f"→ hurts ({n['gap-w1']}): keep two P")
+    + [text(0.5, 4.24, 9.0, 0.25, "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
             size=11, color=C["gray"])],
-    ("No ODE-specific gain from these three; ", "the fourth ingredient, sharing, is next."),
-    "We take the block y prime equals P q of y apart, one ingredient at a time, with the same recipe, budget and "
-    "evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps instead of one Euler step stay "
-    "within one FID. The response q: on the synthetic tasks we compared eight choices and none wins on both; on "
-    "images, removing q is a tie at both learning rates. The structure of P: cheaper operators help only because the "
-    "saved parameters buy width, and at equal width the dense ODE block ties a plain SwiGLU. Sharing is next.",
-    "Part 1"))
+    ("What is left: ", "one Euler step, no q, two dense P, i.e. linear factors around SiLU."),
+    "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. "
+    "Accuracy: eight Taylor terms or four midpoint steps stay within one FID of a single Euler step, so we keep one "
+    "step. The response q: on the synthetic tasks none of eight choices wins on both, and on images removing q is a "
+    "tie, so we drop it. Cheaper structures for P help only through width, and sharing one P hurts. What is left is "
+    "one Euler step with two dense matrices: linear factors around SiLU.", "Part 1"))
 
 slides.append(frame(
-    "sharing4", "PART 1 · TAKING THE BLOCK APART", "Sharing hurts on images, helps on synthetic data",
-    "Images: one P for both flows. Synthetic: one matrix at every solver stage, as in a true ODE.",
-    [text(0.5, 1.5, 4.6, 0.23, "CelebA · FID-50K at epoch 160 (lower is better)", size=11, bold=True, color=C["gray"]),
-     image("charts/png/axis4-celeba.png", 0.5, 1.8, w=4.6),
-     box(0.5, 3.65, 4.6, 0.75, "Ring8 is rotation-symmetric: does sharing help because of the symmetry?", size=14,
-         runs=[[{"text": "Ring8 is rotation-symmetric: "}, {"text": "does sharing help because of the symmetry?", "bold": True}]]),
-     text(5.9, 1.5, 3.6, 0.23, "Synthetic · SW2, four midpoint stages", size=11, bold=True, color=C["gray"]),
-     image("charts/png/axis4-syn.png", 6.1, 1.8, h=2.6)],
-    ("Lead: ", "sharing wins on both synthetic tasks. Is it symmetry? (Part 2)"),
-    "Sharing is the one ingredient with a positive signal. A true ODE uses the same vector field at every step, so "
-    "we tied the matrices. On both synthetic tasks one matrix for all four solver stages has lower error than "
-    "independent matrices. On images, one P for both flows is worse by about one FID. Ring8 is symmetric under "
-    "rotation by 45 degrees, so the natural question is whether sharing helps because of that symmetry. That is "
-    "Part 2.", "Part 1"))
-
-slides.append(frame(
-    "ring8", "PART 2 · SHARING AND SYMMETRY", "On Ring8, the error is symmetry breaking",
-    "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
-    [image("figures/ring8-samples.png", 0.5, 1.5, h=2.95),
-     image("charts/png/c8.png", 3.95, 1.55, w=4.6),
-     text(3.95, 4.15, 5.55, 0.3, f"Sharing is lower in equivariance error at only {n['lower']} of {n['checkpoints']} checkpoints ({n['threshold']} needed).",
-          size=12, color=C["gray"])],
-    ("Symmetry breaking, common to every model, limits Ring8; ", "sharing does not fix it."),
-    "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better "
-    "but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations "
-    "repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an "
-    "equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead.",
-    "Part 2"))
-
-slides.append(frame(
-    "factors", "PART 3 · WHAT THE ODE LEAVES", "The linear factors enlarge the training step",
+    "factors", "PART 2 · OUR BLOCK", "The linear factors enlarge the training step",
     "Without q, the block is a product of matrices that merges into a plain MLP. Why does it train better?",
     [image("charts/png/rate.png", 0.5, 1.5, h=2.95),
      image("charts/png/kappa.png", 4.55, 1.5, h=2.95),
@@ -145,10 +116,10 @@ slides.append(frame(
     "exactly into a plain MLP after training. Yet it trains better than the same MLP trained directly. The factors "
     "precondition the gradient: one update moves the output about three times as far, and random gradients give the "
     "same gain, so this comes from the matrix shapes. Raising the plain MLP's rate closes most of the gap, and at "
-    "equal rate the factors still lead.", "Part 3"))
+    "equal rate the factors still lead.", "Part 2"))
 
 slides.append(frame(
-    "scheme", "PART 3 · WHAT THE ODE LEAVES", "Our scheme: train factored, deploy a plain MLP",
+    "scheme", "PART 2 · OUR BLOCK", "Our scheme: train factored, deploy a plain MLP",
     "Same recipe, epochs, seed and evaluation as SwiGLU; the same training parameters per block.",
     [image("charts/png/scheme-diagram.png", 1.8, 1.55, w=6.4),
      box(0.5, 3.15, 2.8, 1.25, f"−{n['params-cut']}%\ninference parameters", size=14, align="center",
@@ -161,9 +132,58 @@ slides.append(frame(
     "This gives a simple scheme. Train the block with its linear factors, at four times the FFN learning rate, then "
     "merge them into a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, "
     f"and the same number of training parameters per block. The deployed model has {n['params-cut']} percent fewer "
-    "inference parameters and 61 percent fewer FFN operations per token, and it matches SwiGLU's FID.", "Part 3"))
+    "inference parameters and 61 percent fewer FFN operations per token, and it matches SwiGLU's FID.", "Part 2"))
 
-conclusion = dict(full["conclusion"])
+slides.append(frame(
+    "sharing-side", "PART 3 · SIDE FINDING: SHARING", "On synthetic data, sharing wins",
+    "One matrix at every solver stage, as in a true ODE, against independent stage matrices.",
+    [text(0.5, 1.5, 3.6, 0.23, "Synthetic · SW2, four midpoint stages", size=11, bold=True, color=C["gray"]),
+     image("charts/png/axis4-syn.png", 0.6, 1.8, h=2.65),
+     box(4.4, 1.6, 5.1, 2.75,
+         "Sharing wins on both tasks, unlike on images (Part 1).\nRing8 is rotation-symmetric.\n"
+         "Does sharing help because it makes the block equivariant?", size=15, valign="top",
+         runs=[[{"text": "Sharing wins on both tasks, unlike on images (Part 1)."}],
+               [{"text": "Ring8 is rotation-symmetric."}],
+               [{"text": "Does sharing help because it makes the block equivariant?", "bold": True}]])],
+    ("Question after Report 3: ", "is sharing's gain a symmetry effect?"),
+    "We also found something about sharing. On images it hurts, but on both synthetic tasks one matrix shared by all "
+    "four solver stages, as in a true ODE, has lower error than independent stage matrices. Ring8 is symmetric under "
+    "rotation by 45 degrees. After Report 3 the question was whether sharing helps because it biases the block "
+    "toward rotational equivariance. We tested this directly.", "Part 3"))
+
+slides.append(frame(
+    "ring8", "PART 3 · SIDE FINDING: SHARING", "On Ring8, the error is symmetry breaking",
+    "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
+    [image("figures/ring8-samples.png", 0.5, 1.5, h=2.95),
+     image("charts/png/c8.png", 3.95, 1.55, w=4.6),
+     text(3.95, 4.15, 5.55, 0.3, f"Sharing is lower in equivariance error at only {n['lower']} of {n['checkpoints']} checkpoints ({n['threshold']} needed).",
+          size=12, color=C["gray"])],
+    ("Symmetry breaking, common to every model, limits Ring8; ", "sharing does not fix it."),
+    "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better "
+    "but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations "
+    "repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an "
+    "equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead.",
+    "Part 2"))
+
+conclusion = json.loads(json.dumps(full["conclusion"]))
+points = [("On images, the ODE's accuracy, nonlinearity and sharing add nothing.", None),
+          ("What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain "
+           "MLP that ", "matches SwiGLU with a quarter fewer inference parameters."),
+          ("Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.", None)]
+for e in conclusion["elements"]:
+    if e["text"].startswith("1  "):
+        e["runs"] = [[{"text": f"{i}  ", "bold": True, "color": "E8A87C"}, {"text": a}]
+                     + ([{"text": b, "bold": True}] if b else []) for i, (a, b) in enumerate(points, 1)]
+        e["text"] = "\n".join(f"{i}  {a}{b or ''}" for i, (a, b) in enumerate(points, 1))
+    if e["text"].startswith("Next:"):
+        e["runs"] = [[{"text": "Next: ", "bold": True, "color": "CADCFC"},
+                      {"text": "test whether the larger step alone explains the gain of the factors."}]]
+        e["text"] = "Next: test whether the larger step alone explains the gain of the factors."
+conclusion["notes"] = ("To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. "
+    "What remains is linear factors around SiLU. They train with a larger effective step and merge into a plain MLP "
+    "that matches SwiGLU with about a quarter fewer inference parameters. As a side finding, on symmetric data the "
+    "error is symmetry breaking, common to every model, and sharing does not fix it. Next we test whether the larger "
+    "step alone explains the gain of the factors. Thank you.")
 slides.append(conclusion)
 
 summary = frame("bk-summary", "BACKUP", "All four axes against K1",

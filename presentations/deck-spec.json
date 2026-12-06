@@ -243,7 +243,7 @@
   },
   {
    "id": "test",
-   "title": "Accuracy, nonlinearity, structure: no ODE gain",
+   "title": "Four ablations, no ODE gain",
    "section": "Part 1",
    "layout": "content",
    "elements": [
@@ -253,7 +253,7 @@
      "y": 0.3,
      "w": 9.0,
      "h": 0.23,
-     "text": "PART 1 · TAKING THE BLOCK APART",
+     "text": "PART 1 · ABLATIONS",
      "size": 11,
      "bold": true,
      "color": "007E78",
@@ -262,7 +262,7 @@
      "runs": [
       [
        {
-        "text": "PART 1 · TAKING THE BLOCK APART"
+        "text": "PART 1 · ABLATIONS"
        }
       ]
      ],
@@ -276,7 +276,7 @@
      "y": 0.56,
      "w": 9.0,
      "h": 0.52,
-     "text": "Accuracy, nonlinearity, structure: no ODE gain",
+     "text": "Four ablations, no ODE gain",
      "size": 28,
      "bold": true,
      "color": "1E2329",
@@ -285,7 +285,7 @@
      "runs": [
       [
        {
-        "text": "Accuracy, nonlinearity, structure: no ODE gain"
+        "text": "Four ablations, no ODE gain"
        }
       ]
      ],
@@ -344,12 +344,12 @@
     },
     {
      "type": "text",
-     "x": 0.97,
+     "x": 0.95,
      "y": 1.5,
-     "w": 2.2800000000000002,
-     "h": 0.3,
+     "w": 1.55,
+     "h": 0.36,
      "text": "Accuracy",
-     "size": 15,
+     "size": 14,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -368,10 +368,10 @@
     {
      "type": "text",
      "x": 0.5,
-     "y": 1.9,
-     "w": 2.75,
+     "y": 1.92,
+     "w": 2.0,
      "h": 0.4,
-     "text": "Taylor order 1 vs 8, and 4 midpoint steps",
+     "text": "Taylor order 1 vs 8; 4 midpoint steps",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -380,7 +380,7 @@
      "runs": [
       [
        {
-        "text": "Taylor order 1 vs 8, and 4 midpoint steps"
+        "text": "Taylor order 1 vs 8; 4 midpoint steps"
        }
       ]
      ],
@@ -391,18 +391,18 @@
     {
      "type": "image",
      "x": 0.5,
-     "y": 2.32,
-     "w": 2.178,
-     "h": 1.5,
+     "y": 2.35,
+     "w": 1.917,
+     "h": 1.32,
      "path": "charts/png/ab-accuracy.png"
     },
     {
      "type": "text",
      "x": 0.5,
-     "y": 3.84,
-     "w": 2.75,
+     "y": 3.72,
+     "w": 2.0,
      "h": 0.45,
-     "text": "→ tie: all within 1 FID",
+     "text": "→ tie: keep one Euler step",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -411,7 +411,7 @@
      "runs": [
       [
        {
-        "text": "→ tie: all within 1 FID"
+        "text": "→ tie: keep one Euler step"
        }
       ]
      ],
@@ -421,7 +421,7 @@
     },
     {
      "type": "round_rect",
-     "x": 3.5,
+     "x": 2.65,
      "y": 1.5,
      "w": 0.36,
      "h": 0.36,
@@ -446,12 +446,12 @@
     },
     {
      "type": "text",
-     "x": 3.9699999999999998,
+     "x": 3.1,
      "y": 1.5,
-     "w": 2.2800000000000002,
-     "h": 0.3,
+     "w": 1.6500000000000001,
+     "h": 0.36,
      "text": "Nonlinearity q",
-     "size": 15,
+     "size": 14,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -469,11 +469,11 @@
     },
     {
      "type": "text",
-     "x": 3.5,
-     "y": 1.9,
-     "w": 2.75,
+     "x": 2.65,
+     "y": 1.92,
+     "w": 2.1,
      "h": 0.4,
-     "text": "tried ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
+     "text": "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -482,7 +482,7 @@
      "runs": [
       [
        {
-        "text": "tried ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none"
+        "text": "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none"
        }
       ]
      ],
@@ -492,19 +492,19 @@
     },
     {
      "type": "image",
-     "x": 3.5,
-     "y": 2.32,
-     "w": 2.234,
-     "h": 1.5,
+     "x": 2.65,
+     "y": 2.35,
+     "w": 1.966,
+     "h": 1.32,
      "path": "charts/png/ab-nonlin.png"
     },
     {
      "type": "text",
-     "x": 3.5,
-     "y": 3.84,
-     "w": 2.75,
+     "x": 2.65,
+     "y": 3.72,
+     "w": 2.1,
      "h": 0.45,
-     "text": "→ no winner on synthetic data; tie on images",
+     "text": "→ no winner: drop q",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -513,7 +513,7 @@
      "runs": [
       [
        {
-        "text": "→ no winner on synthetic data; tie on images"
+        "text": "→ no winner: drop q"
        }
       ]
      ],
@@ -523,7 +523,7 @@
     },
     {
      "type": "round_rect",
-     "x": 6.5,
+     "x": 4.9,
      "y": 1.5,
      "w": 0.36,
      "h": 0.36,
@@ -548,12 +548,12 @@
     },
     {
      "type": "text",
-     "x": 6.97,
+     "x": 5.3500000000000005,
      "y": 1.5,
-     "w": 2.5300000000000002,
-     "h": 0.3,
+     "w": 2.0,
+     "h": 0.36,
      "text": "Structure of P",
-     "size": 15,
+     "size": 14,
      "bold": true,
      "color": "1E2329",
      "align": "left",
@@ -571,11 +571,11 @@
     },
     {
      "type": "text",
-     "x": 6.5,
-     "y": 1.9,
-     "w": 3.0,
+     "x": 4.9,
+     "y": 1.92,
+     "w": 2.45,
      "h": 0.4,
-     "text": "dense, low-rank, diagonal P at equal parameters (width below)",
+     "text": "dense, low-rank, diagonal; width below",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -584,7 +584,7 @@
      "runs": [
       [
        {
-        "text": "dense, low-rank, diagonal P at equal parameters (width below)"
+        "text": "dense, low-rank, diagonal; width below"
        }
       ]
      ],
@@ -594,19 +594,19 @@
     },
     {
      "type": "image",
-     "x": 6.5,
-     "y": 2.32,
-     "w": 2.534,
-     "h": 1.5,
+     "x": 4.9,
+     "y": 2.35,
+     "w": 2.23,
+     "h": 1.32,
      "path": "charts/png/ab-structure.png"
     },
     {
      "type": "text",
-     "x": 6.5,
-     "y": 3.84,
-     "w": 3.0,
+     "x": 4.9,
+     "y": 3.72,
+     "w": 2.45,
      "h": 0.45,
-     "text": "→ gains track width; equal width ≈ SwiGLU",
+     "text": "→ gains track width; keep dense P",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -615,7 +615,109 @@
      "runs": [
       [
        {
-        "text": "→ gains track width; equal width ≈ SwiGLU"
+        "text": "→ gains track width; keep dense P"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 7.5,
+     "y": 1.5,
+     "w": 0.36,
+     "h": 0.36,
+     "text": "4",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "4"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "007E78",
+     "pad": 0
+    },
+    {
+     "type": "text",
+     "x": 7.95,
+     "y": 1.5,
+     "w": 1.55,
+     "h": 0.36,
+     "text": "Sharing",
+     "size": 14,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": 7.5,
+     "y": 1.92,
+     "w": 2.0,
+     "h": 0.4,
+     "text": "one P for both maps vs two",
+     "size": 11,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "one P for both maps vs two"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 7.5,
+     "y": 2.35,
+     "w": 1.598,
+     "h": 1.32,
+     "path": "charts/png/ab-sharing.png"
+    },
+    {
+     "type": "text",
+     "x": 7.5,
+     "y": 3.72,
+     "w": 2.0,
+     "h": 0.45,
+     "text": "→ hurts (+1.012): keep two P",
+     "size": 13,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "→ hurts (+1.012): keep two P"
        }
       ]
      ],
@@ -626,7 +728,7 @@
     {
      "type": "text",
      "x": 0.5,
-     "y": 4.32,
+     "y": 4.24,
      "w": 9.0,
      "h": 0.25,
      "text": "Every model: the authors' JiT-B/16 recipe on CelebA 128, same budget, seed and evaluation.",
@@ -652,7 +754,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "No ODE-specific gain from these three; the fourth ingredient, sharing, is next.",
+     "text": "What is left: one Euler step, no q, two dense P, i.e. linear factors around SiLU.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -661,10 +763,10 @@
      "runs": [
       [
        {
-        "text": "No ODE-specific gain from these three; "
+        "text": "What is left: "
        },
        {
-        "text": "the fourth ingredient, sharing, is next.",
+        "text": "one Euler step, no q, two dense P, i.e. linear factors around SiLU.",
         "bold": true,
         "color": "B55B21"
        }
@@ -677,211 +779,11 @@
      "pad": 0.12
     }
    ],
-   "notes": "We take the block y prime equals P q of y apart, one ingredient at a time, with the same recipe, budget and evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps instead of one Euler step stay within one FID. The response q: on the synthetic tasks we compared eight choices and none wins on both; on images, removing q is a tie at both learning rates. The structure of P: cheaper operators help only because the saved parameters buy width, and at equal width the dense ODE block ties a plain SwiGLU. Sharing is next."
+   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps stay within one FID of a single Euler step, so we keep one step. The response q: on the synthetic tasks none of eight choices wins on both, and on images removing q is a tie, so we drop it. Cheaper structures for P help only through width, and sharing one P hurts. What is left is one Euler step with two dense matrices: linear factors around SiLU."
   },
   {
-   "id": "sharing4",
-   "title": "Sharing hurts on images, helps on synthetic data",
-   "section": "Part 1",
-   "layout": "content",
-   "elements": [
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 0.3,
-     "w": 9.0,
-     "h": 0.23,
-     "text": "PART 1 · TAKING THE BLOCK APART",
-     "size": 11,
-     "bold": true,
-     "color": "007E78",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "PART 1 · TAKING THE BLOCK APART"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 0.56,
-     "w": 9.0,
-     "h": 0.52,
-     "text": "Sharing hurts on images, helps on synthetic data",
-     "size": 28,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Sharing hurts on images, helps on synthetic data"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "heading",
-     "valign": "top",
-     "role": "title"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 1.1,
-     "w": 9.0,
-     "h": 0.28,
-     "text": "Images: one P for both flows. Synthetic: one matrix at every solver stage, as in a true ODE.",
-     "size": 14,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Images: one P for both flows. Synthetic: one matrix at every solver stage, as in a true ODE."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 1.5,
-     "w": 4.6,
-     "h": 0.23,
-     "text": "CelebA · FID-50K at epoch 160 (lower is better)",
-     "size": 11,
-     "bold": true,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "CelebA · FID-50K at epoch 160 (lower is better)"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 0.5,
-     "y": 1.8,
-     "w": 4.6,
-     "h": 1.674,
-     "path": "charts/png/axis4-celeba.png"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 3.65,
-     "w": 4.6,
-     "h": 0.75,
-     "text": "Ring8 is rotation-symmetric: does sharing help because of the symmetry?",
-     "size": 14,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Ring8 is rotation-symmetric: "
-       },
-       {
-        "text": "does sharing help because of the symmetry?",
-        "bold": true
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "EEF3F7",
-     "pad": 0.12
-    },
-    {
-     "type": "text",
-     "x": 5.9,
-     "y": 1.5,
-     "w": 3.6,
-     "h": 0.23,
-     "text": "Synthetic · SW2, four midpoint stages",
-     "size": 11,
-     "bold": true,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Synthetic · SW2, four midpoint stages"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 6.1,
-     "y": 1.8,
-     "w": 2.813,
-     "h": 2.6,
-     "path": "charts/png/axis4-syn.png"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 4.62,
-     "w": 9.0,
-     "h": 0.5,
-     "text": "Lead: sharing wins on both synthetic tasks. Is it symmetry? (Part 2)",
-     "size": 15,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Lead: "
-       },
-       {
-        "text": "sharing wins on both synthetic tasks. Is it symmetry? (Part 2)",
-        "bold": true,
-        "color": "B55B21"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "EEF3F7",
-     "pad": 0.12
-    }
-   ],
-   "notes": "Sharing is the one ingredient with a positive signal. A true ODE uses the same vector field at every step, so we tied the matrices. On both synthetic tasks one matrix for all four solver stages has lower error than independent matrices. On images, one P for both flows is worse by about one FID. Ring8 is symmetric under rotation by 45 degrees, so the natural question is whether sharing helps because of that symmetry. That is Part 2."
-  },
-  {
-   "id": "ring8",
-   "title": "On Ring8, the error is symmetry breaking",
+   "id": "factors",
+   "title": "The linear factors enlarge the training step",
    "section": "Part 2",
    "layout": "content",
    "elements": [
@@ -891,7 +793,7 @@
      "y": 0.3,
      "w": 9.0,
      "h": 0.23,
-     "text": "PART 2 · SHARING AND SYMMETRY",
+     "text": "PART 2 · OUR BLOCK",
      "size": 11,
      "bold": true,
      "color": "007E78",
@@ -900,155 +802,7 @@
      "runs": [
       [
        {
-        "text": "PART 2 · SHARING AND SYMMETRY"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 0.56,
-     "w": 9.0,
-     "h": 0.52,
-     "text": "On Ring8, the error is symmetry breaking",
-     "size": 28,
-     "bold": true,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "On Ring8, the error is symmetry breaking"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "heading",
-     "valign": "top",
-     "role": "title"
-    },
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 1.1,
-     "w": 9.0,
-     "h": 0.28,
-     "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
-     "size": 14,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "image",
-     "x": 0.5,
-     "y": 1.5,
-     "w": 3.227,
-     "h": 2.95,
-     "path": "figures/ring8-samples.png"
-    },
-    {
-     "type": "image",
-     "x": 3.95,
-     "y": 1.55,
-     "w": 4.6,
-     "h": 2.515,
-     "path": "charts/png/c8.png"
-    },
-    {
-     "type": "text",
-     "x": 3.95,
-     "y": 4.15,
-     "w": 5.55,
-     "h": 0.3,
-     "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed).",
-     "size": 12,
-     "bold": false,
-     "color": "363E47",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed)."
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "top"
-    },
-    {
-     "type": "round_rect",
-     "x": 0.5,
-     "y": 4.62,
-     "w": 9.0,
-     "h": 0.5,
-     "text": "Symmetry breaking, common to every model, limits Ring8; sharing does not fix it.",
-     "size": 15,
-     "bold": false,
-     "color": "1E2329",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "Symmetry breaking, common to every model, limits Ring8; "
-       },
-       {
-        "text": "sharing does not fix it.",
-        "bold": true,
-        "color": "B55B21"
-       }
-      ]
-     ],
-     "space_after": 0,
-     "font": "body",
-     "valign": "middle",
-     "fill": "EEF3F7",
-     "pad": 0.12
-    }
-   ],
-   "notes": "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead."
-  },
-  {
-   "id": "factors",
-   "title": "The linear factors enlarge the training step",
-   "section": "Part 3",
-   "layout": "content",
-   "elements": [
-    {
-     "type": "text",
-     "x": 0.5,
-     "y": 0.3,
-     "w": 9.0,
-     "h": 0.23,
-     "text": "PART 3 · WHAT THE ODE LEAVES",
-     "size": 11,
-     "bold": true,
-     "color": "007E78",
-     "align": "left",
-     "bullets": false,
-     "runs": [
-      [
-       {
-        "text": "PART 3 · WHAT THE ODE LEAVES"
+        "text": "PART 2 · OUR BLOCK"
        }
       ]
      ],
@@ -1194,7 +948,7 @@
   {
    "id": "scheme",
    "title": "Our scheme: train factored, deploy a plain MLP",
-   "section": "Part 3",
+   "section": "Part 2",
    "layout": "content",
    "elements": [
     {
@@ -1203,7 +957,7 @@
      "y": 0.3,
      "w": 9.0,
      "h": 0.23,
-     "text": "PART 3 · WHAT THE ODE LEAVES",
+     "text": "PART 2 · OUR BLOCK",
      "size": 11,
      "bold": true,
      "color": "007E78",
@@ -1212,7 +966,7 @@
      "runs": [
       [
        {
-        "text": "PART 3 · WHAT THE ODE LEAVES"
+        "text": "PART 2 · OUR BLOCK"
        }
       ]
      ],
@@ -1408,6 +1162,330 @@
    "notes": "This gives a simple scheme. Train the block with its linear factors, at four times the FFN learning rate, then merge them into a plain MLP. The comparison with SwiGLU is fair: the same recipe, epochs, seed and evaluation, and the same number of training parameters per block. The deployed model has 26.5 percent fewer inference parameters and 61 percent fewer FFN operations per token, and it matches SwiGLU's FID."
   },
   {
+   "id": "sharing-side",
+   "title": "On synthetic data, sharing wins",
+   "section": "Part 3",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "PART 3 · SIDE FINDING: SHARING",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 3 · SIDE FINDING: SHARING"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "On synthetic data, sharing wins",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "On synthetic data, sharing wins"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "One matrix at every solver stage, as in a true ODE, against independent stage matrices.",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "One matrix at every solver stage, as in a true ODE, against independent stage matrices."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 3.6,
+     "h": 0.23,
+     "text": "Synthetic · SW2, four midpoint stages",
+     "size": 11,
+     "bold": true,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Synthetic · SW2, four midpoint stages"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.6,
+     "y": 1.8,
+     "w": 2.867,
+     "h": 2.65,
+     "path": "charts/png/axis4-syn.png"
+    },
+    {
+     "type": "round_rect",
+     "x": 4.4,
+     "y": 1.6,
+     "w": 5.1,
+     "h": 2.75,
+     "text": "Sharing wins on both tasks, unlike on images (Part 1).\nRing8 is rotation-symmetric.\nDoes sharing help because it makes the block equivariant?",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing wins on both tasks, unlike on images (Part 1)."
+       }
+      ],
+      [
+       {
+        "text": "Ring8 is rotation-symmetric."
+       }
+      ],
+      [
+       {
+        "text": "Does sharing help because it makes the block equivariant?",
+        "bold": true
+       }
+      ]
+     ],
+     "space_after": 6,
+     "font": "body",
+     "valign": "top",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Question after Report 3: is sharing's gain a symmetry effect?",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Question after Report 3: "
+       },
+       {
+        "text": "is sharing's gain a symmetry effect?",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ],
+   "notes": "We also found something about sharing. On images it hurts, but on both synthetic tasks one matrix shared by all four solver stages, as in a true ODE, has lower error than independent stage matrices. Ring8 is symmetric under rotation by 45 degrees. After Report 3 the question was whether sharing helps because it biases the block toward rotational equivariance. We tested this directly."
+  },
+  {
+   "id": "ring8",
+   "title": "On Ring8, the error is symmetry breaking",
+   "section": "Part 2",
+   "layout": "content",
+   "elements": [
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.3,
+     "w": 9.0,
+     "h": 0.23,
+     "text": "PART 3 · SIDE FINDING: SHARING",
+     "size": 11,
+     "bold": true,
+     "color": "007E78",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "PART 3 · SIDE FINDING: SHARING"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 0.56,
+     "w": 9.0,
+     "h": 0.52,
+     "text": "On Ring8, the error is symmetry breaking",
+     "size": 28,
+     "bold": true,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "On Ring8, the error is symmetry breaking"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "heading",
+     "valign": "top",
+     "role": "title"
+    },
+    {
+     "type": "text",
+     "x": 0.5,
+     "y": 1.1,
+     "w": 9.0,
+     "h": 0.28,
+     "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?",
+     "size": 14,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Ring8 is rotation-symmetric: where does the generation error come from, and does sharing help with it?"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "image",
+     "x": 0.5,
+     "y": 1.5,
+     "w": 3.227,
+     "h": 2.95,
+     "path": "figures/ring8-samples.png"
+    },
+    {
+     "type": "image",
+     "x": 3.95,
+     "y": 1.55,
+     "w": 4.6,
+     "h": 2.515,
+     "path": "charts/png/c8.png"
+    },
+    {
+     "type": "text",
+     "x": 3.95,
+     "y": 4.15,
+     "w": 5.55,
+     "h": 0.3,
+     "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed).",
+     "size": 12,
+     "bold": false,
+     "color": "363E47",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Sharing is lower in equivariance error at only 11 of 16 checkpoints (13 needed)."
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "top"
+    },
+    {
+     "type": "round_rect",
+     "x": 0.5,
+     "y": 4.62,
+     "w": 9.0,
+     "h": 0.5,
+     "text": "Symmetry breaking, common to every model, limits Ring8; sharing does not fix it.",
+     "size": 15,
+     "bold": false,
+     "color": "1E2329",
+     "align": "left",
+     "bullets": false,
+     "runs": [
+      [
+       {
+        "text": "Symmetry breaking, common to every model, limits Ring8; "
+       },
+       {
+        "text": "sharing does not fix it.",
+        "bold": true,
+        "color": "B55B21"
+       }
+      ]
+     ],
+     "space_after": 0,
+     "font": "body",
+     "valign": "middle",
+     "fill": "EEF3F7",
+     "pad": 0.12
+    }
+   ],
+   "notes": "On Ring8 the target is symmetric under rotation by 45 degrees. Late in training the models fit the field better but break this symmetry more, and the modes become unbalanced. Averaging the field over the eight rotations repairs most of the error, and it does so for every model, ODE or not. Sharing the operator does not create an equivariance bias: it is lower in rotation error at only 11 of 16 checkpoints, and projection removes its lead."
+  },
+  {
    "id": "conclusion",
    "title": "A hidden ODE adds a trainable shell, not accuracy",
    "section": "Conclusion",
@@ -1443,7 +1521,7 @@
      "y": 1.75,
      "w": 9.0,
      "h": 1.526,
-     "text": "1  On images, the ODE's accuracy, nonlinearity and sharing add nothing.\n2  On symmetric data, symmetry breaking dominates; sharing does not fix it.\n3  The useful part is a mergeable reparameterization with a larger effective step: an MLP that matches SwiGLU with about a quarter fewer inference parameters.",
+     "text": "1  On images, the ODE's accuracy, nonlinearity and sharing add nothing.\n2  What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that matches SwiGLU with a quarter fewer inference parameters.\n3  Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it.",
      "size": 17,
      "bold": false,
      "color": "FFFFFF",
@@ -1467,7 +1545,11 @@
         "color": "E8A87C"
        },
        {
-        "text": "On symmetric data, symmetry breaking dominates; sharing does not fix it."
+        "text": "What remains, linear factors around SiLU, trains with a larger effective step and merges into a plain MLP that "
+       },
+       {
+        "text": "matches SwiGLU with a quarter fewer inference parameters.",
+        "bold": true
        }
       ],
       [
@@ -1477,14 +1559,7 @@
         "color": "E8A87C"
        },
        {
-        "text": "The useful part is a mergeable reparameterization with a larger effective step: an MLP that "
-       },
-       {
-        "text": "matches SwiGLU",
-        "bold": true
-       },
-       {
-        "text": " with about a quarter fewer inference parameters."
+        "text": "Side finding: on Ring8, symmetry breaking limits every model; sharing does not fix it."
        }
       ]
      ],
@@ -1498,7 +1573,7 @@
      "y": 3.726,
      "w": 9.0,
      "h": 0.311,
-     "text": "Next: a plain MLP at about 12× the FFN rate tests whether step size is the whole story.",
+     "text": "Next: test whether the larger step alone explains the gain of the factors.",
      "size": 16,
      "bold": false,
      "color": "FFFFFF",
@@ -1512,7 +1587,7 @@
         "color": "CADCFC"
        },
        {
-        "text": "a plain MLP at about 12× the FFN rate tests whether step size is the whole story."
+        "text": "test whether the larger step alone explains the gain of the factors."
        }
       ]
      ],
@@ -1521,7 +1596,7 @@
      "valign": "top"
     }
    ],
-   "notes": "To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. On symmetric data, symmetry breaking dominates the error, and sharing does not fix it. The useful ingredient is a mergeable reparameterization that enlarges the effective training step and yields a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. The next test is a plain MLP at about twelve times the FFN learning rate, which tells us whether step size is the whole story. Thank you."
+   "notes": "To conclude. On images, the ODE's accuracy, nonlinearity and sharing add nothing measurable. What remains is linear factors around SiLU. They train with a larger effective step and merge into a plain MLP that matches SwiGLU with about a quarter fewer inference parameters. As a side finding, on symmetric data the error is symmetry breaking, common to every model, and sharing does not fix it. Next we test whether the larger step alone explains the gain of the factors. Thank you."
   },
   {
    "id": "bk-summary",
