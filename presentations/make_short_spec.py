@@ -78,7 +78,7 @@ def ablation(sid, i, title, lead, charts, takeaway, notes):
     """One ablation slide: the block diagram on the left, the evidence on the right."""
     body = [image("charts/png/block-axes.png", 0.5, 1.5, h=2.7)] + charts
     body.append(text(0.5, 4.3, 9.0, 0.25, FAIR, size=11, color=C["gray"]))
-    return frame(sid, "PART 1 · ABLATIONS", title, lead, body, takeaway, notes, "Part 1")
+    return frame(sid, "PART 1 · FOUR ABLATIONS FOR ODE LAYERS", title, lead, body, takeaway, notes, "Part 1")
 
 
 FAIR = "All models: authors' JiT-B/16 recipe on CelebA 128, same budget and evaluation."
