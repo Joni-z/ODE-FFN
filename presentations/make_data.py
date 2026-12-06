@@ -342,6 +342,13 @@ TABLES = {
          ("R4", "R4: SwiGLU, 1200", 0)])),
     "axis4_celeba.dat": ("idx label fam fid txt", celeba_rows(
         [("K1", "K1: two P", 1), ("W1", "W1: one shared P", 2)])),
+    # Slide 3 ablation panels, one decision each; fam 1 the chosen setting, 2 the alternative, 0 SwiGLU
+    "ab_accuracy.dat": ("idx label fam fid txt", celeba_rows([("K1", "order 1", 1), ("K8", "order 8", 2)])),
+    "ab_nonlin.dat": ("idx label fam fid txt", celeba_rows(
+        [("K1-4x", "ISRU", 2), ("R1-4x", "none", 1), ("native", "SwiGLU", 0)])),
+    "ab_structure.dat": ("idx label fam fid txt", celeba_rows(
+        [("R1-4x", "dense", 1), ("T", "diagonal", 2), ("native", "SwiGLU", 0)])),
+    "ab_sharing.dat": ("idx label fam fid txt", celeba_rows([("K1", "two P", 1), ("W1", "one shared P", 2)])),
     # Part 1 synthetic charts: rows "x val txt fam", fam 1 reference, 2 ablation
     "axis1_syn.dat": ("x val txt fam", bars(
         (1, r3item("solver_metrics", "pooled_sw2", dataset="gmm_ring8_2d", family="state_midpoint4", split="confirmation"), "f3", 1),

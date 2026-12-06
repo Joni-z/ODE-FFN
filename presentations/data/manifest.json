@@ -3355,6 +3355,236 @@
     ]
    ]
   },
+  "ab_accuracy.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{order 1}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{order 8}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K8-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "ab_nonlin.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{ISRU}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{none}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{SwiGLU}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "ab_structure.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{dense}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "R1-4x-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{diagonal}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "T-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "3",
+     "{SwiGLU}",
+     "0",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "native-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
+  "ab_sharing.dat": {
+   "header": "idx label fam fid txt",
+   "rows": [
+    [
+     "1",
+     "{two P}",
+     "1",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "K1-160"
+      },
+      "format": "f3"
+     }
+    ],
+    [
+     "2",
+     "{one shared P}",
+     "2",
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "raw"
+     },
+     {
+      "source": {
+       "kind": "claim",
+       "file": "reports/report4/data/claims.json",
+       "key": "W1-160"
+      },
+      "format": "f3"
+     }
+    ]
+   ]
+  },
   "axis1_syn.dat": {
    "header": "x val txt fam",
    "rows": [

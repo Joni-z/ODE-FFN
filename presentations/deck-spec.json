@@ -371,7 +371,7 @@
      "y": 1.92,
      "w": 2.0,
      "h": 0.4,
-     "text": "Taylor order 1 vs 8; 4 midpoint steps",
+     "text": "Taylor order 1 vs 8",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -380,7 +380,7 @@
      "runs": [
       [
        {
-        "text": "Taylor order 1 vs 8; 4 midpoint steps"
+        "text": "Taylor order 1 vs 8"
        }
       ]
      ],
@@ -392,7 +392,7 @@
      "type": "image",
      "x": 0.5,
      "y": 2.35,
-     "w": 1.917,
+     "w": 1.545,
      "h": 1.32,
      "path": "charts/png/ab-accuracy.png"
     },
@@ -402,7 +402,7 @@
      "y": 3.72,
      "w": 2.0,
      "h": 0.45,
-     "text": "→ all tie: keep the cheapest, one Euler step",
+     "text": "→ order 1: higher order adds nothing",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -411,7 +411,7 @@
      "runs": [
       [
        {
-        "text": "→ all tie: keep the cheapest, one Euler step"
+        "text": "→ order 1: higher order adds nothing"
        }
       ]
      ],
@@ -473,7 +473,7 @@
      "y": 1.92,
      "w": 2.1,
      "h": 0.4,
-     "text": "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none",
+     "text": "ISRU vs none; 6 more responses on synthetic data",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -482,7 +482,7 @@
      "runs": [
       [
        {
-        "text": "ISRU, tanh, arctan, softsign, erf, SiLU, GELU, none"
+        "text": "ISRU vs none; 6 more responses on synthetic data"
        }
       ]
      ],
@@ -504,7 +504,7 @@
      "y": 3.72,
      "w": 2.1,
      "h": 0.45,
-     "text": "→ no response wins: drop q",
+     "text": "→ none: q adds nothing",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -513,7 +513,7 @@
      "runs": [
       [
        {
-        "text": "→ no response wins: drop q"
+        "text": "→ none: q adds nothing"
        }
       ]
      ],
@@ -575,7 +575,7 @@
      "y": 1.92,
      "w": 2.45,
      "h": 0.4,
-     "text": "dense, low-rank, diagonal; width below",
+     "text": "without q, equal training parameters; width below",
      "size": 11,
      "bold": false,
      "color": "363E47",
@@ -584,7 +584,7 @@
      "runs": [
       [
        {
-        "text": "dense, low-rank, diagonal; width below"
+        "text": "without q, equal training parameters; width below"
        }
       ]
      ],
@@ -596,7 +596,7 @@
      "type": "image",
      "x": 4.9,
      "y": 2.35,
-     "w": 2.23,
+     "w": 1.646,
      "h": 1.32,
      "path": "charts/png/ab-structure.png"
     },
@@ -606,7 +606,7 @@
      "y": 3.72,
      "w": 2.45,
      "h": 0.45,
-     "text": "→ diagonal only buys width; dense P merges away",
+     "text": "→ dense P: lowest, and it merges away",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -615,7 +615,7 @@
      "runs": [
       [
        {
-        "text": "→ diagonal only buys width; dense P merges away"
+        "text": "→ dense P: lowest, and it merges away"
        }
       ]
      ],
@@ -708,7 +708,7 @@
      "y": 3.72,
      "w": 2.0,
      "h": 0.45,
-     "text": "→ sharing hurts: keep two P",
+     "text": "→ two P: sharing hurts",
      "size": 13,
      "bold": false,
      "color": "1E2329",
@@ -717,7 +717,7 @@
      "runs": [
       [
        {
-        "text": "→ sharing hurts: keep two P"
+        "text": "→ two P: sharing hurts"
        }
       ]
      ],
@@ -729,7 +729,7 @@
      "type": "image",
      "x": 0.5,
      "y": 4.27,
-     "w": 3.789,
+     "w": 3.208,
      "h": 0.2,
      "path": "charts/png/ab-legend.png"
     },
@@ -762,7 +762,7 @@
      "y": 4.62,
      "w": 9.0,
      "h": 0.5,
-     "text": "What is left: one Euler step, no q, two dense P, i.e. linear factors around SiLU.",
+     "text": "Combine the four choices: one Euler step, no q, two dense P = linear factors around SiLU.",
      "size": 15,
      "bold": false,
      "color": "1E2329",
@@ -771,10 +771,10 @@
      "runs": [
       [
        {
-        "text": "What is left: "
+        "text": "Combine the four choices: "
        },
        {
-        "text": "one Euler step, no q, two dense P, i.e. linear factors around SiLU.",
+        "text": "one Euler step, no q, two dense P = linear factors around SiLU.",
         "bold": true,
         "color": "B55B21"
        }
@@ -787,7 +787,7 @@
      "pad": 0.12
     }
    ],
-   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model. Accuracy: eight Taylor terms or four midpoint steps tie with a single Euler step, so we keep the cheapest. The response q: on the synthetic tasks none of eight choices wins on both, and on images the block without q ties with ISRU and with SwiGLU, so we drop it. A diagonal P is better only because the saved parameters buy width; a dense P merges into the projections after training. Sharing one P hurts. What is left is one Euler step with two dense matrices: linear factors around SiLU."
+   "notes": "We take the block apart one ingredient at a time, with the same recipe, budget and evaluation for every model, and keep the best setting of each. Accuracy: eight Taylor terms do no better than one Euler step. The response q: the block without q is best, level with ISRU and SwiGLU, and on the synthetic tasks none of the other responses wins on both. Structure: a dense P is lowest and merges into the projections after training. Sharing one P hurts. Combining the four choices gives one Euler step with two dense matrices: linear factors around SiLU."
   },
   {
    "id": "factors",
