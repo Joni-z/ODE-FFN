@@ -138,7 +138,7 @@ def lowrank_layer(width, *, linear=False):
 LR_CONTROL_PARENTS = {'swiglu_4x': 'swiglu', 'linear_shell_4x': 'linear_shell', 'isru_d_4x': 'isru_d'}
 
 
-MLP_INIT_ARMS = ('mlp_init', 'mlp_init_2x', 'mlp_init_4x')
+MLP_INIT_ARMS = ('mlp_init', 'mlp_init_2x', 'mlp_init_4x', 'mlp_init_3x', 'mlp_init_12x')
 
 
 GATE_ARMS = ('swiglu_ode2', 'swiglu_exp')
