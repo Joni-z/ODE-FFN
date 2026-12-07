@@ -1,6 +1,6 @@
 # Talk Script · FFN for Diffusion Model
 
-Total: 910 words (~7:00 at 130 words per minute)
+Total: 931 words (~7.2 minutes at 130 words per minute)
 
 ## Slide 1 · FFN for Diffusion Model (0:00–0:15)
 
@@ -12,15 +12,15 @@ A residual block is already one Euler step of an ODE. So we asked whether the fe
 
 ## Slide 3 · Taylor order (1:00–1:35)
 
-All of our image tests use the authors' JiT-B/16 recipe on CelebA 128, with the same budget and evaluation. We track FID-50K at epoch 160, where lower is better. First, we freeze the response at the input and test Taylor orders 1, 2, 4, and 8. Higher Taylor orders do not improve FID. So we keep the cheapest choice: one Euler step. Next, we check whether the nonlinear response matters.
+All image tests use the authors' JiT-B/16 recipe on CelebA 128, with the same budget and evaluation, and we report FID-50K at epoch 160, where lower is better. In the full block, the ODE also has an elementwise response q, so it reads y prime equals P times q of y. For this test we freeze q at the input and vary the Taylor order. Higher orders do not improve FID, so we keep the cheapest choice: one Euler step, y plus P q of y. Next, does q itself matter?
 
 ## Slide 4 · Nonlinearity (1:35–2:10)
 
-Second, we ask whether the nonlinear response q matters. On CelebA, ISRU gives no FID gain. The block without q ties with ISRU and with SwiGLU. We also tested eight responses on two synthetic tasks using SW2. We tried bounded functions, unbounded activations, and no response at all. One bounded response won on the first task, while no response won on the second. No single choice won on both, so we drop q. Now let us look at the structure of the matrix P.
+Second, we keep one Euler step and remove q. Without q, the step is just y plus P y, a linear map. We had added q, by default ISRU, to make the flow depend on the input. But on CelebA it gives no FID gain: the block without q ties with ISRU and with SwiGLU. On two synthetic tasks we tried eight responses, and none wins on both. So we drop q. Next, the structure of the matrix P.
 
 ## Slide 5 · Operator structure (2:10–2:45)
 
-Third, we compare operator structure at matched parameter budgets. We test a dense matrix P against a diagonal matrix P, alongside SwiGLU. Dense P uses four times the base FFN learning rate, while diagonal P and SwiGLU use the base rate. At the base rate, the diagonal model scores better. Our choice is dense P, which merges directly into the projections after training. That leads to our fourth design choice: parameter sharing.
+Third, the structure of P. A dense P is a full matrix that mixes all hidden units with each other. A diagonal P only rescales each unit on its own, so it needs far fewer parameters, and at the same budget the diagonal model can be much wider: 3071 hidden units instead of 1200. Dense P gives the lowest FID here, level with SwiGLU, and after training it merges into the input and output weights, leaving a small plain MLP. So we keep dense P. That leads to our fourth choice: sharing.
 
 ## Slide 6 · Parameter sharing (2:45–3:20)
 
@@ -32,7 +32,7 @@ Here is the puzzle. Without q, one Euler step simply places a linear factor befo
 
 ## Slide 8 · Factored MLP (4:10–5:00)
 
-This leads to our final scheme. We train the block with its linear factors, then multiply them into the input and output matrices and deploy a plain MLP. The comparison with SwiGLU is fair, using a matched training budget and the same evaluation. Our FFN uses four times the base learning rate, while SwiGLU uses the base rate. At deployment, our plain MLP matches SwiGLU in FID-50K, at 24.234 versus 24.304. At the same time, it uses 26.5% fewer inference parameters and 60.9% fewer FFN operations per token. With our main result in place, let us turn to a side finding on synthetic data.
+This leads to our final scheme. We train the block with its linear factors, then multiply them into the input and output matrices and deploy a plain MLP. The comparison with SwiGLU is fair, using a matched training budget and the same evaluation. At deployment, our plain MLP matches SwiGLU in FID-50K, at 24.234 versus 24.304. At the same time, it uses 26.5% fewer inference parameters and 60.9% fewer FFN operations per token. With our main result in place, let us turn to a side finding on synthetic data.
 
 ## Slide 9 · Stage sharing (5:00–5:40)
 
@@ -60,15 +60,15 @@ To conclude, we have three findings. First, on CelebA, higher Taylor order, ISRU
 
 ## 第 3 页 · Taylor order（1:00–1:35）
 
-所有图像实验都用作者的 JiT-B/16 配方，在 CelebA 128 上训练，预算和评估完全相同。我们看第 160 个 epoch 的 FID-50K，越低越好。第一，我们把响应在输入处冻结，测试泰勒阶数 1、2、4 和 8。更高的阶数并没有改善 FID。所以我们保留最便宜的选择：一步 Euler。接下来，我们看非线性响应是否重要。
+所有图像实验都用作者的 JiT-B/16 配方，在 CelebA 128 上训练，预算和评估完全相同；我们看第 160 个 epoch 的 FID-50K，越低越好。完整的模块里，ODE 还带一个逐元素响应 q，方程是 y′ = P q(y)。这一页把 q 在输入处冻结，只改变泰勒阶数。更高的阶数并没有改善 FID，所以我们保留最便宜的选择：一步 Euler，也就是 y + P q(y)。接下来看 q 本身是否重要。
 
 ## 第 4 页 · Nonlinearity（1:35–2:10）
 
-第二，我们问非线性响应 q 是否重要。在 CelebA 上，ISRU 没有带来 FID 提升，去掉 q 的模块和 ISRU、和 SwiGLU 都打平。我们还在两个合成任务上用 SW2 测试了八种响应，包括有界函数、无界激活，以及完全不用响应。有一种有界响应在第一个任务上最好，而不用响应在第二个任务上最好。没有一种在两个任务上都赢，所以我们去掉 q。接下来看矩阵 P 的结构。
+第二，我们保留一步 Euler，把 q 去掉。没有 q，这一步就是 y + P y，一个线性映射。当初加 q（默认是 ISRU），是为了让 flow 随输入变化。但在 CelebA 上它没有带来 FID 提升：去掉 q 的模块和 ISRU、和 SwiGLU 都打平。在两个合成任务上我们试了八种响应，没有一种在两个任务上都赢。所以我们去掉 q。接下来看矩阵 P 的结构。
 
 ## 第 5 页 · Operator structure（2:10–2:45）
 
-第三，我们在参数预算对齐的条件下比较算子结构，把稠密矩阵 P 和对角矩阵 P 放在一起比较，同时对照 SwiGLU。稠密 P 使用 4 倍的基础 FFN 学习率，对角 P 和 SwiGLU 使用基础学习率。在基础学习率下，对角模型的分数更好。我们选择稠密 P，因为训练后它可以直接合并进投影矩阵。这就引出第四个设计选择：参数共享。
+第三，P 的结构。稠密 P 是一个完整的矩阵，让所有隐层单元互相混合；对角 P 只把每个单元各自缩放，参数少得多，所以在同样的参数预算下，对角模型可以宽得多：3071 个隐层单元，而稠密是 1200 个。在这里稠密 P 的 FID 最低，和 SwiGLU 持平，而且训练后它能合并进输入和输出权重，只剩一个小的普通 MLP。所以我们保留稠密 P。这就引出第四个选择：共享。
 
 ## 第 6 页 · Parameter sharing（2:45–3:20）
 
@@ -80,7 +80,7 @@ To conclude, we have three findings. First, on CelebA, higher Taylor order, ISRU
 
 ## 第 8 页 · Factored MLP（4:10–5:00）
 
-这就得到我们最终的方案：用线性因子形式训练这个模块，然后把因子乘进输入和输出矩阵，部署一个普通 MLP。和 SwiGLU 的比较是公平的：训练预算对齐，评估方式相同。我们的 FFN 使用 4 倍基础学习率，SwiGLU 使用基础学习率。部署时，我们的普通 MLP 在 FID-50K 上和 SwiGLU 持平，24.234 对 24.304。同时，它的推理参数少 26.5%，每个 token 的 FFN 运算量少 60.9%。主结果讲完，我们来看合成数据上的一个旁线发现。
+这就得到我们最终的方案：用线性因子形式训练这个模块，然后把因子乘进输入和输出矩阵，部署一个普通 MLP。和 SwiGLU 的比较是公平的：训练预算对齐，评估方式相同。部署时，我们的普通 MLP 在 FID-50K 上和 SwiGLU 持平，24.234 对 24.304。同时，它的推理参数少 26.5%，每个 token 的 FFN 运算量少 60.9%。主结果讲完，我们来看合成数据上的一个旁线发现。
 
 ## 第 9 页 · Stage sharing（5:00–5:40）
 
