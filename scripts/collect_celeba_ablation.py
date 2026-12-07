@@ -17,7 +17,7 @@ from pathlib import Path
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
 from util.ablation_proof import eval_hashes, launch_eval_hashes, source_hashes, validate_gate_probe, validate_preflight_losses, validate_screen_cost
-from util.celeba_ablation import ABLATION, GATE, N1, OPS, OVERPARAM, STUDIES, WIDTH, NATIVE_FID_CSV, N1I_4X_REF, lr_screen_targets, lr_screen_decision
+from util.celeba_ablation import ABLATION, GATE, LRCONTROLS, N1, OPS, OVERPARAM, STUDIES, WIDTH, NATIVE_FID_CSV, N1I_4X_REF, lr_screen_targets, lr_screen_decision
 from scripts.submit_celeba_ablation import schedule
 from util.midpoint_eval import atomic_json
 
@@ -30,7 +30,8 @@ COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'twin': '65dab59c608215b0dc6026606cd57a9b8f63a812',
            'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac',
            'n1': 'e420d620653374869fa7c48f2cc025eda226f535', 'overparam': '4be8ddf3286446b92dd75baca0fcf13297d082c6',
-           'lrcontrols': '9f51f9d8e83e84644740e63045dae06b0111efe2', 'k14x': 'edbbb63559084f6c9fdec5eec2e90dff5ed4a6fe'}
+           'lrcontrols': '9f51f9d8e83e84644740e63045dae06b0111efe2', 'k14x': 'edbbb63559084f6c9fdec5eec2e90dff5ed4a6fe',
+           'steplr': None}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 
@@ -122,8 +123,10 @@ def preflight(study=ABLATION):
             raise ValueError(f'Preflight mismatch: {arm}')
         if study.name == 'gate':
             validate_gate_probe(row)
-        if study.screen_gate_gpu_hours:
+        if study.screen_gate_gpu_hours or study.name == 'steplr':
             validate_preflight_losses(row)
+        if study.name == 'steplr':
+            validate_steplr_rates(arm, row)
         row['wall_seconds'] = elapsed(row['job_id'])
         cuda[arm] = row
     atomic_json(doc/'readiness.json',dict(status='PASS',cpu=cpu,cuda=cuda))
@@ -150,6 +153,8 @@ def preflight(study=ABLATION):
                          projected_gpu_hours=hours)
     timing = dict(arms=arms, updates_per_epoch=635, data_epoch_seconds=io_epoch,
                   io_calibration='docs/celeba128-20261112/local-io-probe-w4.json', fid_calibration=overhead)
+    if study.name == 'steplr':
+        timing['n1i_4x_reuse'] = steplr_timing(arms)
     if study.screen_gate_gpu_hours:
         timing['inherited_estimate'] = dict(epochs=160, use='per-job limits and 15 GPU-h per-arm ceiling to 160',
                                             screen_gpu_hours=sum(row['projected_gpu_hours'] * 5 / 8 for row in arms.values()))
@@ -304,7 +309,7 @@ def run_files(study, jobs, full):
         request[arm] = dict(run=train['output'], full=full, fid={
             j['target']: j['output'] for j in jobs if j['arm'] == arm and j['phase'] == 'fid'})
         if full and study.name != 'ablation':
-            if study.name not in ('gate', 'n1', 'overparam', 'lrcontrols'):
+            if study.name not in ('gate', 'n1', 'overparam', 'lrcontrols', 'steplr'):
                 request[arm]['operators'] = 'operators/epoch-0000.pth' if study.name == 'k14x' else 'operators-0000.pt'
             request[arm]['train_log'] = str(study.ops / f"{train['name']}-{train['job_id']}.out")
     return json.loads(remote('python3', '-B', '-', json.dumps(request), input=RUN_QUERY))
@@ -439,7 +444,58 @@ def addendum10_evidence(study, arms, native, mlp):
                 contrasts=contrasts)
 
 
+# Addendum 11: each arm's registered contrast at the matched effective rate, then
+# the descriptive contrast with N1i-4x. All three references cover epochs 20-160.
+STEPLR_CONTRASTS = {'mlp_init_12x': ('D', 'R1-4x'), 'mlp_init_3x': ('E', 'R1')}
+STEPLR_CAP_GPU_HOURS = 14
+STEPLR_REFERENCE_FILES = {'R1': str(ABLATION.docs(Path('.'))/'results.csv'),
+                          'R1-4x': str(LRCONTROLS.docs(Path('.'))/'results.csv'),
+                          'N1i-4x': str(OVERPARAM.docs(Path('.'))/'results.csv')}
+
+
+def steplr_references():
+    r1_4x = {int(r['epoch']): float(r['R1-4x']) for r in control_rows(LRCONTROLS)}
+    n1i_4x = {int(r['epoch']): float(r['N1i-4x']) for r in control_rows(OVERPARAM)}
+    return {'R1': r1_reference(), 'R1-4x': r1_4x, 'N1i-4x': n1i_4x}
+
+
+def validate_steplr_rates(arm, row):
+    scale = {'mlp_init_3x': 3, 'mlp_init_12x': 12}[arm]
+    groups = [(g['lr'], g['lr_scale'], g['tensors']) for g in row['group_lrs']]
+    if groups != [(5e-5, 1, 90), (5e-5, 1, 44), (5e-5 * scale, scale, 24)]:
+        raise ValueError(f'Preflight rates mismatch: {arm} {groups}')
+
+
+def steplr_timing(arms):
+    """Reuse N1i-4x's stage seconds for an arm whose H200 speeds agree within 10 %."""
+    source = OVERPARAM.docs(CODE)
+    ref = json.loads((source/'timing.json').read_text())['arms']['mlp_init_4x']
+    jobs = json.loads((source/'results.json').read_text())['arms']['mlp_init_4x']['jobs']
+    if len(jobs) != 16 or any((j['state'], j['exit']) != ('COMPLETED', '0:0') for j in jobs):
+        raise ValueError('Incomplete N1i-4x allocation record')
+    measured = sum(j['elapsed_seconds'] for j in jobs) / 3600
+    derived = ('train_stage_seconds', 'fid_stage_seconds', 'train_limit_minutes', 'fid_limit_minutes',
+               'projected_gpu_hours')
+    rows = {}
+    for arm, row in arms.items():
+        ratios = dict(train=row['steady_step_seconds'] / ref['steady_step_seconds'],
+                      fid=row['heun50_batch_seconds'] / ref['heun50_batch_seconds'])
+        reused = row['gpu'] == ref['gpu'] and all(abs(r - 1) <= .1 for r in ratios.values())
+        rows[arm] = dict(gpu=row['gpu'], speed_ratios=ratios, reused=reused,
+                         computed={k: row[k] for k in derived})
+        if reused:
+            row.update({k: ref[k] for k in derived}, stage_seconds_source='N1i-4x')
+    return dict(source=str((source/'timing.json').relative_to(CODE)), reference_gpu=ref['gpu'],
+                reference_steady_step_seconds=ref['steady_step_seconds'],
+                reference_heun50_batch_seconds=ref['heun50_batch_seconds'], tolerance=.1, arms=rows,
+                n1i_4x_allocations=dict(file=str((source/'results.json').relative_to(CODE)), jobs=len(jobs),
+                                        epochs='20-160', gpu_hours=measured),
+                projected_gpu_hours=measured * len(arms), cap_gpu_hours=STEPLR_CAP_GPU_HOURS)
+
+
 def labels(study):
+    if study.name == 'steplr':
+        return {'mlp_init_3x': 'N1i-3x', 'mlp_init_12x': 'N1i-12x'}
     if study.name == 'k14x':
         return {'isru_d_4x': 'K1-4x'}
     if study.name == 'lrcontrols':
@@ -490,6 +546,12 @@ def status(study):
         seconds = sum(j.get('elapsed_seconds', 0) for j in ledger['jobs'] if j['state'] != 'PENDING')
         missing = sum(j['state'] == 'UNKNOWN' for j in ledger['jobs'])
         print(f'Slurm screen/continuation allocations so far: {seconds/3600:.3f} GPU-h; unknown jobs: {missing}')
+    if study.name == 'steplr':
+        controls = steplr_references()
+        comparator, secondary = {}, {}
+        seconds = sum(j.get('elapsed_seconds', 0) for j in ledger['jobs'] if j['state'] != 'PENDING')
+        missing = sum(j['state'] == 'UNKNOWN' for j in ledger['jobs'])
+        print(f'Slurm allocations so far: {seconds/3600:.3f} of {STEPLR_CAP_GPU_HOURS} GPU-h; unknown jobs: {missing}')
     failed = []
     for arm, label in labels(study).items():
         jobs = [j for j in ledger['jobs'] if j['arm'] == arm]
@@ -530,7 +592,15 @@ def status(study):
                     line += ' (continue)' if value-ref['baseline'][e] <= -MARGIN else ' (stop)'
             if study.name == 'k14x' and e in mlp:
                 line += f", {label} - N1i-4x {value - mlp[e]:+.3f}"
+            if study.name == 'steplr':
+                key, name = STEPLR_CONTRASTS[arm]
+                line += (f' | {key} = {label} - {name} {value - controls[name][e]:+.3f}'
+                         f", {label} - N1i-4x {value - controls['N1i-4x'][e]:+.3f}")
             print(line)
+        if study.name == 'steplr' and all(e in fids for e in JUDGED):
+            key, name = STEPLR_CONTRASTS[arm]
+            delta = {e: fids[e]['fid'] - controls[name][e] for e in JUDGED}
+            print(f'  {key} = {label} - {name}: {verdict(delta)}')
         if study.name == 'overparam':
             print('  Epoch-100 screen:', screen_decision(arm, fids, comparator))
         if study.name in ('lrcontrols', 'k14x'):
@@ -572,12 +642,12 @@ def results(study=ABLATION):
             for r in fid.values():
                 r.pop('source_sha256')
         elif (row['trainable_params'] + FROZEN_POSITION_PARAMS != params
-              or (study.name not in ('gate', 'n1', 'overparam', 'lrcontrols') and row['operators_0000']['size_bytes'] <= 0)):
+              or (study.name not in ('gate', 'n1', 'overparam', 'lrcontrols', 'steplr') and row['operators_0000']['size_bytes'] <= 0)):
             raise ValueError(f'Parameter count or initial operator file mismatch: {arm}')
         arms[arm] = dict(run=run, params=params, fid=fid, jobs=jobs, final_epoch=epochs[-1], progress=progress)
         if study.name != 'ablation':
             arms[arm].update(trainable_params=row['trainable_params'], frozen_position_params=FROZEN_POSITION_PARAMS)
-            if study.name not in ('gate', 'n1', 'overparam', 'lrcontrols'):
+            if study.name not in ('gate', 'n1', 'overparam', 'lrcontrols', 'steplr'):
                 arms[arm]['operators_0000'] = row['operators_0000']
 
     ref = references()
@@ -647,6 +717,12 @@ def results(study=ABLATION):
             all_epochs = sorted({e for row in arms.values() for e in row['fid']})
             table = {e: dict(epoch=e, native=base.get(e, ''), R1=r1[e], N1=n1[e]) for e in all_epochs}
             comparisons = []
+        elif study.name == 'steplr':
+            controls = steplr_references()
+            report['references'] = dict(**controls, files=STEPLR_REFERENCE_FILES)
+            table = {e: {'epoch': e, **{name: controls[name][e] for name in controls}} for e in MILESTONES}
+            decision.pop('screen_epoch')
+            comparisons = []
         elif study.name == 'gate':
             report['references'] = dict(file=REF, baseline=base)
             table = {e: dict(epoch=e, baseline=base.get(e, '')) for e in MILESTONES}
@@ -657,7 +733,7 @@ def results(study=ABLATION):
             for r in control_rows(ABLATION):
                 table[int(r['epoch'])].update(R1=float(r['R1']), R4=float(r['R4']))
             comparisons = [('I', 'K1', k1)]
-        if study.name not in ('n1', 'overparam', 'lrcontrols', 'k14x'):
+        if study.name not in ('n1', 'overparam', 'lrcontrols', 'k14x', 'steplr'):
             comparisons.append((native_key, 'native', base))
         for arm, label in labels(study).items():
             fid = arms[arm]['fid']
@@ -682,6 +758,9 @@ def results(study=ABLATION):
                 decision[label] = entry
                 continue
             contrasts = {}
+            if study.name == 'steplr':
+                comparisons = [(*STEPLR_CONTRASTS[arm], controls[STEPLR_CONTRASTS[arm][1]]),
+                               ('versus_N1i-4x', 'N1i-4x', controls['N1i-4x'])]
             for key, name, control in comparisons:
                 delta = {e: table[e][label] - c for e, c in control.items()}
                 sign = 'negative' if delta[160] < 0 else 'positive' if delta[160] > 0 else 'zero'

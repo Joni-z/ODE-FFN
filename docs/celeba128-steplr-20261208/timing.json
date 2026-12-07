@@ -1,0 +1,118 @@
+{
+  "arms": {
+    "mlp_init_3x": {
+      "gpu": "NVIDIA H200",
+      "steady_step_seconds": 0.04049659287557006,
+      "peak_training_bytes": 11318894080,
+      "peak_bytes": 11318894080,
+      "heun50_batch_seconds": 1.2731456812471151,
+      "setup_seconds": 151.89708680612966,
+      "fid_overhead_seconds": 901.5638330786023,
+      "train_stage_seconds": 2928.346786504495,
+      "fid_stage_seconds": 1149.1324454147834,
+      "train_limit_minutes": 74,
+      "fid_limit_minutes": 29,
+      "projected_gpu_hours": 9.06106495982062,
+      "stage_seconds_source": "N1i-4x"
+    },
+    "mlp_init_12x": {
+      "gpu": "NVIDIA H200",
+      "steady_step_seconds": 0.04008728597545996,
+      "peak_training_bytes": 11325136384,
+      "peak_bytes": 11325136384,
+      "heun50_batch_seconds": 1.2637920419801958,
+      "setup_seconds": 96.92801287223119,
+      "fid_overhead_seconds": 901.5638330786023,
+      "train_stage_seconds": 2928.346786504495,
+      "fid_stage_seconds": 1149.1324454147834,
+      "train_limit_minutes": 74,
+      "fid_limit_minutes": 29,
+      "projected_gpu_hours": 9.06106495982062,
+      "stage_seconds_source": "N1i-4x"
+    }
+  },
+  "updates_per_epoch": 635,
+  "data_epoch_seconds": 142.97083594618016,
+  "io_calibration": "docs/celeba128-20261112/local-io-probe-w4.json",
+  "fid_calibration": [
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 100,
+      "job_id": "24093449",
+      "wall_seconds": 4833,
+      "paired_batch_seconds": 17.974839193979278,
+      "overhead_per_fid_seconds": 654.9657589900307
+    },
+    {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "epoch": 120,
+      "job_id": "24093451",
+      "wall_seconds": 2820,
+      "paired_batch_seconds": 8.049515004851855,
+      "overhead_per_fid_seconds": 621.1475295245182
+    },
+    {
+      "gpu": "NVIDIA L40S",
+      "epoch": 140,
+      "job_id": "24093454",
+      "wall_seconds": 7319,
+      "paired_batch_seconds": 28.14220578491222,
+      "overhead_per_fid_seconds": 901.5638330786023
+    },
+    {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "epoch": 160,
+      "job_id": "24093456",
+      "wall_seconds": 4948,
+      "paired_batch_seconds": 17.936049260897562,
+      "overhead_per_fid_seconds": 716.2671724320389
+    }
+  ],
+  "n1i_4x_reuse": {
+    "source": "docs/celeba128-overparam-20261203/timing.json",
+    "reference_gpu": "NVIDIA H200",
+    "reference_steady_step_seconds": 0.04008813202381134,
+    "reference_heun50_batch_seconds": 1.2631051649805158,
+    "tolerance": 0.1,
+    "arms": {
+      "mlp_init_3x": {
+        "gpu": "NVIDIA H200",
+        "speed_ratios": {
+          "train": 1.0101890717062123,
+          "fid": 1.0079490738736343
+        },
+        "reused": true,
+        "computed": {
+          "train_stage_seconds": 3011.313805729733,
+          "fid_stage_seconds": 1151.100386603037,
+          "train_limit_minutes": 76,
+          "fid_limit_minutes": 29,
+          "projected_gpu_hours": 9.249809316295044
+        }
+      },
+      "mlp_init_12x": {
+        "gpu": "NVIDIA H200",
+        "speed_ratios": {
+          "train": 0.999978895291233,
+          "fid": 1.0005438003253597
+        },
+        "reused": true,
+        "computed": {
+          "train_stage_seconds": 2956.3447317958344,
+          "fid_stage_seconds": 1149.2670733067207,
+          "train_limit_minutes": 74,
+          "fid_limit_minutes": 29,
+          "projected_gpu_hours": 9.12358178911679
+        }
+      }
+    },
+    "n1i_4x_allocations": {
+      "file": "docs/celeba128-overparam-20261203/results.json",
+      "jobs": 16,
+      "epochs": "20-160",
+      "gpu_hours": 3.8133333333333335
+    },
+    "projected_gpu_hours": 7.626666666666667,
+    "cap_gpu_hours": 14
+  }
+}

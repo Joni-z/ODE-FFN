@@ -326,7 +326,7 @@ def ffn_param_groups(model, arm, weight_decay):
                 group['params'] = [p for p in params if id(p) not in selected]
                 scaled.append(dict(params=ffn, weight_decay=group['weight_decay'], lr_scale=4))
         return groups + scaled
-    scales = {'mlp_init_2x': 2, 'mlp_init_4x': 4}
+    scales = {'mlp_init_2x': 2, 'mlp_init_4x': 4, 'mlp_init_3x': 3, 'mlp_init_12x': 12}
     if arm in scales:
         projections = [p for block in model.net.blocks
                        for p in (block.mlp.input_proj.weight, block.mlp.output_proj.weight)]
