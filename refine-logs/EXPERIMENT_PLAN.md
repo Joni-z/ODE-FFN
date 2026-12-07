@@ -480,6 +480,24 @@ Registered on 5 December, before any FID of either arm after epoch 100 exists. T
 - **Screens.** For the second and third time, a contrast changed sign or size after epoch 100 (R1-4x − N1i-4x, K1-4x − R1-4x). The stopped arms N1i, N1i-2x, N2, S4, T2 and Gexp have unknown epoch-160 results.
 - R1-4x, an ungated MLP of 95.8M inference parameters after collapse, is negligible against native SwiGLU (130.4M).
 
+## Addendum 11, 8 December: the plain MLP at the factored models' effective rates
+
+Registered on 8 December, before any run. The user asked for this test.
+
+- **Why.** Addendum 10 left one question open. R1-4x beats N1i-4x by 1.487 at an equal factor of 4. One update of the linear factors moves the output about three times as far (E7c), so R1-4x behaves roughly like the plain MLP at 12 times the base rate, and R1 like it at 3 times. No MLP was trained at those rates.
+- **Hypothesis H11.** The factors' gain is only a larger scalar step. A plain MLP from R1's initial function, with its FFN projections at 3 or 12 times the base rate, then matches the factored model of the same effective rate.
+- **Runs.** N1i-3x (`mlp_init_3x`, projection `lr_scale` 3, 1.5e-4 after warmup) and N1i-12x (`mlp_init_12x`, `lr_scale` 12, 6e-4). Everything else as N1i-4x: recipe, seed 0, width 1200, R1's initial function, 95,842,560 parameters. Both run straight to epoch 160 without a screen, with FID50k every 20 epochs. New study `steplr`, account `torch_pr_637_tandon_advanced`.
+- **Contrasts** with the plan's rule (margin 1.000 at 160, same sign at 120 and 140):
+  - **D = N1i-12x − R1-4x**, primary.
+  - **E = N1i-3x − R1**.
+  - N1i-12x − N1i-4x and N1i-3x − N1i-4x, descriptive.
+- **Readings, fixed now.**
+  - D negligible: at the matched effective rate the plain MLP does as well. The factors act as a larger learning rate, and H11 holds.
+  - D a positive difference (N1i-12x worse): the factors do more than scale the step. The candidate reading is their direction-dependent preconditioning of the merged weights, (I+P)(I+P)ᵀG + G WᵀW, which no scalar rate reproduces. If N1i-12x diverges or has non-finite loss, the plain MLP cannot use that rate at all; this is reported as such.
+  - D a negative difference: the plain MLP at 12 times the rate beats R1-4x, and the factors are a weaker substitute for a larger rate.
+  - E is read the same way at the base effective rate.
+- **Budget and stopping.** About 6 GPU-h per arm, projected from N1i-4x; cap 14 GPU-h of actual allocation for both. Cancel an arm only on non-finite loss or an execution failure, with no rerun under changed settings. No other rate, arm or seed. Report4 is final and is not revised; results go to `STATUS.md` and a new docs folder.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
