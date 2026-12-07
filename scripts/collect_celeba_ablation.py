@@ -31,7 +31,7 @@ COMMITS = {'ablation': '9bb73f5158a5070182e33eedd8f42e279aad94d9',
            'twin2': '2911e0dc58211390f4df273448929f8b86922de7', 'gate': '8937d3a3bc025bcd2d330d1099959699b25623ac',
            'n1': 'e420d620653374869fa7c48f2cc025eda226f535', 'overparam': '4be8ddf3286446b92dd75baca0fcf13297d082c6',
            'lrcontrols': '9f51f9d8e83e84644740e63045dae06b0111efe2', 'k14x': 'edbbb63559084f6c9fdec5eec2e90dff5ed4a6fe',
-           'steplr': None}
+           'steplr': '653e9e06549f03c797f4fe0dd18149b85d5cdb41'}
 WIDTH_LABELS = {'shared_flow': 'W1', 'lowrank_flow': 'W2', 'diag_flow': 'W3'}
 FAILURES = {'FAILED', 'TIMEOUT', 'CANCELLED', 'NODE_FAIL', 'OUT_OF_MEMORY'}
 

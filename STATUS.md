@@ -2,7 +2,7 @@
 
 Updated 5 December 2026. A snapshot: each row links its evidence. Work order is in [task_plan.md](task_plan.md), durable facts in [notes.md](notes.md), all evidence in [docs/README.md](docs/README.md).
 
-**Running:** nothing. **Report4:** the [final report](reports/report4/report4.pdf), rewritten on 5 December to the professor's six requirements for the final bi-weekly report ([review](handoffs/20261205-report4-requirements/REVIEW.md)). Finalized by the user on 6 December 2026 ([record](reports/report4/finalization.json)). **Talk:** [presentations/talk.pptx](presentations/talk.pptx), final. **Reports 1 to 4:** final, do not edit.
+**Running:** Addendum 11 on Torch since 8 December: the plain MLP N1i at 3 and 12 times the FFN rate to epoch 160, against R1 and R1-4x ([plan](refine-logs/EXPERIMENT_PLAN.md#addendum-11-8-december-the-plain-mlp-at-the-factored-models-effective-rates), jobs 25941815 to 25941853). **Report4:** the [final report](reports/report4/report4.pdf), rewritten on 5 December to the professor's six requirements for the final bi-weekly report ([review](handoffs/20261205-report4-requirements/REVIEW.md)). Finalized by the user on 6 December 2026 ([record](reports/report4/finalization.json)). **Talk:** [presentations/talk.pptx](presentations/talk.pptx), final. **Reports 1 to 4:** final, do not edit.
 
 ## Conclusion so far
 

@@ -498,6 +498,8 @@ Registered on 8 December, before any run. The user asked for this test.
   - E is read the same way at the base effective rate.
 - **Budget and stopping.** About 6 GPU-h per arm, projected from N1i-4x; cap 14 GPU-h of actual allocation for both. Cancel an arm only on non-finite loss or an execution failure, with no rerun under changed settings. No other rate, arm or seed. Report4 is final and is not revised; results go to `STATUS.md` and a new docs folder.
 
+**Launched 8 December** from the frozen checkout `653e9e0` (M0: `handoffs/20261208-steplr-m0/`), account `torch_pr_637_tandon_advanced`: 32 jobs, 25941815 to 25941853 (8 training and 8 FID50k stages per arm, epochs 20 to 160).
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
