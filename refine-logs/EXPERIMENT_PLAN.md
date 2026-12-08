@@ -500,6 +500,20 @@ Registered on 8 December, before any run. The user asked for this test.
 
 **Launched 8 December** from the frozen checkout `653e9e0` (M0: `handoffs/20261208-steplr-m0/`), account `torch_pr_637_tandon_advanced`: 32 jobs, 25941815 to 25941853 (8 training and 8 FID50k stages per arm, epochs 20 to 160).
 
+**Outcome, 8 December.** All 32 jobs completed, 7.727 GPU-h (cap 14). FID50k at 120 / 140 / 160: N1i-3x 30.455 / 28.289 / 26.450, N1i-12x 28.638 / 25.971 / 24.445. [Results](../docs/celeba128-steplr-20261208/results.csv)
+
+| Contrast | 120 | 140 | 160 | Rule |
+|---|---:|---:|---:|---|
+| D = N1i-12x − R1-4x | −0.432 | −0.238 | +0.211 | negligible |
+| E = N1i-3x − R1 | −1.351 | −0.740 | −0.588 | inconclusive |
+| N1i-12x − native | −0.838 | −0.015 | +0.141 | negligible |
+| N1i-12x − N1i-4x | −1.637 | −1.686 | −1.276 | difference, N1i-12x better |
+
+- **D negligible: H11 holds at the larger rate.** A plain MLP trained directly at 12 times the FFN rate does as well as the linear factors at 4 times. The factors' gain over N1i-4x (Addendum 10) was a larger effective step.
+- **E inconclusive, never against H11.** The plain MLP at 3 times led R1 by more than 1 FID at 120 and by less afterwards; it was never worse.
+- **N1i-12x matches native SwiGLU** (95.8M against 130.4M parameters). SwiGLU was trained to 160 only at the base rate; at 4 times it was worse at epoch 100.
+- Report4 stays as finalized. Its open question (Section 3, effective step) is answered here.
+
 ## Cut from revision 2
 
 - R0 (native SwiGLU retraining): replaced by the native-path check and E0.
